@@ -5,7 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { catchError, EMPTY, forkJoin, startWith, Subscription, switchMap, tap } from 'rxjs';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
 import { AuthService } from '../../core/services/auth.service';
-import { OrganizationMember, OrganizationRole } from '../../core/models/organization';
+import { OrganizationMember, OrganizationRole, organizationOwnerRoleId } from '../../core/models/organization';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { apiErrorKey } from '../../core/models/organization';
 import { managementPermissions } from '../../core/authorization/organization-navigation';
