@@ -45,6 +45,8 @@ export function workbenchLandingRoute(
   hasPermission: (key: string) => boolean
 ): string {
   if (canEnterDashboard(hasPermission)) return '/workbench/overview';
+  const readableDestination = preferredReadRoutes.find(([permission]) => hasPermission(permission))?.[1];
+  if (readableDestination) return readableDestination;
   if (canMutate && managementPermissions.some(hasPermission)) return '/workbench/settings/management';
-  return preferredReadRoutes.find(([permission]) => hasPermission(permission))?.[1] ?? '/access-denied';
+  return '/access-denied';
 }
