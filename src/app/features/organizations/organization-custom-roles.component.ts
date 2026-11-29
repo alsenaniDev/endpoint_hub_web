@@ -69,6 +69,9 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
           <input type="text" name="customRoleName" [(ngModel)]="draftName"
             minlength="2" maxlength="80" required autocomplete="off">
         </label>
+        <p *ngIf="isReservedName(draftName)" class="custom-role-error" role="alert">
+          {{ 'org.customRoleReservedName' | t }}
+        </p>
         <label>
           {{ 'org.customRoleDescription' | t }}
           <textarea name="customRoleDescription" [(ngModel)]="draftDescription" rows="3"></textarea>
@@ -164,9 +167,13 @@ export class OrganizationCustomRolesComponent implements OnInit, OnDestroy {
       : this.draftPermissionKeys.filter(value => value !== key);
   }
 
+  isReservedName(value: string): boolean {
+    return ['owner', 'admin', 'developer', 'viewer'].includes(value.trim().toLocaleLowerCase());
+  }
+
   isDraftValid(): boolean {
     const name = this.draftName.trim();
-    return name.length >= 2 && name.length <= 80;
+    return name.length >= 2 && name.length <= 80 && !this.isReservedName(name);
   }
 
   startCreate(): void {
