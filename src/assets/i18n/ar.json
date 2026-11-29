@@ -991,5 +991,6 @@
   "org.customRolePermissions.exportView": "عرض عمليات التصدير",
   "org.customRolePermissions.governanceView": "عرض الحوكمة",
   "org.customRolePermissions.governanceManage": "إدارة الحوكمة",
-  "org.customRolePermissions.governanceRun": "تنفيذ إجراءات الحوكمة"
+  "org.customRolePermissions.governanceRun": "تنفيذ إجراءات الحوكمة",
+  "org.customRoleReservedName": "لا يمكن استخدام أسماء الأدوار الأساسية (Owner وAdmin وDeveloper وViewer) للأدوار المخصصة."
 }
