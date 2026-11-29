@@ -271,7 +271,10 @@ export class OrganizationsComponent implements OnInit, OnDestroy {
     this.context.getRoles().subscribe({
       next: response => {
         if (response.success && response.data) this.roles.set([...response.data]);
-        else this.directoryError.set(true);
+        else {
+          this.directoryErrorKey.set('org.requestFailed');
+          this.directoryError.set(true);
+        }
       },
       error: error => {
         this.directoryErrorKey.set(apiErrorKey(error?.status ?? 500));
