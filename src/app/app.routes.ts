@@ -138,6 +138,7 @@ export const routes: Routes = [
     { path: 'endpoints', redirectTo: '/workbench/endpoints', pathMatch: 'full' },
     { path: 'swagger-sync', redirectTo: '/workbench/swagger', pathMatch: 'full' },
     { path: 'auth-profiles', redirectTo: '/workbench/auth-profiles', pathMatch: 'full' },
+    { path: 'profile', redirectTo: '/workbench/profile', pathMatch: 'full' },
     { path: 'embedded-test', redirectTo: '/workbench/endpoints', pathMatch: 'full' },
     { path: 'governance/standards/:id', redirectTo: '/workbench/governance/standards/:id', pathMatch: 'full' },
     { path: 'governance/runs/:runId/report', redirectTo: '/workbench/governance/runs/:runId/report', pathMatch: 'full' },
