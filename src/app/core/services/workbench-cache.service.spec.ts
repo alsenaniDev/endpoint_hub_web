@@ -52,6 +52,16 @@ describe('WorkbenchCacheService', () => {
     auth.currentUser.set({ userId });
     permissions = ['endpoints.view'];
     expect(cache.createKey('/api/endpoints?page=1&pageSize=100')).not.toBe(keyA);
+
+    permissions = ['endpoints.view', 'systems.view'];
+    membership = { id: 'membership-b', role: { id: 'role-a' }, isReadOnly: false };
+    expect(cache.createKey('/api/endpoints?page=1&pageSize=100')).not.toBe(keyA);
+
+    membership = { id: 'membership-a', role: { id: 'role-b' }, isReadOnly: false };
+    expect(cache.createKey('/api/endpoints?page=1&pageSize=100')).not.toBe(keyA);
+
+    membership = { id: 'membership-a', role: { id: 'role-a' }, isReadOnly: true };
+    expect(cache.createKey('/api/endpoints?page=1&pageSize=100')).not.toBe(keyA);
   });
 
   it('returns isolated response copies and clears on organization scope changes', () => {
@@ -64,6 +74,22 @@ describe('WorkbenchCacheService', () => {
 
     scopeChanges.next();
     expect(cache.get(key)).toBeNull();
+  });
+
+  it('marks entries stale after the 30-second freshness window', () => {
+    jasmine.clock().install();
+    try {
+      jasmine.clock().mockDate(new Date('2026-11-29T17:00:00Z'));
+      const key = cache.createKey('/api/dashboard/stats')!;
+      cache.set(key, new HttpResponse({ body: { total: 12 } }));
+
+      expect(cache.get(key)?.fresh).toBeTrue();
+
+      jasmine.clock().mockDate(new Date('2026-11-29T17:00:31Z'));
+      expect(cache.get(key)?.fresh).toBeFalse();
+    } finally {
+      jasmine.clock().uninstall();
+    }
   });
 
   it('does not cache failed responses or responses without a body', () => {
