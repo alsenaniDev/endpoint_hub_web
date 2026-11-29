@@ -120,6 +120,24 @@ export const routes: Routes = [
             { path: '**', redirectTo: '/workbench' }
         ]
     },
+    // Backward-compatible URLs now open the new Workbench screens instead of the legacy shell.
+    { path: 'management', redirectTo: '/workbench/settings/management', pathMatch: 'full' },
+    { path: 'dashboard', redirectTo: '/workbench/overview', pathMatch: 'full' },
+    { path: 'teams', redirectTo: '/workbench/teams', pathMatch: 'full' },
+    { path: 'systems', redirectTo: '/workbench/systems', pathMatch: 'full' },
+    { path: 'environments', redirectTo: '/workbench/environments', pathMatch: 'full' },
+    { path: 'endpoints/:id/run', redirectTo: '/workbench/endpoints/:id/run', pathMatch: 'full' },
+    { path: 'endpoints/:id/history', redirectTo: '/workbench/endpoints/:id/history', pathMatch: 'full' },
+    { path: 'endpoints/:id/code', redirectTo: '/workbench/endpoints/:id/code', pathMatch: 'full' },
+    { path: 'endpoints/:id', redirectTo: '/workbench/endpoints/:id', pathMatch: 'full' },
+    { path: 'endpoints', redirectTo: '/workbench/endpoints', pathMatch: 'full' },
+    { path: 'swagger-sync', redirectTo: '/workbench/swagger', pathMatch: 'full' },
+    { path: 'governance/standards/:id', redirectTo: '/workbench/governance/standards/:id', pathMatch: 'full' },
+    { path: 'governance/runs/:runId/report', redirectTo: '/workbench/governance/runs/:runId/report', pathMatch: 'full' },
+    { path: 'governance/validate', redirectTo: '/workbench/governance/validate', pathMatch: 'full' },
+    { path: 'governance', redirectTo: '/workbench/governance', pathMatch: 'full' },
+    { path: 'notifications', redirectTo: '/workbench/notifications', pathMatch: 'full' },
+
     {
         path: '',
         component: ShellComponent,
