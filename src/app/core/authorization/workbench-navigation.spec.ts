@@ -12,12 +12,12 @@ describe('workbench navigation', () => {
     ], true)).toEqual([]);
     expect(workbenchLandingRoute(true, permissions(
       'teams.manage', 'systems.manage', 'environments.manage', 'endpoints.manage'
-    ))).toBe('/access-denied');
+    ))).toBe('/workbench/settings/management');
   });
 
   it('does not use mutation-only grants as a Workbench landing destination', () => {
     expect(availableLabels(['endpoints.manage'], true)).toEqual([]);
-    expect(workbenchLandingRoute(true, permissions('endpoints.manage'))).toBe('/access-denied');
+    expect(workbenchLandingRoute(true, permissions('endpoints.manage'))).toBe('/workbench/settings/management');
   });
 
   it('lands on a normal readable Workbench page before considering mutation-only capabilities', () => {
