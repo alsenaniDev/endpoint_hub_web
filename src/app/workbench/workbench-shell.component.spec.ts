@@ -262,6 +262,12 @@ describe('WorkbenchShellComponent localization', () => {
     expect(element.querySelector('.workbench-sidebar')?.classList.contains('mobile-open')).toBeFalse();
   });
 
+  it('renders the personal account link only once in the sidebar', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelectorAll('.account-nav a.account-link').length).toBe(1);
+    expect(element.querySelectorAll('.sidebar-footer a.account-link').length).toBe(0);
+  });
+
   it('keeps the personal account entry available without an active organization', () => {
     organizationReady.set(false);
     const router = TestBed.inject(Router);
