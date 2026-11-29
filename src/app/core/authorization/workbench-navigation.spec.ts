@@ -15,7 +15,7 @@ describe('workbench navigation', () => {
     ))).toBe('/workbench/settings/management');
   });
 
-  it('does not use mutation-only grants as a Workbench landing destination', () => {
+  it('uses organization management when the only grants are mutation permissions', () => {
     expect(availableLabels(['endpoints.manage'], true)).toEqual([]);
     expect(workbenchLandingRoute(true, permissions('endpoints.manage'))).toBe('/workbench/settings/management');
   });
