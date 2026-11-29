@@ -21,7 +21,7 @@ interface NavItem {
 const navigationPermissions: Readonly<Record<string, string>> = {
   '/dashboard': 'endpoints.view', '/teams': 'teams.view', '/systems': 'systems.view',
   '/environments': 'environments.view', '/endpoints': 'endpoints.view',
-  '/auth-profiles': 'authprofiles.view', '/embedded-test': 'endpoints.run'
+  '/auth-profiles': 'authprofiles.view'
 };
 
 @Component({
