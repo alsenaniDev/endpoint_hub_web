@@ -15,7 +15,7 @@ const ownerOrganization = {
   ...organizationA,
   membership: {
     ...organizationA.membership,
-    role: { ...organizationA.membership.role, id: OWNER_ROLE_ID, name: 'Owner' }
+    role: { ...organizationA.membership.role, id: organizationOwnerRoleId, name: 'Owner' }
   }
 };
 const sampleRole: OrganizationCustomRole = {
