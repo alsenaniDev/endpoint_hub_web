@@ -11,6 +11,7 @@ import { EnvironmentsComponent } from './features/environments/environments.comp
 import { AccessDeniedComponent } from './features/organizations/access-denied.component';
 import { ChangeHistoryComponent } from './features/endpoints/change-history/change-history.component';
 import { CodeGeneratorComponent } from './features/endpoints/code-generator/code-generator.component';
+import { ProfileComponent } from './features/profile/profile.component';
 
 describe('parallel workbench routing', () => {
   const workbenchRoute = routes.find(route => route.path === 'workbench');
@@ -63,6 +64,17 @@ describe('parallel workbench routing', () => {
     expect(children.find(route => route.path === 'auth-profiles')?.data?.['permission']).toBe('authprofiles.view');
     expect(children.find(route => route.path === 'governance')?.data?.['permission']).toBe('governance.view');
     expect(children.find(route => route.path === 'endpoints/:id/run')?.data?.['permission']).toBe('endpoints.run');
+  });
+
+  it('moves personal profile into Workbench while keeping it available without an active organization', async () => {
+    const profile = workbenchRoute?.children?.find(route => route.path === 'profile');
+    const legacyProfile = legacyRoute?.children?.find(route => route.path === 'profile');
+    const alias = routes.find(route => route.path === 'profile' && route.redirectTo);
+    expect(profile?.data).toEqual({ organizationOptional: true });
+    expect(await profile?.loadComponent?.()).toBe(ProfileComponent);
+    expect(legacyProfile).toBeUndefined();
+    expect(alias?.redirectTo).toBe('/workbench/profile');
+    expect(alias?.pathMatch).toBe('full');
   });
 
   it('provides an organization-settings Management route with the same mutation-only permission boundary', async () => {
