@@ -202,6 +202,7 @@ export class AuthProfilesComponent implements OnInit {
     const permission = profile ? 'authprofiles.update' : 'authprofiles.create';
     if (!this.organization.requireMutation(permission)) return;
 
+    const requestVersion = ++this.profileDetailsRequestVersion;
     if (!profile) {
       this.populateForm();
       return;
@@ -209,7 +210,6 @@ export class AuthProfilesComponent implements OnInit {
 
     // Configuration is fetched only after the active membership is authorized to update it.
     const organizationId = this.organization.activeOrganizationId();
-    const requestVersion = ++this.profileDetailsRequestVersion;
     this.api.getAuthProfile(profile.id).subscribe({
       next: response => {
         if (requestVersion !== this.profileDetailsRequestVersion ||
@@ -259,6 +259,7 @@ export class AuthProfilesComponent implements OnInit {
   }
 
   closeForm(): void {
+    this.profileDetailsRequestVersion++;
     this.showForm = false;
     this.editingId = null;
     this.form.reset({
