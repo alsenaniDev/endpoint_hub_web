@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom, Subscription } from 'rxjs';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
-import { OrganizationCustomRole, SaveOrganizationCustomRoleRequest, apiErrorKey } from '../../core/models/organization';
+import { OrganizationCustomRole, SaveOrganizationCustomRoleRequest, apiErrorKey, organizationOwnerRoleId } from '../../core/models/organization';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 const OWNER_ROLE_ID = 'bdf04574-2f30-450f-bd34-350c47302127';
