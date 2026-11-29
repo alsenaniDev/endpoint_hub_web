@@ -60,6 +60,7 @@ describe('parallel workbench routing', () => {
       effect: 'CredentialAccess'
     });
     expect(children.find(route => route.path === 'swagger')?.data?.['permission']).toBe('swaggersync.view');
+    expect(children.find(route => route.path === 'auth-profiles')?.data?.['permission']).toBe('authprofiles.view');
     expect(children.find(route => route.path === 'governance')?.data?.['permission']).toBe('governance.view');
     expect(children.find(route => route.path === 'endpoints/:id/run')?.data?.['permission']).toBe('endpoints.run');
   });
@@ -115,6 +116,8 @@ describe('parallel workbench routing', () => {
       ['endpoints/:id', '/workbench/endpoints/:id'],
       ['endpoints', '/workbench/endpoints'],
       ['swagger-sync', '/workbench/swagger'],
+      ['auth-profiles', '/workbench/auth-profiles'],
+      ['embedded-test', '/workbench/endpoints'],
       ['governance/standards/:id', '/workbench/governance/standards/:id'],
       ['governance/runs/:runId/report', '/workbench/governance/runs/:runId/report'],
       ['governance/validate', '/workbench/governance/validate'],
