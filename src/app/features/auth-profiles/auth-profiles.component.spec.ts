@@ -36,7 +36,7 @@ describe('AuthProfilesComponent granular authorization', () => {
     activeOrganizationId: ReturnType<typeof signal<string | null>>;
     changes$: Subject<void>;
     hasPermission: jasmine.Spy;
-    requireMutation: jasmine.Spy<(permission: string) => boolean>;
+    requireMutation: jasmine.Spy;
   };
   let permissions: Set<string>;
   let fixture: ComponentFixture<AuthProfilesComponent>;
