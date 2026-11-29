@@ -87,8 +87,6 @@ export class AuthProfilesComponent implements OnInit {
           this.profiles.set([]);
           this.systems.set([]);
           this.selectedSystemId = '';
-          this.showForm = false;
-          this.saving.set(false);
           this.loading.set(false);
           this.closeForm();
           this.saving.set(false);
