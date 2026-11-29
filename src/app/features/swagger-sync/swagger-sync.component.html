@@ -230,7 +230,7 @@
                 <p>{{ 'swaggerWorkspace.subtitle' | t }}</p>
               </div>
               <div class="api-header-actions">
-                <button class="api-button" (click)="loadStatus()" [disabled]="loadingStatus()"><i class="pi pi-refresh" aria-hidden="true"></i>{{ 'swaggerSync.refresh' | t }}</button>
+                <button class="api-button" (click)="loadStatus()" [disabled]="loadingStatus()"><i class="pi pi-refresh" aria-hidden="true"></i>{{ 'swaggerWorkspace.refresh' | t }}</button>
                 <button *ngIf="canSchedule()" class="api-button" (click)="showSchedule.set(true)"><i class="pi pi-clock" aria-hidden="true"></i>{{ 'swaggerSync.schedule' | t }}</button>
                 <button *ngIf="canRun()" class="api-button primary" [disabled]="running()" (click)="runNow()">
                   <i [class]="running() ? 'pi pi-spin pi-spinner' : 'pi pi-sync'" aria-hidden="true"></i>{{ (running() ? 'swaggerSync.running' : 'swaggerSync.runAllNow') | t }}
