@@ -7,7 +7,6 @@ import { OrganizationContextService } from '../../core/services/organization-con
 import { OrganizationCustomRole, SaveOrganizationCustomRoleRequest, apiErrorKey, organizationOwnerRoleId } from '../../core/models/organization';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
-const OWNER_ROLE_ID = 'bdf04574-2f30-450f-bd34-350c47302127';
 
 @Component({
   selector: 'app-organization-custom-roles',
