@@ -206,7 +206,7 @@ export class OrganizationsComponent implements OnInit, OnDestroy {
     managementPermissions.some(permission => this.context.hasPermission(permission)));
   readonly canManageCustomRoles = computed(() => this.context.canMutate() &&
     this.context.hasPermission('organizations.members.manage') &&
-    this.context.membership()?.role.id === OWNER_ROLE_ID);
+    this.context.membership()?.role.id === organizationOwnerRoleId);
   readonly members = signal<OrganizationMember[]>([]);
   readonly roles = signal<OrganizationRole[]>([]);
   readonly loading = signal(false);
