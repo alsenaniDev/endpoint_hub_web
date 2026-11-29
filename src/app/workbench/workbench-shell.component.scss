@@ -31,6 +31,8 @@
   display: flex;
   width: 184px;
   flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--wb-sidebar);
   color: var(--sidebar-fg);
 }
@@ -363,10 +365,12 @@
   }
 
   .workbench-sidebar {
+    visibility: hidden;
     transform: translateX(-100%);
-    transition: transform .18s ease;
+    transition: transform .18s ease, visibility .18s ease;
 
     &.mobile-open {
+      visibility: visible;
       transform: translateX(0);
     }
   }
@@ -375,6 +379,7 @@
     transform: translateX(100%);
 
     &.mobile-open {
+      visibility: visible;
       transform: translateX(0);
     }
   }
