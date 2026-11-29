@@ -175,7 +175,7 @@ describe('WorkbenchShellComponent localization', () => {
       .map(link => link.textContent?.trim().replace(/\s+/g, ' '));
     expect(links).toEqual([
       'Overview', 'Teams', 'Systems', 'Environments', 'Endpoints',
-      'Swagger', 'Governance', 'Notifications', 'Settings'
+      'Swagger', 'Auth Profiles', 'Governance', 'Notifications', 'Settings'
     ]);
     expect((fixture.nativeElement as HTMLElement).querySelector('.menu-button')?.getAttribute('aria-label'))
       .toBe('Toggle navigation');
@@ -246,7 +246,7 @@ describe('WorkbenchShellComponent localization', () => {
     expect([...element.querySelectorAll('.primary-nav .nav-link')]
       .map(link => link.textContent?.trim().replace(/\s+/g, ' '))).toEqual([
         'نظرة عامة', 'الفرق', 'الأنظمة', 'البيئات', 'نقاط النهاية',
-        'Swagger', 'الحوكمة', 'الإشعارات', 'الإعدادات'
+        'Swagger', 'ملفات المصادقة', 'الحوكمة', 'الإشعارات', 'الإعدادات'
       ]);
     expect(element.querySelector('.primary-nav')?.getAttribute('aria-label')).toBe('مساحة عمل المؤسسة');
     expect(element.querySelector('.menu-button')?.getAttribute('aria-label')).toBe('فتح أو إغلاق قائمة التنقل');
