@@ -64,6 +64,12 @@
       </button>
     </div>
 
+    <div class="account-nav">      <a class="nav-link account-link" routerLink="/workbench/profile" routerLinkActive="active"
+        (click)="closeMobileNav()" [attr.aria-label]="'profile.title' | t">
+        <i class="pi pi-user" aria-hidden="true"></i>
+        <span>{{ 'profile.title' | t }}</span>
+      </a></div>
+
     <div class="sidebar-footer">
       <div class="member-avatar" aria-hidden="true">
         {{ auth.currentUser()?.username?.slice(0, 1)?.toUpperCase() || 'U' }}
@@ -101,9 +107,9 @@
 
     <main class="workbench-content">
       <ng-container *ngFor="let revision of [organization.revision()]; trackBy: trackRevision">
-        <router-outlet *ngIf="organization.ready()"></router-outlet>
+        <router-outlet *ngIf="organization.ready() || isOrganizationOptionalRoute()"></router-outlet>
       </ng-container>
-      <section class="workbench-context-state" *ngIf="!organization.ready()">
+      <section class="workbench-context-state" *ngIf="!organization.ready() && !isOrganizationOptionalRoute()">
         <p role="status" *ngIf="organization.loading()">{{ 'common.loading' | t }}</p>
         <p role="alert" *ngIf="!organization.loading() && organization.error()">{{ organization.error()! | t }}</p>
         <a *ngIf="!organization.loading()" routerLink="/organizations">{{ 'org.select' | t }}</a>

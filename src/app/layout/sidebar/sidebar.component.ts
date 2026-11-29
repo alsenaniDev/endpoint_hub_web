@@ -21,7 +21,7 @@ interface NavItem {
 const navigationPermissions: Readonly<Record<string, string>> = {
   '/dashboard': 'endpoints.view', '/teams': 'teams.view', '/systems': 'systems.view',
   '/environments': 'environments.view', '/endpoints': 'endpoints.view',
-  '/auth-profiles': 'authprofiles.view', '/embedded-test': 'endpoints.run'
+  '/auth-profiles': 'authprofiles.view'
 };
 
 @Component({
@@ -72,7 +72,6 @@ export class SidebarComponent {
     { labelKey: 'nav.endpoints', icon: this.svg(`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4h10M3 8h7M3 12h4" stroke-linecap="round"/></svg>`), isBeta: false, route: '/endpoints' },
     { labelKey: 'nav.swaggerSync', icon: this.svg(`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8a6 6 0 0 1 9.9-4.5L14 2" stroke-linecap="round"/><path d="M14 8a6 6 0 0 1-9.9 4.5L2 14" stroke-linecap="round"/><path d="M14 2v3h-3" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 14v-3h3" stroke-linecap="round" stroke-linejoin="round"/></svg>`), isBeta: false, route: '/swagger-sync', permissionKey: 'swaggersync.view' },
     { labelKey: 'nav.authProfiles', icon: this.svg(`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c0-2.8 2.2-5 5-5s5 2.2 5 5" stroke-linecap="round"/></svg>`), isBeta: false, route: '/auth-profiles' },
-    { labelKey: 'nav.embeddedTest', icon: this.svg(`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2l-4 6 4 6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 2l4 6-4 6" stroke-linecap="round" stroke-linejoin="round"/><line x1="5.5" y1="8" x2="10.5" y2="8" stroke-linecap="round"/></svg>`), isBeta: false, route: '/embedded-test' },
     { labelKey: 'nav.governance', icon: this.svg(`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 1l1.5 3.5L13 5l-2.5 2.5.5 3.5L8 9.5 5 11l.5-3.5L3 5l3.5-.5L8 1z" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 14h12" stroke-linecap="round"/></svg>`), isBeta: true, route: '/governance', permissionKey: 'governance.view' },
     { labelKey: 'User Guide', icon: '📖', isBeta: false, route: '/docs/USER_GUIDE.html', isExternal: true },
   ];
