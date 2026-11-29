@@ -157,6 +157,7 @@ describe('Organization custom role management', () => {
     const fixture = createFixture();
     expect(fixture.componentInstance.canManage()).toBeFalse();
     expect((fixture.nativeElement as HTMLElement).querySelector('form')).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('button')).toBeNull();
     http.expectNone(`${apiBase}/organizations/current/custom-roles`);
   });
 });
