@@ -10,7 +10,7 @@ import { authInterceptor } from '../../core/interceptors/auth.interceptor';
 import { organizationA, organizationB, testUser, apiBase, settleAsync } from '../../core/services/organization.fixtures.spec';
 import { OrganizationCustomRole, organizationOwnerRoleId } from '../../core/models/organization';
 
-const OWNER_ROLE_ID = 'bdf04574-2f30-450f-bd34-350c47302127';
+
 const ownerOrganization = {
   ...organizationA,
   membership: {
