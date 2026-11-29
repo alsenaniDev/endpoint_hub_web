@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://endpointshubapi.onrender.com/api'
+  apiUrl: 'https://api-staging-a9b1346e.up.railway.app/api'
 };
