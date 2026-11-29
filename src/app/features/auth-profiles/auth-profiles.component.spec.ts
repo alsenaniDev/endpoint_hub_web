@@ -12,9 +12,6 @@ const profile = {
   name: 'Integration profile',
   type: 'BearerToken',
   description: 'Test profile',
-  systemId: null,
-  preAuthProfileId: null,
-  preAuthProfileName: null,
   isDefault: false,
   createdAt: '2026-01-01T00:00:00.000Z'
 } as AuthProfile;
