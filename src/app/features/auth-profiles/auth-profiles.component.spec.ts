@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { of, Subject } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
@@ -39,7 +39,7 @@ describe('AuthProfilesComponent granular authorization', () => {
     requireMutation: jasmine.Spy<(permission: string) => boolean>;
   };
   let permissions: Set<string>;
-  let fixture: ReturnType<typeof TestBed.createComponent<AuthProfilesComponent>>;
+  let fixture: ComponentFixture<AuthProfilesComponent>;
   let component: AuthProfilesComponent;
 
   beforeEach(async () => {
