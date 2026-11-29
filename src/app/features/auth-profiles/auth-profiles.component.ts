@@ -90,9 +90,17 @@ export class AuthProfilesComponent implements OnInit {
           this.showForm = false;
           this.saving.set(false);
           this.loading.set(false);
+          this.closeForm();
+          this.saving.set(false);
           this.closeTestModal();
           return;
         }
+
+        if (this.showForm && !this.canSaveProfile()) {
+          this.closeForm();
+          this.saving.set(false);
+        }
+        if (!this.canTestProfiles()) this.closeTestModal();
 
         this.loadSystems();
         this.loadProfiles();
@@ -252,7 +260,19 @@ export class AuthProfilesComponent implements OnInit {
     this.showForm = true;
   }
 
-  closeForm(): void { this.showForm = false; }
+  closeForm(): void {
+    this.showForm = false;
+    this.editingId = null;
+    this.form.reset({
+      systemId: '', name: '', type: 'BearerToken', description: '', token: '',
+      apiKeyHeaderName: '', username: '', password: '', customHeaderName: '',
+      customHeaderValue: '', loginUrl: '', loginMethod: 'POST', loginRequestBodyTemplate: '',
+      tokenJsonPath: '', tokenPrefix: 'Bearer', tokenExpirySeconds: null,
+      isDefault: false, preAuthProfileId: null
+    });
+    while (this.extraHeadersArray.length) this.extraHeadersArray.removeAt(0);
+    while (this.loginQueryParamsArray.length) this.loginQueryParamsArray.removeAt(0);
+  }
 
   submit(): void {
     const permission = this.editingId ? 'authprofiles.update' : 'authprofiles.create';
