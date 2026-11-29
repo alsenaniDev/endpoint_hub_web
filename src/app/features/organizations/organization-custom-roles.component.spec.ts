@@ -19,7 +19,7 @@ const ownerOrganization = {
   }
 };
 const sampleRole: OrganizationCustomRole = {
-  id: 'custom-role-1',
+  id: 'f3a5a9e8-2c64-4c0e-8d6b-6f6b7d7f9c01',
   name: 'Release Reviewer',
   description: 'Reviews releases and governance changes.',
   permissionKeys: ['teams.view', 'endpoints.view']
@@ -100,7 +100,7 @@ describe('Organization custom role management', () => {
     });
     request.flush({
       success: true,
-      data: { ...sampleRole, id: 'custom-role-2', name: 'Read-only Auditor' }
+      data: { ...sampleRole, id: 'c3b6a1d9-9a8e-4f02-a5d1-7d9e9f7c2b11', name: 'Read-only Auditor' }
     });
     await saving;
 
