@@ -84,6 +84,11 @@ export const routes: Routes = [
                 loadComponent: () => import('./features/swagger-sync/swagger-sync.component').then(m => m.SwaggerSyncComponent)
             },
             {
+                path: 'auth-profiles',
+                data: { permission: 'authprofiles.view' },
+                loadComponent: () => import('./features/auth-profiles/auth-profiles.component').then(m => m.AuthProfilesComponent)
+            },
+            {
                 path: 'settings/members',
                 data: { organizationOptional: true },
                 loadComponent: () => import('./features/organizations/organizations.component').then(m => m.OrganizationsComponent)
@@ -132,6 +137,8 @@ export const routes: Routes = [
     { path: 'endpoints/:id', redirectTo: '/workbench/endpoints/:id', pathMatch: 'full' },
     { path: 'endpoints', redirectTo: '/workbench/endpoints', pathMatch: 'full' },
     { path: 'swagger-sync', redirectTo: '/workbench/swagger', pathMatch: 'full' },
+    { path: 'auth-profiles', redirectTo: '/workbench/auth-profiles', pathMatch: 'full' },
+    { path: 'embedded-test', redirectTo: '/workbench/endpoints', pathMatch: 'full' },
     { path: 'governance/standards/:id', redirectTo: '/workbench/governance/standards/:id', pathMatch: 'full' },
     { path: 'governance/runs/:runId/report', redirectTo: '/workbench/governance/runs/:runId/report', pathMatch: 'full' },
     { path: 'governance/validate', redirectTo: '/workbench/governance/validate', pathMatch: 'full' },
@@ -225,11 +232,6 @@ export const routes: Routes = [
                 path: 'profile',
                 data: { organizationOptional: true },
                 loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent)
-            },
-            {
-                path: 'embedded-test',
-                data: { permission: 'endpoints.run' },
-                loadComponent: () => import('./features/embedded-test/embedded-test.component').then(m => m.EmbeddedTestComponent)
             },
             {
                 path: 'governance',
