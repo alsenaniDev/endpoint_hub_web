@@ -266,7 +266,6 @@ Related feature UX:
 - [Users TypeScript](../src/app/features/users/users.component.ts), [template](../src/app/features/users/users.component.html)
 - [Endpoint-list TypeScript](../src/app/features/endpoints/endpoint-list/endpoint-list.component.ts), [template](../src/app/features/endpoints/endpoint-list/endpoint-list.component.html)
 - [Swagger TypeScript](../src/app/features/swagger-sync/swagger-sync.component.ts), [template](../src/app/features/swagger-sync/swagger-sync.component.html)
-- [Saved-test TypeScript](../src/app/features/embedded-test/embedded-test.component.ts), [template](../src/app/features/embedded-test/embedded-test.component.html)
 - [Governance standards TypeScript](../src/app/features/governance/governance-standards/governance-standards.component.ts), [template](../src/app/features/governance/governance-standards/governance-standards.component.html)
 - [Governance detail TypeScript](../src/app/features/governance/governance-detail/governance-detail.component.ts), [template](../src/app/features/governance/governance-detail/governance-detail.component.html)
 
