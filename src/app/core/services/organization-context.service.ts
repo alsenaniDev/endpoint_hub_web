@@ -6,7 +6,8 @@ import { ApiResponse } from '../models/models';
 import { canEnterDashboard, managementPermissions } from '../authorization/organization-navigation';
 import {
   apiErrorKey, Organization, OrganizationContext, OrganizationDiscovery, OrganizationMember,
-  OrganizationRole, OrganizationInvitation, OrganizationLifecycleResult, organizationIdPattern
+  OrganizationRole, OrganizationInvitation, OrganizationLifecycleResult, OrganizationCustomRole,
+  SaveOrganizationCustomRoleRequest, organizationIdPattern
 } from '../models/organization';
 
 @Injectable({ providedIn: 'root' })
@@ -23,6 +24,7 @@ export class OrganizationContextService {
   private readonly storageIssue = signal(false);
   private readonly boundary = new Subject<void>();
   private readonly changes = new Subject<void>();
+  private readonly rolesChanged = new Subject<void>();
   private userId: string | null = null;
   private initialized = false;
   private initialization: Promise<boolean> | null = null;
@@ -47,6 +49,7 @@ export class OrganizationContextService {
   readonly canAccessSensitiveContent = computed(() => this.ready() && !this.structuralOnly());
   readonly scopeChanges$ = this.boundary.asObservable();
   readonly changes$ = this.changes.asObservable();
+  readonly rolesChanged$ = this.rolesChanged.asObservable();
   readonly revision = this.revisionState.asReadonly();
 
   initialize(userId: string, force = false): Promise<boolean> {
@@ -227,6 +230,26 @@ export class OrganizationContextService {
   getAssignableRoles() {
     return this.http.get<ApiResponse<OrganizationRole[]>>(`${this.base}/current/assignable-roles`);
   }
+
+  getCustomRoles() {
+    return this.http.get<ApiResponse<OrganizationCustomRole[]>>(`${this.base}/current/custom-roles`);
+  }
+
+  createCustomRole(request: SaveOrganizationCustomRoleRequest) {
+    return this.http.post<ApiResponse<OrganizationCustomRole>>(`${this.base}/current/custom-roles`, request);
+  }
+
+  updateCustomRole(id: string, request: SaveOrganizationCustomRoleRequest) {
+    return this.http.put<ApiResponse<OrganizationCustomRole>>(
+      `${this.base}/current/custom-roles/${encodeURIComponent(id)}`, request);
+  }
+
+  deleteCustomRole(id: string) {
+    return this.http.delete<ApiResponse<boolean>>(
+      `${this.base}/current/custom-roles/${encodeURIComponent(id)}`);
+  }
+
+  notifyRolesChanged(): void { this.rolesChanged.next(); }
 
   getInvitations() {
     return this.http.get<ApiResponse<OrganizationInvitation[]>>(`${this.base}/current/invitations`);
