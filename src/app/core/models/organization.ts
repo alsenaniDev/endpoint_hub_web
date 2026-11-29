@@ -1,3 +1,5 @@
+export const organizationOwnerRoleId = 'bdf04574-2f30-450f-bd34-350c47302127';
+
 export interface OrganizationRole {
   readonly id: string;
   readonly name: string;
