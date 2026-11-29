@@ -15,17 +15,18 @@ const profile = {
   systemId: null,
   preAuthProfileId: null,
   preAuthProfileName: null,
-  isDefault: false
+  isDefault: false,
+  createdAt: '2026-01-01T00:00:00.000Z'
 } as AuthProfile;
 
 const testResult = {
   isSuccess: true,
   generatedHeaders: { Authorization: 'Bearer sensitive-token' },
   extractedToken: 'sensitive-token',
-  loginResponseBody: null,
-  loginStatusCode: null,
-  loginResponseTimeMs: null,
-  error: null
+  loginResponseBody: undefined,
+  loginStatusCode: undefined,
+  loginResponseTimeMs: undefined,
+  error: undefined
 } as TestAuthProfileResult;
 
 describe('AuthProfilesComponent granular authorization', () => {
