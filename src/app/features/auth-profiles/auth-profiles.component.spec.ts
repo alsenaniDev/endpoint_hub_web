@@ -37,11 +37,21 @@ describe('AuthProfilesComponent granular authorization', () => {
     requireMutation: jasmine.Spy;
   };
   let permissions: Set<string>;
+  let permissionRevision: ReturnType<typeof signal<number>>;
+  const grantPermission = (permission: string): void => {
+    permissions.add(permission);
+    permissionRevision.update(value => value + 1);
+  };
+  const revokePermission = (permission: string): void => {
+    permissions.delete(permission);
+    permissionRevision.update(value => value + 1);
+  };
   let fixture: ComponentFixture<AuthProfilesComponent>;
   let component: AuthProfilesComponent;
 
   beforeEach(async () => {
     permissions = new Set<string>();
+    permissionRevision = signal(0);
     const ready = signal(true);
     const canMutate = signal(true);
     const activeOrganizationId = signal<string | null>('organization-a');
@@ -53,7 +63,10 @@ describe('AuthProfilesComponent granular authorization', () => {
       activeOrganizationId,
       changes$,
       hasPermission: jasmine.createSpy('hasPermission').and.callFake(
-        (permission: string) => ready() && permissions.has(permission)),
+        (permission: string) => {
+          permissionRevision();
+          return ready() && permissions.has(permission);
+        }),
       requireMutation: jasmine.createSpy('requireMutation').and.callFake(
         (permission: string) => ready() && canMutate() && permissions.has(permission))
     };
@@ -90,7 +103,7 @@ describe('AuthProfilesComponent granular authorization', () => {
   });
 
   it('uses separate create, update, delete and test permissions in the UI', () => {
-    permissions.add('authprofiles.test');
+    grantPermission('authprofiles.test');
     fixture.detectChanges();
 
     expect(component.canCreateProfiles()).toBeFalse();
@@ -126,13 +139,13 @@ describe('AuthProfilesComponent granular authorization', () => {
   });
 
   it('opens create and edit flows only with their corresponding granular permission', () => {
-    permissions.add('authprofiles.create');
+    grantPermission('authprofiles.create');
     component.openForm();
     expect(component.showForm).toBeTrue();
     component.closeForm();
 
-    permissions.delete('authprofiles.create');
-    permissions.add('authprofiles.update');
+    revokePermission('authprofiles.create');
+    grantPermission('authprofiles.update');
     component.openForm(profile);
 
     expect(api.getAuthProfile).toHaveBeenCalledWith(profile.id);
@@ -142,8 +155,8 @@ describe('AuthProfilesComponent granular authorization', () => {
   it('ignores a late edit-details response after the create form is opened', () => {
     const pending = new Subject<any>();
     api.getAuthProfile.and.returnValue(pending);
-    permissions.add('authprofiles.create');
-    permissions.add('authprofiles.update');
+    grantPermission('authprofiles.create');
+    grantPermission('authprofiles.update');
 
     component.openForm(profile);
     component.openForm();
@@ -162,11 +175,11 @@ describe('AuthProfilesComponent granular authorization', () => {
   });
 
   it('clears credential test output when test permission is revoked in the active organization', () => {
-    permissions.add('authprofiles.test');
+    grantPermission('authprofiles.test');
     component.testAuth(profile);
     expect(component.testResult()).toEqual(testResult);
 
-    permissions.delete('authprofiles.test');
+    revokePermission('authprofiles.test');
     organization.changes$.next();
 
     expect(component.showTestModal()).toBeFalse();
@@ -175,7 +188,7 @@ describe('AuthProfilesComponent granular authorization', () => {
   });
 
   it('allows a test-only member to test credentials without granting profile management', () => {
-    permissions.add('authprofiles.test');
+    grantPermission('authprofiles.test');
 
     component.testAuth(profile);
 
@@ -190,7 +203,7 @@ describe('AuthProfilesComponent granular authorization', () => {
   it('clears sensitive test state on organization loss and ignores a late response', () => {
     const pending = new Subject<any>();
     api.testAuthProfile.and.returnValue(pending);
-    permissions.add('authprofiles.test');
+    grantPermission('authprofiles.test');
 
     component.testAuth(profile);
     expect(component.showTestModal()).toBeTrue();
@@ -214,7 +227,7 @@ describe('AuthProfilesComponent granular authorization', () => {
   });
 
   it('requires a writable membership as well as the granular permission', () => {
-    permissions.add('authprofiles.test');
+    grantPermission('authprofiles.test');
     organization.canMutate.set(false);
 
     component.testAuth(profile);
