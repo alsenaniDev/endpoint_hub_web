@@ -4,6 +4,16 @@ export interface OrganizationRole {
   readonly description: string | null;
 }
 
+export interface OrganizationCustomRole extends OrganizationRole {
+  readonly permissionKeys: readonly string[];
+}
+
+export interface SaveOrganizationCustomRoleRequest {
+  readonly name: string;
+  readonly description: string | null;
+  readonly permissionKeys: readonly string[];
+}
+
 export interface OrganizationMembership {
   readonly id: string;
   readonly userId: string;
@@ -75,12 +85,17 @@ export function apiErrorKey(status: number, message?: unknown): string {
       case 'FinalOwnerRequired': return 'org.finalOwnerRequired';
       case 'MembershipUnavailable': return 'org.membershipUnavailable';
       case 'AssignableRoleUnavailable': return 'org.assignableRoleUnavailable';
+      case 'CustomRoleNameAlreadyExists': return 'org.customRoleNameExists';
+      case 'CustomRoleInUse': return 'org.customRoleInUse';
       default: return 'org.deferred';
     }
   }
   switch (status) {
     case 401: return 'org.sessionExpired';
-    case 400: return 'org.invalidContext';
+    case 400:
+      if (code.startsWith('Custom role name')) return 'org.customRoleValidation';
+      if (code.includes('selected permissions')) return 'org.customRolePermissionUnavailable';
+      return 'org.invalidContext';
     case 403: return 'org.forbidden';
     case 404: return 'org.unavailable';
     default: return 'org.requestFailed';
