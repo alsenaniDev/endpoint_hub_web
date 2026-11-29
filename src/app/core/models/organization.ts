@@ -96,7 +96,7 @@ export function apiErrorKey(status: number, message?: unknown): string {
     case 401: return 'org.sessionExpired';
     case 400:
       if (code.startsWith('Custom role name')) return 'org.customRoleValidation';
-      if (code.includes('selected permissions')) return 'org.customRolePermissionUnavailable';
+      if (code.toLowerCase().includes('permission')) return 'org.customRolePermissionUnavailable';
       return 'org.invalidContext';
     case 403: return 'org.forbidden';
     case 404: return 'org.unavailable';
