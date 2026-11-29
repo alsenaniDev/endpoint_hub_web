@@ -1,4 +1,4 @@
-import { HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, HttpResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { WorkbenchCacheService } from '../services/workbench-cache.service';
@@ -6,7 +6,7 @@ import { workbenchCacheInterceptor } from './workbench-cache.interceptor';
 import { environment } from '../../../environments/environment';
 
 describe('workbenchCacheInterceptor', () => {
-  let http: ReturnType<typeof TestBed.inject> extends never ? never : import('@angular/common/http').HttpClient;
+  let http: HttpClient;
   let httpTesting: HttpTestingController;
   let cache: jasmine.SpyObj<WorkbenchCacheService>;
   const apiUrl = environment.apiUrl.replace(/\/$/, '');
@@ -22,7 +22,7 @@ describe('workbenchCacheInterceptor', () => {
         { provide: WorkbenchCacheService, useValue: cache }
       ]
     });
-    http = TestBed.inject(import('@angular/common/http').HttpClient as never) as never;
+    http = TestBed.inject(HttpClient);
     httpTesting = TestBed.inject(HttpTestingController);
   });
 
@@ -30,15 +30,14 @@ describe('workbenchCacheInterceptor', () => {
 
   it('caches successful GET responses for supported API resources', () => {
     http.get(`${apiUrl}/endpoints?page=1`).subscribe();
-    const request = httpTesting.expectOne(`${apiUrl}/endpoints?page=1`);
-    request.flush({ items: [{ id: 'endpoint-1' }] });
+    httpTesting.expectOne(`${apiUrl}/endpoints?page=1`).flush({ items: [{ id: 'endpoint-1' }] });
     expect(cache.createKey).toHaveBeenCalledWith(`${apiUrl}/endpoints?page=1`);
     expect(cache.set).toHaveBeenCalled();
   });
 
   it('serves a fresh cached response without making another API request', () => {
     const body = { items: [{ id: 'endpoint-1' }] };
-    cache.get.and.returnValue({ response: new (requireHttpResponse())({ body }), fresh: true });
+    cache.get.and.returnValue({ response: new HttpResponse({ body }), fresh: true });
 
     let result: unknown;
     http.get(`${apiUrl}/endpoints?page=1`).subscribe(value => result = value);
