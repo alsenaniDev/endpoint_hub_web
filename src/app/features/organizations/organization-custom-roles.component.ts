@@ -259,7 +259,6 @@ export class OrganizationCustomRolesComponent implements OnInit, OnDestroy {
 
   private async load(): Promise<void> {
     if (!this.canManage()) return;
-    this.loadSubscription?.unsubscribe();
     this.loading.set(true);
     this.errorKey.set(null);
     try {
