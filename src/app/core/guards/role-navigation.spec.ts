@@ -196,7 +196,7 @@ describe('Live-contract role navigation without grant expansion', () => {
     expect(current.request.headers.get('X-Organization-Id')).toBe(organizationB.id);
     current.flush({ success: true, data: { organization: org('Viewer', organizationB), permissions: bundles.Viewer } });
     await switched;
-    expect(navigate).toHaveBeenCalledWith(['/dashboard']);
+    expect(navigate).toHaveBeenCalledWith(['/workbench/overview']);
     expect(context.membership()?.isReadOnly).toBeTrue();
     expect(context.permissions()).toEqual(bundles.Viewer);
     expect(context.hasPermission('endpoints.manage')).toBeFalse();
@@ -212,7 +212,7 @@ describe('Live-contract role navigation without grant expansion', () => {
       organization: org('Developer', organizationB), permissions: bundles.Developer
     } });
     await switched;
-    expect(navigate.calls.allArgs()).toEqual([[['/organizations']], [['/management']]]);
+    expect(navigate.calls.allArgs()).toEqual([[['/organizations']], [['/workbench/settings/management']]]);
     expect(context.hasPermission('endpoints.view')).toBeFalse();
     expect(context.canMutate()).toBeTrue();
   });
