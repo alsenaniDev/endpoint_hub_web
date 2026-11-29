@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { AuthService } from '../core/services/auth.service';
 import { LangService } from '../core/services/lang.service';
@@ -260,6 +260,19 @@ describe('WorkbenchShellComponent localization', () => {
     (element.querySelector('.drawer-close-button') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(element.querySelector('.workbench-sidebar')?.classList.contains('mobile-open')).toBeFalse();
+  });
+
+  it('keeps the personal account entry available without an active organization', () => {
+    organizationReady.set(false);
+    const router = TestBed.inject(Router);
+    spyOnProperty(router, 'url', 'get').and.returnValue('/workbench/profile');
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(fixture.componentInstance.isOrganizationOptionalRoute()).toBeTrue();
+    expect(element.querySelector('.account-nav a')?.getAttribute('href')).toBe('/workbench/profile');
+    expect(element.querySelector('.workbench-context-state')).toBeNull();
+    expect(element.querySelector('router-outlet')).not.toBeNull();
   });
 
   it('hides Workbench route content without an organization and offers the existing selection flow', () => {
