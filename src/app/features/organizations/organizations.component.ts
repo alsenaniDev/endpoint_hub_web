@@ -12,7 +12,7 @@ import { managementPermissions } from '../../core/authorization/organization-nav
 import { OrganizationLifecyclePanelComponent } from './organization-lifecycle-panel.component';
 import { OrganizationCustomRolesComponent } from './organization-custom-roles.component';
 
-const OWNER_ROLE_ID = 'bdf04574-2f30-450f-bd34-350c47302127';
+
 
 @Component({
   selector: 'app-organizations',
