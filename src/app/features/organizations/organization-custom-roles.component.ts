@@ -13,7 +13,7 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
   standalone: true,
   imports: [CommonModule, FormsModule, TranslatePipe],
   template: `
-    <section class="custom-role-manager" aria-labelledby="custom-role-manager-title">
+    <section class="custom-role-manager" *ngIf="canManage()" aria-labelledby="custom-role-manager-title">
       <div class="custom-role-heading">
         <div>
           <h3 id="custom-role-manager-title">{{ 'org.customRolesTitle' | t }}</h3>
