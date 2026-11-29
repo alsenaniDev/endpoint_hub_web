@@ -108,6 +108,9 @@ describe('AuthProfilesComponent granular authorization', () => {
     component.openForm();
     component.openForm(profile);
     component.submit();
+    component.editingId = profile.id;
+    component.form.controls.name.setValue('Updated profile');
+    component.submit();
     component.delete(profile.id);
     component.testAuth(profile);
 
