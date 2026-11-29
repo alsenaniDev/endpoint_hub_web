@@ -798,9 +798,23 @@ textarea:focus,
 .p-calendar:focus-within,
 .p-inputnumber:focus-within,
 .p-password:focus-within {
-  outline: none !important;
   border-color: var(--border) !important;
   box-shadow: none !important;
+}
+
+input:focus:not(:focus-visible),
+select:focus:not(:focus-visible),
+textarea:focus:not(:focus-visible),
+.p-inputtext:enabled:focus:not(:focus-visible) {
+  outline: none !important;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.p-inputtext:enabled:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px;
 }
 
 /* iOS Safari zooms focused form controls when their computed font-size is
