@@ -141,6 +141,28 @@ describe('AuthProfilesComponent granular authorization', () => {
     expect(component.showForm).toBeTrue();
   });
 
+  it('ignores a late edit-details response after the create form is opened', () => {
+    const pending = new Subject<any>();
+    api.getAuthProfile.and.returnValue(pending);
+    permissions.add('authprofiles.create');
+    permissions.add('authprofiles.update');
+
+    component.openForm(profile);
+    component.openForm();
+
+    expect(component.editingId).toBeNull();
+    expect(component.showForm).toBeTrue();
+
+    pending.next({
+      success: true,
+      data: { loginUrl: 'https://stale.example.test/login' }
+    });
+    pending.complete();
+
+    expect(component.editingId).toBeNull();
+    expect(component.form.controls.loginUrl.value).toBe('');
+  });
+
   it('clears credential test output when test permission is revoked in the active organization', () => {
     permissions.add('authprofiles.test');
     component.testAuth(profile);
