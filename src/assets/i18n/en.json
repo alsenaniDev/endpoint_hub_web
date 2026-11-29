@@ -645,7 +645,7 @@
   "environments.modal.subtitle": "Configure the system, connection details and type.",
   "environments.form.sectionBasic": "Basic Info",
   "environments.form.sectionConnectivity": "Connectivity",
-  "environments.form.swaggerUrlInfo": "Use the Swagger \u003cstrong\u003eJSON spec URL\u003c/strong\u003e (ending in \u003ccode\u003e.json\u003c/code\u003e, e.g. \u003ccode\u003e/swagger/v1/swagger.json\u003c/code\u003e), not the Swagger UI browser URL.",
+  "environments.form.swaggerUrlInfo": "Use the Swagger <strong>JSON spec URL</strong> (ending in <code>.json</code>, e.g. <code>/swagger/v1/swagger.json</code>), not the Swagger UI browser URL.",
   "environments.type.local": "Local",
   "environments.type.development": "Development",
   "environments.type.staging": "Staging",
@@ -924,5 +924,6 @@
   "embeddedTest.getToken.noParams": "No fields added — request body will be empty.",
   "embeddedTest.getToken.applyToken": "Apply as Bearer Token",
   "embeddedTest.getToken.usePrefix": "Include prefix (Bearer)",
-  "Beta": "Beta"
+  "Beta": "Beta",
+  "workbench.nav.authProfiles": "Auth Profiles"
 }
