@@ -785,3 +785,41 @@ textarea::placeholder {
     width: 100% !important;
   }
 }
+
+/* Consistent focus treatment for native and PrimeNG form controls.
+   Keep the resting border stable; do not add a second glow/ring on focus. */
+input:focus,
+select:focus,
+textarea:focus,
+.p-inputtext:enabled:focus,
+.p-dropdown.p-focus,
+.p-multiselect.p-focus,
+.p-autocomplete.p-focus,
+.p-calendar:focus-within,
+.p-inputnumber:focus-within,
+.p-password:focus-within {
+  outline: none !important;
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+}
+
+/* iOS Safari zooms focused form controls when their computed font-size is
+   below 16px. Apply this to native and PrimeNG inputs on touch-sized screens. */
+@media (max-width: 768px) {
+  input,
+  select,
+  textarea,
+  .p-inputtext,
+  .p-dropdown,
+  .p-dropdown .p-dropdown-label,
+  .p-multiselect,
+  .p-multiselect .p-multiselect-label,
+  .p-autocomplete-input,
+  .p-calendar input,
+  .p-inputnumber-input,
+  .p-password input,
+  .p-dropdown-panel .p-dropdown-filter,
+  .p-multiselect-panel .p-multiselect-filter {
+    font-size: 16px !important;
+  }
+}
