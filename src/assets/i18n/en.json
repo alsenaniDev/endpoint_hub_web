@@ -152,6 +152,7 @@
   "gov.endpointFindings": "Endpoint findings",
   "gov.allRulesPassed": "All rules passed for this endpoint.",
   "swaggerWorkspace.title": "API documentation workspace",
+  "swaggerWorkspace.refresh": "Refresh",
   "swaggerWorkspace.generatedEndpoints": "Generated endpoints",
   "swaggerWorkspace.environmentHistory": "Environment sync history",
   "swaggerWorkspace.historyScope": "Recorded synchronization for this environment. The current log contract does not provide a source ID; these entries are not presented as selected-source-only history.",

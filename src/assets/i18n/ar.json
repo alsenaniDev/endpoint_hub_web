@@ -152,6 +152,7 @@
   "gov.endpointFindings": "نتائج نقاط النهاية",
   "gov.allRulesPassed": "نجحت جميع القواعد لنقطة النهاية هذه.",
   "swaggerWorkspace.title": "مساحة عمل توثيق API",
+  "swaggerWorkspace.refresh": "تحديث",
   "swaggerWorkspace.generatedEndpoints": "نقاط النهاية المولدة",
   "swaggerWorkspace.environmentHistory": "سجل مزامنة البيئة",
   "swaggerWorkspace.historyScope": "المزامنة المسجلة لهذه البيئة. لا يتضمن عقد السجل معرّف المصدر، لذا لا تمثل هذه السجلات المصدر المحدد وحده.",
