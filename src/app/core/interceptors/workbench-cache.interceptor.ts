@@ -1,6 +1,6 @@
 import { HttpErrorResponse, HttpEvent, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { concat, ignoreElements, of, tap, catchError, throwError } from 'rxjs';
+import { of, tap, catchError, throwError } from 'rxjs';
 import { WorkbenchCacheService } from '../services/workbench-cache.service';
 import { apiRequestPath } from './auth.interceptor';
 
@@ -35,7 +35,8 @@ export const workbenchCacheInterceptor: HttpInterceptorFn = (req, next) => {
   const hit = cache.get(key);
   if (hit?.fresh) return of(hit.response.clone());
 
-  const network = next(req).pipe(
+  // Expired entries are never served: wait for the current API response to avoid stale tenant data.
+  return next(req).pipe(
     tap((event: HttpEvent<unknown>) => {
       if (event instanceof HttpResponse) cache.set(key, event);
     }),
@@ -44,9 +45,4 @@ export const workbenchCacheInterceptor: HttpInterceptorFn = (req, next) => {
       return throwError(() => error);
     })
   );
-
-  // Serve stale data immediately while refreshing the in-memory entry in the background.
-  return hit
-    ? concat(of(hit.response.clone()), network.pipe(ignoreElements()))
-    : network;
 };
