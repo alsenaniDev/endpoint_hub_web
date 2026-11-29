@@ -5,12 +5,13 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { workbenchCacheInterceptor } from './core/interceptors/workbench-cache.interceptor';
 import { TranslateService } from './core/services/translate.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([authInterceptor, workbenchCacheInterceptor])),
     provideAnimations(),
     {
       provide: APP_INITIALIZER,

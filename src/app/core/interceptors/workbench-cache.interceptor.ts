@@ -1,7 +1,6 @@
 import { HttpErrorResponse, HttpEvent, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { Observable, concat, ignoreElements, of, tap, catchError, throwError } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { concat, ignoreElements, of, tap, catchError, throwError } from 'rxjs';
 import { WorkbenchCacheService } from '../services/workbench-cache.service';
 import { apiRequestPath } from './auth.interceptor';
 
