@@ -991,5 +991,6 @@
   "org.customRolePermissions.exportView": "View exports",
   "org.customRolePermissions.governanceView": "View governance",
   "org.customRolePermissions.governanceManage": "Manage governance",
-  "org.customRolePermissions.governanceRun": "Run governance actions"
+  "org.customRolePermissions.governanceRun": "Run governance actions",
+  "org.customRoleReservedName": "Reserved template names (Owner, Admin, Developer and Viewer) cannot be used for custom roles."
 }
