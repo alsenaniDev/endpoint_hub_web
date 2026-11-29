@@ -8,7 +8,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { TranslateService } from '../../core/services/translate.service';
 import { authInterceptor } from '../../core/interceptors/auth.interceptor';
 import { organizationA, organizationB, testUser, apiBase, settleAsync } from '../../core/services/organization.fixtures.spec';
-import { OrganizationCustomRole } from '../../core/models/organization';
+import { OrganizationCustomRole, organizationOwnerRoleId } from '../../core/models/organization';
 
 const OWNER_ROLE_ID = 'bdf04574-2f30-450f-bd34-350c47302127';
 const ownerOrganization = {
