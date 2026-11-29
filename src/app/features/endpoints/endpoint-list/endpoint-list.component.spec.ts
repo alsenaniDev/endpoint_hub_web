@@ -27,7 +27,7 @@ const detail = (endpoint: EndpointListItem): EndpointDetail => ({
   parameters: [], headers: [], requestBodies: [], responses: []
 });
 const page = (items: EndpointListItem[], totalCount = items.length): PagedResult<EndpointListItem> => ({
-  items, totalCount, pageNumber: 1, pageSize: 500, totalPages: Math.ceil(totalCount / 500),
+  items, totalCount, pageNumber: 1, pageSize: 100, totalPages: Math.ceil(totalCount / 100),
   hasNextPage: totalCount > items.length, hasPreviousPage: false
 });
 
@@ -217,7 +217,7 @@ describe('EndpointListComponent resource workspace', () => {
     harness.detectChanges();
     expect(element.querySelector('.explorer-filters')).not.toBeNull();
     component.onMethodChanged('POST');
-    expect(api.getEndpoints).toHaveBeenCalledWith(jasmine.objectContaining({ method: 'POST', page: 1, pageSize: 500 }));
+    expect(api.getEndpoints).toHaveBeenCalledWith(jasmine.objectContaining({ method: 'POST', page: 1, pageSize: 100 }));
     component.onSystemChanged('system-a');
     expect(api.getEndpoints).toHaveBeenCalledWith(jasmine.objectContaining({ systemId: 'system-a' }));
   });
@@ -240,14 +240,14 @@ describe('EndpointListComponent resource workspace', () => {
   });
 
   it('preserves pagination and clears filtered-out active endpoint content', async () => {
-    const firstPage = Array.from({ length: 500 }, (_, index) => ({ ...first, id: `endpoint-${index}` }));
-    api.getEndpoints.and.returnValue(of({ success: true, data: page(firstPage, 501) }));
+    const firstPage = Array.from({ length: 100 }, (_, index) => ({ ...first, id: `endpoint-${index}` }));
+    api.getEndpoints.and.returnValue(of({ success: true, data: page(firstPage, 101) }));
     const { harness, component } = await render();
     expect(component.hasMore()).toBeTrue();
-    api.getEndpoints.and.returnValue(of({ success: true, data: page([second], 501) }));
+    api.getEndpoints.and.returnValue(of({ success: true, data: page([second], 101) }));
     component.loadMore();
     expect(api.getEndpoints).toHaveBeenCalledWith(jasmine.objectContaining({ page: 2 }));
-    expect(component.endpoints().length).toBe(501);
+    expect(component.endpoints().length).toBe(101);
     api.getEndpoints.and.returnValue(of({ success: true, data: page([]) }));
     component.onMethodChanged('DELETE');
     harness.detectChanges();
