@@ -1,10 +1,11 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormArray, FormGroup, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormArray, Validators } from '@angular/forms';
 import { FormsModule } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
 import { ApiService } from '../../core/services/api.service';
-import { AuthService } from '../../core/services/auth.service';
+import { OrganizationContextService } from '../../core/services/organization-context.service';
 import { AuthProfile, AuthProfileDetails, SystemDto, AuthProfileType, TestAuthProfileResult } from '../../core/models/models';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
 import { JsonViewerComponent } from '../../shared/components/json-viewer/json-viewer.component';
@@ -18,9 +19,19 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
   styleUrls: ['./auth-profiles.component.scss']
 })
 export class AuthProfilesComponent implements OnInit {
-  private api = inject(ApiService);
-  auth = inject(AuthService);
-  private fb = inject(FormBuilder);
+  private readonly api = inject(ApiService);
+  private readonly organization = inject(OrganizationContextService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly fb = inject(FormBuilder);
+
+  readonly canCreateProfiles = computed(() =>
+    this.organization.canMutate() && this.organization.hasPermission('authprofiles.create'));
+  readonly canUpdateProfiles = computed(() =>
+    this.organization.canMutate() && this.organization.hasPermission('authprofiles.update'));
+  readonly canDeleteProfiles = computed(() =>
+    this.organization.canMutate() && this.organization.hasPermission('authprofiles.delete'));
+  readonly canTestProfiles = computed(() =>
+    this.organization.canMutate() && this.organization.hasPermission('authprofiles.test'));
 
   profiles = signal<AuthProfile[]>([]);
   systems = signal<SystemDto[]>([]);
@@ -30,12 +41,17 @@ export class AuthProfilesComponent implements OnInit {
   editingId: string | null = null;
   selectedSystemId = '';
 
-  // Test auth state
+  // Test auth state can contain credentials and login response data.
   testingId = signal<string | null>(null);
   showTestModal = signal(false);
   testResult = signal<TestAuthProfileResult | null>(null);
   testingProfileName = signal('');
   copiedToken = signal(false);
+
+  private profilesRequestVersion = 0;
+  private systemsRequestVersion = 0;
+  private profileDetailsRequestVersion = 0;
+  private testRequestVersion = 0;
 
   authTypes: AuthProfileType[] = ['NoAuth', 'BearerToken', 'ApiKey', 'BasicAuth', 'CustomHeader', 'AutoLoginToken'];
 
@@ -62,10 +78,42 @@ export class AuthProfilesComponent implements OnInit {
     loginQueryParams: this.fb.array([])
   });
 
+  constructor() {
+    this.organization.changes$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (!this.organization.ready()) {
+          this.invalidateTenantRequests();
+          this.profiles.set([]);
+          this.systems.set([]);
+          this.selectedSystemId = '';
+          this.loading.set(false);
+          this.closeForm();
+          this.saving.set(false);
+          this.closeTestModal();
+          return;
+        }
+
+        if (this.showForm && !this.canSaveProfile()) {
+          this.closeForm();
+          this.saving.set(false);
+        }
+        if (!this.canTestProfiles()) this.closeTestModal();
+
+        this.loadSystems();
+        this.loadProfiles();
+      });
+  }
+
   get extraHeadersArray(): FormArray { return this.form.get('extraHeaders') as FormArray; }
   get loginQueryParamsArray(): FormArray { return this.form.get('loginQueryParams') as FormArray; }
 
   get isGetLogin(): boolean { return this.form.get('loginMethod')?.value === 'GET'; }
+
+  canSaveProfile(): boolean {
+    return this.organization.canMutate() &&
+      this.organization.hasPermission(this.editingId ? 'authprofiles.update' : 'authprofiles.create');
+  }
 
   addExtraHeader(): void {
     this.extraHeadersArray.push(this.fb.group({ key: [''], value: [''] }));
@@ -84,45 +132,105 @@ export class AuthProfilesComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.api.getSystems(undefined, undefined, 1, 100).subscribe(r => { if (r.success) this.systems.set(r.data?.items ?? []); });
-    this.loadProfiles();
-  }
-
-  loadProfiles(): void {
-    this.loading.set(true);
-    this.api.getAuthProfiles(this.selectedSystemId || undefined).subscribe({
-      next: r => { if (r.success) this.profiles.set(r.data ?? []); this.loading.set(false); },
-      error: () => this.loading.set(false)
-    });
-  }
-
-  onSysFilter(val: string | null): void { this.selectedSystemId = val ?? ''; this.loadProfiles(); }
-
-  openForm(p?: AuthProfile): void {
-    if (!p) {
-      this.populateForm();
+    if (!this.organization.ready()) {
+      this.loading.set(false);
       return;
     }
 
-    // Configuration is deliberately fetched only when an authorized editor opens a profile.
-    this.api.getAuthProfile(p.id).subscribe({
+    this.loadSystems();
+    this.loadProfiles();
+  }
+
+  private invalidateTenantRequests(): void {
+    this.profilesRequestVersion++;
+    this.systemsRequestVersion++;
+    this.profileDetailsRequestVersion++;
+    this.testRequestVersion++;
+  }
+
+  private loadSystems(): void {
+    const organizationId = this.organization.activeOrganizationId();
+    if (!this.organization.ready() || !organizationId) {
+      this.systems.set([]);
+      return;
+    }
+
+    const requestVersion = ++this.systemsRequestVersion;
+    this.api.getSystems(undefined, undefined, 1, 100).subscribe({
       next: response => {
-        if (response.success && response.data) this.populateForm(p, response.data);
+        if (requestVersion !== this.systemsRequestVersion ||
+            organizationId !== this.organization.activeOrganizationId()) return;
+        this.systems.set(response.success ? response.data?.items ?? [] : []);
+      },
+      error: () => {
+        if (requestVersion === this.systemsRequestVersion &&
+            organizationId === this.organization.activeOrganizationId()) this.systems.set([]);
       }
     });
   }
 
-  private populateForm(p?: AuthProfile, details?: AuthProfileDetails): void {
-    this.editingId = p?.id ?? null;
+  loadProfiles(): void {
+    const organizationId = this.organization.activeOrganizationId();
+    if (!this.organization.ready() || !organizationId) {
+      this.profiles.set([]);
+      this.loading.set(false);
+      return;
+    }
+
+    this.loading.set(true);
+    const requestVersion = ++this.profilesRequestVersion;
+    this.api.getAuthProfiles(this.selectedSystemId || undefined).subscribe({
+      next: response => {
+        if (requestVersion !== this.profilesRequestVersion ||
+            organizationId !== this.organization.activeOrganizationId()) return;
+        if (response.success) this.profiles.set(response.data ?? []);
+        this.loading.set(false);
+      },
+      error: () => {
+        if (requestVersion === this.profilesRequestVersion &&
+            organizationId === this.organization.activeOrganizationId()) this.loading.set(false);
+      }
+    });
+  }
+
+  onSysFilter(val: string | null): void {
+    this.selectedSystemId = val ?? '';
+    this.loadProfiles();
+  }
+
+  openForm(profile?: AuthProfile): void {
+    const permission = profile ? 'authprofiles.update' : 'authprofiles.create';
+    if (!this.organization.requireMutation(permission)) return;
+
+    const requestVersion = ++this.profileDetailsRequestVersion;
+    if (!profile) {
+      this.populateForm();
+      return;
+    }
+
+    // Configuration is fetched only after the active membership is authorized to update it.
+    const organizationId = this.organization.activeOrganizationId();
+    this.api.getAuthProfile(profile.id).subscribe({
+      next: response => {
+        if (requestVersion !== this.profileDetailsRequestVersion ||
+            organizationId !== this.organization.activeOrganizationId() ||
+            !this.organization.requireMutation(permission)) return;
+        if (response.success && response.data) this.populateForm(profile, response.data);
+      }
+    });
+  }
+
+  private populateForm(profile?: AuthProfile, details?: AuthProfileDetails): void {
+    this.editingId = profile?.id ?? null;
     this.form.reset({
-      systemId: p?.systemId ?? '', name: p?.name ?? '', type: p?.type ?? 'BearerToken',
-      description: p?.description ?? '', token: '', apiKeyHeaderName: details?.apiKeyHeaderName ?? '',
+      systemId: profile?.systemId ?? '', name: profile?.name ?? '', type: profile?.type ?? 'BearerToken',
+      description: profile?.description ?? '', token: '', apiKeyHeaderName: details?.apiKeyHeaderName ?? '',
       username: '', password: '',
       customHeaderName: details?.customHeaderName ?? '', customHeaderValue: '',
       loginUrl: details?.loginUrl ?? '', loginMethod: details?.loginMethod ?? 'POST', loginRequestBodyTemplate: '',
       tokenJsonPath: details?.tokenJsonPath ?? '', tokenPrefix: details?.tokenPrefix ?? 'Bearer',
-      tokenExpirySeconds: details?.tokenExpirySeconds ?? null, isDefault: p?.isDefault ?? false,
-      preAuthProfileId: p?.preAuthProfileId ?? null
+      tokenExpirySeconds: details?.tokenExpirySeconds ?? null, isDefault: profile?.isDefault ?? false,
+      preAuthProfileId: profile?.preAuthProfileId ?? null
     });
 
     while (this.extraHeadersArray.length) this.extraHeadersArray.removeAt(0);
@@ -150,70 +258,136 @@ export class AuthProfilesComponent implements OnInit {
     this.showForm = true;
   }
 
-  closeForm(): void { this.showForm = false; }
+  closeForm(): void {
+    this.profileDetailsRequestVersion++;
+    this.showForm = false;
+    this.editingId = null;
+    this.form.reset({
+      systemId: '', name: '', type: 'BearerToken', description: '', token: '',
+      apiKeyHeaderName: '', username: '', password: '', customHeaderName: '',
+      customHeaderValue: '', loginUrl: '', loginMethod: 'POST', loginRequestBodyTemplate: '',
+      tokenJsonPath: '', tokenPrefix: 'Bearer', tokenExpirySeconds: null,
+      isDefault: false, preAuthProfileId: null
+    });
+    while (this.extraHeadersArray.length) this.extraHeadersArray.removeAt(0);
+    while (this.loginQueryParamsArray.length) this.loginQueryParamsArray.removeAt(0);
+  }
 
   submit(): void {
-    if (this.form.invalid) return;
+    const permission = this.editingId ? 'authprofiles.update' : 'authprofiles.create';
+    if (!this.organization.requireMutation(permission) || this.form.invalid) return;
+
+    const organizationId = this.organization.activeOrganizationId();
     this.saving.set(true);
-    const v = this.form.value as any;
-    // Serialize extra headers array to JSON
-    const extraHeadersObj: Record<string, string> = {};
-    (v.extraHeaders as { key: string; value: string }[] ?? []).forEach(h => {
-      if (h.key?.trim()) extraHeadersObj[h.key.trim()] = h.value ?? '';
+    const value = this.form.value as any;
+
+    const extraHeadersObject: Record<string, string> = {};
+    (value.extraHeaders as { key: string; value: string }[] ?? []).forEach(header => {
+      if (header.key?.trim()) extraHeadersObject[header.key.trim()] = header.value ?? '';
     });
-    // For GET login method: serialize query params into loginRequestBodyTemplate as JSON
-    let loginRequestBodyTemplate = v.loginRequestBodyTemplate;
-    if (v.loginMethod === 'GET') {
-      const paramsObj: Record<string, string> = {};
-      (v.loginQueryParams as { key: string; value: string }[] ?? []).forEach(p => {
-        if (p.key?.trim()) paramsObj[p.key.trim()] = p.value ?? '';
+
+    let loginRequestBodyTemplate = value.loginRequestBodyTemplate;
+    if (value.loginMethod === 'GET') {
+      const paramsObject: Record<string, string> = {};
+      (value.loginQueryParams as { key: string; value: string }[] ?? []).forEach(param => {
+        if (param.key?.trim()) paramsObject[param.key.trim()] = param.value ?? '';
       });
-      loginRequestBodyTemplate = Object.keys(paramsObj).length ? JSON.stringify(paramsObj) : null;
+      loginRequestBodyTemplate = Object.keys(paramsObject).length ? JSON.stringify(paramsObject) : null;
     }
+
     const payload = {
-      ...v,
-      systemId: v.systemId || null,
-      environmentId: v.environmentId || null,
-      preAuthProfileId: v.preAuthProfileId || null,
+      ...value,
+      systemId: value.systemId || null,
+      environmentId: value.environmentId || null,
+      preAuthProfileId: value.preAuthProfileId || null,
       loginRequestBodyTemplate,
-      extraHeaders: Object.keys(extraHeadersObj).length ? JSON.stringify(extraHeadersObj) : null
+      extraHeaders: Object.keys(extraHeadersObject).length ? JSON.stringify(extraHeadersObject) : null
     };
-    const obs = this.editingId ? this.api.updateAuthProfile(this.editingId, payload) : this.api.createAuthProfile(payload);
-    obs.subscribe({ next: () => { this.closeForm(); this.loadProfiles(); this.saving.set(false); }, error: () => this.saving.set(false) });
+
+    const request = this.editingId
+      ? this.api.updateAuthProfile(this.editingId, payload)
+      : this.api.createAuthProfile(payload);
+
+    request.subscribe({
+      next: () => {
+        if (organizationId !== this.organization.activeOrganizationId() ||
+            !this.organization.requireMutation(permission)) return;
+        this.closeForm();
+        this.loadProfiles();
+        this.saving.set(false);
+      },
+      error: () => {
+        if (organizationId === this.organization.activeOrganizationId()) this.saving.set(false);
+      }
+    });
   }
 
   delete(id: string): void {
-    if (!confirm('Delete this auth profile?')) return;
-    this.api.deleteAuthProfile(id).subscribe({ next: () => this.loadProfiles() });
+    if (!this.organization.requireMutation('authprofiles.delete') || !confirm('Delete this auth profile?')) return;
+
+    const organizationId = this.organization.activeOrganizationId();
+    if (!this.organization.requireMutation('authprofiles.delete')) return;
+
+    this.api.deleteAuthProfile(id).subscribe({
+      next: () => {
+        if (organizationId === this.organization.activeOrganizationId() &&
+            this.organization.requireMutation('authprofiles.delete')) this.loadProfiles();
+      }
+    });
   }
 
   getSystemName(systemId: string): string {
-    return this.systems().find(s => s.id === systemId)?.name ?? systemId;
+    return this.systems().find(system => system.id === systemId)?.name ?? systemId;
   }
 
-  testAuth(p: AuthProfile): void {
-    this.testingId.set(p.id);
-    this.testingProfileName.set(p.name);
+  testAuth(profile: AuthProfile): void {
+    if (!this.organization.requireMutation('authprofiles.test')) return;
+
+    const organizationId = this.organization.activeOrganizationId();
+    const requestVersion = ++this.testRequestVersion;
+    this.testingId.set(profile.id);
+    this.testingProfileName.set(profile.name);
     this.testResult.set(null);
     this.copiedToken.set(false);
     this.showTestModal.set(true);
-    this.api.testAuthProfile(p.id).subscribe({
-      next: r => { this.testResult.set(r.data ?? null); this.testingId.set(null); },
-      error: () => { this.testingId.set(null); }
+
+    this.api.testAuthProfile(profile.id).subscribe({
+      next: response => {
+        if (requestVersion !== this.testRequestVersion ||
+            organizationId !== this.organization.activeOrganizationId()) return;
+        if (!this.organization.requireMutation('authprofiles.test')) {
+          this.closeTestModal();
+          return;
+        }
+        this.testResult.set(response.data ?? null);
+        this.testingId.set(null);
+      },
+      error: () => {
+        if (requestVersion === this.testRequestVersion &&
+            organizationId === this.organization.activeOrganizationId()) this.testingId.set(null);
+      }
     });
   }
 
   closeTestModal(): void {
+    this.testRequestVersion++;
     this.showTestModal.set(false);
     this.testResult.set(null);
     this.testingId.set(null);
+    this.testingProfileName.set('');
     this.copiedToken.set(false);
   }
 
   copyToken(): void {
+    if (!this.organization.requireMutation('authprofiles.test')) return;
     const token = this.testResult()?.extractedToken;
     if (!token) return;
+
     navigator.clipboard.writeText(token).then(() => {
+      if (!this.organization.requireMutation('authprofiles.test')) {
+        this.copiedToken.set(false);
+        return;
+      }
       this.copiedToken.set(true);
       setTimeout(() => this.copiedToken.set(false), 2000);
     });
