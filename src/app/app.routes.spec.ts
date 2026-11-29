@@ -145,6 +145,7 @@ describe('parallel workbench routing', () => {
     expect(oldPaths).toContain('environments');
     expect(oldPaths).toContain('endpoints');
     expect(oldPaths).toContain('endpoints/:id/run');
+    expect(oldPaths).not.toContain('embedded-test');
   });
 
   it('keeps sign-in outside Workbench and routes the access entry to organization selection', async () => {
