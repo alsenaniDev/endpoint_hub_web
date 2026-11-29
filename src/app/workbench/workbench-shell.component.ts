@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/services/auth.service';
 import { OrganizationContextService } from '../core/services/organization-context.service';
 import { LangService } from '../core/services/lang.service';
@@ -28,6 +28,7 @@ import { NotificationService } from '../core/services/notification.service';
   styleUrls: ['./workbench-shell.component.scss']
 })
 export class WorkbenchShellComponent implements OnInit {
+  private readonly router = inject(Router);
   readonly auth = inject(AuthService);
   readonly organization = inject(OrganizationContextService);
   readonly lang = inject(LangService);
@@ -49,6 +50,10 @@ export class WorkbenchShellComponent implements OnInit {
   canVisitManagement(): boolean {
     return this.organization.ready() && this.organization.canMutate() &&
       managementPermissions.some(permission => this.organization.hasPermission(permission));
+  }
+
+  isOrganizationOptionalRoute(): boolean {
+    return this.router.url.split('?')[0] === '/workbench/profile';
   }
 
   closeMobileNav(): void {
