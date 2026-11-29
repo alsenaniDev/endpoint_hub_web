@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, computed, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subscription } from 'rxjs';
 import { OrganizationInvitation, OrganizationMember, OrganizationRole, apiErrorKey } from '../../core/models/organization';
 import { AuthService } from '../../core/services/auth.service';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
@@ -101,12 +101,13 @@ type LifecyclePanelMode = 'organization' | 'members' | 'invitations';
     .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
   `]
 })
-export class OrganizationLifecyclePanelComponent implements OnInit, OnChanges {
+export class OrganizationLifecyclePanelComponent implements OnInit, OnChanges, OnDestroy {
   @Input() mode: LifecyclePanelMode = 'members';
   @Input() members: readonly OrganizationMember[] = [];
   @Output() changed = new EventEmitter<void>();
 
   readonly context = inject(OrganizationContextService);
+  private rolesChangedSubscription: Subscription | null = null;
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   readonly assignableRoles = signal<OrganizationRole[]>([]);
@@ -132,12 +133,18 @@ export class OrganizationLifecyclePanelComponent implements OnInit, OnChanges {
   ngOnInit(): void {
     this.nameDraft.set(this.context.activeOrganization()?.name ?? '');
     this.syncRoleSelections();
+    this.rolesChangedSubscription = this.context.rolesChanged$.subscribe(() => {
+      if ((this.mode === 'members' && this.canManageMembers()) ||
+          (this.mode === 'invitations' && this.canManageInvitations())) void this.loadAssignableRoles();
+    });
     if (this.mode === 'members' && this.canManageMembers()) void this.loadAssignableRoles();
     if (this.mode === 'invitations' && this.canManageInvitations()) {
       void this.loadAssignableRoles();
       void this.loadInvitations();
     }
   }
+
+  ngOnDestroy(): void { this.rolesChangedSubscription?.unsubscribe(); }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['members']) this.syncRoleSelections();
