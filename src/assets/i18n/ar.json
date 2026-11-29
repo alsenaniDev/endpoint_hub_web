@@ -645,7 +645,7 @@
   "environments.modal.subtitle": "ضبط النظام وتفاصيل الاتصال والنوع.",
   "environments.form.sectionBasic": "معلومات أساسية",
   "environments.form.sectionConnectivity": "الاتصالية",
-  "environments.form.swaggerUrlInfo": "استخدم رابط \u003cstrong\u003eJSON spec\u003c/strong\u003e للمواصفات (ينتهي بـ \u003ccode\u003e.json\u003c/code\u003e مثل \u003ccode\u003e/swagger/v1/swagger.json\u003c/code\u003e)، ليس رابط واجهة Swagger UI.",
+  "environments.form.swaggerUrlInfo": "استخدم رابط <strong>JSON spec</strong> للمواصفات (ينتهي بـ <code>.json</code> مثل <code>/swagger/v1/swagger.json</code>)، ليس رابط واجهة Swagger UI.",
   "environments.type.local": "محلي",
   "environments.type.development": "تطوير",
   "environments.type.staging": "تجريبي",
@@ -924,5 +924,6 @@
   "embeddedTest.getToken.noParams": "لا حقول مضافة — سيكون جسم الطلب فارغاً.",
   "embeddedTest.getToken.applyToken": "تطبيق كـ Bearer Token",
   "embeddedTest.getToken.usePrefix": "تضمين البادئة (Bearer)",
-  "Beta": "تجريبي"
+  "Beta": "تجريبي",
+  "workbench.nav.authProfiles": "ملفات المصادقة"
 }
