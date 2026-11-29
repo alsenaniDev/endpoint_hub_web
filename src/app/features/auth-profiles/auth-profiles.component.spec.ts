@@ -127,6 +127,33 @@ describe('AuthProfilesComponent granular authorization', () => {
     expect(component.showTestModal()).toBeFalse();
   });
 
+  it('opens create and edit flows only with their corresponding granular permission', () => {
+    permissions.add('authprofiles.create');
+    component.openForm();
+    expect(component.showForm).toBeTrue();
+    component.closeForm();
+
+    permissions.delete('authprofiles.create');
+    permissions.add('authprofiles.update');
+    component.openForm(profile);
+
+    expect(api.getAuthProfile).toHaveBeenCalledWith(profile.id);
+    expect(component.showForm).toBeTrue();
+  });
+
+  it('clears credential test output when test permission is revoked in the active organization', () => {
+    permissions.add('authprofiles.test');
+    component.testAuth(profile);
+    expect(component.testResult()).toEqual(testResult);
+
+    permissions.delete('authprofiles.test');
+    organization.changes$.next();
+
+    expect(component.showTestModal()).toBeFalse();
+    expect(component.testResult()).toBeNull();
+    expect(component.testingId()).toBeNull();
+  });
+
   it('allows a test-only member to test credentials without granting profile management', () => {
     permissions.add('authprofiles.test');
 
