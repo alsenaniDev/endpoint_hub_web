@@ -1,4 +1,4 @@
-import { canEnterDashboard } from './organization-navigation';
+import { canEnterDashboard, managementPermissions } from './organization-navigation';
 
 export interface WorkbenchNavItem {
   readonly label: string;
@@ -45,5 +45,8 @@ export function workbenchLandingRoute(
   hasPermission: (key: string) => boolean
 ): string {
   if (canEnterDashboard(hasPermission)) return '/workbench/overview';
-  return preferredReadRoutes.find(([permission]) => hasPermission(permission))?.[1] ?? '/access-denied';
+  const readableDestination = preferredReadRoutes.find(([permission]) => hasPermission(permission))?.[1];
+  if (readableDestination) return readableDestination;
+  if (canMutate && managementPermissions.some(hasPermission)) return '/workbench/settings/management';
+  return '/access-denied';
 }

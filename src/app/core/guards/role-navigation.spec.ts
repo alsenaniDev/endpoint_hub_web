@@ -91,7 +91,7 @@ describe('Live-contract role navigation without grant expansion', () => {
       expect(await load(role)).toBeTrue();
       const landing = await TestBed.runInInjectionContext(() =>
         organizationLandingGuard(new ActivatedRouteSnapshot(), router.routerState.snapshot));
-      expect(landing instanceof UrlTree && router.serializeUrl(landing)).toBe(role === 'Viewer' ? '/dashboard' : '/management');
+      expect(landing instanceof UrlTree && router.serializeUrl(landing)).toBe(role === 'Viewer' ? '/workbench/overview' : '/workbench/settings/management');
       const sidebar = TestBed.createComponent(SidebarComponent).componentInstance;
       const paths = sidebar.navItems.filter(item => sidebar.visible(item)).map(item => item.route);
       expect(paths).toContain(role === 'Viewer' ? '/dashboard' : '/management');
@@ -126,7 +126,7 @@ describe('Live-contract role navigation without grant expansion', () => {
       organization: org('Viewer'), permissions: ['endpoints.view']
     } });
     await refresh;
-    expect(context.landingPath()).toBe('/endpoints');
+    expect(context.landingPath()).toBe('/workbench/endpoints');
     expect(destination(await guard({ permission: 'endpoints.view', dashboard: true }))).toBe('/access-denied');
   });
 
@@ -196,7 +196,7 @@ describe('Live-contract role navigation without grant expansion', () => {
     expect(current.request.headers.get('X-Organization-Id')).toBe(organizationB.id);
     current.flush({ success: true, data: { organization: org('Viewer', organizationB), permissions: bundles.Viewer } });
     await switched;
-    expect(navigate).toHaveBeenCalledWith(['/dashboard']);
+    expect(navigate).toHaveBeenCalledWith(['/workbench/overview']);
     expect(context.membership()?.isReadOnly).toBeTrue();
     expect(context.permissions()).toEqual(bundles.Viewer);
     expect(context.hasPermission('endpoints.manage')).toBeFalse();
@@ -212,7 +212,7 @@ describe('Live-contract role navigation without grant expansion', () => {
       organization: org('Developer', organizationB), permissions: bundles.Developer
     } });
     await switched;
-    expect(navigate.calls.allArgs()).toEqual([[['/organizations']], [['/management']]]);
+    expect(navigate.calls.allArgs()).toEqual([[['/organizations']], [['/workbench/settings/management']]]);
     expect(context.hasPermission('endpoints.view')).toBeFalse();
     expect(context.canMutate()).toBeTrue();
   });

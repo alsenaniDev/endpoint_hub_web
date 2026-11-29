@@ -102,6 +102,35 @@ describe('parallel workbench routing', () => {
     expect(legacy?.data?.['permission']).toBe('environments.view');
   });
 
+  it('redirects legacy workspace URLs to their new Workbench destinations before the legacy shell', () => {
+    const aliases = [
+      ['management', '/workbench/settings/management'],
+      ['dashboard', '/workbench/overview'],
+      ['teams', '/workbench/teams'],
+      ['systems', '/workbench/systems'],
+      ['environments', '/workbench/environments'],
+      ['endpoints/:id/run', '/workbench/endpoints/:id/run'],
+      ['endpoints/:id/history', '/workbench/endpoints/:id/history'],
+      ['endpoints/:id/code', '/workbench/endpoints/:id/code'],
+      ['endpoints/:id', '/workbench/endpoints/:id'],
+      ['endpoints', '/workbench/endpoints'],
+      ['swagger-sync', '/workbench/swagger'],
+      ['governance/standards/:id', '/workbench/governance/standards/:id'],
+      ['governance/runs/:runId/report', '/workbench/governance/runs/:runId/report'],
+      ['governance/validate', '/workbench/governance/validate'],
+      ['governance', '/workbench/governance'],
+      ['notifications', '/workbench/notifications']
+    ] as const;
+
+    const shellIndex = routes.findIndex(route => route.path === '' && route.component);
+    for (const [path, destination] of aliases) {
+      const aliasIndex = routes.findIndex(route => route.path === path && route.redirectTo === destination);
+      expect(aliasIndex).withContext(path).toBeGreaterThan(-1);
+      expect(aliasIndex).withContext(path).toBeLessThan(shellIndex);
+      expect(routes[aliasIndex].pathMatch).toBe('full');
+    }
+  });
+
   it('leaves the original application shell and its routes registered', () => {
     expect(legacyRoute).toBeDefined();
     expect(legacyRoute?.component).toBeDefined();
