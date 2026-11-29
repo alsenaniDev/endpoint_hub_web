@@ -6,6 +6,7 @@ on:
       - feature/auth-profile-granular-permissions
       - fix/auth-profile-sensitive-config-access
       - fix/workbench-default-navigation
+      - fix/workbench-auth-profiles-navigation
   pull_request:
     branches:
       - feature/auth-profile-granular-permissions
