@@ -89,6 +89,11 @@ export const routes: Routes = [
                 loadComponent: () => import('./features/auth-profiles/auth-profiles.component').then(m => m.AuthProfilesComponent)
             },
             {
+                path: 'profile',
+                data: { organizationOptional: true },
+                loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent)
+            },
+            {
                 path: 'settings/members',
                 data: { organizationOptional: true },
                 loadComponent: () => import('./features/organizations/organizations.component').then(m => m.OrganizationsComponent)
@@ -228,11 +233,6 @@ export const routes: Routes = [
                 path: 'users',
                 data: { organizationOptional: true, permission: 'users.manage' },
                 loadComponent: () => import('./features/users/users.component').then(m => m.UsersComponent)
-            },
-            {
-                path: 'profile',
-                data: { organizationOptional: true },
-                loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent)
             },
             {
                 path: 'governance',
