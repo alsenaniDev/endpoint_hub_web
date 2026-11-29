@@ -59,6 +59,7 @@ describe('OrganizationSwitcherComponent mobile accessibility', () => {
           { path: 'workbench/settings/members', component: OrganizationSwitcherComponent },
           { path: 'workbench/teams', component: OrganizationSwitcherComponent },
           { path: 'organizations', component: OrganizationSwitcherComponent },
+          { path: 'profile', component: OrganizationSwitcherComponent },
           { path: 'workbench/overview', component: OrganizationSwitcherComponent }
         ]),
         { provide: OrganizationContextService, useValue: contextStub },
@@ -93,7 +94,7 @@ describe('OrganizationSwitcherComponent mobile accessibility', () => {
 
   it('moves identity-shell users into the Workbench after switching organizations', async () => {
     const router = TestBed.inject(Router);
-    await router.navigateByUrl('/organizations');
+    await router.navigateByUrl('/profile');
 
     await fixture.componentInstance.switchOrganization(organizationB.id);
 
