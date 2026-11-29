@@ -110,7 +110,7 @@ export class OrganizationCustomRolesComponent implements OnInit, OnDestroy {
   readonly deletingRoleId = signal<string | null>(null);
   readonly canManage = computed(() => this.context.canMutate() &&
     this.context.hasPermission('organizations.members.manage') &&
-    this.context.membership()?.role.id === OWNER_ROLE_ID);
+    this.context.membership()?.role.id === organizationOwnerRoleId);
 
   @Output() readonly changed = new EventEmitter<void>();
 
