@@ -81,6 +81,18 @@ describe('Organization custom role management', () => {
     expect(fixture.componentInstance.canManage()).toBeTrue();
   });
 
+  it('rejects reserved template names before sending a request', async () => {
+    const fixture = createFixture();
+    http.expectOne(`${apiBase}/organizations/current/custom-roles`).flush({ success: true, data: [] });
+
+    fixture.componentInstance.startCreate();
+    fixture.componentInstance.draftName = ' Owner ';
+    expect(fixture.componentInstance.isReservedName(fixture.componentInstance.draftName)).toBeTrue();
+    expect(fixture.componentInstance.isDraftValid()).toBeFalse();
+    await fixture.componentInstance.save();
+    http.expectNone(`${apiBase}/organizations/current/custom-roles`);
+  });
+
   it('creates a custom role using only the selected allowlisted permission keys', async () => {
     const fixture = createFixture();
     http.expectOne(`${apiBase}/organizations/current/custom-roles`).flush({ success: true, data: [] });
