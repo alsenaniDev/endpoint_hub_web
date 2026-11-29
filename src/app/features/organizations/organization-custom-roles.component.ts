@@ -139,7 +139,6 @@ export class OrganizationCustomRolesComponent implements OnInit, OnDestroy {
   draftPermissionKeys: string[] = [];
   editingRoleId: string | null = null;
 
-  private loadSubscription: Subscription | null = null;
   private rolesChangedSubscription: Subscription | null = null;
 
   ngOnInit(): void {
@@ -149,7 +148,6 @@ export class OrganizationCustomRolesComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.loadSubscription?.unsubscribe();
     this.rolesChangedSubscription?.unsubscribe();
   }
 
