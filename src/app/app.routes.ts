@@ -84,6 +84,16 @@ export const routes: Routes = [
                 loadComponent: () => import('./features/swagger-sync/swagger-sync.component').then(m => m.SwaggerSyncComponent)
             },
             {
+                path: 'auth-profiles',
+                data: { permission: 'authprofiles.view' },
+                loadComponent: () => import('./features/auth-profiles/auth-profiles.component').then(m => m.AuthProfilesComponent)
+            },
+            {
+                path: 'profile',
+                data: { organizationOptional: true },
+                loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent)
+            },
+            {
                 path: 'settings/members',
                 data: { organizationOptional: true },
                 loadComponent: () => import('./features/organizations/organizations.component').then(m => m.OrganizationsComponent)
@@ -120,6 +130,27 @@ export const routes: Routes = [
             { path: '**', redirectTo: '/workbench' }
         ]
     },
+    // Backward-compatible URLs now open the new Workbench screens instead of the legacy shell.
+    { path: 'management', redirectTo: '/workbench/settings/management', pathMatch: 'full' },
+    { path: 'dashboard', redirectTo: '/workbench/overview', pathMatch: 'full' },
+    { path: 'teams', redirectTo: '/workbench/teams', pathMatch: 'full' },
+    { path: 'systems', redirectTo: '/workbench/systems', pathMatch: 'full' },
+    { path: 'environments', redirectTo: '/workbench/environments', pathMatch: 'full' },
+    { path: 'endpoints/:id/run', redirectTo: '/workbench/endpoints/:id/run', pathMatch: 'full' },
+    { path: 'endpoints/:id/history', redirectTo: '/workbench/endpoints/:id/history', pathMatch: 'full' },
+    { path: 'endpoints/:id/code', redirectTo: '/workbench/endpoints/:id/code', pathMatch: 'full' },
+    { path: 'endpoints/:id', redirectTo: '/workbench/endpoints/:id', pathMatch: 'full' },
+    { path: 'endpoints', redirectTo: '/workbench/endpoints', pathMatch: 'full' },
+    { path: 'swagger-sync', redirectTo: '/workbench/swagger', pathMatch: 'full' },
+    { path: 'auth-profiles', redirectTo: '/workbench/auth-profiles', pathMatch: 'full' },
+    { path: 'profile', redirectTo: '/workbench/profile', pathMatch: 'full' },
+    { path: 'embedded-test', redirectTo: '/workbench/endpoints', pathMatch: 'full' },
+    { path: 'governance/standards/:id', redirectTo: '/workbench/governance/standards/:id', pathMatch: 'full' },
+    { path: 'governance/runs/:runId/report', redirectTo: '/workbench/governance/runs/:runId/report', pathMatch: 'full' },
+    { path: 'governance/validate', redirectTo: '/workbench/governance/validate', pathMatch: 'full' },
+    { path: 'governance', redirectTo: '/workbench/governance', pathMatch: 'full' },
+    { path: 'notifications', redirectTo: '/workbench/notifications', pathMatch: 'full' },
+
     {
         path: '',
         component: ShellComponent,
@@ -202,16 +233,6 @@ export const routes: Routes = [
                 path: 'users',
                 data: { organizationOptional: true, permission: 'users.manage' },
                 loadComponent: () => import('./features/users/users.component').then(m => m.UsersComponent)
-            },
-            {
-                path: 'profile',
-                data: { organizationOptional: true },
-                loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent)
-            },
-            {
-                path: 'embedded-test',
-                data: { permission: 'endpoints.run' },
-                loadComponent: () => import('./features/embedded-test/embedded-test.component').then(m => m.EmbeddedTestComponent)
             },
             {
                 path: 'governance',

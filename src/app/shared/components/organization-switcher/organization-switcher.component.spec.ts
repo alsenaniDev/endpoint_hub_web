@@ -48,7 +48,7 @@ describe('OrganizationSwitcherComponent mobile accessibility', () => {
         activeOrganizationId.set(id);
         return true;
       }),
-      landingPath: jasmine.createSpy('landingPath').and.returnValue('/dashboard'),
+      landingPath: jasmine.createSpy('landingPath').and.returnValue('/workbench/overview'),
       hasPermission: jasmine.createSpy('hasPermission').and.callFake((permission: string) => permission === 'teams.view')
     };
     await TestBed.configureTestingModule({
@@ -59,7 +59,8 @@ describe('OrganizationSwitcherComponent mobile accessibility', () => {
           { path: 'workbench/settings/members', component: OrganizationSwitcherComponent },
           { path: 'workbench/teams', component: OrganizationSwitcherComponent },
           { path: 'organizations', component: OrganizationSwitcherComponent },
-          { path: 'dashboard', component: OrganizationSwitcherComponent }
+          { path: 'profile', component: OrganizationSwitcherComponent },
+          { path: 'workbench/overview', component: OrganizationSwitcherComponent }
         ]),
         { provide: OrganizationContextService, useValue: contextStub },
         { provide: TranslateService, useValue: { t: (key: string) => key, translations$: of({}) } }
@@ -91,13 +92,13 @@ describe('OrganizationSwitcherComponent mobile accessibility', () => {
     expect(router.url).toBe('/workbench/teams');
   });
 
-  it('preserves legacy-shell switching behavior when switching from a legacy route', async () => {
+  it('moves identity-shell users into the Workbench after switching organizations', async () => {
     const router = TestBed.inject(Router);
-    await router.navigateByUrl('/dashboard');
+    await router.navigateByUrl('/profile');
 
     await fixture.componentInstance.switchOrganization(organizationB.id);
 
     expect(contextStub.landingPath).toHaveBeenCalledOnceWith();
-    expect(router.url).toBe('/dashboard');
+    expect(router.url).toBe('/workbench/overview');
   });
 });

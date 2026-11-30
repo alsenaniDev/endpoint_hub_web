@@ -4,7 +4,7 @@
       <h1 class="page-title">{{ 'authProfiles.title' | t }}</h1>
       <p class="page-subtitle">{{ 'authProfiles.subtitle' | t }}</p>
     </div>
-    <button *ngIf="canManageProfiles()" class="btn-primary" (click)="openForm()">{{
+    <button *ngIf="canCreateProfiles()" class="btn-primary" (click)="openForm()">{{
       'authProfiles.newBtn' | t }}</button>
   </div>
 
@@ -23,7 +23,7 @@
   </div>
 
   <!-- Form Modal -->
-  <div class="modal-overlay" *ngIf="showForm" (click)="closeForm()">
+  <div class="modal-overlay" *ngIf="showForm && canSaveProfile()" (click)="closeForm()">
     <div class="modal" (click)="$event.stopPropagation()">
       <h2 class="modal-title">{{ editingId ? ('authProfiles.modal.edit' | t) : ('authProfiles.modal.new' | t) }}</h2>
       <form [formGroup]="form" (ngSubmit)="submit()">
@@ -184,7 +184,7 @@
         </div>
         <div class="form-actions">
           <button type="button" class="btn-secondary" (click)="closeForm()">{{ 'common.cancel' | t }}</button>
-          <button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">{{ saving() ? ('common.saving'
+          <button type="submit" class="btn-primary" [disabled]="form.invalid || saving() || !canSaveProfile()">{{ saving() ? ('common.saving'
             | t) : ('common.save' | t) }}</button>
         </div>
       </form>
@@ -206,12 +206,12 @@
       <div class="profile-desc">{{ p.description }}</div>
       <div class="default-badge" *ngIf="p.isDefault">{{ 'authProfiles.default' | t }}</div>
       <div class="profile-actions">
-        <button *ngIf="canManageProfiles()" class="btn-sm btn-test" (click)="testAuth(p)" [disabled]="testingId() === p.id">
+        <button *ngIf="canTestProfiles()" class="btn-sm btn-test" (click)="testAuth(p)" [disabled]="testingId() === p.id">
           {{ testingId() === p.id ? 'Testing…' : 'Test Auth' }}
         </button>
-        <button *ngIf="canManageProfiles()" class="btn-sm btn-secondary" (click)="openForm(p)">{{
+        <button *ngIf="canUpdateProfiles()" class="btn-sm btn-secondary" (click)="openForm(p)">{{
           'common.edit' | t }}</button>
-        <button *ngIf="canManageProfiles()" class="btn-sm btn-danger" (click)="delete(p.id)">{{
+        <button *ngIf="canDeleteProfiles()" class="btn-sm btn-danger" (click)="delete(p.id)">{{
           'common.delete' | t }}</button>
       </div>
     </div>
@@ -219,38 +219,25 @@
   </div>
 
   <!-- Test Auth Result Modal -->
-  <div class="modal-overlay" *ngIf="showTestModal() && canManageProfiles()" (click)="closeTestModal()">
+  <div class="modal-overlay" *ngIf="showTestModal() && canTestProfiles()" (click)="closeTestModal()">
     <div class="modal test-modal" (click)="$event.stopPropagation()">
       <div class="test-modal-header">
         <h2 class="modal-title">Test Auth — {{ testingProfileName() }}</h2>
         <button class="btn-close" (click)="closeTestModal()">✕</button>
       </div>
 
-      <!-- Loading state -->
       <div *ngIf="!testResult() && testingId()" class="test-loading">
         <span class="spinner"></span> Running authentication test…
       </div>
 
-      <!-- Result -->
       <ng-container *ngIf="testResult() as result">
         <div class="test-status" [class.test-status--success]="result.isSuccess" [class.test-status--fail]="!result.isSuccess">
           <span class="status-dot"></span>
           {{ result.isSuccess ? 'Authentication successful' : 'Authentication failed' }}
         </div>
 
-        <!-- Error message -->
         <div *ngIf="result.error" class="test-error">{{ result.error }}</div>
 
-        <!-- Generated headers -->
-        <!-- <div *ngIf="testHeaderEntries.length" class="test-section">
-          <div class="test-section-title">Generated Headers</div>
-          <div *ngFor="let h of testHeaderEntries" class="test-header-row">
-            <span class="header-name">{{ h.key }}</span>
-            <span class="header-value">{{ h.value }}</span>
-          </div>
-        </div> -->
-
-        <!-- Extracted token + copy button -->
         <div *ngIf="result.extractedToken" class="test-section">
           <div class="test-section-title">Extracted Token</div>
           <div class="token-box">
@@ -261,7 +248,6 @@
           </div>
         </div>
 
-        <!-- Login response (AutoLoginToken) -->
         <div *ngIf="result.loginResponseBody !== undefined && result.loginResponseBody !== null" class="test-section">
           <div class="test-section-title">
             Login Response

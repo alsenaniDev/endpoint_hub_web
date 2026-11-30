@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { AuthService } from '../core/services/auth.service';
 import { LangService } from '../core/services/lang.service';
@@ -29,9 +29,12 @@ const labels: Record<'en' | 'ar', Record<string, string>> = {
     'workbench.nav.environments': 'Environments',
     'workbench.nav.endpoints': 'Endpoints',
     'workbench.nav.swagger': 'Swagger',
+    'workbench.nav.authProfiles': 'Auth Profiles',
     'workbench.nav.governance': 'Governance',
     'workbench.nav.notifications': 'Notifications',
     'workbench.nav.settings': 'Settings',
+    'workbench.nav.organizationAdministration': 'Organization administration',
+    'workbench.nav.management': 'Management',
     'workbench.displayPreferences': 'Display preferences',
     'workbench.theme.light': 'Light',
     'workbench.theme.dark': 'Dark',
@@ -58,9 +61,12 @@ const labels: Record<'en' | 'ar', Record<string, string>> = {
     'workbench.nav.environments': 'البيئات',
     'workbench.nav.endpoints': 'نقاط النهاية',
     'workbench.nav.swagger': 'Swagger',
+    'workbench.nav.authProfiles': 'ملفات المصادقة',
     'workbench.nav.governance': 'الحوكمة',
     'workbench.nav.notifications': 'الإشعارات',
     'workbench.nav.settings': 'الإعدادات',
+    'workbench.nav.organizationAdministration': 'إدارة المؤسسة',
+    'workbench.nav.management': 'الإدارة',
     'workbench.displayPreferences': 'تفضيلات العرض',
     'workbench.theme.light': 'فاتح',
     'workbench.theme.dark': 'داكن',
@@ -171,10 +177,23 @@ describe('WorkbenchShellComponent localization', () => {
       .map(link => link.textContent?.trim().replace(/\s+/g, ' '));
     expect(links).toEqual([
       'Overview', 'Teams', 'Systems', 'Environments', 'Endpoints',
-      'Swagger', 'Governance', 'Notifications', 'Settings'
+      'Swagger', 'Auth Profiles', 'Governance', 'Notifications', 'Settings'
     ]);
     expect((fixture.nativeElement as HTMLElement).querySelector('.menu-button')?.getAttribute('aria-label'))
       .toBe('Toggle navigation');
+  });
+
+  it('shows management under organization administration only for mutable members with management grants', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.sidebar-admin-nav')?.getAttribute('aria-label'))
+      .toBe('Organization administration');
+    expect(element.querySelector('.sidebar-admin-nav a[href="/workbench/settings/management"]')?.textContent)
+      .toContain('Management');
+
+    const organization = TestBed.inject(OrganizationContextService);
+    spyOn(organization, 'hasPermission').and.returnValue(false);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.sidebar-admin-nav')).toBeNull();
   });
 
   it('switches theme and language through the existing services and persists both preferences', async () => {
@@ -229,7 +248,7 @@ describe('WorkbenchShellComponent localization', () => {
     expect([...element.querySelectorAll('.primary-nav .nav-link')]
       .map(link => link.textContent?.trim().replace(/\s+/g, ' '))).toEqual([
         'نظرة عامة', 'الفرق', 'الأنظمة', 'البيئات', 'نقاط النهاية',
-        'Swagger', 'الحوكمة', 'الإشعارات', 'الإعدادات'
+        'Swagger', 'ملفات المصادقة', 'الحوكمة', 'الإشعارات', 'الإعدادات'
       ]);
     expect(element.querySelector('.primary-nav')?.getAttribute('aria-label')).toBe('مساحة عمل المؤسسة');
     expect(element.querySelector('.menu-button')?.getAttribute('aria-label')).toBe('فتح أو إغلاق قائمة التنقل');
@@ -241,6 +260,25 @@ describe('WorkbenchShellComponent localization', () => {
     (element.querySelector('.drawer-close-button') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(element.querySelector('.workbench-sidebar')?.classList.contains('mobile-open')).toBeFalse();
+  });
+
+  it('renders the personal account link only once in the sidebar', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelectorAll('.account-nav a.account-link').length).toBe(1);
+    expect(element.querySelectorAll('.sidebar-footer a.account-link').length).toBe(0);
+  });
+
+  it('keeps the personal account entry available without an active organization', () => {
+    organizationReady.set(false);
+    const router = TestBed.inject(Router);
+    spyOnProperty(router, 'url', 'get').and.returnValue('/workbench/profile');
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(fixture.componentInstance.isOrganizationOptionalRoute()).toBeTrue();
+    expect(element.querySelector('.account-nav a')?.getAttribute('href')).toBe('/workbench/profile');
+    expect(element.querySelector('.workbench-context-state')).toBeNull();
+    expect(element.querySelector('router-outlet')).not.toBeNull();
   });
 
   it('hides Workbench route content without an organization and offers the existing selection flow', () => {

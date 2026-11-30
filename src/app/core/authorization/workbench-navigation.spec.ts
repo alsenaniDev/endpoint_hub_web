@@ -12,12 +12,12 @@ describe('workbench navigation', () => {
     ], true)).toEqual([]);
     expect(workbenchLandingRoute(true, permissions(
       'teams.manage', 'systems.manage', 'environments.manage', 'endpoints.manage'
-    ))).toBe('/access-denied');
+    ))).toBe('/workbench/settings/management');
   });
 
-  it('does not use mutation-only grants as a Workbench landing destination', () => {
+  it('uses organization management when the only grants are mutation permissions', () => {
     expect(availableLabels(['endpoints.manage'], true)).toEqual([]);
-    expect(workbenchLandingRoute(true, permissions('endpoints.manage'))).toBe('/access-denied');
+    expect(workbenchLandingRoute(true, permissions('endpoints.manage'))).toBe('/workbench/settings/management');
   });
 
   it('lands on a normal readable Workbench page before considering mutation-only capabilities', () => {
@@ -28,10 +28,10 @@ describe('workbench navigation', () => {
   it('shows the structural Viewer read destinations and no management destination', () => {
     const viewerPermissions = [
       'teams.view', 'systems.view', 'environments.view',
-      'endpoints.view', 'swaggersync.view', 'governance.view'
+      'endpoints.view', 'swaggersync.view', 'authprofiles.view', 'governance.view'
     ];
     expect(availableLabels(viewerPermissions, false)).toEqual([
-      'Overview', 'Teams', 'Systems', 'Environments', 'Endpoints', 'Swagger', 'Governance'
+      'Overview', 'Teams', 'Systems', 'Environments', 'Endpoints', 'Swagger', 'Auth Profiles', 'Governance'
     ]);
     expect(workbenchLandingRoute(false, permissions(...viewerPermissions))).toBe('/workbench/overview');
   });
@@ -44,6 +44,7 @@ describe('workbench navigation', () => {
       ['Environments', 'workbench.nav.environments'],
       ['Endpoints', 'workbench.nav.endpoints'],
       ['Swagger', 'workbench.nav.swagger'],
+      ['Auth Profiles', 'workbench.nav.authProfiles'],
       ['Governance', 'workbench.nav.governance']
     ]);
   });

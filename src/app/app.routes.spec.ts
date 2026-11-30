@@ -11,6 +11,7 @@ import { EnvironmentsComponent } from './features/environments/environments.comp
 import { AccessDeniedComponent } from './features/organizations/access-denied.component';
 import { ChangeHistoryComponent } from './features/endpoints/change-history/change-history.component';
 import { CodeGeneratorComponent } from './features/endpoints/code-generator/code-generator.component';
+import { ProfileComponent } from './features/profile/profile.component';
 
 describe('parallel workbench routing', () => {
   const workbenchRoute = routes.find(route => route.path === 'workbench');
@@ -60,8 +61,20 @@ describe('parallel workbench routing', () => {
       effect: 'CredentialAccess'
     });
     expect(children.find(route => route.path === 'swagger')?.data?.['permission']).toBe('swaggersync.view');
+    expect(children.find(route => route.path === 'auth-profiles')?.data?.['permission']).toBe('authprofiles.view');
     expect(children.find(route => route.path === 'governance')?.data?.['permission']).toBe('governance.view');
     expect(children.find(route => route.path === 'endpoints/:id/run')?.data?.['permission']).toBe('endpoints.run');
+  });
+
+  it('moves personal profile into Workbench while keeping it available without an active organization', async () => {
+    const profile = workbenchRoute?.children?.find(route => route.path === 'profile');
+    const legacyProfile = legacyRoute?.children?.find(route => route.path === 'profile');
+    const alias = routes.find(route => route.path === 'profile' && route.redirectTo);
+    expect(profile?.data).toEqual({ organizationOptional: true });
+    expect(await profile?.loadComponent?.()).toBe(ProfileComponent);
+    expect(legacyProfile).toBeUndefined();
+    expect(alias?.redirectTo).toBe('/workbench/profile');
+    expect(alias?.pathMatch).toBe('full');
   });
 
   it('provides an organization-settings Management route with the same mutation-only permission boundary', async () => {
@@ -102,6 +115,37 @@ describe('parallel workbench routing', () => {
     expect(legacy?.data?.['permission']).toBe('environments.view');
   });
 
+  it('redirects legacy workspace URLs to their new Workbench destinations before the legacy shell', () => {
+    const aliases = [
+      ['management', '/workbench/settings/management'],
+      ['dashboard', '/workbench/overview'],
+      ['teams', '/workbench/teams'],
+      ['systems', '/workbench/systems'],
+      ['environments', '/workbench/environments'],
+      ['endpoints/:id/run', '/workbench/endpoints/:id/run'],
+      ['endpoints/:id/history', '/workbench/endpoints/:id/history'],
+      ['endpoints/:id/code', '/workbench/endpoints/:id/code'],
+      ['endpoints/:id', '/workbench/endpoints/:id'],
+      ['endpoints', '/workbench/endpoints'],
+      ['swagger-sync', '/workbench/swagger'],
+      ['auth-profiles', '/workbench/auth-profiles'],
+      ['embedded-test', '/workbench/endpoints'],
+      ['governance/standards/:id', '/workbench/governance/standards/:id'],
+      ['governance/runs/:runId/report', '/workbench/governance/runs/:runId/report'],
+      ['governance/validate', '/workbench/governance/validate'],
+      ['governance', '/workbench/governance'],
+      ['notifications', '/workbench/notifications']
+    ] as const;
+
+    const shellIndex = routes.findIndex(route => route.path === '' && route.component);
+    for (const [path, destination] of aliases) {
+      const aliasIndex = routes.findIndex(route => route.path === path && route.redirectTo === destination);
+      expect(aliasIndex).withContext(path).toBeGreaterThan(-1);
+      expect(aliasIndex).withContext(path).toBeLessThan(shellIndex);
+      expect(routes[aliasIndex].pathMatch).toBe('full');
+    }
+  });
+
   it('leaves the original application shell and its routes registered', () => {
     expect(legacyRoute).toBeDefined();
     expect(legacyRoute?.component).toBeDefined();
@@ -113,6 +157,7 @@ describe('parallel workbench routing', () => {
     expect(oldPaths).toContain('environments');
     expect(oldPaths).toContain('endpoints');
     expect(oldPaths).toContain('endpoints/:id/run');
+    expect(oldPaths).not.toContain('embedded-test');
   });
 
   it('keeps sign-in outside Workbench and routes the access entry to organization selection', async () => {

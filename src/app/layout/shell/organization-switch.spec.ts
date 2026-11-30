@@ -8,7 +8,6 @@ import { of } from 'rxjs';
 import { ShellComponent } from './shell.component';
 import { SystemsComponent } from '../../features/systems/systems.component';
 import { EndpointListComponent } from '../../features/endpoints/endpoint-list/endpoint-list.component';
-import { EmbeddedTestComponent } from '../../features/embedded-test/embedded-test.component';
 import { GovernanceStandardsComponent } from '../../features/governance/governance-standards/governance-standards.component';
 import { TeamsComponent } from '../../features/teams/teams.component';
 import { EndpointRunnerComponent } from '../../features/endpoints/endpoint-runner/endpoint-runner.component';
@@ -38,7 +37,6 @@ describe('Real shell destroys tenant feature caches across A to B', () => {
         ] }, { path: '', component: ShellComponent, children: [
           { path: 'systems', component: SystemsComponent },
           { path: 'endpoints', component: EndpointListComponent },
-          { path: 'embedded-test', component: EmbeddedTestComponent },
           { path: 'governance', component: GovernanceStandardsComponent },
           { path: 'teams', component: TeamsComponent },
           { path: 'endpoints/:id/run', component: EndpointRunnerComponent }
@@ -80,7 +78,6 @@ describe('Real shell destroys tenant feature caches across A to B', () => {
         id: `${label}-source`, environmentId: label, label, url: 'https://example.invalid/document.json',
         baseUrl: 'https://example.invalid', isActive: true, createdAt: '2026-09-01T12:00:00Z'
       }];
-      else if (url.endsWith('/embeddedtests')) data = [{ id: label, name: label, method: 'GET', url: 'https://example.invalid', token: '' }];
       else if (url.endsWith('/endpoints')) data = { items: [{
         id: label, path: `/${label}`, method: 'GET', systemId: label, systemName: label,
         teamId: label, teamName: label, environmentId: label, environmentName: label,
@@ -126,7 +123,7 @@ describe('Real shell destroys tenant feature caches across A to B', () => {
   }
 
   for (const feature of ['systems', 'endpoints', 'endpoints/test-id/run', 'workbench/endpoints',
-    'workbench/endpoints/test-id/run', 'workbench/swagger', 'workbench/governance', 'workbench/settings/members', 'embedded-test', 'governance', 'teams']) {
+    'workbench/endpoints/test-id/run', 'workbench/swagger', 'workbench/governance', 'workbench/settings/members', 'governance', 'teams']) {
     it(`removes all A ${feature} data even when B context resolves before a change-detection tick`, async () => {
       const harness = await RouterTestingHarness.create(`/${feature}`);
       flushFeature('A_PRIVATE_DATA', organizationA.id);
@@ -136,9 +133,6 @@ describe('Real shell destroys tenant feature caches across A to B', () => {
       flushFeature('A_PRIVATE_DATA', organizationA.id);
       harness.detectChanges();
       expect(harness.fixture.nativeElement.textContent).toContain('A_PRIVATE_DATA');
-      if (feature === 'embedded-test') {
-        expect((harness.fixture.nativeElement as HTMLElement).querySelector('.run-btn')).toBeNull();
-      }
       const previousRevision = context.revision();
       const switched = context.selectOrganization(organizationB.id);
       // Resolve immediately: the epoch key must destroy the old component even without observing loading=false/true.

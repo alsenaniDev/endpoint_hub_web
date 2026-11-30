@@ -3,7 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom, Subject } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/models';
-import { canEnterDashboard, managementPermissions } from '../authorization/organization-navigation';
+import { workbenchLandingRoute } from '../authorization/workbench-navigation';
 import {
   apiErrorKey, Organization, OrganizationContext, OrganizationDiscovery, OrganizationMember,
   OrganizationRole, organizationIdPattern
@@ -204,18 +204,11 @@ export class OrganizationContextService {
 
   landingPath(): string {
     if (!this.ready()) return this.canManageUsers() ? '/users' : '/organizations';
-    const has = (key: string) => this.hasPermission(key);
-    if (canEnterDashboard(has)) return '/dashboard';
-    if (this.canMutate() && managementPermissions.some(has)) return '/management';
-    for (const [permission, path] of [
-      ['teams.view', '/teams'], ['systems.view', '/systems'], ['environments.view', '/environments'],
-      ['endpoints.view', '/endpoints'], ['swaggersync.view', '/swagger-sync'], ['governance.view', '/governance']
-    ]) {
-      if (has(permission)) return path;
-    }
-    return this.canManageUsers() ? '/users' : '/organizations';
+    return workbenchLandingRoute(
+      this.canMutate(),
+      permission => this.hasPermission(permission)
+    );
   }
-
   getMembers() {
     return this.http.get<ApiResponse<OrganizationMember[]>>(`${this.base}/current/members`);
   }
