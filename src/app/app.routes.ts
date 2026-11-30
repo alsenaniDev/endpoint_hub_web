@@ -8,6 +8,11 @@ import { WorkbenchLandingComponent } from './workbench/workbench-landing.compone
 
 export const routes: Routes = [
     {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () => import('./features/public-landing/public-landing.component').then(m => m.PublicLandingComponent)
+    },
+    {
         path: 'login',
         loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent)
     },
