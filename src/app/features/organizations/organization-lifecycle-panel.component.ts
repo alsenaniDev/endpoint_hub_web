@@ -210,7 +210,13 @@ export class OrganizationLifecyclePanelComponent implements OnInit, OnChanges, O
       this.inviteEmail = ''; this.inviteRoleId = '';
       this.message.set('org.invitationCreated');
       await this.loadInvitations();
-    } catch (error) { this.error.set(this.errorKey(error)); }
+    } catch (error) {
+      this.error.set(this.errorKey(error));
+      // The API persists before sending. Surface the undelivered Pending row so
+      // the manager can cancel it before attempting a replacement invitation.
+      if (error instanceof HttpErrorResponse && error.error?.message === 'InvitationDeliveryFailed')
+        await this.loadInvitations();
+    }
     finally { this.busy.set(false); }
   }
 
