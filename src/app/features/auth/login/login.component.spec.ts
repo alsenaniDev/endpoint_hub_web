@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { Location } from '@angular/common';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { LoginComponent } from './login.component';
 import { TranslateService } from '../../../core/services/translate.service';
@@ -55,5 +56,33 @@ describe('Registration has no implicit tenant membership', () => {
     expect(fixture.componentInstance.error()).toBe('Login not executed by test.');
     http.verify();
     localStorage.clear();
+  });
+});
+
+describe('Invitation return URL handling', () => {
+  it('scrubs the invitation token from the login URL while retaining the safe return route in memory', async () => {
+    const replaceState = jasmine.createSpy('replaceState');
+    await TestBed.configureTestingModule({
+      imports: [LoginComponent],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(withInterceptors([authInterceptor])),
+        provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: {
+          snapshot: { queryParamMap: convertToParamMap({
+            returnUrl: '/invitations/accept?token=one-time-secret'
+          }) }
+        } },
+        { provide: Location, useValue: { replaceState } },
+        { provide: TranslateService, useValue: { t: (key: string) => key, translations$: of({}) } }
+      ]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(LoginComponent);
+    fixture.detectChanges();
+    expect(replaceState).toHaveBeenCalledWith('/login');
+    const component = fixture.componentInstance as unknown as { postLoginUrl(): string };
+    expect(component.postLoginUrl()).toBe('/invitations/accept?token=one-time-secret');
+    expect(replaceState.calls.count()).toBe(1);
   });
 });
