@@ -5,15 +5,19 @@ import { Router, RouterLink } from '@angular/router';
 import { catchError, EMPTY, forkJoin, startWith, Subscription, switchMap, tap } from 'rxjs';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
 import { AuthService } from '../../core/services/auth.service';
-import { OrganizationMember, OrganizationRole } from '../../core/models/organization';
+import { OrganizationMember, OrganizationRole, organizationOwnerRoleId } from '../../core/models/organization';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { apiErrorKey } from '../../core/models/organization';
 import { managementPermissions } from '../../core/authorization/organization-navigation';
+import { OrganizationLifecyclePanelComponent } from './organization-lifecycle-panel.component';
+import { OrganizationCustomRolesComponent } from './organization-custom-roles.component';
+
+
 
 @Component({
   selector: 'app-organizations',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, OrganizationLifecyclePanelComponent, OrganizationCustomRolesComponent],
   template: `
     <section class="organization-settings" *ngIf="!workbench; else membersWorkspace">
       <h1>{{ 'org.settings' | t }}</h1>
@@ -118,21 +122,22 @@ import { managementPermissions } from '../../core/authorization/organization-nav
               <div><strong>{{ 'members.readOnly' | t }}</strong><p>{{ 'org.creationUnsupported' | t }}</p></div>
             </div>
           </section>
+          <app-organization-lifecycle-panel *ngIf="activeTab === 'organization'" mode="organization"
+            (changed)="reload()"></app-organization-lifecycle-panel>
           <section class="invitations-panel" *ngIf="activeTab === 'invitations'" aria-labelledby="invitations-title">
             <header class="settings-panel-heading"><div><h2 id="invitations-title">{{ 'org.invitations' | t }}</h2></div></header>
-            <div class="unavailable-feature" role="status">
-              <span class="pi pi-info-circle" aria-hidden="true"></span>
-              <div><strong>{{ 'org.invitationsUnsupported' | t }}</strong><p>{{ 'org.pendingUnsupported' | t }}</p></div>
-            </div>
+            <app-organization-lifecycle-panel mode="invitations" (changed)="reload()"></app-organization-lifecycle-panel>
           </section>
           <ng-container *ngIf="activeTab === 'members'">
+          <app-organization-lifecycle-panel mode="members" [members]="members()"
+            (changed)="reload()"></app-organization-lifecycle-panel>
           <div class="membership-strip">
             <div><span>{{ 'members.directoryCount' | t }}</span><strong>{{ members().length }}</strong></div>
             <div><span>{{ 'members.activeCount' | t }}</span><strong>{{ activeMemberCount() }}</strong></div>
             <div><span>{{ 'members.availableRoles' | t }}</span><strong>{{ roles().length }}</strong></div>
             <div><span>{{ 'org.myRole' | t }}</span><strong data-testid="membership-role">{{ context.structuralOnly() ? context.membership()?.role?.id : context.membership()?.role?.name }}</strong></div>
           </div>
-          <div class="members-access-note"><span class="pi pi-info-circle" aria-hidden="true"></span><div><strong>{{ 'members.readOnlyDirectory' | t }}</strong><p>{{ 'org.memberActionsUnsupported' | t }}</p></div></div>
+          <div class="members-access-note" *ngIf="!context.hasPermission('organizations.members.manage')"><span class="pi pi-info-circle" aria-hidden="true"></span><div><strong>{{ 'members.readOnlyDirectory' | t }}</strong><p>{{ 'org.memberActionsUnsupported' | t }}</p></div></div>
           <section class="member-directory" *ngIf="activeTab === 'members'">
             <div class="directory-toolbar">
               <label class="member-search" *ngIf="!context.structuralOnly()"><span class="pi pi-search" aria-hidden="true"></span><input type="search" [ngModel]="search()" (ngModelChange)="setSearch($event)" [placeholder]="'members.search' | t" [attr.aria-label]="'members.search' | t"></label>
@@ -158,6 +163,7 @@ import { managementPermissions } from '../../core/authorization/organization-nav
           <section class="roles-directory" *ngIf="activeTab === 'roles'">
             <div class="members-section-heading"><h2>{{ 'org.roles' | t }}</h2><span>{{ roles().length }}</span></div><p>{{ 'members.rolesHint' | t }}</p>
             <div class="member-table-scroll"><table class="member-table"><thead><tr><th>{{ 'org.role' | t }}</th><th>{{ 'members.description' | t }}</th><th>{{ 'members.roleId' | t }}</th></tr></thead><tbody><tr *ngFor="let role of roles()"><td>{{ context.structuralOnly() ? role.id : role.name }}</td><td>{{ context.structuralOnly() ? ('org.structuralOnly' | t) : (role.description || ('members.notProvided' | t)) }}</td><td><code>{{ role.id }}</code></td></tr></tbody></table></div><div class="members-state" *ngIf="!roles().length">{{ 'members.noRoles' | t }}</div>
+            <app-organization-custom-roles *ngIf="canManageCustomRoles()" (changed)="reloadRoles()" />
           </section>
           <ng-container *ngIf="activeTab === 'members'">
           <div class="member-detail-layout">
@@ -198,6 +204,9 @@ export class OrganizationsComponent implements OnInit, OnDestroy {
   readonly workbench = inject(Router).url.startsWith('/workbench');
   readonly canUseManagementCommands = computed(() => this.context.ready() && this.context.canMutate() &&
     managementPermissions.some(permission => this.context.hasPermission(permission)));
+  readonly canManageCustomRoles = computed(() => this.context.canMutate() &&
+    this.context.hasPermission('organizations.members.manage') &&
+    this.context.membership()?.role.id === organizationOwnerRoleId);
   readonly members = signal<OrganizationMember[]>([]);
   readonly roles = signal<OrganizationRole[]>([]);
   readonly loading = signal(false);
@@ -256,6 +265,22 @@ export class OrganizationsComponent implements OnInit, OnDestroy {
   reload(): void {
     const user = this.auth.currentUser();
     if (user) void this.context.initialize(user.userId, true);
+  }
+
+  reloadRoles(): void {
+    this.context.getRoles().subscribe({
+      next: response => {
+        if (response.success && response.data) this.roles.set([...response.data]);
+        else {
+          this.directoryErrorKey.set('org.requestFailed');
+          this.directoryError.set(true);
+        }
+      },
+      error: error => {
+        this.directoryErrorKey.set(apiErrorKey(error?.status ?? 500));
+        this.directoryError.set(true);
+      }
+    });
   }
 
   ngOnDestroy(): void { this.subscription?.unsubscribe(); }

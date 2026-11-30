@@ -1,7 +1,19 @@
+export const organizationOwnerRoleId = 'bdf04574-2f30-450f-bd34-350c47302127';
+
 export interface OrganizationRole {
   readonly id: string;
   readonly name: string;
   readonly description: string | null;
+}
+
+export interface OrganizationCustomRole extends OrganizationRole {
+  readonly permissionKeys: readonly string[];
+}
+
+export interface SaveOrganizationCustomRoleRequest {
+  readonly name: string;
+  readonly description: string | null;
+  readonly permissionKeys: readonly string[];
 }
 
 export interface OrganizationMembership {
@@ -40,16 +52,56 @@ export interface OrganizationMember {
   state: 'Active';
 }
 
+export interface OrganizationInvitation {
+  readonly id: string;
+  readonly email: string;
+  readonly roleName: string;
+  readonly status: string;
+  readonly createdAt: string;
+  readonly expiresAt: string;
+  readonly acceptedAt: string | null;
+  readonly invitedByUserId: string;
+}
+
+export interface OrganizationLifecycleResult {
+  readonly outcome: string;
+  readonly organizationId: string;
+  readonly membershipId: string | null;
+  readonly roleName: string | null;
+}
+
 export const organizationIdPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function apiErrorKey(status: number): string {
+export function apiErrorKey(status: number, message?: unknown): string {
+  const code = typeof message === 'string' ? message : '';
+  if (status === 409) {
+    switch (code) {
+      case 'InvitationDeliveryUnavailable': return 'org.deliveryUnavailable';
+      case 'InvitationDeliveryFailed': return 'org.deliveryFailed';
+      case 'InvitationExpired': return 'org.invitationExpired';
+      case 'InvitationCancelled': return 'org.invitationCancelled';
+      case 'InvitationAlreadyAccepted': return 'org.invitationAlreadyAccepted';
+      case 'InvitationIssuerNoLongerAuthorized': return 'org.invitationIssuerUnavailable';
+      case 'AlreadyMember': return 'org.alreadyMember';
+      case 'PendingInvitationExists': return 'org.pendingInvitationExists';
+      case 'FinalOwnerRequired': return 'org.finalOwnerRequired';
+      case 'MembershipUnavailable': return 'org.membershipUnavailable';
+      case 'AssignableRoleUnavailable': return 'org.assignableRoleUnavailable';
+      case 'CustomRoleNameAlreadyExists': return 'org.customRoleNameExists';
+      case 'CustomRoleInUse': return 'org.customRoleInUse';
+      default: return 'org.deferred';
+    }
+  }
   switch (status) {
     case 401: return 'org.sessionExpired';
-    case 400: return 'org.invalidContext';
+    case 400:
+      if (code.toLowerCase().includes('reserved')) return 'org.customRoleReservedName';
+      if (code.startsWith('Custom role name')) return 'org.customRoleValidation';
+      if (code.toLowerCase().includes('permission')) return 'org.customRolePermissionUnavailable';
+      return 'org.invalidContext';
     case 403: return 'org.forbidden';
     case 404: return 'org.unavailable';
-    case 409: return 'org.deferred';
     default: return 'org.requestFailed';
   }
 }
