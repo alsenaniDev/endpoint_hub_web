@@ -177,7 +177,7 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
   private pollTimer: ReturnType<typeof setInterval> | null = null;
 
   ngOnInit(): void {
-    if (this.auth.hasPermission('swaggersync.manageschedule')) this.loadSchedule();
+    if (this.canSchedule()) this.loadSchedule();
     this.loadStatus();
   }
 

@@ -115,6 +115,17 @@ describe('Swagger source documentation workspace', () => {
     expect(api.getEndpoints).not.toHaveBeenCalled();
   });
 
+  it('hides legacy execution and scheduling controls for a structural-only membership', async () => {
+    permissions.add('swaggersync.run');
+    permissions.add('swaggersync.manageschedule');
+    structural.set(true);
+    const { element } = await render('/swagger-sync');
+    expect(element.querySelector('.btn-run-now, .btn-sync-env')).toBeNull();
+    expect(Array.from(element.querySelectorAll('.card-title')).map(title => title.textContent))
+      .not.toContain('swaggerSync.schedule');
+    expect(api.getSyncSchedule).not.toHaveBeenCalled();
+  });
+
   it('switches between sources in the same environment with distinct source-scoped endpoint reads', async () => {
     const { harness, component, element } = await render();
     component.selectSource(sourceB);
