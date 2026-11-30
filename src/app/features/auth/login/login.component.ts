@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { Location } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { AbstractControl, ReactiveFormsModule, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -20,6 +21,18 @@ export class LoginComponent {
   private route = inject(ActivatedRoute);
   private fb = inject(FormBuilder);
   private translations = inject(TranslateService);
+  private location = inject(Location);
+  private invitationReturnUrl: string | null = null;
+
+  constructor() {
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+    // Invitation links carry a one-time secret. Keep the approved return route only in memory,
+    // then remove the nested token from the login URL and current browser-history entry.
+    if (returnUrl && returnUrl.split('?')[0] === '/invitations/accept') {
+      this.invitationReturnUrl = returnUrl;
+      this.location.replaceState('/login');
+    }
+  }
 
   mode: 'login' | 'register' = 'login';
   loading = signal(false);
@@ -69,11 +82,8 @@ export class LoginComponent {
   }
 
   private postLoginUrl(): string {
-    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-    // Only restore the expected invitation route. Never accept arbitrary redirect targets.
-    return returnUrl && returnUrl.split('?')[0] === '/invitations/accept'
-      ? returnUrl
-      : '/start';
+    // Only restore the expected invitation route captured before the login URL was scrubbed.
+    return this.invitationReturnUrl ?? '/start';
   }
 
   register(): void {
