@@ -66,6 +66,8 @@ describe('Invitation return URL handling', () => {
       imports: [LoginComponent],
       providers: [
         provideRouter([]),
+        provideHttpClient(withInterceptors([authInterceptor])),
+        provideHttpClientTesting(),
         { provide: ActivatedRoute, useValue: {
           snapshot: { queryParamMap: convertToParamMap({
             returnUrl: '/invitations/accept?token=one-time-secret'
