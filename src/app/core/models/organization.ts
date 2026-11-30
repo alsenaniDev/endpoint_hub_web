@@ -78,6 +78,7 @@ export function apiErrorKey(status: number, message?: unknown): string {
   if (status === 409) {
     switch (code) {
       case 'InvitationDeliveryUnavailable': return 'org.deliveryUnavailable';
+      case 'InvitationDeliveryFailed': return 'org.deliveryFailed';
       case 'InvitationExpired': return 'org.invitationExpired';
       case 'InvitationCancelled': return 'org.invitationCancelled';
       case 'InvitationAlreadyAccepted': return 'org.invitationAlreadyAccepted';
