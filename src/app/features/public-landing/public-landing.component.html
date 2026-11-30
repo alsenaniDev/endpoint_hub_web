@@ -1,0 +1,61 @@
+<main class="landing" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
+  <header class="topbar">
+    <a class="brand" routerLink="/" aria-label="Endpoints Hub home"><span class="brand-symbol">&lt;/&gt;</span><span>Endpoints <b>Hub</b></span></a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="#platform">{{ isArabic ? 'المنصة' : 'Platform' }}</a>
+      <a href="#features">{{ isArabic ? 'المزايا' : 'Features' }}</a>
+      <a href="#pricing">{{ isArabic ? 'الأسعار' : 'Pricing' }}</a>
+    </nav>
+    <div class="top-actions">
+      <button class="language" type="button" (click)="toggleLanguage()">{{ isArabic ? 'EN' : 'عربي' }}</button>
+      <a class="login-link" routerLink="/login">{{ isArabic ? 'تسجيل الدخول' : 'Sign in' }}</a>
+      <a class="button button-small" routerLink="/login">{{ isArabic ? 'ابدأ مجاناً' : 'Get started' }}</a>
+    </div>
+  </header>
+
+  <section class="hero" id="platform">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="pulse"></span>{{ isArabic ? 'مساحة عمل موحدة لواجهات API' : 'THE API MANAGEMENT WORKSPACE' }}</div>
+      <h1>{{ isArabic ? 'كل واجهات API الخاصة بك. في مكان واحد.' : 'Every API your team owns. In one place.' }}</h1>
+      <p class="hero-description">{{ isArabic ? 'Endpoints Hub يمنح فرق التطوير مساحة موحدة لإدارة الخدمات ونقاط النهاية والبيئات والمصادقة والمزامنة، مع تحكم واضح بالصلاحيات.' : 'Endpoints Hub gives engineering teams one workspace to organize services, endpoints, environments, authentication and synchronization—with clear access controls.' }}</p>
+      <div class="hero-actions">
+        <a class="button" routerLink="/login">{{ isArabic ? 'ابدأ مجاناً' : 'Start for free' }} <span>↗</span></a>
+        <a class="text-link" href="#features">{{ isArabic ? 'اكتشف المنصة' : 'Explore the platform' }} <span>→</span></a>
+      </div>
+      <div class="hero-proof"><span class="proof-icon">✓</span>{{ isArabic ? 'مصمم لفرق التطوير والبيئات متعددة المؤسسات' : 'Built for engineering teams and multi-organization workflows' }}</div>
+    </div>
+    <div class="product-visual" aria-label="Endpoints Hub product preview">
+      <div class="visual-window">
+        <div class="window-bar"><div class="window-dots"><i></i><i></i><i></i></div><span>workspace.endpoints-hub</span><span class="window-status">● Connected</span></div>
+        <div class="mock-app">
+          <aside class="mock-sidebar"><div class="mock-logo">&lt;/&gt; <b>HUB</b></div><small>WORKSPACE</small><div class="mock-nav active">▦ &nbsp; Overview</div><div class="mock-nav">◇ &nbsp; Endpoints</div><div class="mock-nav">⇄ &nbsp; Environments</div><div class="mock-nav">◈ &nbsp; Auth profiles</div><div class="mock-nav">↻ &nbsp; Swagger Sync</div><div class="mock-side-bottom">Organization<br><b>Acme Engineering</b></div></aside>
+          <section class="mock-content"><div class="mock-heading"><div><small>WORKSPACE / OVERVIEW</small><h3>API workspace</h3></div><span class="mock-avatar">AE</span></div>
+            <div class="mock-stats"><div><small>Services</small><b>12</b><em>Across teams</em></div><div><small>Endpoints</small><b>148</b><em>Documented</em></div><div><small>Environments</small><b>4</b><em>Connected</em></div></div>
+            <div class="mock-panel"><div class="panel-title">Recent API activity <span>View all →</span></div><div class="activity"><i class="method get">GET</i><span>/api/v1/customers</span><b class="status">200 OK</b><small>2 min ago</small></div><div class="activity"><i class="method post">POST</i><span>/api/v1/orders</span><b class="status">201 OK</b><small>8 min ago</small></div><div class="activity"><i class="method get">GET</i><span>/api/v1/inventory</span><b class="status">200 OK</b><small>14 min ago</small></div></div>
+            <div class="mock-footer"><span>● All systems operational</span><span>Updated just now</span></div>
+          </section>
+        </div>
+      </div>
+      <div class="floating-card"><span class="float-icon">↻</span><div><b>Swagger Sync</b><small>Schedule active</small></div><span class="float-check">✓</span></div>
+    </div>
+  </section>
+
+  <section class="trust-strip"><span>{{ isArabic ? 'كل ما يحتاجه فريق API' : 'A focused workspace for the API lifecycle' }}</span><b>DESIGN</b><b>ORGANIZE</b><b>TEST</b><b>GOVERN</b><b>COLLABORATE</b></section>
+
+  <section class="section features-section" id="features">
+    <div class="section-heading"><span class="section-kicker">{{ isArabic ? 'منصة واحدة. تحكم أكبر.' : 'BUILT FOR THE WAY TEAMS SHIP' }}</span><h2>{{ isArabic ? 'أدوات مترابطة. سير عمل أوضح.' : 'Less fragmentation. More control.' }}</h2><p>{{ isArabic ? 'كل ما تحتاجه لإدارة دورة حياة واجهات API دون التنقل بين أدوات متفرقة.' : 'Bring the essential parts of API operations together without stitching together disconnected tools.' }}</p></div>
+    <div class="feature-grid">
+      <article class="feature-card" *ngFor="let feature of features"><span class="feature-icon">{{ feature.icon }}</span><h3>{{ isArabic ? feature.ar : feature.en }}</h3><p>{{ isArabic ? feature.arText : feature.enText }}</p></article>
+    </div>
+  </section>
+
+  <section class="workflow"><div class="workflow-copy"><span class="section-kicker">{{ isArabic ? 'طريقة العمل' : 'ONE CONNECTED WORKFLOW' }}</span><h2>{{ isArabic ? 'من تعريف الخدمة إلى تشغيلها وحوكمتها.' : 'From API definition to operation and governance.' }}</h2><p>{{ isArabic ? 'نظم خدماتك، اربط البيئات، اختبر نقاط النهاية، وراقب التغييرات من مساحة عمل واحدة مصممة للتوسع.' : 'Structure services, connect environments, run endpoints and track changes from one workspace designed to scale with your organization.' }}</p><a class="text-link" routerLink="/login">{{ isArabic ? 'ابدأ باستخدام المنصة' : 'Explore the workspace' }} →</a></div><div class="workflow-steps"><div><span>01</span><b>{{ isArabic ? 'نظم' : 'Organize' }}</b><small>{{ isArabic ? 'الخدمات ونقاط النهاية' : 'Services & endpoints' }}</small></div><div><span>02</span><b>{{ isArabic ? 'اختبر' : 'Execute' }}</b><small>{{ isArabic ? 'الطلبات والبيئات' : 'Requests & environments' }}</small></div><div><span>03</span><b>{{ isArabic ? 'اضبط' : 'Govern' }}</b><small>{{ isArabic ? 'الصلاحيات والتغييرات' : 'Access & change history' }}</small></div></div></section>
+
+  <section class="section pricing-section" id="pricing"><div class="section-heading"><span class="section-kicker">{{ isArabic ? 'خطط مرنة' : 'PLANS THAT SCALE WITH YOU' }}</span><h2>{{ isArabic ? 'ابدأ صغيراً. وتوسع بثقة.' : 'Start simple. Scale with confidence.' }}</h2><p>{{ isArabic ? 'اختر الخطة المناسبة لاحتياجك. تفاصيل الأسعار وحدود الاستخدام ستعلن عند إطلاق الاشتراكات.' : 'Choose the right path for your team. Exact prices and usage limits will be published when subscriptions launch.' }}</p></div>
+    <div class="plans"><article class="plan-card" *ngFor="let plan of plans" [class.enterprise]="plan.key === 'Enterprise'"><span class="plan-name">{{ plan.key }}</span><h3>{{ isArabic ? plan.ar : plan.en }}</h3><p>{{ isArabic ? plan.arText : plan.enText }}</p><a class="plan-link" routerLink="/login">{{ isArabic ? plan.ctaAr : plan.ctaEn }} <span>↗</span></a></article></div>
+  </section>
+
+  <section class="closing"><div><span class="section-kicker">{{ isArabic ? 'ابدأ بتنظيم واجهات API' : 'YOUR APIs. YOUR WORKSPACE.' }}</span><h2>{{ isArabic ? 'جاهز لتجربة طريقة أوضح لإدارة API؟' : 'Ready for a clearer way to manage APIs?' }}</h2><p>{{ isArabic ? 'ابدأ ببناء مساحة عمل فريقك على Endpoints Hub.' : 'Bring your team’s API workflow into one connected workspace.' }}</p></div><a class="button" routerLink="/login">{{ isArabic ? 'ابدأ الآن' : 'Get started' }} ↗</a></section>
+
+  <footer class="footer"><a class="brand" routerLink="/"><span class="brand-symbol">&lt;/&gt;</span><span>Endpoints <b>Hub</b></span></a><span>© {{ '2026' }} Endpoints Hub. {{ isArabic ? 'جميع الحقوق محفوظة.' : 'All rights reserved.' }}</span><a href="mailto:hello@endpoints-hub.com">Contact</a></footer>
+</main>
