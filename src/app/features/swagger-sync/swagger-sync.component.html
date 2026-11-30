@@ -4,7 +4,7 @@
       <h1 class="page-title">{{ 'swaggerSync.title' | t }}</h1>
       <p class="page-subtitle">{{ 'swaggerSync.subtitle' | t }}</p>
     </div>
-    <button *ngIf="auth.hasPermission('swaggersync.run')" class="btn-run-now" [disabled]="running()" (click)="runNow()">
+    <button *ngIf="canRun()" class="btn-run-now" [disabled]="running()" (click)="runNow()">
       <span *ngIf="!running()">{{ 'swaggerSync.runAllNow' | t }}</span>
       <span *ngIf="running()">{{ 'swaggerSync.running' | t }}</span>
     </button>
@@ -15,7 +15,7 @@
   </ng-container>
   <ng-template #scheduleEditor>
   <!-- ── Schedule Card ─────────────────────────────────────────────── -->
-  <div class="card" *ngIf="auth.hasPermission('swaggersync.manageschedule')">
+  <div class="card" *ngIf="canSchedule()">
     <div class="card-header">
       <span class="card-title">{{ 'swaggerSync.schedule' | t }}</span>
       <button *ngIf="isWorkbench" class="schedule-close" (click)="showSchedule.set(false)" [attr.aria-label]="'common.cancel' | t"><i class="pi pi-times" aria-hidden="true"></i></button>
@@ -125,7 +125,7 @@
       </div>
 
       <div class="save-row">
-        <button *ngIf="auth.hasPermission('swaggersync.manageschedule')" class="btn-save" [disabled]="savingSchedule()"
+        <button *ngIf="canSchedule()" class="btn-save" [disabled]="savingSchedule()"
           (click)="saveSchedule()">
           {{ savingSchedule() ? ('swaggerSync.savingSchedule' | t) : ('swaggerSync.saveSchedule' | t) }}
         </button>
@@ -207,7 +207,7 @@
             {{ s.lastSyncedAt ? (s.lastSyncedAt | date:'dd/MM/yy HH:mm') : '—' }}
           </div>
           <div class="col-action">
-            <button *ngIf="auth.hasPermission('swaggersync.run')" class="btn-sync-env"
+            <button *ngIf="canRun()" class="btn-sync-env"
               [disabled]="syncingEnvId() === s.environmentId" (click)="syncEnv(s)">
               {{ syncingEnvId() === s.environmentId ? '…' : '▶' }}
             </button>
