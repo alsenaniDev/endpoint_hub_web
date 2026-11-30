@@ -15,7 +15,7 @@ import { ProfileComponent } from './features/profile/profile.component';
 
 describe('parallel workbench routing', () => {
   const workbenchRoute = routes.find(route => route.path === 'workbench');
-  const legacyRoute = routes.find(route => route.path === '');
+  const legacyRoute = routes.find(route => route.path === '' && route.component);
 
   it('uses its own authenticated, organization-guarded shell', () => {
     expect(workbenchRoute?.component).toBe(WorkbenchShellComponent);
