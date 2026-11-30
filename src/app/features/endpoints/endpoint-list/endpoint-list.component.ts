@@ -115,7 +115,7 @@ export class EndpointListComponent implements OnInit {
   loading = signal(true);
   total = signal(0);
   hasMore = signal(false);
-  private pageSize = 500;
+  private pageSize = 100;
   private loadedCount = 0;
 
   methods: HttpMethodType[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];

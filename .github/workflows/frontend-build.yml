@@ -7,6 +7,7 @@ on:
       - fix/auth-profile-sensitive-config-access
       - fix/workbench-default-navigation
       - fix/workbench-auth-profiles-navigation
+      - perf/endpoint-list-page-size
   pull_request:
     branches:
       - feature/auth-profile-granular-permissions
