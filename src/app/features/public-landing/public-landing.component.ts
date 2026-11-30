@@ -22,7 +22,9 @@ export class PublicLandingComponent {
   ];
   readonly plans = [
     { key: 'Free', en: 'Start exploring', ar: 'ابدأ الاستكشاف', enText: 'For individuals evaluating a better API workflow.', arText: 'للأفراد الراغبين في تجربة طريقة أفضل لإدارة API.', ctaEn: 'Get started', ctaAr: 'ابدأ الآن' },
+    { key: 'Starter', en: 'For small teams', ar: 'للفرق الصغيرة', enText: 'A practical starting point for teams organizing their APIs.', arText: 'بداية عملية للفرق التي تنظم واجهات API.', ctaEn: 'Join the launch list', ctaAr: 'انضم لقائمة الإطلاق' },
     { key: 'Professional', en: 'For growing teams', ar: 'للفرق المتنامية', enText: 'More room for collaboration, automation and API operations.', arText: 'مساحة أكبر للتعاون والأتمتة وعمليات API.', ctaEn: 'Join the launch list', ctaAr: 'انضم لقائمة الإطلاق' },
+    { key: 'Business', en: 'For established teams', ar: 'للشركات والفرق الكبيرة', enText: 'Advanced controls and capacity for business-critical workflows.', arText: 'تحكم وسعة أكبر لسير العمل الحيوي للأعمال.', ctaEn: 'Talk to sales', ctaAr: 'تواصل معنا' },
     { key: 'Enterprise', en: 'For organizations', ar: 'للمؤسسات', enText: 'Tailored limits, onboarding and support for complex needs.', arText: 'حدود مخصصة وتهيئة ودعم للاحتياجات المتقدمة.', ctaEn: 'Talk to sales', ctaAr: 'تواصل مع المبيعات' }
   ];
   get isArabic(): boolean { return this.language.lang() === 'ar'; }
