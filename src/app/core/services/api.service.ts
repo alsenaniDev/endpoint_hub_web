@@ -24,7 +24,9 @@ import {
   ApiStandardAssignmentDto, CreateAssignmentRequest,
   ValidationRunDto, RunValidationRequest,
   ValidationResultDto, ValidationStatus, ValidationSeverity,
-  ComplianceReportDto, EndpointComplianceDto
+  ComplianceReportDto, EndpointComplianceDto,
+  OrganizationSubscription, SubscriptionUsage, AssignSubscriptionRequest,
+  ChangeSubscriptionStatusRequest, RenewSubscriptionRequest
 } from '../models/models';
 
 @Injectable({ providedIn: 'root' })
@@ -37,6 +39,13 @@ export class ApiService {
   getPublicTeams(): Observable<ApiResponse<TeamPublicItem[]>> {
     return this.http.get<ApiResponse<TeamPublicItem[]>>(`${this.base}/teams/public`);
   }
+
+  getCurrentSubscription(): Observable<ApiResponse<OrganizationSubscription | null>> { return this.http.get<ApiResponse<OrganizationSubscription | null>>(`${this.base}/subscriptions/current`); }
+  getCurrentSubscriptionUsage(): Observable<ApiResponse<SubscriptionUsage>> { return this.http.get<ApiResponse<SubscriptionUsage>>(`${this.base}/subscriptions/current/usage`); }
+  getOrganizationSubscriptionForPlatform(organizationId: string): Observable<ApiResponse<OrganizationSubscription | null>> { return this.http.get<ApiResponse<OrganizationSubscription | null>>(`${this.base}/subscriptions/platform/organizations/${organizationId}`); }
+  assignOrganizationSubscription(organizationId: string, data: AssignSubscriptionRequest): Observable<ApiResponse<OrganizationSubscription>> { return this.http.put<ApiResponse<OrganizationSubscription>>(`${this.base}/subscriptions/platform/organizations/${organizationId}`, data); }
+  changeOrganizationSubscriptionStatus(organizationId: string, data: ChangeSubscriptionStatusRequest): Observable<ApiResponse<OrganizationSubscription>> { return this.http.patch<ApiResponse<OrganizationSubscription>>(`${this.base}/subscriptions/platform/organizations/${organizationId}/status`, data); }
+  renewOrganizationSubscription(organizationId: string, data: RenewSubscriptionRequest): Observable<ApiResponse<OrganizationSubscription>> { return this.http.post<ApiResponse<OrganizationSubscription>>(`${this.base}/subscriptions/platform/organizations/${organizationId}/renew`, data); }
 
   // ── Teams ─────────────────────────────────────────────────────────────────
   getTeams(search?: string, page = 1, pageSize = 20): Observable<ApiResponse<PagedResult<Team>>> {

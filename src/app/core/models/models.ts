@@ -6,6 +6,11 @@ export interface AuthResult { accessToken: string; refreshToken: string; usernam
 export interface UserProfile { id: string; username: string; email: string; fullName?: string; role: string; lastLoginAt?: string; createdAt: string; teamId?: string; teamName?: string; permissions: string[]; }
 export interface UpdateProfileRequest { username: string; fullName?: string; }
 export interface ChangePasswordRequest { currentPassword: string; newPassword: string; }
+export interface OrganizationSubscription { organizationId: string; planCode: string; planVersion: number; status: number; activationSource: number; startsAt: string; accessEndsAt?: string; createdAt: string; updatedAt?: string; }
+export interface SubscriptionUsage { members: number; teams: number; systems: number; environments: number; endpoints: number; scheduledJobs: number; }
+export interface AssignSubscriptionRequest { planCode: string; accessEndsAt: string; reason: string; }
+export interface ChangeSubscriptionStatusRequest { status: number; reason?: string; }
+export interface RenewSubscriptionRequest { accessEndsAt: string; reason: string; }
 
 // ── Pagination ────────────────────────────────────────────────────────────────
 export interface ApiResponse<T> { success: boolean; message?: string; data?: T; errors?: string[]; }
