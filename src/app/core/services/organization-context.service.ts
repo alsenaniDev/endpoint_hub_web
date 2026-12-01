@@ -274,6 +274,11 @@ export class OrganizationContextService {
     return this.http.post<ApiResponse<OrganizationLifecycleResult>>(`${this.base}/current/leave`, {});
   }
 
+  inspectInvitation(token: string) {
+    return this.http.post<ApiResponse<OrganizationLifecycleResult>>(
+      `${environment.apiUrl}/organization-invitations/inspect`, { token });
+  }
+
   acceptInvitation(token: string) {
     return this.http.post<ApiResponse<OrganizationLifecycleResult>>(
       `${environment.apiUrl}/organization-invitations/accept`, { token });

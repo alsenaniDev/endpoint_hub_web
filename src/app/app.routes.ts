@@ -135,6 +135,13 @@ export const routes: Routes = [
             { path: '**', redirectTo: '/workbench' }
         ]
     },
+    { path: 'organizations', redirectTo: '/workbench/settings/members', pathMatch: 'full' },
+    {
+        path: 'invitations/accept',
+        canActivate: [authGuard, organizationGuard],
+        data: { organizationOptional: true },
+        loadComponent: () => import('./features/organizations/invitation-accept.component').then(m => m.InvitationAcceptComponent)
+    },
     // Backward-compatible URLs now open the new Workbench screens instead of the legacy shell.
     { path: 'management', redirectTo: '/workbench/settings/management', pathMatch: 'full' },
     { path: 'dashboard', redirectTo: '/workbench/overview', pathMatch: 'full' },
@@ -165,10 +172,6 @@ export const routes: Routes = [
             {
                 path: 'organizations', data: { organizationOptional: true },
                 loadComponent: () => import('./features/organizations/organizations.component').then(m => m.OrganizationsComponent)
-            },
-            {
-                path: 'invitations/accept', data: { organizationOptional: true },
-                loadComponent: () => import('./features/organizations/invitation-accept.component').then(m => m.InvitationAcceptComponent)
             },
             { path: '', redirectTo: 'start', pathMatch: 'full' },
             {

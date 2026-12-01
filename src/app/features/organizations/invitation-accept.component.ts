@@ -12,16 +12,18 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
   standalone: true,
   imports: [CommonModule, TranslatePipe],
   template: `
+    <main class="invitation-page">
     <section class="invitation-accept" aria-labelledby="invitation-title">
+      <div class="brand">Endpoints Hub</div>
       <h1 id="invitation-title">{{ 'org.acceptInvitation' | t }}</h1>
       <p *ngIf="loading()" role="status">{{ 'common.loading' | t }}</p>
       <p *ngIf="error()" role="alert">{{ error()! | t }}</p>
       <p *ngIf="outcome()" role="status">{{ outcome()! | t }}</p>
-      <p *ngIf="!token() && !outcome() && !loading()" role="note">{{ 'org.invitationTokenMissing' | t }}</p>
-      <button type="button" (click)="accept()" [disabled]="!token() || loading() || !!outcome()">
+      <p *ngIf="!token() && !outcome() && !loading() && !error()" role="note">{{ 'org.invitationTokenMissing' | t }}</p>
+      <button *ngIf="pending() && !terminal()" type="button" (click)="accept()" [disabled]="!token() || loading() || !!outcome() || terminal()">
         {{ 'org.acceptInvitationAction' | t }}
       </button>
-      <a href="/organizations">{{ 'org.settings' | t }}</a>
+      <a href="/workbench/settings/members">{{ 'org.settings' | t }}</a>
     </section>
   `
 })
@@ -33,6 +35,8 @@ export class InvitationAcceptComponent {
 
   readonly token = signal<string | null>(null);
   readonly loading = signal(false);
+  readonly terminal = signal(false);
+  readonly pending = signal(false);
   readonly error = signal<string | null>(null);
   readonly outcome = signal<string | null>(null);
 
@@ -41,11 +45,41 @@ export class InvitationAcceptComponent {
     if (supplied && supplied.length <= 256 && supplied.trim()) this.token.set(supplied);
     // Keep the secret only in component memory; remove it from the visible URL/history immediately.
     if (supplied !== null) this.location.replaceState(this.router.url.split('?')[0]);
+    if (this.token()) void this.inspect();
+  }
+
+  private async inspect(): Promise<void> {
+    const token = this.token();
+    if (!token) return;
+    this.loading.set(true);
+    try {
+      const response = await firstValueFrom(this.context.inspectInvitation(token));
+      if (!response.success || !response.data) throw new Error('org.requestFailed');
+      if (response.data.outcome === 'AlreadyAccepted') {
+        this.token.set(null);
+        this.terminal.set(true);
+        this.outcome.set('org.invitationAlreadyAccepted');
+        if (await this.context.refreshDiscoveryWithoutSwitching(false) &&
+            await this.context.selectOrganization(response.data.organizationId)) {
+          await this.router.navigateByUrl('/workbench', { replaceUrl: true });
+        }
+      } else if (response.data.outcome === 'Pending') {
+        this.pending.set(true);
+      } else {
+        this.error.set('org.requestFailed');
+      }
+    } catch (error) {
+      this.error.set(error instanceof HttpErrorResponse
+        ? apiErrorKey(error.status, error.error?.message) : 'org.requestFailed');
+      this.terminal.set(true);
+    } finally {
+      this.loading.set(false);
+    }
   }
 
   async accept(): Promise<void> {
     const token = this.token();
-    if (!token || this.loading()) return;
+    if (!token || this.loading() || !this.pending() || this.terminal()) return;
     this.loading.set(true);
     this.error.set(null);
     try {
@@ -58,11 +92,18 @@ export class InvitationAcceptComponent {
       };
       this.outcome.set(outcomeKey[response.data.outcome] ?? 'org.invitationAccepted');
       this.token.set(null);
-      // Refresh discovery but do not switch away from an existing active organization.
-      await this.context.refreshDiscoveryWithoutSwitching(false);
+      if (await this.context.refreshDiscoveryWithoutSwitching(false) &&
+          await this.context.selectOrganization(response.data.organizationId)) {
+        await this.router.navigateByUrl("/workbench", { replaceUrl: true });
+      }
     } catch (error) {
       if (error instanceof HttpErrorResponse) {
-        this.error.set(apiErrorKey(error.status, error.error?.message));
+        const key = apiErrorKey(error.status, error.error?.message);
+        this.error.set(key);
+        if (["org.invitationAlreadyAccepted", "org.invitationExpired", "org.invitationCancelled", "org.unavailable"].includes(key)) {
+          this.terminal.set(true);
+          this.token.set(null);
+        }
       } else {
         this.error.set(error instanceof Error && error.message.startsWith('org.')
           ? error.message : 'org.requestFailed');
