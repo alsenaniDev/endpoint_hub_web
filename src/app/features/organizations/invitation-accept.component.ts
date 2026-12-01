@@ -11,20 +11,31 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
   selector: 'app-invitation-accept',
   standalone: true,
   imports: [CommonModule, TranslatePipe],
+  styleUrls: ['./invitation-accept.component.scss'],
   template: `
     <main class="invitation-page">
-    <section class="invitation-accept" aria-labelledby="invitation-title">
-      <div class="brand">Endpoints Hub</div>
-      <h1 id="invitation-title">{{ 'org.acceptInvitation' | t }}</h1>
-      <p *ngIf="loading()" role="status">{{ 'common.loading' | t }}</p>
-      <p *ngIf="error()" role="alert">{{ error()! | t }}</p>
-      <p *ngIf="outcome()" role="status">{{ outcome()! | t }}</p>
-      <p *ngIf="!token() && !outcome() && !loading() && !error()" role="note">{{ 'org.invitationTokenMissing' | t }}</p>
-      <button *ngIf="pending() && !terminal()" type="button" (click)="accept()" [disabled]="!token() || loading() || !!outcome() || terminal()">
-        {{ 'org.acceptInvitationAction' | t }}
-      </button>
-      <a href="/workbench/settings/members">{{ 'org.settings' | t }}</a>
-    </section>
+      <section class="invitation-accept" aria-labelledby="invitation-title">
+        <a class="brand" href="/" aria-label="Endpoints Hub">EH</a>
+        <div class="icon" aria-hidden="true">✦</div>
+        <p class="eyebrow">{{ 'org.invitations' | t }}</p>
+        <h1 id="invitation-title">{{ 'org.acceptInvitation' | t }}</h1>
+        <p class="description">{{ 'org.acceptUnsupported' | t }}</p>
+
+        <div class="status loading" *ngIf="loading()" role="status" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>{{ 'common.loading' | t }}
+        </div>
+        <div class="status error" *ngIf="error()" role="alert">{{ error()! | t }}</div>
+        <div class="status success" *ngIf="outcome()" role="status" aria-live="polite">{{ outcome()! | t }}</div>
+        <div class="status neutral" *ngIf="!token() && !outcome() && !loading() && !error()" role="note">
+          {{ 'org.invitationTokenMissing' | t }}
+        </div>
+
+        <button class="accept-action" *ngIf="pending() && !terminal()" type="button" (click)="accept()"
+          [disabled]="!token() || loading() || !!outcome() || terminal()">
+          {{ 'org.acceptInvitationAction' | t }}
+        </button>
+        <a class="secondary-action" href="/start">{{ 'org.settings' | t }}</a>
+      </section>
   `
 })
 export class InvitationAcceptComponent {

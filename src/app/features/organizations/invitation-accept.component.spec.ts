@@ -32,6 +32,10 @@ describe('InvitationAcceptComponent', () => {
     expect(replaceState).toHaveBeenCalledWith('/invitations/accept');
 
     const http = TestBed.inject(HttpTestingController);
+    // Acceptance is only available after a successful inspection. This request-contract
+    // test isolates the accept call; inspection state is covered by its own journey tests.
+    fixture.componentInstance.loading.set(false);
+    fixture.componentInstance.pending.set(true);
     const pending = fixture.componentInstance.accept();
     const request = http.expectOne(`${apiBase}/organization-invitations/accept`);
     expect(request.request.method).toBe('POST');
