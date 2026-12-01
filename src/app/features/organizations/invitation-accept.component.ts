@@ -18,7 +18,7 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
       <p *ngIf="error()" role="alert">{{ error()! | t }}</p>
       <p *ngIf="outcome()" role="status">{{ outcome()! | t }}</p>
       <p *ngIf="!token() && !outcome() && !loading()" role="note">{{ 'org.invitationTokenMissing' | t }}</p>
-      <button type="button" (click)="accept()" [disabled]="!token() || loading() || !!outcome() || terminal()">
+      <button *ngIf="pending() && !terminal()" type="button" (click)="accept()" [disabled]="!token() || loading() || !!outcome() || terminal()">
         {{ 'org.acceptInvitationAction' | t }}
       </button>
       <a href="/workbench/settings/members">{{ 'org.settings' | t }}</a>
@@ -34,6 +34,7 @@ export class InvitationAcceptComponent {
   readonly token = signal<string | null>(null);
   readonly loading = signal(false);
   readonly terminal = signal(false);
+  readonly pending = signal(false);
   readonly error = signal<string | null>(null);
   readonly outcome = signal<string | null>(null);
 
@@ -42,11 +43,41 @@ export class InvitationAcceptComponent {
     if (supplied && supplied.length <= 256 && supplied.trim()) this.token.set(supplied);
     // Keep the secret only in component memory; remove it from the visible URL/history immediately.
     if (supplied !== null) this.location.replaceState(this.router.url.split('?')[0]);
+    if (this.token()) void this.inspect();
+  }
+
+  private async inspect(): Promise<void> {
+    const token = this.token();
+    if (!token) return;
+    this.loading.set(true);
+    try {
+      const response = await firstValueFrom(this.context.inspectInvitation(token));
+      if (!response.success || !response.data) throw new Error('org.requestFailed');
+      if (response.data.outcome === 'AlreadyAccepted') {
+        this.token.set(null);
+        this.terminal.set(true);
+        this.outcome.set('org.invitationAlreadyAccepted');
+        if (await this.context.refreshDiscoveryWithoutSwitching(false) &&
+            await this.context.selectOrganization(response.data.organizationId)) {
+          await this.router.navigateByUrl('/workbench', { replaceUrl: true });
+        }
+      } else if (response.data.outcome === 'Pending') {
+        this.pending.set(true);
+      } else {
+        this.error.set('org.requestFailed');
+      }
+    } catch (error) {
+      this.error.set(error instanceof HttpErrorResponse
+        ? apiErrorKey(error.status, error.error?.message) : 'org.requestFailed');
+      this.terminal.set(true);
+    } finally {
+      this.loading.set(false);
+    }
   }
 
   async accept(): Promise<void> {
     const token = this.token();
-    if (!token || this.loading()) return;
+    if (!token || this.loading() || !this.pending() || this.terminal()) return;
     this.loading.set(true);
     this.error.set(null);
     try {
