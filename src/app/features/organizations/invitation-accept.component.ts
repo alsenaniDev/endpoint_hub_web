@@ -18,10 +18,10 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
       <p *ngIf="error()" role="alert">{{ error()! | t }}</p>
       <p *ngIf="outcome()" role="status">{{ outcome()! | t }}</p>
       <p *ngIf="!token() && !outcome() && !loading()" role="note">{{ 'org.invitationTokenMissing' | t }}</p>
-      <button type="button" (click)="accept()" [disabled]="!token() || loading() || !!outcome()">
+      <button type="button" (click)="accept()" [disabled]="!token() || loading() || !!outcome() || terminal()">
         {{ 'org.acceptInvitationAction' | t }}
       </button>
-      <a href="/organizations">{{ 'org.settings' | t }}</a>
+      <a href="/workbench/settings/members">{{ 'org.settings' | t }}</a>
     </section>
   `
 })
@@ -33,6 +33,7 @@ export class InvitationAcceptComponent {
 
   readonly token = signal<string | null>(null);
   readonly loading = signal(false);
+  readonly terminal = signal(false);
   readonly error = signal<string | null>(null);
   readonly outcome = signal<string | null>(null);
 
@@ -58,11 +59,18 @@ export class InvitationAcceptComponent {
       };
       this.outcome.set(outcomeKey[response.data.outcome] ?? 'org.invitationAccepted');
       this.token.set(null);
-      // Refresh discovery but do not switch away from an existing active organization.
-      await this.context.refreshDiscoveryWithoutSwitching(false);
+      if (await this.context.refreshDiscoveryWithoutSwitching(false) &&
+          await this.context.selectOrganization(response.data.organizationId)) {
+        await this.router.navigateByUrl("/workbench", { replaceUrl: true });
+      }
     } catch (error) {
       if (error instanceof HttpErrorResponse) {
-        this.error.set(apiErrorKey(error.status, error.error?.message));
+        const key = apiErrorKey(error.status, error.error?.message);
+        this.error.set(key);
+        if (["org.invitationAlreadyAccepted", "org.invitationExpired", "org.invitationCancelled", "org.unavailable"].includes(key)) {
+          this.terminal.set(true);
+          this.token.set(null);
+        }
       } else {
         this.error.set(error instanceof Error && error.message.startsWith('org.')
           ? error.message : 'org.requestFailed');
