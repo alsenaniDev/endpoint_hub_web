@@ -138,7 +138,7 @@ export const routes: Routes = [
     { path: 'organizations', redirectTo: '/workbench/settings/members', pathMatch: 'full' },
     {
         path: 'invitations/accept',
-        canActivate: [authGuard],
+        canActivate: [authGuard, organizationGuard],
         data: { organizationOptional: true },
         loadComponent: () => import('./features/organizations/invitation-accept.component').then(m => m.InvitationAcceptComponent)
     },
