@@ -104,6 +104,11 @@ export const routes: Routes = [
                 loadComponent: () => import('./features/organizations/organizations.component').then(m => m.OrganizationsComponent)
             },
             {
+                path: 'settings/subscription',
+                data: { organizationOptional: false },
+                loadComponent: () => import('./features/subscriptions/subscription-dashboard.component').then(m => m.SubscriptionDashboardComponent)
+            },
+            {
                 path: 'settings/management',
                 data: { anyPermissions: managementPermissions, effect: 'Mutation' },
                 loadComponent: () => import('./features/management/management.component').then(m => m.ManagementComponent)

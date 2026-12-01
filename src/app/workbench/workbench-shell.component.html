@@ -36,6 +36,10 @@
         class="nav-link" (click)="closeMobileNav()">
         <i class="pi pi-cog" aria-hidden="true"></i><span>{{ 'workbench.nav.settings' | t }}</span>
       </a>
+      <a *ngIf="organization.ready()" routerLink="/workbench/settings/subscription" routerLinkActive="active"
+        class="nav-link" (click)="closeMobileNav()">
+        <i class="pi pi-credit-card" aria-hidden="true"></i><span>{{ lang.lang() === 'ar' ? 'الاشتراك' : 'Subscription' }}</span>
+      </a>
     </nav>
 
     <nav *ngIf="canVisitManagement()" class="sidebar-admin-nav"
