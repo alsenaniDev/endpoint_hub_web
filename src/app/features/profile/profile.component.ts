@@ -23,6 +23,8 @@ export class ProfileComponent implements OnInit {
     profile = signal<UserProfile | null>(null);
     savingProfile = signal(false);
     savingPw = signal(false);
+    deletingAccount = signal(false);
+    accountDeleteOpen = signal(false);
 
     editUsername = '';
     editFullName = '';
@@ -34,6 +36,9 @@ export class ProfileComponent implements OnInit {
     profileError = '';
     pwSuccess = '';
     pwError = '';
+    accountDeletePassword = '';
+    accountDeleteConfirmation = '';
+    accountDeleteError = '';
 
     get initial(): string {
         const p = this.profile();
@@ -101,6 +106,35 @@ export class ProfileComponent implements OnInit {
                 }
             },
             error: () => { this.savingPw.set(false); this.pwError = 'An error occurred.'; }
+        });
+    }
+
+    openAccountDeletion(): void {
+        this.accountDeletePassword = '';
+        this.accountDeleteConfirmation = '';
+        this.accountDeleteError = '';
+        this.accountDeleteOpen.set(true);
+    }
+
+    closeAccountDeletion(): void {
+        if (!this.deletingAccount()) this.accountDeleteOpen.set(false);
+    }
+
+    deleteAccount(): void {
+        const email = this.profile()?.email ?? '';
+        this.accountDeleteError = '';
+        if (!this.accountDeletePassword) { this.accountDeleteError = 'accountDeletion.passwordRequired'; return; }
+        if (this.accountDeleteConfirmation.trim().toLowerCase() !== email.toLowerCase()) {
+            this.accountDeleteError = 'accountDeletion.confirmationMismatch'; return;
+        }
+        this.deletingAccount.set(true);
+        this.auth.deleteOwnAccount(this.accountDeletePassword, this.accountDeleteConfirmation.trim()).subscribe({
+            next: res => {
+                this.deletingAccount.set(false);
+                if (!res.success) { this.accountDeleteError = res.message ?? 'accountDeletion.failed'; return; }
+                this.auth.logout();
+            },
+            error: () => { this.deletingAccount.set(false); this.accountDeleteError = 'accountDeletion.failed'; }
         });
     }
 }

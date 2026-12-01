@@ -73,5 +73,35 @@
       </button>
     </div>
 
+    <section class="card danger-zone" aria-labelledby="account-danger-zone-title">
+      <div>
+        <div class="section-title" id="account-danger-zone-title">{{ 'accountDeletion.dangerZone' | t }}</div>
+        <p>{{ 'accountDeletion.description' | t }}</p>
+      </div>
+      <button *ngIf="!accountDeleteOpen()" class="btn btn-danger" type="button" (click)="openAccountDeletion()">
+        {{ 'accountDeletion.deleteAccount' | t }}
+      </button>
+      <form *ngIf="accountDeleteOpen()" class="delete-account-form" (ngSubmit)="deleteAccount()">
+        <div *ngIf="accountDeleteError" class="alert alert-error" role="alert">{{ accountDeleteError | t }}</div>
+        <p>{{ 'accountDeletion.confirmationHint' | t }} <strong>{{ profile()?.email }}</strong></p>
+        <div class="form-group">
+          <label class="form-label" for="delete-account-password">{{ 'profile.form.currentPassword' | t }}</label>
+          <input id="delete-account-password" class="form-input" type="password" name="deleteAccountPassword"
+            [(ngModel)]="accountDeletePassword" autocomplete="current-password" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="delete-account-confirmation">{{ 'accountDeletion.confirmationLabel' | t }}</label>
+          <input id="delete-account-confirmation" class="form-input" name="deleteAccountConfirmation"
+            [(ngModel)]="accountDeleteConfirmation" autocomplete="off" required>
+        </div>
+        <div class="danger-actions">
+          <button class="btn" type="button" (click)="closeAccountDeletion()" [disabled]="deletingAccount()">{{ 'common.cancel' | t }}</button>
+          <button class="btn btn-danger" type="submit" [disabled]="deletingAccount()">
+            {{ deletingAccount() ? ('common.loading' | t) : ('accountDeletion.deleteAccount' | t) }}
+          </button>
+        </div>
+      </form>
+    </section>
+
   </div>
 </div>

@@ -154,6 +154,12 @@
       opacity: 0.88;
     }
 
+    .btn-danger { background: var(--red, #b42318); color: var(--status-fg, #fff); }
+    .danger-zone { border-color: var(--red, #b42318); background: var(--red-bg, #fff1f0); }
+    .danger-zone p { color: var(--text-secondary); margin: 0 0 18px; }
+    .delete-account-form { max-width: 560px; }
+    .danger-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
     /* Alerts */
     .alert {
       padding: 10px 14px;

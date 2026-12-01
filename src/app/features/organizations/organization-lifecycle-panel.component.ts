@@ -31,6 +31,26 @@ type LifecyclePanelMode = 'organization' | 'members' | 'invitations';
           <p>{{ 'org.organizationNameReadOnly' | t }}</p>
         </ng-template>
         <button type="button" class="danger" (click)="leave()" [disabled]="busy()">{{ 'org.leaveOrganization' | t }}</button>
+        <section *ngIf="isOwnerActor()" class="danger-zone" aria-labelledby="organization-danger-zone-title">
+          <div>
+            <h3 id="organization-danger-zone-title">{{ 'org.dangerZone' | t }}</h3>
+            <p>{{ 'org.deleteOrganizationHint' | t }}</p>
+          </div>
+          <button *ngIf="!deletingOrganization()" type="button" class="danger" (click)="openDeleteOrganization()" [disabled]="busy()">
+            {{ 'org.deleteOrganization' | t }}
+          </button>
+          <form *ngIf="deletingOrganization()" (ngSubmit)="deleteOrganization()" class="delete-confirmation">
+            <label>{{ 'org.deleteConfirmationLabel' | t }} <strong>{{ activeOrganizationName() }}</strong>
+              <input name="deleteOrganizationName" [(ngModel)]="deleteOrganizationName" required autocomplete="off">
+            </label>
+            <div class="delete-actions">
+              <button type="button" (click)="closeDeleteOrganization()" [disabled]="busy()">{{ 'common.cancel' | t }}</button>
+              <button type="submit" class="danger-solid" [disabled]="busy() || deleteOrganizationName !== activeOrganizationName()">
+                {{ busy() ? ('common.loading' | t) : ('org.deleteOrganization' | t) }}
+              </button>
+            </div>
+          </form>
+        </section>
       </ng-container>
 
       <ng-container *ngIf="mode === 'members'">
@@ -98,6 +118,11 @@ type LifecyclePanelMode = 'organization' | 'members' | 'invitations';
     .lifecycle-panel small { display:block; opacity:.75; }
     .lifecycle-message { padding:.5rem; }
     .lifecycle-message.error, .danger { color:var(--danger, #a11); }
+    .danger-zone { border:1px solid var(--wb-danger, #b42318); border-radius:.65rem; padding:1rem; display:grid; gap:.75rem; background:var(--wb-danger-bg, #fff1f0); }
+    .danger-zone h3, .danger-zone p { margin:0; }
+    .delete-confirmation { align-items:end; }
+    .delete-actions { display:flex; gap:.5rem; flex-wrap:wrap; }
+    .danger-solid { background:var(--wb-danger, #b42318); color:#fff; border:0; border-radius:.35rem; }
     .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
   `]
 })
@@ -124,6 +149,9 @@ export class OrganizationLifecyclePanelComponent implements OnInit, OnChanges, O
   readonly isOwnerActor = computed(() => this.context.membership()?.role.name === 'Owner');
   readonly currentUserId = computed(() => this.auth.currentUser()?.userId ?? null);
   readonly invitableRoles = computed(() => this.assignableRoles().filter(role => role.name !== 'Owner'));
+  readonly deletingOrganization = signal(false);
+  readonly activeOrganizationName = computed(() => this.context.activeOrganization()?.name ?? '');
+  deleteOrganizationName = '';
 
   private nameDraft = signal('');
 
@@ -264,6 +292,30 @@ export class OrganizationLifecyclePanelComponent implements OnInit, OnChanges, O
       if (!response.success) throw new Error('org.requestFailed');
       const user = this.auth.currentUser();
       if (user) await this.context.refreshDiscoveryWithoutSwitching(true);
+      await this.router.navigate(['/organizations']);
+    } catch (error) { this.error.set(this.errorKey(error)); }
+    finally { this.busy.set(false); }
+  }
+
+  openDeleteOrganization(): void {
+    this.deleteOrganizationName = '';
+    this.error.set(null);
+    this.message.set(null);
+    this.deletingOrganization.set(true);
+  }
+
+  closeDeleteOrganization(): void {
+    if (!this.busy()) this.deletingOrganization.set(false);
+  }
+
+  async deleteOrganization(): Promise<void> {
+    const confirmationName = this.deleteOrganizationName.trim();
+    if (!this.isOwnerActor() || !confirmationName || confirmationName !== this.activeOrganizationName()) return;
+    this.busy.set(true); this.error.set(null); this.message.set(null);
+    try {
+      const response = await firstValueFrom(this.context.deleteOrganization(confirmationName));
+      if (!response.success) throw new Error('org.requestFailed');
+      this.context.invalidate('org.organizationDeleted');
       await this.router.navigate(['/organizations']);
     } catch (error) { this.error.set(this.errorKey(error)); }
     finally { this.busy.set(false); }

@@ -274,6 +274,12 @@ export class OrganizationContextService {
     return this.http.post<ApiResponse<OrganizationLifecycleResult>>(`${this.base}/current/leave`, {});
   }
 
+  deleteOrganization(confirmationName: string) {
+    return this.http.delete<ApiResponse<OrganizationLifecycleResult>>(`${this.base}/current`, {
+      body: { confirmationName }
+    });
+  }
+
   inspectInvitation(token: string) {
     return this.http.post<ApiResponse<OrganizationLifecycleResult>>(
       `${environment.apiUrl}/organization-invitations/inspect`, { token });

@@ -997,5 +997,18 @@
   "org.customRolePermissions.governanceView": "عرض الحوكمة",
   "org.customRolePermissions.governanceManage": "إدارة الحوكمة",
   "org.customRolePermissions.governanceRun": "تنفيذ إجراءات الحوكمة",
-  "org.customRoleReservedName": "لا يمكن استخدام أسماء الأدوار الأساسية (Owner وAdmin وDeveloper وViewer) للأدوار المخصصة."
+  "org.customRoleReservedName": "لا يمكن استخدام أسماء الأدوار الأساسية (Owner وAdmin وDeveloper وViewer) للأدوار المخصصة.",
+  "org.dangerZone": "منطقة خطرة",
+  "org.deleteOrganization": "حذف المؤسسة",
+  "org.deleteOrganizationHint": "سيؤدي ذلك إلى تعطيل المؤسسة نهائيًا، وإلغاء دعواتها، وإيقاف مهامها المجدولة. لا يمكن التراجع عن هذا الإجراء.",
+  "org.deleteConfirmationLabel": "اكتب اسم المؤسسة التالي للتأكيد:",
+  "org.organizationDeleted": "تم حذف المؤسسة.",
+  "accountDeletion.dangerZone": "منطقة خطرة",
+  "accountDeletion.description": "احذف حسابك نهائيًا بعد مغادرة أو حذف كل مؤسسة تمتلكها.",
+  "accountDeletion.deleteAccount": "حذف الحساب",
+  "accountDeletion.confirmationHint": "للمتابعة، أدخل كلمة مرورك الحالية واكتب عنوان البريد الإلكتروني التالي كما هو تمامًا:",
+  "accountDeletion.confirmationLabel": "تأكيد البريد الإلكتروني",
+  "accountDeletion.passwordRequired": "كلمة المرور الحالية مطلوبة.",
+  "accountDeletion.confirmationMismatch": "تأكيد البريد الإلكتروني لا يطابق هذا الحساب.",
+  "accountDeletion.failed": "تعذر حذف الحساب. تأكد من أنك لم تعد مالكًا لأي مؤسسة ثم حاول مرة أخرى."
 }

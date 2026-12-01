@@ -997,5 +997,18 @@
   "org.customRolePermissions.governanceView": "View governance",
   "org.customRolePermissions.governanceManage": "Manage governance",
   "org.customRolePermissions.governanceRun": "Run governance actions",
-  "org.customRoleReservedName": "Reserved template names (Owner, Admin, Developer and Viewer) cannot be used for custom roles."
+  "org.customRoleReservedName": "Reserved template names (Owner, Admin, Developer and Viewer) cannot be used for custom roles.",
+  "org.dangerZone": "Danger zone",
+  "org.deleteOrganization": "Delete organization",
+  "org.deleteOrganizationHint": "This permanently deactivates this organization, revokes its invitations, and stops its scheduled work. This cannot be undone.",
+  "org.deleteConfirmationLabel": "Type this organization name to confirm:",
+  "org.organizationDeleted": "Organization deleted.",
+  "accountDeletion.dangerZone": "Danger zone",
+  "accountDeletion.description": "Permanently delete your account after you have left or deleted every organization you own.",
+  "accountDeletion.deleteAccount": "Delete account",
+  "accountDeletion.confirmationHint": "To continue, enter your current password and type this email address exactly:",
+  "accountDeletion.confirmationLabel": "Email confirmation",
+  "accountDeletion.passwordRequired": "Your current password is required.",
+  "accountDeletion.confirmationMismatch": "The email confirmation does not match this account.",
+  "accountDeletion.failed": "We could not delete the account. Confirm that you no longer own an organization, then try again."
 }

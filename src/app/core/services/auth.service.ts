@@ -33,6 +33,12 @@ export class AuthService {
     );
   }
 
+  deleteOwnAccount(currentPassword: string, confirmation: string): Observable<ApiResponse<boolean>> {
+    return this.http.delete<ApiResponse<boolean>>(`${this.apiUrl}/account`, {
+      body: { currentPassword, confirmation }
+    });
+  }
+
   logout(): void {
     this.currentUser.set(null);
     this.organization.reset(true);
