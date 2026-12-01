@@ -12,12 +12,14 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
   standalone: true,
   imports: [CommonModule, TranslatePipe],
   template: `
+    <main class="invitation-page">
     <section class="invitation-accept" aria-labelledby="invitation-title">
+      <div class="brand">Endpoints Hub</div>
       <h1 id="invitation-title">{{ 'org.acceptInvitation' | t }}</h1>
       <p *ngIf="loading()" role="status">{{ 'common.loading' | t }}</p>
       <p *ngIf="error()" role="alert">{{ error()! | t }}</p>
       <p *ngIf="outcome()" role="status">{{ outcome()! | t }}</p>
-      <p *ngIf="!token() && !outcome() && !loading()" role="note">{{ 'org.invitationTokenMissing' | t }}</p>
+      <p *ngIf="!token() && !outcome() && !loading() && !error()" role="note">{{ 'org.invitationTokenMissing' | t }}</p>
       <button *ngIf="pending() && !terminal()" type="button" (click)="accept()" [disabled]="!token() || loading() || !!outcome() || terminal()">
         {{ 'org.acceptInvitationAction' | t }}
       </button>
