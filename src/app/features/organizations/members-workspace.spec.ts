@@ -78,6 +78,8 @@ describe('Workbench settings members and access', () => {
     expect(element.textContent).not.toContain('SuperAdmin');
     expect(element.querySelector('tbody')?.textContent).toContain(ownerRole.name);
     expect(element.querySelector('.selected-member-heading')?.textContent).toContain(alice.fullName!);
+    expect(element.querySelector<HTMLAnchorElement>('.settings-header-actions a')?.getAttribute('href')).toBe('/workbench/profile');
+    expect(element.querySelector('.settings-scope-note')?.textContent).toContain('workbench.organizationAdministrationScope');
     http.expectNone(req => req.method !== 'GET');
   });
 

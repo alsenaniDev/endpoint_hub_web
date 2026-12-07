@@ -10,14 +10,14 @@ nor authorizes deployment or invitations.
 | 3 | Duplicate Environment icons | The workbench environment actions render one semantic icon per visible action; focused DOM coverage prevents a duplicate from returning. A live visual replay remains pending. | UI `669c134`; `environments.component.spec.ts` 7/7. |
 | 4 | Browser environment delete confirmation | Fixed with an in-app accessible confirmation dialog; cancellation and synthetic confirmation are tested. | UI `9d49681`; `environments.component.spec.ts` 5/5. |
 | 5 | New environment sync | Fixed for a fresh beta bootstrap: manual `swagger-sync` is granted, while schedules/workers stay disabled. A source still needs a loopback-only Swagger document. | API `bffc42d`; manual browser replay remains pending. |
-| 6 | Environments page consistency | Existing workbench controls use the shared guide; detailed dropdown visual pass pending. |
-| 7 | Systems search/filter consistency | Existing workbench search/filter uses the guide; detailed visual pass pending. |
+| 6 | Environments page consistency | Fixed: environment search and filters now use the shared semantic Workbench resource toolbar, with 40px controls, focus treatment, mobile reflow, and translated labels. | UI `ef9a046`; focused Systems/Environments tests 11/11. |
+| 7 | Systems search/filter consistency | Fixed: the Systems explorer uses the same shared resource toolbar and search semantics as Environments. | UI `ef9a046`; focused Systems/Environments tests 11/11. |
 | 8 | Hide endpoint code generation | Fixed: the endpoint-detail actions no longer render code generation in either workbench or standard detail surfaces; routes and stored code remain intact. | UI `d951bdf`; `viewer-usability.spec.ts` 28/28. |
 | 9 | Duplicate Swagger icons | The workbench template has one icon per visible action; focused component coverage prevents duplication. A live visual regression still requires the isolated browser replay. | UI `5f73474`; `swagger-sync.component.spec.ts` 22/22. |
 | 10 | Environment → sync → endpoint → Swagger journey | Pending local browser replay using only a deterministic loopback Swagger document. |
 | 11 | One member directory / in-place roles | Fixed and verified: the settings workspace now renders one searchable directory only; authorized lifecycle controls are bound to its selected member instead of a second list. RTL behavior remains covered. | UI `1ea5aca`; `members-workspace.spec.ts` 28/28. |
-| 12 | Settings structure | Pending focused UI implementation. |
-| 13 | Organization administration clarity | Pending focused UI implementation. |
+| 12 | Settings structure | Fixed: the organization workspace now identifies its scope and links personal account preferences separately, preventing the two concerns from being conflated. | UI pending commit; `members-workspace.spec.ts` 28/28. |
+| 13 | Organization administration clarity | Fixed: the header identifies organization administration, states its active-organization boundary, and retains only organization actions in the workspace. | UI pending commit; `members-workspace.spec.ts` 28/28. |
 | 14 | Auth profiles and standards navigation | Existing navigation is permission-gated and retains Viewer guards. The beta Administrator has no credential-profile or governance grant, so those routes stay correctly hidden rather than bypassing access control. | `workbench-navigation.spec.ts` 7/7. |
 
 ## UI standards applied

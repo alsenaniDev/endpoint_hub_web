@@ -16,6 +16,9 @@
   .members-actions { display: flex; gap: 6px; }
   .members-button { padding: 6px 10px; border: 1px solid var(--wb-border); border-radius: var(--wb-radius-sm); background: var(--wb-surface); color: var(--wb-ink); white-space: nowrap; font-size: 11px; &.primary { background: var(--wb-accent); color: var(--accent-fg); border-color: var(--wb-accent); } }
   .settings-tabs { display: flex; flex-wrap: wrap; gap: 0 20px; background: var(--wb-surface); padding: 0 24px; border-bottom: 1px solid var(--wb-border); }
+  .settings-header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .settings-header-actions a { text-decoration: none; }
+  .settings-scope-note { margin: 0 14px; color: var(--wb-readable-muted); font-size: 11px; }
   .settings-tabs a, .settings-tabs button { padding: 10px 0; color: var(--wb-readable-muted); text-decoration: none; border: 0; border-bottom: 2px solid transparent; background: none; font-size: 11px; }
   .settings-tabs .active { color: var(--wb-accent); border-color: var(--wb-accent); }
   .settings-information, .invitations-panel { margin: 14px; border: 1px solid var(--wb-border); border-radius: var(--wb-radius-sm); background: var(--wb-surface); min-width: 0; }
