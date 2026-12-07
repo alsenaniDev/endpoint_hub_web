@@ -370,6 +370,8 @@
   "subscription.featureUnavailable": "هذا الإجراء غير متاح للاشتراك الحالي.",
   "subscription.expired": "انتهت فترة النسخة التجريبية. تبقى البيانات محفوظة لكن لا يمكن إنشاء موارد جديدة.",
   "subscription.inactive": "هذا الإجراء غير متاح عندما يكون الاشتراك غير نشط.",
+  "swagger.destinationNotApproved": "مصدر Swagger هذا غير معتمد لهذه المؤسسة. استخدم مصدراً مهيأً أو اطلب من مالك مساحة العمل مراجعته.",
+  "swagger.syncFailed": "فشلت مزامنة Swagger. تحقق من المصدر المهيأ ثم حاول مجدداً.",
   "environments.delete.confirmTitle": "حذف البيئة؟",
   "environments.delete.confirmBody": "سيزيل هذا البيئة المحددة وبيانات نقاط النهاية المرتبطة بها. لا يمكن التراجع عن هذا الإجراء.",
   "org.loadFailed": "تعذر تحميل عضوية المؤسسة. يرجى المحاولة مجددا.",

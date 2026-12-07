@@ -269,4 +269,21 @@ describe('Workbench environments workspace', () => {
     expect(component.mutationError()).toBe('subscription.quotaReached');
     expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain('subscription.quotaReached');
   });
+
+  it('explains a rejected Swagger destination without exposing its URL', () => {
+    const fixture = createWorkspace();
+    respondToWorkspace(fixture);
+    const component = fixture.componentInstance;
+    spyOn(context, 'requireMutation').and.returnValue(true);
+
+    component.sync('environment-a');
+    const sync = http.expectOne(`${apiBase}/swaggersync/environment-a/sync`);
+    sync.flush({ message: 'Swagger destination is not approved for this organization: https://private.example.test/swagger.json' }, {
+      status: 400, statusText: 'Bad Request'
+    });
+    fixture.detectChanges();
+
+    expect(component.syncResults()['environment-a']).toContain('swagger.destinationNotApproved');
+    expect(component.syncResults()['environment-a']).not.toContain('private.example.test');
+  });
 });

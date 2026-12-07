@@ -12,6 +12,7 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { HttpErrorResponse } from '@angular/common/http';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
 import { apiErrorKey, subscriptionRestrictionKey } from '../../core/models/organization';
+import { TranslateService } from '../../core/services/translate.service';
 
 @Component({
   selector: 'app-environments',
@@ -22,6 +23,7 @@ import { apiErrorKey, subscriptionRestrictionKey } from '../../core/models/organ
 })
 export class EnvironmentsComponent implements OnInit, OnDestroy {
   private api = inject(ApiService);
+  private readonly translate = inject(TranslateService);
   auth = inject(AuthService);
   readonly organization = inject(OrganizationContextService);
   readonly readError = signal<string | null>(null);
@@ -335,9 +337,17 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
       },
       error: err => {
         this.syncing.update(s => ({ ...s, [envId]: false }));
-        this.syncResults.update(s => ({ ...s, [envId]: `✗ ${err?.error?.message ?? 'Sync failed'}` }));
+        this.syncResults.update(s => ({ ...s, [envId]: `✗ ${this.syncFailureMessage(err?.error?.message)}` }));
       }
     });
+  }
+
+  /** Do not expose a rejected source URL; explain the approved-source policy instead. */
+  private syncFailureMessage(message: unknown): string {
+    const value = typeof message === 'string' ? message : '';
+    return value.includes('Swagger destination is not approved')
+      ? this.translate.t('swagger.destinationNotApproved')
+      : (value || this.translate.t('swagger.syncFailed'));
   }
 
   delete(id: string): void {
