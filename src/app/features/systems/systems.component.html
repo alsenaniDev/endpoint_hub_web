@@ -172,6 +172,7 @@
               </button>
             </header>
             <form [formGroup]="form" (ngSubmit)="submit()">
+              <p *ngIf="mutationError() as message" class="mutation-error" role="alert">{{ message | t }}</p>
               <label class="modal-field">{{ 'systems.form.team' | t }}
                 <p-dropdown formControlName="teamId" [options]="teams()" optionLabel="name" optionValue="id"
                   [showClear]="true" [placeholder]="'common.selectTeam' | t"></p-dropdown>

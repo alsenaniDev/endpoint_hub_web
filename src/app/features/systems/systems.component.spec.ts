@@ -164,4 +164,27 @@ describe('Workbench systems explorer', () => {
     expect((empty.nativeElement as HTMLElement).textContent).toContain('systems.workbench.emptyTitle');
     expect(empty.componentInstance.selectedSystem()).toBeNull();
   });
+
+  it('keeps the system form open with a translated quota message after a business rejection', () => {
+    const fixture = createExplorer();
+    const teamsRequest = http.expectOne(req => req.urlWithParams.startsWith(`${apiBase}/teams?`));
+    teamsRequest.flush({ success: true, data: { items: [{ id: 'team-a', name: 'Platform' }], totalCount: 1, pageNumber: 1, pageSize: 100, totalPages: 1, hasNextPage: false, hasPreviousPage: false } });
+    const systemsRequest = http.expectOne(req => req.urlWithParams.startsWith(`${apiBase}/systems?`));
+    systemsRequest.flush({ success: true, data: { items: [], totalCount: 0, pageNumber: 1, pageSize: 20, totalPages: 0, hasNextPage: false, hasPreviousPage: false } });
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    component.openForm();
+    component.form.setValue({ teamId: 'team-a', name: 'Checkout', description: 'New', ownerName: 'Avery', ownerEmail: '', ownerContact: '', repositoryUrl: '' });
+    component.submit();
+    const create = http.expectOne(`${apiBase}/systems`);
+    expect(create.request.method).toBe('POST');
+    create.flush({ success: false, message: 'Subscription restriction: entitlement.not_included.' });
+    fixture.detectChanges();
+
+    expect(component.showForm).toBeTrue();
+    expect(component.form.controls.name.value).toBe('Checkout');
+    expect(component.mutationError()).toBe('subscription.featureUnavailable');
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain('subscription.featureUnavailable');
+  });
 });
