@@ -147,6 +147,19 @@ describe('Workbench environments workspace', () => {
     expect(element.querySelector('.environment-detail-actions')).toBeNull();
   });
 
+  it('renders each visible environment action with one semantic icon', () => {
+    const fixture = createWorkspace();
+    respondToWorkspace(fixture);
+    const actions = Array.from((fixture.nativeElement as HTMLElement)
+      .querySelectorAll<HTMLButtonElement>('.environments-workbench-header .environment-button, .environment-detail-actions .environment-button'));
+    expect(actions.length).toBeGreaterThan(0);
+    for (const action of actions) {
+      expect(action.querySelectorAll('i.pi').length)
+        .withContext(`duplicate icon in ${action.textContent?.trim()}`)
+        .toBeLessThanOrEqual(1);
+    }
+  });
+
   it('clears prior organization data and reloads systems and environments in the new scope', async () => {
     const fixture = createWorkspace();
     respondToWorkspace(fixture);
