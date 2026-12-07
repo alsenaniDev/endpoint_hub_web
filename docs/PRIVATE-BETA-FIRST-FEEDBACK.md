@@ -12,13 +12,13 @@ nor authorizes deployment or invitations.
 | 5 | New environment sync | Fixed for a fresh beta bootstrap: manual `swagger-sync` is granted, while schedules/workers stay disabled. A source still needs a loopback-only Swagger document. | API `bffc42d`; manual browser replay remains pending. |
 | 6 | Environments page consistency | Existing workbench controls use the shared guide; detailed dropdown visual pass pending. |
 | 7 | Systems search/filter consistency | Existing workbench search/filter uses the guide; detailed visual pass pending. |
-| 8 | Hide endpoint code generation | No code-generation action is rendered by endpoint list/detail surfaces; routes and stored code remain intact. Verify on the live beta after login. |
-| 9 | Duplicate Swagger icons | Pending visual review against the live local beta; no speculative removal. |
+| 8 | Hide endpoint code generation | Fixed: the endpoint-detail actions no longer render code generation in either workbench or standard detail surfaces; routes and stored code remain intact. | UI `d951bdf`; `viewer-usability.spec.ts` 28/28. |
+| 9 | Duplicate Swagger icons | The workbench template has one icon per visible action; focused component coverage remains green. A live visual regression still requires the isolated browser replay. | `swagger-sync.component.spec.ts` 21/21. |
 | 10 | Environment → sync → endpoint → Swagger journey | Pending local browser replay using only a deterministic loopback Swagger document. |
-| 11 | One member directory / in-place roles | Existing organization members workspace is the single management surface; recheck with beta Administrator and Viewer. |
+| 11 | One member directory / in-place roles | Verified in the existing organization members workspace: it remains the single management surface, uses in-place role controls only for authorized users, and preserves RTL behavior. | `members-workspace.spec.ts` 27/27. |
 | 12 | Settings structure | Pending focused UI implementation. |
 | 13 | Organization administration clarity | Pending focused UI implementation. |
-| 14 | Auth profiles and standards navigation | Existing navigation is permission-gated and retains Viewer guards. The beta Administrator has no credential-profile or governance grant, so those routes stay correctly hidden rather than bypassing access control. |
+| 14 | Auth profiles and standards navigation | Existing navigation is permission-gated and retains Viewer guards. The beta Administrator has no credential-profile or governance grant, so those routes stay correctly hidden rather than bypassing access control. | `workbench-navigation.spec.ts` 7/7. |
 
 ## UI standards applied
 
