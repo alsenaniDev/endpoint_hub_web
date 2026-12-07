@@ -125,7 +125,7 @@ describe('Viewer usability on real feature components', () => {
     expect(c.uniqueEndpointCount()).toBe(1);
   });
 
-  it('keeps Workbench endpoint history and code actions on Workbench-prefixed routes', () => {
+  it('keeps Workbench endpoint history while code generation remains hidden from the detail page', () => {
     viewer.set(false);
     const fixture = TestBed.createComponent(EndpointDetailComponent);
     fixture.componentInstance.isWorkbench = true;
@@ -135,9 +135,8 @@ describe('Viewer usability on real feature components', () => {
     const element = fixture.nativeElement as HTMLElement;
 
     expect(element.querySelector('a[href="/workbench/endpoints/endpoint-a/history"]')).not.toBeNull();
-    expect(element.querySelector('a[href="/workbench/endpoints/endpoint-a/code"]')).not.toBeNull();
+    expect(element.querySelector('a[href="/workbench/endpoints/endpoint-a/code"]')).toBeNull();
     expect(element.querySelector('a[href="/endpoints/endpoint-a/history"]')).toBeNull();
-    expect(element.querySelector('a[href="/endpoints/endpoint-a/code"]')).toBeNull();
   });
 
   it('preserves nonViewer favorite/share controls and callback, then fails closed when unready', () => {
@@ -177,11 +176,12 @@ describe('Viewer usability on real feature components', () => {
     expect(api.updateEndpointNotes).not.toHaveBeenCalled();
   });
 
-  it('preserves authorized notes edits and sensitive links and reports rejected saves', () => {
+  it('preserves authorized notes edits and history access, while code generation stays hidden from endpoint pages', () => {
     viewer.set(false);
     const fixture = TestBed.createComponent(EndpointDetailComponent);
     fixture.detectChanges(); const c = fixture.componentInstance;
     expect(fixture.nativeElement.querySelector('a[href$="/history"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('a[href$="/code"]')).toBeNull();
     c.activeTab = 'endpoints.detail.notes'; fixture.detectChanges();
     expect((fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement).readOnly).toBeFalse();
     api.updateEndpointNotes.and.returnValue(forbidden()); c.saveNotes(); fixture.detectChanges();

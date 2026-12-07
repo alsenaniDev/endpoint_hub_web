@@ -26,8 +26,6 @@
           }}</a>
         <a *ngIf="!structuralOnly()" [routerLink]="endpointRoute('history')" class="btn-secondary">{{
           'endpoints.detail.changeHistory' | t }}</a>
-        <a *ngIf="!structuralOnly()" [routerLink]="endpointRoute('code')" class="btn-secondary">{{
-          'endpoints.detail.generateCode' | t }}</a>
       </div>
     </div>
 
@@ -57,7 +55,6 @@
           <div class="documentation-actions">
             <a *ngIf="!embedded && !structuralOnly() && auth.hasPermission('endpoints.run')" [routerLink]="endpointRoute('run')">{{ 'endpoints.detail.runRequest' | t }}</a>
             <a *ngIf="!structuralOnly()" [routerLink]="endpointRoute('history')">{{ 'endpoints.detail.changeHistory' | t }}</a>
-            <a *ngIf="!structuralOnly()" [routerLink]="endpointRoute('code')">{{ 'endpoints.detail.generateCode' | t }}</a>
           </div>
         </aside>
       </div>
