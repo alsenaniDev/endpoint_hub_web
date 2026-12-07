@@ -308,6 +308,7 @@
               <button type="button" class="modal-close-btn" (click)="closeForm()">✕</button>
             </div>
             <form [formGroup]="form" (ngSubmit)="submit()">
+              <p *ngIf="mutationError() as message" class="mutation-error" role="alert">{{ message | t }}</p>
               <div class="form-section-title">{{ 'environments.form.sectionBasic' | t }}</div>
               <div class="form-group">
                 <label>{{ 'environments.form.system' | t }}</label>

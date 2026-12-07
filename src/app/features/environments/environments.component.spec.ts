@@ -233,4 +233,26 @@ describe('Workbench environments workspace', () => {
     environmentsRequest.flush({ success: true, data: { items: [], totalCount: 0, pageNumber: 1, pageSize: 100, totalPages: 0, hasNextPage: false, hasPreviousPage: false } });
     expect(component.pendingDeleteId()).toBeNull();
   });
+
+  it('keeps the environment form and shows the quota message after a rejected creation', () => {
+    const fixture = createWorkspace();
+    respondToWorkspace(fixture, [system()], []);
+    const component = fixture.componentInstance;
+    component.openForm();
+    component.form.patchValue({
+      systemId: 'system-a', name: 'Staging', environmentType: 'Staging',
+      swaggerUrl: 'http://127.0.0.1:7777/openapi.json', baseUrl: 'http://127.0.0.1:7777', isActive: true
+    });
+    expect(component.form.valid).toBeTrue();
+    component.submit();
+    const create = http.expectOne(`${apiBase}/environments`);
+    expect(create.request.method).toBe('POST');
+    create.flush({ success: false, message: 'Subscription restriction: entitlement.quota_exceeded.' });
+    fixture.detectChanges();
+
+    expect(component.showForm).toBeTrue();
+    expect(component.form.controls.name.value).toBe('Staging');
+    expect(component.mutationError()).toBe('subscription.quotaReached');
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain('subscription.quotaReached');
+  });
 });
