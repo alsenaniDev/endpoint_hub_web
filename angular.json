@@ -141,6 +141,16 @@
                 }
               ],
               "outputHashing": "all"
+            },
+            "private-beta": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.private-beta.ts"
+                }
+              ],
+              "baseHref": "/",
+              "outputHashing": "all"
             }
           },
           "defaultConfiguration": "testing"
@@ -159,6 +169,9 @@
             },
             "testing": {
               "browserTarget": "endpoint_hub_web:build:testing"
+            },
+            "private-beta": {
+              "browserTarget": "endpoint_hub_web:build:private-beta"
             }
           },
           "defaultConfiguration": "development"
