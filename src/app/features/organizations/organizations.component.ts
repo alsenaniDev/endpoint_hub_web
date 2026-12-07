@@ -129,7 +129,10 @@ import { OrganizationCustomRolesComponent } from './organization-custom-roles.co
             <app-organization-lifecycle-panel mode="invitations" (changed)="reload()"></app-organization-lifecycle-panel>
           </section>
           <ng-container *ngIf="activeTab === 'members'">
-          <app-organization-lifecycle-panel mode="members" [members]="members()"
+          <!-- Keep one directory.  The lifecycle panel exposes actions only for
+               the row selected in that directory, rather than rendering a
+               second member list above it. -->
+          <app-organization-lifecycle-panel mode="members" [members]="selectedMember() ? [selectedMember()!] : []"
             (changed)="reload()"></app-organization-lifecycle-panel>
           <div class="membership-strip">
             <div><span>{{ 'members.directoryCount' | t }}</span><strong>{{ members().length }}</strong></div>

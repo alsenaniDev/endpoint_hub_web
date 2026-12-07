@@ -214,6 +214,21 @@ describe('Workbench settings members and access', () => {
     http.expectNone(req => req.method !== 'GET');
   });
 
+  it('keeps one directory without rendering a duplicate lifecycle member list', async () => {
+    await initialize();
+    const { harness, element } = await render();
+    flushDirectory();
+    harness.detectChanges();
+
+    expect(element.querySelectorAll('.member-table tbody tr').length).toBe(2);
+    expect(element.querySelectorAll('.lifecycle-member').length).toBe(0);
+
+    (element.querySelectorAll('.member-select')[1] as HTMLButtonElement).click();
+    harness.detectChanges();
+    expect(element.querySelectorAll('.lifecycle-member').length).toBe(0);
+    expect(element.querySelector('.selected-member-heading')?.textContent).toContain(bob.username);
+  });
+
   it('shows a read-only role catalogue without inventing other members permissions', async () => {
     await initialize();
     const { harness, element, component } = await render();
