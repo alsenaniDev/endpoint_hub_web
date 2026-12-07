@@ -97,6 +97,7 @@ describe('Workbench systems explorer', () => {
     expect(text).toContain('Production');
     expect(text).toContain('Payment processing API');
     expect((fixture.nativeElement as HTMLElement).querySelector('a[href="/workbench/environments"]')).not.toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="search"].workbench-resource-toolbar')).not.toBeNull();
   });
 
   it('clears selected-system and environment data when the active organization changes', async () => {

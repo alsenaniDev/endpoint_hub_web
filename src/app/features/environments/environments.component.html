@@ -28,7 +28,7 @@
             <h2 id="environment-explorer-title">{{ 'environments.workbench.explorer' | t }}</h2>
             <span *ngIf="!loading() && !readError()">{{ filteredCount() }} {{ 'environments.workbench.environments' | t }}</span>
           </div>
-          <div class="environment-filters">
+          <div class="environment-filters workbench-resource-toolbar" role="search" [attr.aria-label]="'environments.workbench.explorer' | t">
             <p-dropdown [ngModel]="filterSystemId() || null" (ngModelChange)="onSysFilter($event)"
               [options]="systems()" [optionLabel]="organization.structuralOnly() ? 'id' : 'name'"
               optionValue="id" [filter]="true" [filterBy]="organization.structuralOnly() ? 'id' : 'name'"

@@ -32,7 +32,7 @@
             <h2 id="systems-directory-title">{{ 'systems.workbench.directory' | t }}</h2>
             <span *ngIf="!loading() && !readError()">{{ systems().length }} {{ 'systems.workbench.systemCount' | t }}</span>
           </div>
-          <div class="systems-filters">
+          <div class="systems-filters workbench-resource-toolbar" role="search" [attr.aria-label]="'systems.workbench.directory' | t">
             <label class="systems-search" *ngIf="!organization.structuralOnly()">
               <i class="pi pi-search" aria-hidden="true"></i>
               <input type="search" [placeholder]="'systems.workbench.searchPlaceholder' | t"

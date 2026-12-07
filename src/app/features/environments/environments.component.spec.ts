@@ -107,6 +107,7 @@ describe('Workbench environments workspace', () => {
     expect(element.textContent).toContain('18');
     expect(element.querySelector('a[href="/workbench/endpoints"]')).not.toBeNull();
     expect(element.querySelector('a[href="/workbench/systems"]')).not.toBeNull();
+    expect(element.querySelector('[role="search"].workbench-resource-toolbar')).not.toBeNull();
 
     fixture.componentInstance.selectEnvironment('environment-b');
     fixture.detectChanges();
