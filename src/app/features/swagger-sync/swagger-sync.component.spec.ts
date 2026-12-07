@@ -106,6 +106,19 @@ describe('Swagger source documentation workspace', () => {
     expect(element.querySelector('app-endpoint-runner')).toBeNull();
   });
 
+  it('renders each visible Workbench Swagger action with one semantic icon', async () => {
+    permissions.add('swaggersync.run');
+    permissions.add('swaggersync.manageschedule');
+    const { element } = await render();
+    const actions = Array.from(element.querySelectorAll<HTMLButtonElement>('.api-header-actions .api-button, .api-source-title .api-button'));
+    expect(actions.length).toBeGreaterThan(0);
+    for (const action of actions) {
+      expect(action.querySelectorAll('i.pi').length)
+        .withContext(`duplicate icon in ${action.textContent?.trim()}`)
+        .toBeLessThanOrEqual(1);
+    }
+  });
+
   it('keeps the legacy Swagger route and avoids new source/documentation reads there', async () => {
     const { element } = await render('/swagger-sync');
     expect(element.querySelector('.page-header')).not.toBeNull();
