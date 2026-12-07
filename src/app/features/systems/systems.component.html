@@ -225,6 +225,7 @@
     <div class="modal" (click)="$event.stopPropagation()">
       <h2 class="modal-title">{{ editingId ? ('systems.modal.edit' | t) : ('systems.modal.new' | t) }}</h2>
       <form [formGroup]="form" (ngSubmit)="submit()">
+        <p *ngIf="mutationError() as message" class="mutation-error" role="alert">{{ message | t }}</p>
         <div class="form-group">
           <label>{{ 'systems.form.team' | t }}</label>
           <p-dropdown

@@ -11,7 +11,7 @@ import { LoadingComponent } from '../../shared/components/loading/loading.compon
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { HttpErrorResponse } from '@angular/common/http';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
-import { apiErrorKey } from '../../core/models/organization';
+import { apiErrorKey, subscriptionRestrictionKey } from '../../core/models/organization';
 
 @Component({
   selector: 'app-systems',
@@ -42,6 +42,7 @@ export class SystemsComponent implements OnInit, OnDestroy {
     (this.relatedEnvironments() ?? []).reduce((total, environment) => total + environment.endpointCount, 0)
   );
   saving = signal(false);
+  readonly mutationError = signal<string | null>(null);
   showForm = false;
   editingId: string | null = null;
   filterTeamId: string | null = null;
@@ -188,19 +189,36 @@ export class SystemsComponent implements OnInit, OnDestroy {
   openForm(sys?: SystemDto): void {
     if (!this.organization.requireMutation('systems.manage')) return;
     this.editingId = sys?.id ?? null;
+    this.mutationError.set(null);
     this.form.reset({ teamId: sys?.teamId ?? '', name: sys?.name ?? '', description: sys?.description ?? '', ownerName: sys?.ownerName ?? '', ownerEmail: sys?.ownerEmail ?? '', ownerContact: '', repositoryUrl: sys?.repositoryUrl ?? '' });
     this.showForm = true;
   }
 
-  closeForm(): void { this.showForm = false; }
+  closeForm(): void { this.showForm = false; this.mutationError.set(null); }
 
   submit(): void {
     if (!this.organization.requireMutation('systems.manage')) return;
     if (this.form.invalid) return;
     this.saving.set(true);
+    this.mutationError.set(null);
     const payload = this.form.value as any;
     const obs = this.editingId ? this.api.updateSystem(this.editingId, payload) : this.api.createSystem(payload);
-    obs.subscribe({ next: () => { this.closeForm(); this.loadSystems(); this.saving.set(false); }, error: () => this.saving.set(false) });
+    obs.subscribe({
+      next: res => {
+        if (!res.success) {
+          this.mutationError.set(subscriptionRestrictionKey(res.message));
+          this.saving.set(false);
+          return;
+        }
+        this.closeForm();
+        this.loadSystems();
+        this.saving.set(false);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.mutationError.set(subscriptionRestrictionKey(error.error?.message));
+        this.saving.set(false);
+      }
+    });
   }
 
   delete(id: string): void {

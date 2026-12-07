@@ -154,6 +154,23 @@ describe('TeamsComponent Workbench presentation', () => {
     }));
   });
 
+  it('keeps the creation form and entered values when the server rejects a beta quota', async () => {
+    auth.hasPermission.and.returnValue(true);
+    api.createTeam.and.returnValue(of({ success: false, message: 'Subscription restriction: entitlement.quota_exceeded.' }));
+    const harness = await RouterTestingHarness.create('/workbench/teams');
+    const component = harness.routeDebugElement!.componentInstance as TeamsComponent;
+
+    component.openForm();
+    component.form.setValue({ name: 'API Platform', description: 'Retained', contactEmail: '', slackChannel: '' });
+    component.submit();
+    harness.detectChanges();
+
+    expect(component.showForm).toBeTrue();
+    expect(component.form.controls.name.value).toBe('API Platform');
+    expect(component.mutationError()).toBe('subscription.quotaReached');
+    expect(harness.routeNativeElement!.querySelector('[role="alert"]')?.textContent).toContain('subscription.quotaReached');
+  });
+
   it('requires the existing mutation authorization before opening or confirming delete', async () => {
     const harness = await RouterTestingHarness.create('/workbench/teams');
     const component = harness.routeDebugElement!.componentInstance as TeamsComponent;

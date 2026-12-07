@@ -9,7 +9,7 @@ import { LoadingComponent } from '../../shared/components/loading/loading.compon
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { HttpErrorResponse } from '@angular/common/http';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
-import { apiErrorKey } from '../../core/models/organization';
+import { apiErrorKey, subscriptionRestrictionKey } from '../../core/models/organization';
 
 @Component({
     selector: 'app-teams',
@@ -135,14 +135,19 @@ export class TeamsComponent implements OnInit {
             ? this.api.updateTeam(this.editingId, payload)
             : this.api.createTeam(payload);
         obs.subscribe({
-            next: () => {
+            next: res => {
+                if (!res.success) {
+                    this.mutationError.set(subscriptionRestrictionKey(res.message));
+                    this.saving.set(false);
+                    return;
+                }
                 this.showForm = false;
                 this.editingId = null;
                 this.saving.set(false);
                 this.loadTeams();
             },
             error: (error: HttpErrorResponse) => {
-                this.mutationError.set(apiErrorKey(error.status));
+                this.mutationError.set(subscriptionRestrictionKey(error.error?.message));
                 this.saving.set(false);
             }
         });

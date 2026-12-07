@@ -105,3 +105,17 @@ export function apiErrorKey(status: number, message?: unknown): string {
     default: return 'org.requestFailed';
   }
 }
+
+/** Maps server-side subscription decisions to a local, actionable form message.
+ * The API deliberately returns these as business responses as well as HTTP errors,
+ * so mutation forms must use this instead of closing after an unsuccessful response. */
+export function subscriptionRestrictionKey(message?: string): string {
+  const value = message ?? '';
+  if (value.includes('entitlement.quota_exceeded')) return 'subscription.quotaReached';
+  if (value.includes('subscription.expired')) return 'subscription.expired';
+  if (value.includes('subscription.inactive')) return 'subscription.inactive';
+  if (value.includes('entitlement.disabled') || value.includes('entitlement.not_included') || value.includes('entitlement.configuration_invalid')) {
+    return 'subscription.featureUnavailable';
+  }
+  return 'org.requestFailed';
+}
