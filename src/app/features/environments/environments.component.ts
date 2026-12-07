@@ -37,6 +37,7 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
   syncing = signal<Record<string, boolean>>({});
   syncResults = signal<Record<string, string>>({});
   selectedEnvironmentId = signal<string | null>(null);
+  readonly pendingDeleteId = signal<string | null>(null);
   readonly selectedEnvironment = computed(() =>
     this.filteredEnvs().find(environment => environment.id === this.selectedEnvironmentId()) ?? null
   );
@@ -331,7 +332,22 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
 
   delete(id: string): void {
     if (!this.organization.requireMutation('environments.manage')) return;
-    if (!confirm('Delete this environment?')) return;
-    this.api.deleteEnvironment(id).subscribe({ next: () => this.loadEnvironments() });
+    this.pendingDeleteId.set(id);
+  }
+
+  cancelDelete(): void {
+    this.pendingDeleteId.set(null);
+  }
+
+  confirmDelete(): void {
+    const id = this.pendingDeleteId();
+    if (!id || !this.organization.requireMutation('environments.manage')) return;
+    this.api.deleteEnvironment(id).subscribe({
+      next: result => {
+        if (result.success) this.loadEnvironments();
+        this.pendingDeleteId.set(null);
+      },
+      error: () => this.pendingDeleteId.set(null)
+    });
   }
 }

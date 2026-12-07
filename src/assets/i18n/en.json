@@ -366,6 +366,8 @@
   "subscription.featureUnavailable": "This action is not available for the current subscription.",
   "subscription.expired": "The beta access period has ended. Existing data is retained, but creation is unavailable.",
   "subscription.inactive": "This action is unavailable while the subscription is inactive.",
+  "environments.delete.confirmTitle": "Delete environment?",
+  "environments.delete.confirmBody": "This removes the selected environment and its related endpoint data. This action cannot be undone.",
   "org.loadFailed": "Organization membership could not be loaded. Please retry.",
   "org.directoryFailed": "The organization directory could not be loaded.",
   "org.storageUnavailable": "Your organization selection cannot be persisted in this browser.",

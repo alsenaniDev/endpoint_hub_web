@@ -382,3 +382,16 @@
           </div>
         </div>
       </ng-template>
+
+<div *ngIf="pendingDeleteId()" class="environment-delete-backdrop" (click)="cancelDelete()">
+  <section class="environment-delete-dialog" role="alertdialog" aria-modal="true"
+    [attr.aria-label]="'environments.delete.confirmTitle' | t" (click)="$event.stopPropagation()">
+    <i class="pi pi-trash" aria-hidden="true"></i>
+    <h2>{{ 'environments.delete.confirmTitle' | t }}</h2>
+    <p>{{ 'environments.delete.confirmBody' | t }}</p>
+    <footer>
+      <button type="button" class="btn-secondary" (click)="cancelDelete()">{{ 'common.cancel' | t }}</button>
+      <button type="button" class="btn-danger" (click)="confirmDelete()">{{ 'common.delete' | t }}</button>
+    </footer>
+  </section>
+</div>

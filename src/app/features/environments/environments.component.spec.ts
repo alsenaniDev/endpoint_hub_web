@@ -209,4 +209,28 @@ describe('Workbench environments workspace', () => {
     expect((empty.nativeElement as HTMLElement).textContent).toContain('environments.workbench.emptyTitle');
     expect((empty.nativeElement as HTMLElement).querySelector('.environment-detail')).toBeNull();
   });
+
+  it('uses the in-app delete dialog and supports both cancellation and confirmation', () => {
+    const fixture = createWorkspace();
+    respondToWorkspace(fixture);
+    const component = fixture.componentInstance;
+
+    component.delete('environment-a');
+    fixture.detectChanges();
+    expect(component.pendingDeleteId()).toBe('environment-a');
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alertdialog"]')).not.toBeNull();
+
+    component.cancelDelete();
+    fixture.detectChanges();
+    expect(component.pendingDeleteId()).toBeNull();
+
+    component.delete('environment-a');
+    component.confirmDelete();
+    const deleteRequest = http.expectOne(`${apiBase}/environments/environment-a`);
+    expect(deleteRequest.request.method).toBe('DELETE');
+    deleteRequest.flush({ success: true, data: true });
+    const environmentsRequest = http.expectOne(req => req.urlWithParams.startsWith(`${apiBase}/environments?`));
+    environmentsRequest.flush({ success: true, data: { items: [], totalCount: 0, pageNumber: 1, pageSize: 100, totalPages: 0, hasNextPage: false, hasPreviousPage: false } });
+    expect(component.pendingDeleteId()).toBeNull();
+  });
 });
