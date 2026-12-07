@@ -7,13 +7,13 @@ nor authorizes deployment or invitations.
 | --- | --- | --- | --- |
 | 1 | Team creation | Fixed for a newly bootstrapped Private Beta database: beta account has the existing Administrator role and an explicit unlimited `teams.max` entitlement. | API `bffc42d`, `f9af01c`; isolated handler regression `private-beta-resource-handlers.trx` (68/68). Existing beta DB is intentionally unchanged. |
 | 2 | System creation and clear quota error | Fixed: explicit unlimited `systems.max`; Teams and Systems forms retain entered data and show translated subscription/quota feedback. | API `bffc42d`; UI `8d112ba`, `f4c3ceb`. |
-| 3 | Duplicate Environment icons | Pending visual review against the live local beta; no duplicate was removed without a reproducible target. |
+| 3 | Duplicate Environment icons | The workbench environment actions render one semantic icon per visible action; focused DOM coverage prevents a duplicate from returning. A live visual replay remains pending. | UI `669c134`; `environments.component.spec.ts` 7/7. |
 | 4 | Browser environment delete confirmation | Fixed with an in-app accessible confirmation dialog; cancellation and synthetic confirmation are tested. | UI `9d49681`; `environments.component.spec.ts` 5/5. |
 | 5 | New environment sync | Fixed for a fresh beta bootstrap: manual `swagger-sync` is granted, while schedules/workers stay disabled. A source still needs a loopback-only Swagger document. | API `bffc42d`; manual browser replay remains pending. |
 | 6 | Environments page consistency | Existing workbench controls use the shared guide; detailed dropdown visual pass pending. |
 | 7 | Systems search/filter consistency | Existing workbench search/filter uses the guide; detailed visual pass pending. |
 | 8 | Hide endpoint code generation | Fixed: the endpoint-detail actions no longer render code generation in either workbench or standard detail surfaces; routes and stored code remain intact. | UI `d951bdf`; `viewer-usability.spec.ts` 28/28. |
-| 9 | Duplicate Swagger icons | The workbench template has one icon per visible action; focused component coverage remains green. A live visual regression still requires the isolated browser replay. | `swagger-sync.component.spec.ts` 21/21. |
+| 9 | Duplicate Swagger icons | The workbench template has one icon per visible action; focused component coverage prevents duplication. A live visual regression still requires the isolated browser replay. | UI `5f73474`; `swagger-sync.component.spec.ts` 22/22. |
 | 10 | Environment → sync → endpoint → Swagger journey | Pending local browser replay using only a deterministic loopback Swagger document. |
 | 11 | One member directory / in-place roles | Fixed and verified: the settings workspace now renders one searchable directory only; authorized lifecycle controls are bound to its selected member instead of a second list. RTL behavior remains covered. | UI `1ea5aca`; `members-workspace.spec.ts` 28/28. |
 | 12 | Settings structure | Pending focused UI implementation. |
