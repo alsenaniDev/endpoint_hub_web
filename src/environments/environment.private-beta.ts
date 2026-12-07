@@ -1,4 +1,6 @@
+import { privateBetaApiUrl } from './private-beta-api-url';
+
 export const environment = {
   production: false,
-  apiUrl: 'http://127.0.0.1:5050/api'
+  apiUrl: privateBetaApiUrl()
 };
