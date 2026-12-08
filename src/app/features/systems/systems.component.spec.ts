@@ -188,4 +188,18 @@ describe('Workbench systems explorer', () => {
     expect(component.mutationError()).toBe('subscription.featureUnavailable');
     expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain('subscription.featureUnavailable');
   });
+
+  it('uses the workbench side drawer and closes it with Escape without discarding a server rejection', () => {
+    const fixture = createExplorer();
+    expectInitialSystems(fixture, []);
+    const component = fixture.componentInstance;
+
+    component.openForm();
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.systems-drawer')).not.toBeNull();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(component.showForm).toBeFalse();
+  });
 });

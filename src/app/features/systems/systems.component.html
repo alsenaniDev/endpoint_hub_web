@@ -161,7 +161,7 @@
       </section>
 
       <div *ngIf="showForm" class="systems-modal-overlay" (click)="closeForm()">
-          <section class="systems-modal" role="dialog" aria-modal="true"
+          <section class="systems-modal systems-drawer" role="dialog" aria-modal="true"
             [attr.aria-label]="(editingId ? 'systems.modal.edit' : 'systems.modal.new') | t"
             (click)="$event.stopPropagation()">
             <header class="systems-modal-header">

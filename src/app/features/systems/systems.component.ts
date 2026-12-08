@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormBuilder, Validators } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
@@ -195,6 +195,11 @@ export class SystemsComponent implements OnInit, OnDestroy {
   }
 
   closeForm(): void { this.showForm = false; this.mutationError.set(null); }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.showForm && !this.saving()) this.closeForm();
+  }
 
   submit(): void {
     if (!this.organization.requireMutation('systems.manage')) return;

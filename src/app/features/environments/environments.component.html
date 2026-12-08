@@ -295,8 +295,10 @@
 </ng-template>
 
 <ng-template #environmentFormModal>
-        <div class="modal-overlay" *ngIf="showForm" (click)="closeForm()">
-          <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-overlay environment-drawer-backdrop" *ngIf="showForm" (click)="closeForm()">
+          <div class="modal environment-drawer" role="dialog" aria-modal="true"
+            [attr.aria-label]="(editingId ? 'environments.modal.edit' : 'environments.modal.new') | t"
+            (click)="$event.stopPropagation()">
             <div class="modal-header">
               <div class="modal-title-row">
                 <div class="modal-icon-wrap">🌍</div>

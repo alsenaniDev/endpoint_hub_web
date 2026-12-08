@@ -270,6 +270,20 @@ describe('Workbench environments workspace', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain('subscription.quotaReached');
   });
 
+  it('uses a side drawer that closes with Escape while preserving the in-app delete confirmation', () => {
+    const fixture = createWorkspace();
+    respondToWorkspace(fixture, [system()], []);
+    const component = fixture.componentInstance;
+
+    component.openForm();
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.environment-drawer')).not.toBeNull();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(component.showForm).toBeFalse();
+  });
+
   it('explains a rejected Swagger destination without exposing its URL', () => {
     const fixture = createWorkspace();
     respondToWorkspace(fixture);

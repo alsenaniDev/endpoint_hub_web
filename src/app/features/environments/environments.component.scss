@@ -183,6 +183,36 @@
   .tab-btn.active { color: var(--wb-accent); border-bottom-color: var(--wb-accent); }
 }
 
+.environment-drawer-backdrop {
+  justify-content: flex-end !important;
+  padding: 0 !important;
+}
+
+.environment-drawer {
+  width: min(540px, 100%) !important;
+  height: 100%;
+  max-height: none !important;
+  padding: 20px 20px 0 !important;
+  border: 0 !important;
+  border-inline-start: 1px solid var(--wb-border) !important;
+  border-radius: 0 !important;
+}
+
+.environment-drawer form {
+  display: flex;
+  min-height: calc(100% - 75px);
+  flex-direction: column;
+}
+
+.environment-drawer .form-actions {
+  position: sticky;
+  bottom: 0;
+  margin: auto -20px 0;
+  padding: 12px 20px;
+  border-top: 1px solid var(--wb-border);
+  background: var(--wb-surface);
+}
+
 .environments-workbench-header {
   display: flex;
   align-items: flex-end;
