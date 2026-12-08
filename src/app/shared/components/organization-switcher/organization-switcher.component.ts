@@ -23,15 +23,25 @@ import { workbenchLandingRoute } from '../../../core/authorization/workbench-nav
         </option>
       </select>
     </label>
-    <a [routerLink]="settingsRoute">{{ 'org.settings' | t }}</a>
+    <span class="membership-role" *ngIf="context.activeOrganization()?.membership?.role?.name as roleName" [attr.title]="'org.myRole' | t">
+      <i class="pi pi-shield" aria-hidden="true"></i>
+      {{ roleName }}
+    </span>
+    <a class="settings-link" [routerLink]="settingsRoute">
+      <i class="pi pi-cog" aria-hidden="true"></i><span>{{ 'org.settings' | t }}</span>
+    </a>
   `,
   styles: [`
     :host { display:flex; min-width:0; flex:1; align-items:center; flex-wrap:nowrap; gap:.75rem; }
     .switcher { display:flex; min-width:0; flex:1; align-items:center; gap:.5rem; }
     select { display:block; min-width:0; max-width:100%; width:clamp(8rem,18vw,20rem); overflow:hidden;
       padding:.4rem; background:var(--bg-surface); color:var(--text); text-overflow:ellipsis; white-space:nowrap; }
+    .membership-role, .settings-link { display:inline-flex; align-items:center; gap:.35rem; min-width:0; color:var(--text-secondary); white-space:nowrap; }
+    .settings-link { min-height:2.5rem; padding:0 .65rem; border:1px solid var(--border); border-radius:.65rem; color:var(--text); text-decoration:none; }
+    .settings-link:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
     @media (max-width:560px) {
-      .switcher > span, :host > a { display:none; }
+      .switcher > span, .membership-role, .settings-link > span { display:none; }
+      .settings-link { padding:0; justify-content:center; width:2.5rem; }
       select { width:100%; }
     }
   `]
