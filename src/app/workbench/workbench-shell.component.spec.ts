@@ -190,6 +190,29 @@ describe('WorkbenchShellComponent localization', () => {
       .toContain('/workbench/overview');
   });
 
+  it('keeps the active navigation indicator on the content-facing edge when direction changes', () => {
+    const activeLink = (fixture.nativeElement as HTMLElement).querySelector('.primary-nav .nav-link') as HTMLElement;
+    activeLink.classList.add('active');
+
+    document.documentElement.dir = 'ltr';
+    fixture.detectChanges();
+    let marker = getComputedStyle(activeLink, '::after');
+    expect(marker.right).toBe('0px');
+    expect(marker.left).not.toBe('0px');
+
+    document.documentElement.dir = 'rtl';
+    fixture.detectChanges();
+    marker = getComputedStyle(activeLink, '::after');
+    expect(marker.left).toBe('0px');
+    expect(marker.right).not.toBe('0px');
+
+    document.documentElement.dir = 'ltr';
+    fixture.detectChanges();
+    marker = getComputedStyle(activeLink, '::after');
+    expect(marker.right).toBe('0px');
+    expect(marker.left).not.toBe('0px');
+  });
+
   it('shows management under organization administration only for mutable members with management grants', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('.sidebar-admin-nav')?.getAttribute('aria-label'))

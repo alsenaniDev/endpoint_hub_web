@@ -294,13 +294,6 @@
   direction: rtl;
 }
 
-:host-context([dir="rtl"]) .nav-link.active {
-  &::after {
-    inset-inline-start: 0;
-    inset-inline-end: auto;
-  }
-}
-
 .context-bar {
   position: sticky;
   top: 0;
