@@ -93,15 +93,15 @@ describe('Swagger source documentation workspace', () => {
       component: harness.routeDebugElement!.componentInstance as SwaggerSyncComponent };
   }
 
-  it('replaces the legacy status table with source navigation, documentation and a source inspector', async () => {
+  it('replaces the legacy status table with source navigation and source status without duplicating endpoint browsing', async () => {
     const { element } = await render();
     expect(element.querySelector('.page-header, .status-table')).toBeNull();
     expect(element.querySelector('.api-source-navigation')).not.toBeNull();
-    expect(element.querySelector('.imported-documentation app-endpoint-list')).not.toBeNull();
-    expect(element.querySelector('.source-inspector')).not.toBeNull();
+    expect(element.querySelector('app-endpoint-list')).toBeNull();
+    expect(element.querySelector('.api-metadata-layout')).not.toBeNull();
     expect(element.querySelectorAll('.api-source-row').length).toBe(2);
     expect(element.textContent).toContain('Active organization');
-    expect(api.getEndpoints).toHaveBeenCalledWith(jasmine.objectContaining({ environmentId: 'env-a', swaggerSourceId: 'source-a' }));
+    expect(api.getEndpoints).not.toHaveBeenCalled();
     expect(api.getEnvironments).not.toHaveBeenCalled();
     expect(element.querySelector('app-endpoint-runner')).toBeNull();
   });
@@ -139,29 +139,29 @@ describe('Swagger source documentation workspace', () => {
     expect(api.getSyncSchedule).not.toHaveBeenCalled();
   });
 
-  it('switches between sources in the same environment with distinct source-scoped endpoint reads', async () => {
+  it('switches between sources in the same environment without loading the endpoint browser', async () => {
     const { harness, component, element } = await render();
     component.selectSource(sourceB);
     harness.detectChanges();
-    expect(api.getEndpoints).toHaveBeenCalledWith(jasmine.objectContaining({ environmentId: 'env-a', swaggerSourceId: 'source-b' }));
     expect(element.querySelector('.api-source-title')?.textContent).toContain('Identity v2');
-    expect(element.querySelectorAll('app-endpoint-list').length).toBe(1);
+    expect(element.querySelectorAll('app-endpoint-list').length).toBe(0);
+    expect(api.getEndpoints).not.toHaveBeenCalled();
   });
 
   it('preserves the legacy single-URL source without inventing a source ID', async () => {
     api.getAllSyncStatus.and.returnValue(of({ success: true, data: [{ ...sourceA, swaggerSourceId: undefined }] }));
     await render();
     expect(api.getSwaggerSources).not.toHaveBeenCalled();
-    expect(api.getEndpoints).toHaveBeenCalledWith(jasmine.objectContaining({ environmentId: 'env-a', swaggerSourceId: undefined }));
+    expect(api.getEndpoints).not.toHaveBeenCalled();
   });
 
-  it('never loads endpoint documentation when only Swagger status read is available', async () => {
+  it('shows source status without loading endpoint documentation when only Swagger status read is available', async () => {
     permissions = new Set(['swaggersync.view']);
     const { element } = await render();
     expect(api.getEndpoints).not.toHaveBeenCalled();
     expect(api.getEndpoint).not.toHaveBeenCalled();
     expect(api.getSwaggerSources).not.toHaveBeenCalled();
-    expect(element.textContent).toContain('swaggerWorkspace.documentationRestricted');
+    expect(element.textContent).toContain('swaggerWorkspace.sourceDetails');
   });
 
   it('keeps Viewer structural-only even when test DTOs contain arbitrary text and secrets', async () => {
@@ -195,7 +195,7 @@ describe('Swagger source documentation workspace', () => {
     expect(element.querySelector('app-endpoint-list')).toBeNull();
   });
 
-  it('shows a forbidden status read instead of an empty successful documentation workspace', async () => {
+  it('shows a forbidden status read instead of an empty successful source workspace', async () => {
     api.getAllSyncStatus.and.returnValue(throwError(() => new HttpErrorResponse({ status: 403 })));
     const { element } = await render();
     expect(element.querySelector('[role="alert"]')?.textContent).toContain('org.forbidden');
@@ -233,12 +233,12 @@ describe('Swagger source documentation workspace', () => {
     expect(api.triggerAllSync).not.toHaveBeenCalled();
   });
 
-  it('preserves documentation selection while inspecting source configuration and sync state', async () => {
+  it('does not introduce endpoint reads while switching source workspace views', async () => {
     const { harness, component } = await render();
     const calls = api.getEndpoints.calls.count();
     component.activeTab.set('source');
     harness.detectChanges();
-    component.activeTab.set('documentation');
+    component.openSynchronization();
     harness.detectChanges();
     expect(api.getEndpoints.calls.count()).toBe(calls);
   });

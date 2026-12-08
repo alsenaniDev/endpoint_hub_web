@@ -7,7 +7,6 @@ import { DropdownModule } from 'primeng/dropdown';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { EnvironmentSyncStatus, SwaggerSourceDto, SyncSchedule, SyncLog } from '../../core/models/models';
-import { EndpointListComponent } from '../endpoints/endpoint-list/endpoint-list.component';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -35,7 +34,7 @@ type Frequency = 'hourly' | 'every-n-hours' | 'daily' | 'weekly' | 'monthly';
 @Component({
   selector: 'app-swagger-sync',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, DropdownModule, LoadingComponent, TranslatePipe, EndpointListComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, DropdownModule, LoadingComponent, TranslatePipe],
   templateUrl: './swagger-sync.component.html',
   styleUrls: ['./swagger-sync.component.scss', './swagger-workspace.scss']
 })
@@ -47,7 +46,7 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
   readonly isWorkbench = inject(Router).url.startsWith('/workbench');
   private readonly destroyRef = inject(DestroyRef);
   readonly selectedKey = signal<string | null>(null);
-  readonly activeTab = signal<'documentation' | 'endpoints' | 'source' | 'synchronization'>('documentation');
+  readonly activeTab = signal<'source' | 'synchronization'>('source');
   readonly showSchedule = signal(false);
   readonly sourceSearch = signal('');
   readonly sourceMetadata = signal<SwaggerSourceDto | null>(null);
@@ -61,7 +60,6 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
   private sourceGeneration = 0;
   readonly canRun = computed(() => this.organization.canMutate() && this.auth.hasPermission('swaggersync.run'));
   readonly canSchedule = computed(() => this.organization.canMutate() && this.auth.hasPermission('swaggersync.manageschedule'));
-  readonly canReadDocumentation = computed(() => this.auth.hasPermission('endpoints.view'));
   readonly canReadSources = computed(() => this.auth.hasPermission('environments.view'));
   readonly canConfigureSources = computed(() => this.organization.canMutate() &&
     this.auth.hasPermission('environments.view') && this.auth.hasPermission('environments.manage'));
@@ -73,7 +71,7 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
   });
   readonly selectedSource = computed<EnvironmentSyncStatus | null>(() =>
     this.statusList().find(source => this.sourceKey(source) === this.selectedKey()) ?? null);
-  readonly documentationScopes = computed(() => {
+  readonly sourceScopes = computed(() => {
     const selected = this.selectedSource();
     return selected ? [selected] : [];
   });

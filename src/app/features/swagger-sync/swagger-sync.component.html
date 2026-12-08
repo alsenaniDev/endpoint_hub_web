@@ -248,10 +248,6 @@
                   <input type="search" [ngModel]="sourceSearch()" (ngModelChange)="sourceSearch.set($event)"
                     [placeholder]="'swaggerWorkspace.search' | t" [attr.aria-label]="'swaggerWorkspace.search' | t">
                 </label>
-                <div class="source-explorer-tabs">
-                  <button (click)="activeTab.set('documentation')" [class.active]="activeTab() === 'documentation'">{{ 'swaggerWorkspace.sources' | t }}</button>
-                  <button (click)="activeTab.set('endpoints')" [class.active]="activeTab() === 'endpoints'">{{ 'swaggerWorkspace.generatedEndpoints' | t }}</button>
-                </div>
                 <div class="api-source-label">{{ 'swaggerWorkspace.sources' | t }}</div>
                 <app-loading [loading]="loadingStatus()"></app-loading>
                 <p *ngIf="readError()" class="api-inline-error" role="alert">{{ readError()! | t }}</p>
@@ -276,7 +272,7 @@
                   <h2>{{ readError()! | t }}</h2><p>{{ 'swaggerWorkspace.readFailed' | t }}</p>
                 </div>
                 <ng-container *ngIf="!readError()">
-                  <ng-container *ngFor="let source of documentationScopes(); trackBy: trackSource">
+                  <ng-container *ngFor="let source of sourceScopes(); trackBy: trackSource">
                     <header class="api-source-context">
                       <div class="api-breadcrumb">
                         <span>{{ organization.structuralOnly() ? source.environmentId : source.systemName }}</span>
@@ -298,59 +294,10 @@
                         <span *ngIf="!canRun()"><i class="pi pi-lock" aria-hidden="true"></i>{{ 'swaggerWorkspace.syncRestricted' | t }}</span>
                       </div>
                       <nav class="api-workspace-tabs" [attr.aria-label]="'swaggerWorkspace.sections' | t">
-                        <button [class.active]="activeTab() === 'documentation'" (click)="activeTab.set('documentation')">{{ 'workspace.documentation' | t }}</button>
-                        <button [class.active]="activeTab() === 'endpoints'" (click)="activeTab.set('endpoints')">{{ 'swaggerWorkspace.generatedEndpoints' | t }}</button>
                         <button [class.active]="activeTab() === 'source'" (click)="activeTab.set('source')">{{ 'swaggerWorkspace.sourceDetails' | t }}</button>
                         <button [class.active]="activeTab() === 'synchronization'" (click)="openSynchronization()">{{ 'swaggerWorkspace.synchronization' | t }}</button>
                       </nav>
                     </header>
-                    <section [hidden]="activeTab() !== 'documentation' && activeTab() !== 'endpoints'" class="api-documentation">
-                      <div *ngIf="canReadDocumentation()" class="documentation-three-zone">
-                        <section class="imported-documentation">
-                          <div class="documentation-heading"><h3>{{ 'workspace.documentation' | t }}</h3><span>{{ 'swaggerWorkspace.imported' | t }}</span></div>
-                          <app-endpoint-list #catalog [documentationOnly]="true" [showDocumentationExplorer]="activeTab() === 'endpoints'" [scopeEnvironmentId]="source.environmentId"
-                            [scopeSourceId]="source.swaggerSourceId || ''"></app-endpoint-list>
-                        </section>
-                        <aside class="source-inspector">
-                          <div class="source-inspector-heading"><h3>{{ 'swaggerWorkspace.sourceDetails' | t }}</h3>
-                            <button class="api-button" (click)="activeTab.set('source')"><i class="pi pi-arrow-up-right" aria-hidden="true"></i>{{ 'swaggerWorkspace.inspect' | t }}</button>
-                          </div>
-                          <section class="source-sync-context" [attr.data-status]="source.lastStatus">
-                            <strong>{{ source.lastStatus || ('swaggerSync.neverSynced' | t) }}</strong>
-                            <span *ngIf="source.lastSyncedAt">{{ source.lastSyncedAt | date:'short' }}</span>
-                            <p>{{ 'swaggerWorkspace.latestSync' | t }}</p>
-                          </section>
-                          <section class="inspector-section" *ngIf="!catalog.errorKey()">
-                            <h4>{{ 'swaggerWorkspace.generatedEndpoints' | t }}</h4>
-                            <button *ngFor="let endpoint of catalog.endpoints().slice(0, 6)" class="inspector-endpoint"
-                              [class.active]="catalog.activeEndpoint()?.id === endpoint.id" (click)="catalog.selectEndpoint(endpoint)">
-                              <span class="inspector-method" [attr.data-method]="endpoint.method">{{ endpoint.method }}</span>
-                              <code>{{ organization.structuralOnly() ? endpoint.id : endpoint.path }}</code>
-                              <span *ngIf="endpoint.changeStatus !== 'Unchanged'" class="api-status">{{ endpoint.changeStatus }}</span>
-                            </button>
-                            <button class="inspector-link" (click)="activeTab.set('endpoints')">{{ 'swaggerWorkspace.browseEndpoints' | t }} ({{ catalog.total() }})</button>
-                          </section>
-                          <section class="inspector-section">
-                            <h4>{{ 'swaggerWorkspace.synchronization' | t }}</h4>
-                            <div class="sync-timeline">
-                              <span class="source-sync-dot" [attr.data-status]="source.lastStatus"></span>
-                              <div><strong>{{ source.lastStatus || ('swaggerSync.neverSynced' | t) }}</strong>
-                                <small *ngIf="source.lastSyncedAt">{{ source.lastSyncedAt | date:'short' }}</small>
-                              </div>
-                            </div>
-                            <button class="inspector-link" (click)="openSynchronization()">{{ 'swaggerWorkspace.inspect' | t }}</button>
-                          </section>
-                          <section class="inspector-section execution-boundary">
-                            <h4>{{ 'swaggerWorkspace.executionControls' | t }}</h4>
-                            <button *ngIf="canRun()" class="api-button" [disabled]="syncingEnvId() === source.environmentId" (click)="syncEnv(source)">{{ 'swaggerWorkspace.syncEnvironment' | t }}</button>
-                            <p>{{ (canRun() ? 'swaggerWorkspace.syncScopeHint' : 'swaggerWorkspace.syncRestricted') | t }}</p>
-                          </section>
-                        </aside>
-                      </div>
-                      <div *ngIf="!canReadDocumentation()" class="api-workspace-state" role="note"><i class="pi pi-lock" aria-hidden="true"></i>
-                        <h2>{{ 'workspace.documentation' | t }}</h2><p>{{ 'swaggerWorkspace.documentationRestricted' | t }}</p>
-                      </div>
-                    </section>
                     <section *ngIf="activeTab() === 'source'" class="api-metadata-layout">
                       <section class="api-content-panel">
                         <h3>{{ 'swaggerWorkspace.sourceDetails' | t }}</h3>
