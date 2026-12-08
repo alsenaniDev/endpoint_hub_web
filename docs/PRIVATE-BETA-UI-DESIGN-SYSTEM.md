@@ -21,11 +21,17 @@ secondary action must never visually compete with the primary action.
 | Directory toolbar | search then filters then a clear-filter action; PrimeNG dropdowns use an accessible label |
 | Lists and tables | show loading, empty, read-error, and structural/read-only states explicitly |
 | Status | use a labelled badge/dot; never encode status with color alone |
-| Forms | keep values after a business rejection; place a `role=alert` next to the action that failed |
+| Forms | add and edit forms open in the shared side-drawer pattern; keep values after a business rejection and place a `role=alert` next to the action that failed |
 | Confirmation | use an in-app `alertdialog`, never `window.confirm` or `alert` |
 | Buttons | one icon per meaning; decorative icons are `aria-hidden`; disabled buttons retain an explanation near the control |
 
 ## Responsive, keyboard, and language behavior
+
+Add/edit drawers open from the inline end in English and the inline start in
+Arabic, fill the available mobile width, keep Save and Cancel in a sticky footer,
+and dismiss with Escape only when no save is in progress. A rejected save leaves
+the drawer and its input intact. Destructive confirmations remain in-app
+`alertdialog`s rather than becoming drawers.
 
 All dialogs use `role=dialog` or `role=alertdialog`, a translated accessible
 name, visible focus, Escape/Cancel support where the action is dismissible, and
@@ -39,6 +45,8 @@ labels, errors, confirmation text, and empty states.
 - Workbench headers/toolbars/status: `src/app/features/systems/` and
   `src/app/features/environments/`.
 - Form rejection that preserves input: `TeamsComponent` and `SystemsComponent`.
+- Side-drawer create/edit forms: `TeamsComponent`, `SystemsComponent`, and
+  `EnvironmentsComponent`.
 - Destructive confirmation: `EnvironmentsComponent`.
 - Subscription limits/expiry context: `SubscriptionDashboardComponent`.
 
