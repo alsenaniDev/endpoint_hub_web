@@ -36,11 +36,11 @@
               [attr.aria-label]="'environments.workbench.filterSystem' | t">
             </p-dropdown>
             <p-dropdown [ngModel]="filterEnvType() || null" (ngModelChange)="onTypeFilter($event)"
-              [options]="envTypes" optionLabel="label" optionValue="value" [showClear]="true"
+              [options]="envTypes()" optionLabel="label" optionValue="value" [showClear]="true"
               [placeholder]="'common.allEnvs' | t" [attr.aria-label]="'environments.workbench.filterType' | t">
             </p-dropdown>
             <p-dropdown [ngModel]="filterStatus() || null" (ngModelChange)="onStatusFilter($event)"
-              [options]="statusOptions" optionLabel="label" optionValue="value" [showClear]="true"
+              [options]="statusOptions()" optionLabel="label" optionValue="value" [showClear]="true"
               [placeholder]="'common.allStatuses' | t" [attr.aria-label]="'environments.workbench.filterStatus' | t">
             </p-dropdown>
             <label class="environment-search" *ngIf="!organization.structuralOnly()">
@@ -213,7 +213,7 @@
     <p-dropdown
       [ngModel]="filterEnvType() || null"
       (ngModelChange)="onTypeFilter($event)"
-      [options]="envTypes"
+      [options]="envTypes()"
       optionLabel="label"
       optionValue="value"
       [showClear]="true"
@@ -222,7 +222,7 @@
     <p-dropdown
       [ngModel]="filterStatus() || null"
       (ngModelChange)="onStatusFilter($event)"
-      [options]="statusOptions"
+      [options]="statusOptions()"
       optionLabel="label"
       optionValue="value"
       [showClear]="true"
@@ -314,7 +314,7 @@
                 <label>{{ 'environments.form.system' | t }}</label>
                 <p-dropdown formControlName="systemId" [options]="systems()"
                   [optionLabel]="organization.structuralOnly() ? 'id' : 'name'" optionValue="id"
-                  [filter]="true" filterPlaceHolder="Search systems…" [showClear]="true"
+              [filter]="true" [filterPlaceholder]="'environments.form.searchSystems' | t" [showClear]="true"
                   [placeholder]="'common.selectSystem' | t"></p-dropdown>
               </div>
               <div class="form-group">
@@ -323,7 +323,7 @@
               </div>
               <div class="form-group">
                 <label>{{ 'environments.form.type' | t }}</label>
-                <p-dropdown formControlName="environmentType" [options]="envTypes" optionLabel="label" optionValue="value"></p-dropdown>
+                <p-dropdown formControlName="environmentType" [options]="envTypes()" optionLabel="label" optionValue="value"></p-dropdown>
               </div>
               <div class="form-section-title">{{ 'environments.form.sectionConnectivity' | t }}</div>
               <div class="form-tabs">
@@ -337,7 +337,7 @@
                   <input type="url" formControlName="swaggerUrl" placeholder="https://api.example.com/swagger/v1/swagger.json"
                     [class.input-error]="form.get('swaggerUrl')?.invalid && form.get('swaggerUrl')?.touched">
                   <div class="field-error" *ngIf="form.get('swaggerUrl')?.errors?.['swaggerJson'] && form.get('swaggerUrl')?.touched">
-                    Must be a JSON spec URL, e.g. <code>/swagger/v1/swagger.json</code>
+                    {{ 'environments.form.swaggerUrlInvalid' | t }} <code>/swagger/v1/swagger.json</code>
                   </div>
                 </div>
                 <div class="form-group">

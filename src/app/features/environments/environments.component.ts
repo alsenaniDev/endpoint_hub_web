@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject, signal, computed, effect } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, inject, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors, FormArray, FormGroup } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
@@ -100,10 +100,13 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
     return Array.from(map.values()).sort((a, b) => a.systemName.localeCompare(b.systemName));
   });
 
-  envTypes = [
-    { value: 'Local', label: 'Local' }, { value: 'Development', label: 'Development' },
-    { value: 'Staging', label: 'Staging' }, { value: 'UAT', label: 'UAT' }, { value: 'Production', label: 'Production' }
-  ];
+  readonly envTypes = computed(() => [
+    { value: 'Local', label: this.translate.t('environments.type.local') },
+    { value: 'Development', label: this.translate.t('environments.type.development') },
+    { value: 'Staging', label: this.translate.t('environments.type.staging') },
+    { value: 'UAT', label: this.translate.t('environments.type.uat') },
+    { value: 'Production', label: this.translate.t('environments.type.production') }
+  ]);
 
   swaggerUrlValidator = (control: AbstractControl): ValidationErrors | null => {
     const url: string = control.value ?? '';
@@ -212,10 +215,10 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
     });
   }
 
-  statusOptions = [
-    { label: 'Active', value: 'active' },
-    { label: 'Inactive', value: 'inactive' }
-  ];
+  readonly statusOptions = computed(() => [
+    { label: this.translate.t('environments.filter.active'), value: 'active' },
+    { label: this.translate.t('environments.filter.inactive'), value: 'inactive' }
+  ]);
 
   getEnvLabel(type: EnvironmentType): string { return type; }
   onSearch(e: Event): void {
@@ -257,6 +260,15 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
       });
     }
     this.showForm = true;
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.pendingDeleteId()) {
+      this.cancelDelete();
+      return;
+    }
+    if (this.showForm && !this.saving()) this.closeForm();
   }
 
   closeForm(): void { this.showForm = false; this.mutationError.set(null); }
