@@ -295,7 +295,7 @@
 </ng-template>
 
 <ng-template #environmentFormModal>
-        <app-side-drawer *ngIf="showForm" [title]="(editingId ? 'environments.modal.edit' : 'environments.modal.new') | t"
+        <app-side-drawer *ngIf="showForm" [title]="(editingId ? 'environments.modal.edit' : 'environments.modal.new') | t" [closeLabel]="'common.close' | t"
           [busy]="saving()" (dismissed)="closeForm()">
             <p drawer-description class="modal-subtitle">{{ 'environments.modal.subtitle' | t }}</p>
             <form [formGroup]="form" (ngSubmit)="submit()">

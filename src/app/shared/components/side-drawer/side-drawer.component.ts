@@ -15,6 +15,7 @@ import { CommonModule } from '@angular/common';
 })
 export class SideDrawerComponent implements AfterViewInit {
   @Input({ required: true }) title = '';
+  @Input() closeLabel = 'Close';
   @Input() busy = false;
   @Output() dismissed = new EventEmitter<void>();
   @ViewChild('closeButton') private readonly closeButton?: ElementRef<HTMLButtonElement>;

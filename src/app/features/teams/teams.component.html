@@ -196,7 +196,7 @@
 
     <p *ngIf="mutationError() as message" class="mutation-error" role="alert">{{ message | t }}</p>
 
-    <app-side-drawer *ngIf="showForm" [title]="(editingId ? 'teams.modal.edit' : 'teams.modal.new') | t"
+    <app-side-drawer *ngIf="showForm" [title]="(editingId ? 'teams.modal.edit' : 'teams.modal.new') | t" [closeLabel]="'common.close' | t"
       [busy]="saving()" (dismissed)="closeForm()">
         <span drawer-eyebrow class="eyebrow">{{ 'teams.workbench.drawerEyebrow' | t }}</span>
         <p drawer-description>{{ 'teams.workbench.drawerDescription' | t }}</p>
