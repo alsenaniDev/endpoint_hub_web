@@ -29,7 +29,7 @@
   inset-inline-end: auto;
   z-index: 40;
   display: flex;
-  width: 184px;
+  width: 216px;
   flex-direction: column;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -42,8 +42,7 @@
   min-height: 56px;
   align-items: center;
   gap: 8px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--sidebar-border);
+  padding: 0 20px;
 }
 
 .brand {
@@ -58,27 +57,28 @@
 
 .brand-mark {
   display: grid;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   place-items: center;
   border-radius: var(--wb-radius-sm);
   background: var(--blue-bg);
-  color: var(--wb-accent);
-  font-size: 10px;
-  font-weight: 800;
+  overflow: hidden;
+
+  img {
+    display: block;
+  }
 }
 
 .brand-name {
-  font-size: 12px;
-  font-weight: 750;
-  letter-spacing: .02em;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .primary-nav {
   display: grid;
   align-content: start;
   gap: 3px;
-  padding: 18px 9px;
+  padding: 8px 12px;
 }
 
 .sidebar-admin-nav {
@@ -146,16 +146,17 @@
   display: flex;
   min-height: 36px;
   align-items: center;
-  gap: 11px;
-  padding: 0 11px;
-  border-radius: var(--wb-radius-md);
+  position: relative;
+  gap: 10px;
+  padding: 0 10px;
+  border-radius: 5px;
   color: var(--sidebar-muted);
   font-size: 12px;
   text-decoration: none;
   transition: background-color .12s ease, color .12s ease;
 
   i {
-    width: 15px;
+    width: 16px;
     color: var(--sidebar-subtle);
     font-size: 13px;
     text-align: center;
@@ -167,12 +168,22 @@
   }
 
   &.active {
-    background: var(--sidebar-selected);
+    background: rgb(37 99 235 / 18%);
     color: var(--on-solid);
-    box-shadow: inset 2px 0 var(--wb-accent);
+    box-shadow: none;
 
     i {
       color: var(--on-solid);
+    }
+
+    &::after {
+      position: absolute;
+      inset-inline-end: 0;
+      width: 3px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--wb-accent);
+      content: '';
     }
   }
 }
@@ -190,9 +201,11 @@
   min-height: 58px;
   align-items: center;
   gap: 9px;
-  margin-top: 0;
+  margin: auto 12px 0;
   padding: 10px;
-  border-top: 1px solid var(--sidebar-border);
+  border: 0;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 5%);
 }
 
 .member-avatar,
@@ -255,11 +268,11 @@
 
 .workbench-main {
   display: flex;
-  width: calc(100% - 184px);
+  width: calc(100% - 216px);
   min-width: 0;
   min-height: 100vh;
   flex-direction: column;
-  margin-inline-start: 184px;
+  margin-inline-start: 216px;
 }
 
 :host-context([dir="rtl"]) .workbench-sidebar {
@@ -275,7 +288,10 @@
 }
 
 :host-context([dir="rtl"]) .nav-link.active {
-  box-shadow: inset -2px 0 var(--wb-accent);
+  &::after {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+  }
 }
 
 .context-bar {
@@ -287,10 +303,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 0 18px;
+  padding: 0 20px;
   border-bottom: 1px solid var(--wb-border);
   background: var(--wb-surface);
-  box-shadow: var(--wb-shadow);
+  box-shadow: none;
 }
 
 .organization-context,
@@ -326,7 +342,7 @@
   width: 100%;
   min-width: 0;
   flex: 1;
-  padding: 22px;
+  padding: 28px;
 }
 
 .workbench-context-state {

@@ -183,6 +183,13 @@ describe('WorkbenchShellComponent localization', () => {
       .toBe('Toggle navigation');
   });
 
+  it('uses the shared Figma brand mark without changing navigation behavior', () => {
+    const brand = (fixture.nativeElement as HTMLElement).querySelector<HTMLImageElement>('.brand-mark img');
+    expect(brand?.getAttribute('src')).toBe('assets/brand/endpoints-hub-monogram.svg');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.primary-nav .nav-link')?.getAttribute('href'))
+      .toContain('/workbench/overview');
+  });
+
   it('shows management under organization administration only for mutable members with management grants', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('.sidebar-admin-nav')?.getAttribute('aria-label'))
