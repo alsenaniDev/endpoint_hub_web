@@ -213,17 +213,10 @@ describe('WorkbenchShellComponent localization', () => {
     expect(marker.left).not.toBe('0px');
   });
 
-  it('shows management under organization administration only for mutable members with management grants', () => {
+  it('keeps organization management out of ordinary sidebar navigation', () => {
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('.sidebar-admin-nav')?.getAttribute('aria-label'))
-      .toBe('Organization administration');
-    expect(element.querySelector('.sidebar-admin-nav a[href="/workbench/settings/management"]')?.textContent)
-      .toContain('Management');
-
-    const organization = TestBed.inject(OrganizationContextService);
-    spyOn(organization, 'hasPermission').and.returnValue(false);
-    fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.sidebar-admin-nav')).toBeNull();
+    expect(element.querySelector('a[href="/workbench/settings/management"]')).toBeNull();
+    expect(element.querySelector('.sidebar-admin-nav')).toBeNull();
   });
 
   it('switches theme and language through the existing services and persists both preferences', async () => {

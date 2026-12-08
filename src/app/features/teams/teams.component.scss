@@ -297,6 +297,12 @@
       outline: 0;
     }
   }
+
+  &:focus-within {
+    border-color: var(--wb-accent);
+    outline: 2px solid color-mix(in srgb, var(--wb-accent) 22%, transparent);
+    outline-offset: 1px;
+  }
 }
 
 .search-submit {
@@ -731,7 +737,7 @@
   min-height: 0;
   flex: 1;
   flex-direction: column;
-  padding: 18px 22px 0;
+  padding: 0;
 }
 
 .form-group {
@@ -771,13 +777,7 @@
 }
 
 .drawer-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin: auto -22px 0;
-  padding: 12px 22px;
-  border-top: 1px solid var(--wb-border);
-  background: var(--bg-hover);
+  background: var(--wb-surface);
 }
 
 .dialog-backdrop {

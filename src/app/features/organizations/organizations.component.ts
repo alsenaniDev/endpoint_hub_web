@@ -11,13 +11,14 @@ import { apiErrorKey } from '../../core/models/organization';
 import { managementPermissions } from '../../core/authorization/organization-navigation';
 import { OrganizationLifecyclePanelComponent } from './organization-lifecycle-panel.component';
 import { OrganizationCustomRolesComponent } from './organization-custom-roles.component';
+import { DismissibleDetailsDirective } from '../../shared/directives/dismissible-details.directive';
 
 
 
 @Component({
   selector: 'app-organizations',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, OrganizationLifecyclePanelComponent, OrganizationCustomRolesComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, OrganizationLifecyclePanelComponent, OrganizationCustomRolesComponent, DismissibleDetailsDirective],
   template: `
     <section class="organization-settings" *ngIf="!workbench; else membersWorkspace">
       <h1>{{ 'org.settings' | t }}</h1>
@@ -158,7 +159,7 @@ import { OrganizationCustomRolesComponent } from './organization-custom-roles.co
                   <td>{{ context.structuralOnly() ? member.userId : member.username }}</td>
                   <td><span class="member-role-badge">{{ context.structuralOnly() ? member.role.id : member.role.name }}</span></td>
                   <td><span class="membership-status">{{ member.state }}</span></td>
-                  <td><details class="member-menu"><summary [attr.aria-label]="'members.actions' | t"><span class="pi pi-ellipsis-h" aria-hidden="true"></span></summary><div><button (click)="selectMember(member.id)">{{ 'members.inspect' | t }}</button><button disabled [attr.title]="'org.memberActionsUnsupported' | t">{{ 'members.changeRole' | t }}</button><button disabled [attr.title]="'org.memberActionsUnsupported' | t">{{ 'members.remove' | t }}</button><p>{{ 'org.memberActionsUnsupported' | t }}</p></div></details></td>
+                  <td><details appDismissibleDetails class="member-menu"><summary [attr.aria-label]="'members.actions' | t"><span class="pi pi-ellipsis-h" aria-hidden="true"></span></summary><div><button (click)="selectMember(member.id)">{{ 'members.inspect' | t }}</button><button disabled [attr.title]="'org.memberActionsUnsupported' | t">{{ 'members.changeRole' | t }}</button><button disabled [attr.title]="'org.memberActionsUnsupported' | t">{{ 'members.remove' | t }}</button><p>{{ 'org.memberActionsUnsupported' | t }}</p></div></details></td>
                 </tr></tbody>
               </table>
             </div>

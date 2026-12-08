@@ -203,6 +203,27 @@ describe('Workbench systems explorer', () => {
     expect(component.showForm).toBeFalse();
   });
 
+  it('keeps a resource drawer and its form values open while an active selector owns Escape', () => {
+    const fixture = createExplorer();
+    const teamsRequest = http.expectOne(req => req.urlWithParams.startsWith(`${apiBase}/teams?`));
+    teamsRequest.flush({ success: true, data: { items: [{ id: 'team-a', name: 'Platform' }], totalCount: 1, pageNumber: 1, pageSize: 100, totalPages: 1, hasNextPage: false, hasPreviousPage: false } });
+    const systemsRequest = http.expectOne(req => req.urlWithParams.startsWith(`${apiBase}/systems?`));
+    systemsRequest.flush({ success: true, data: { items: [], totalCount: 0, pageNumber: 1, pageSize: 20, totalPages: 0, hasNextPage: false, hasPreviousPage: false } });
+    fixture.componentInstance.openForm();
+    fixture.componentInstance.form.patchValue({ name: 'Retained system name' });
+    const overlay = document.createElement('div');
+    overlay.className = 'p-dropdown-panel';
+    document.body.appendChild(overlay);
+
+    try {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(fixture.componentInstance.showForm).toBeTrue();
+      expect(fixture.componentInstance.form.controls.name.value).toBe('Retained system name');
+    } finally {
+      overlay.remove();
+    }
+  });
+
   it('uses the shared responsive resource-form structure while retaining its existing controls', () => {
     const fixture = createExplorer();
     expectInitialSystems(fixture, []);

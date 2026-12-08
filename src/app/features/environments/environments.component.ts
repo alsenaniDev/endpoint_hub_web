@@ -263,13 +263,18 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
     this.showForm = true;
   }
 
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscape(event?: KeyboardEvent): void {
+    if (event?.defaultPrevented || this.hasOpenOverlay()) return;
     if (this.pendingDeleteId()) {
       this.cancelDelete();
       return;
     }
     if (this.showForm && !this.saving()) this.closeForm();
+  }
+
+  private hasOpenOverlay(): boolean {
+    return !!document.querySelector('.p-dropdown-panel:not(.p-hidden), .p-multiselect-panel:not(.p-hidden), .p-menu-overlay:not(.p-hidden)');
   }
 
   closeForm(): void { this.showForm = false; this.mutationError.set(null); }

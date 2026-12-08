@@ -141,11 +141,11 @@ describe('Organization member/invitation/role UI', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     const element: HTMLElement = fixture.nativeElement;
-    const select = element.querySelector<HTMLSelectElement>('select')!;
-    expect(select.value).toBe(organizationA.id);
+    const dropdown = element.querySelector('p-dropdown') as HTMLElement;
+    expect(dropdown).not.toBeNull();
+    expect(fixture.componentInstance.organizationOptions()[0].id).toBe(organizationA.id);
     expect(element.textContent).toContain('Workspace A');
-    expect(element.textContent).toContain('Workspace B');
-    expect(element.textContent).toContain('Shared');
+    expect(fixture.componentInstance.organizationOptions()[1].label).toBe('Workspace B (Shared)');
     expect(element.textContent).not.toContain(organizationA.id);
   });
 

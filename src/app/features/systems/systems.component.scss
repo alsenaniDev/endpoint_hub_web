@@ -196,9 +196,10 @@
   display: flex;
   min-width: 0;
   flex-wrap: wrap;
+  align-items: stretch;
   gap: 8px;
 
-  p-dropdown { min-width: 135px; flex: 1 1 135px; }
+  p-dropdown { min-width: 0; flex: 1 1 135px; max-width: 100%; }
 }
 
 .systems-search {
@@ -217,11 +218,16 @@
     width: 100%;
     min-width: 0;
     border: 0;
-    outline: 0;
     background: transparent;
     color: var(--wb-ink);
     font: inherit;
     font-size: 11px;
+  }
+
+  &:focus-within {
+    border-color: var(--wb-accent);
+    outline: 2px solid color-mix(in srgb, var(--wb-accent) 22%, transparent);
+    outline-offset: 1px;
   }
 }
 
@@ -492,7 +498,7 @@
   background: var(--wb-surface);
 }
 
-app-side-drawer form { display: grid; gap: 12px; }
+app-side-drawer form { gap: 1.25rem; }
 
 @media (max-width: 1050px) {
   .systems-explorer { grid-template-columns: minmax(220px, .75fr) minmax(0, 1.25fr); }

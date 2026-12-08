@@ -19,6 +19,7 @@ import { PermissionDirective } from '../../../core/directives/permission.directi
 import { apiErrorKey } from '../../../core/models/organization';
 import { EndpointDetailComponent } from '../endpoint-detail/endpoint-detail.component';
 import { EndpointRunnerComponent } from '../endpoint-runner/endpoint-runner.component';
+import { DismissibleDetailsDirective } from '../../../shared/directives/dismissible-details.directive';
 
 const CHANGE_STATUS_COLORS: Record<string, string> = {
   New: 'var(--green)', Modified: 'var(--yellow)', Deleted: 'var(--red)', Unchanged: 'var(--text-subtle)'
@@ -31,7 +32,7 @@ interface SystemGroup { systemId: string; systemName: string; envGroups: EnvGrou
 @Component({
   selector: 'app-endpoint-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, MultiSelectModule, DropdownModule, LoadingComponent, MethodBadgeComponent, TranslatePipe, PermissionDirective, EndpointDetailComponent, EndpointRunnerComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, MultiSelectModule, DropdownModule, LoadingComponent, MethodBadgeComponent, TranslatePipe, PermissionDirective, EndpointDetailComponent, EndpointRunnerComponent, DismissibleDetailsDirective],
   templateUrl: './endpoint-list.component.html',
   styleUrls: ['./endpoint-list.component.scss', './endpoint-workspace.scss']
 })

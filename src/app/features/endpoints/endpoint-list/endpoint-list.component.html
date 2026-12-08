@@ -222,7 +222,7 @@
         <aside class="explorer-pane" [attr.aria-label]="'workspace.explorer' | t">
           <header class="explorer-heading">
             <h1>{{ 'workspace.explorer' | t }}</h1>
-            <details class="context-menu">
+            <details appDismissibleDetails class="context-menu">
               <summary [attr.aria-label]="'workspace.explorerActions' | t"><i class="pi pi-ellipsis-h" aria-hidden="true"></i></summary>
               <div class="menu-items">
                 <button (click)="expandAll()">{{ 'endpoints.expandAll' | t }}</button>
@@ -395,7 +395,7 @@
                   <div class="resource-actions">
                     <button *ngIf="canMutate() && !sharedWithMeOnly()" [class.is-active]="ep.isFavorite" (click)="onToggleFavorite(ep)"
                       [attr.aria-label]="'endpoints.favorites' | t"><i [class]="ep.isFavorite ? 'pi pi-star-fill' : 'pi pi-star'" aria-hidden="true"></i></button>
-                    <details class="context-menu">
+                    <details appDismissibleDetails class="context-menu">
                       <summary [attr.aria-label]="'workspace.endpointActions' | t"><i class="pi pi-ellipsis-h" aria-hidden="true"></i></summary>
                       <div class="menu-items">
                         <button *ngIf="!structuralOnly()" (click)="copyEndpoint(ep)">{{ (copiedId() === ep.id ? 'endpoints.copied' : 'endpoints.copy') | t }}</button>
