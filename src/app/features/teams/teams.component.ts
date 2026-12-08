@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -123,6 +123,11 @@ export class TeamsComponent implements OnInit {
         this.showForm = false;
         this.editingId = null;
         this.mutationError.set(null);
+    }
+
+    @HostListener('document:keydown.escape')
+    onEscape(): void {
+        if (this.showForm && !this.saving()) this.closeForm();
     }
 
     submit(): void {

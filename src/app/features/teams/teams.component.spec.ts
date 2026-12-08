@@ -171,6 +171,20 @@ describe('TeamsComponent Workbench presentation', () => {
     expect(harness.routeNativeElement!.querySelector('[role="alert"]')?.textContent).toContain('subscription.quotaReached');
   });
 
+  it('closes the workbench team drawer with Escape when a save is not running', async () => {
+    auth.hasPermission.and.returnValue(true);
+    const harness = await RouterTestingHarness.create('/workbench/teams');
+    const component = harness.routeDebugElement!.componentInstance as TeamsComponent;
+
+    component.openForm();
+    harness.detectChanges();
+    expect(harness.routeNativeElement!.querySelector('.team-drawer')).not.toBeNull();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    harness.detectChanges();
+    expect(component.showForm).toBeFalse();
+  });
+
   it('requires the existing mutation authorization before opening or confirming delete', async () => {
     const harness = await RouterTestingHarness.create('/workbench/teams');
     const component = harness.routeDebugElement!.componentInstance as TeamsComponent;
