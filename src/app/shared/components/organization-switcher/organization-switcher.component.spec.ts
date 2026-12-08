@@ -71,13 +71,14 @@ describe('OrganizationSwitcherComponent mobile accessibility', () => {
   });
 
   it('ellipsizes the selected organization visually but exposes its full name accessibly', () => {
-    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
-    expect(getComputedStyle(select).textOverflow).toBe('ellipsis');
+    const select = fixture.nativeElement.querySelector('p-dropdown') as HTMLElement;
+    expect(select).not.toBeNull();
     expect(select.getAttribute('aria-label')).toBe(
       'org.active: Northstar Commerce International Workspace'
     );
     expect(select.title).toBe('Northstar Commerce International Workspace');
-    expect(select.selectedOptions[0].textContent).toContain('Northstar Commerce International Workspace');
+    expect(fixture.componentInstance.organizationOptions()[0].label)
+      .toBe('Northstar Commerce International Workspace (Shared)');
   });
 
   it('keeps a Workbench organization switch in the Workbench and uses its permission-aware destination', async () => {

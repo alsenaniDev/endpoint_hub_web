@@ -31,7 +31,7 @@
   display: flex;
   width: 216px;
   flex-direction: column;
-  overflow-y: auto;
+  overflow: hidden;
   overscroll-behavior: contain;
   background: var(--wb-sidebar);
   color: var(--sidebar-fg);
@@ -79,6 +79,7 @@
   align-content: start;
   gap: 3px;
   padding: 8px 12px;
+  overflow-y: auto;
 }
 
 .sidebar-admin-nav {
@@ -105,7 +106,7 @@
 .shell-preference-controls {
   display: flex;
   gap: 6px;
-  margin: auto 9px 0;
+  margin: 0 9px;
   padding: 10px 0;
   border-top: 1px solid var(--sidebar-border);
 }
@@ -192,6 +193,12 @@
   padding: 0 9px 10px;
 }
 
+.sidebar-bottom {
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding-bottom: 12px;
+}
+
 .account-nav .nav-link {
   width: 100%;
 }
@@ -201,7 +208,7 @@
   min-height: 58px;
   align-items: center;
   gap: 9px;
-  margin: auto 12px 0;
+  margin: 0 12px;
   padding: 10px;
   border: 0;
   border-radius: 5px;
