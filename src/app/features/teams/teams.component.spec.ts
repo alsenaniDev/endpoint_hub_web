@@ -178,7 +178,7 @@ describe('TeamsComponent Workbench presentation', () => {
 
     component.openForm();
     harness.detectChanges();
-    expect(harness.routeNativeElement!.querySelector('.team-drawer')).not.toBeNull();
+    expect(harness.routeNativeElement!.querySelector('.wb-side-drawer')).not.toBeNull();
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     harness.detectChanges();

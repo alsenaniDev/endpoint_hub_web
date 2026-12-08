@@ -8,6 +8,7 @@ import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { EnvironmentDto, SystemDto, Team } from '../../core/models/models';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
+import { SideDrawerComponent } from '../../shared/components/side-drawer/side-drawer.component';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { HttpErrorResponse } from '@angular/common/http';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
@@ -16,7 +17,7 @@ import { apiErrorKey, subscriptionRestrictionKey } from '../../core/models/organ
 @Component({
   selector: 'app-systems',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, DropdownModule, RouterModule, LoadingComponent, TranslatePipe],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, DropdownModule, RouterModule, LoadingComponent, SideDrawerComponent, TranslatePipe],
   templateUrl: './systems.component.html',
   styleUrls: ['./systems.component.scss']
 })

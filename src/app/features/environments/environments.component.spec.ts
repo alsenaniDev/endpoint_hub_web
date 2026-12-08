@@ -277,7 +277,7 @@ describe('Workbench environments workspace', () => {
 
     component.openForm();
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.environment-drawer')).not.toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.wb-side-drawer')).not.toBeNull();
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     fixture.detectChanges();

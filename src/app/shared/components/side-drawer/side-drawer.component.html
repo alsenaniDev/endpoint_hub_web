@@ -1,0 +1,15 @@
+<div class="wb-drawer-backdrop" (click)="close()" (keydown)="onKeydown($event)">
+  <aside class="wb-side-drawer" role="dialog" aria-modal="true" [attr.aria-label]="title" (click)="$event.stopPropagation()">
+    <header class="wb-drawer-header">
+      <div class="wb-drawer-heading">
+        <ng-content select="[drawer-eyebrow]"></ng-content>
+        <h2>{{ title }}</h2>
+        <ng-content select="[drawer-description]"></ng-content>
+      </div>
+      <button #closeButton type="button" class="wb-drawer-close" (click)="close()" [disabled]="busy" aria-label="Close">
+        <i class="pi pi-times" aria-hidden="true"></i>
+      </button>
+    </header>
+    <ng-content></ng-content>
+  </aside>
+</div>

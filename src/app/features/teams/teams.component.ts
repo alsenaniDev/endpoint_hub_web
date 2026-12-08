@@ -6,6 +6,7 @@ import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CreateTeamRequest, Team } from '../../core/models/models';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
+import { SideDrawerComponent } from '../../shared/components/side-drawer/side-drawer.component';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { HttpErrorResponse } from '@angular/common/http';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
@@ -14,7 +15,7 @@ import { apiErrorKey, subscriptionRestrictionKey } from '../../core/models/organ
 @Component({
     selector: 'app-teams',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, LoadingComponent, TranslatePipe],
+    imports: [CommonModule, ReactiveFormsModule, LoadingComponent, SideDrawerComponent, TranslatePipe],
     templateUrl: './teams.component.html',
     styleUrls: ['./teams.component.scss']
 })

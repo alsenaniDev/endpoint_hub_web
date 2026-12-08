@@ -160,17 +160,9 @@
         </section>
       </section>
 
-      <div *ngIf="showForm" class="systems-modal-overlay" (click)="closeForm()">
-          <section class="systems-modal systems-drawer" role="dialog" aria-modal="true"
-            [attr.aria-label]="(editingId ? 'systems.modal.edit' : 'systems.modal.new') | t"
-            (click)="$event.stopPropagation()">
-            <header class="systems-modal-header">
-              <div><span class="systems-eyebrow">{{ 'systems.workbench.eyebrow' | t }}</span>
-                <h2>{{ editingId ? ('systems.modal.edit' | t) : ('systems.modal.new' | t) }}</h2></div>
-              <button type="button" class="modal-close" (click)="closeForm()" [attr.aria-label]="'common.cancel' | t">
-                <i class="pi pi-times" aria-hidden="true"></i>
-              </button>
-            </header>
+      <app-side-drawer *ngIf="showForm" [title]="(editingId ? 'systems.modal.edit' : 'systems.modal.new') | t"
+        [busy]="saving()" (dismissed)="closeForm()">
+            <span drawer-eyebrow class="systems-eyebrow">{{ 'systems.workbench.eyebrow' | t }}</span>
             <form [formGroup]="form" (ngSubmit)="submit()">
               <p *ngIf="mutationError() as message" class="mutation-error" role="alert">{{ message | t }}</p>
               <label class="modal-field">{{ 'systems.form.team' | t }}
@@ -189,8 +181,7 @@
                 </button>
               </footer>
             </form>
-          </section>
-      </div>
+      </app-side-drawer>
     </div>
   </section>
 </ng-container>

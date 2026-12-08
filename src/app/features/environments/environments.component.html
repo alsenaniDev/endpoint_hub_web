@@ -295,20 +295,9 @@
 </ng-template>
 
 <ng-template #environmentFormModal>
-        <div class="modal-overlay environment-drawer-backdrop" *ngIf="showForm" (click)="closeForm()">
-          <div class="modal environment-drawer" role="dialog" aria-modal="true"
-            [attr.aria-label]="(editingId ? 'environments.modal.edit' : 'environments.modal.new') | t"
-            (click)="$event.stopPropagation()">
-            <div class="modal-header">
-              <div class="modal-title-row">
-                <div class="modal-icon-wrap">🌍</div>
-                <div>
-                  <h2 class="modal-title">{{ editingId ? ('environments.modal.edit' | t) : ('environments.modal.new' | t) }}</h2>
-                  <p class="modal-subtitle">{{ 'environments.modal.subtitle' | t }}</p>
-                </div>
-              </div>
-              <button type="button" class="modal-close-btn" (click)="closeForm()">✕</button>
-            </div>
+        <app-side-drawer *ngIf="showForm" [title]="(editingId ? 'environments.modal.edit' : 'environments.modal.new') | t"
+          [busy]="saving()" (dismissed)="closeForm()">
+            <p drawer-description class="modal-subtitle">{{ 'environments.modal.subtitle' | t }}</p>
             <form [formGroup]="form" (ngSubmit)="submit()">
               <p *ngIf="mutationError() as message" class="mutation-error" role="alert">{{ message | t }}</p>
               <div class="form-section-title">{{ 'environments.form.sectionBasic' | t }}</div>
@@ -382,8 +371,7 @@
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+        </app-side-drawer>
       </ng-template>
 
 <div *ngIf="pendingDeleteId()" class="environment-delete-backdrop" (click)="cancelDelete()">

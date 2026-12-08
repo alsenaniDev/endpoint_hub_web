@@ -196,19 +196,10 @@
 
     <p *ngIf="mutationError() as message" class="mutation-error" role="alert">{{ message | t }}</p>
 
-    <div *ngIf="showForm" class="drawer-backdrop" (click)="closeForm()">
-      <aside class="team-drawer" role="dialog" aria-modal="true"
-        [attr.aria-label]="editingId ? ('teams.modal.edit' | t) : ('teams.modal.new' | t)"
-        (click)="$event.stopPropagation()">
-        <header class="drawer-header">
-          <div>
-            <span class="eyebrow">{{ 'teams.workbench.drawerEyebrow' | t }}</span>
-            <h2>{{ editingId ? ('teams.modal.edit' | t) : ('teams.modal.new' | t) }}</h2>
-            <p>{{ 'teams.workbench.drawerDescription' | t }}</p>
-          </div>
-          <button type="button" class="icon-action" (click)="closeForm()" [disabled]="saving()"
-            [attr.aria-label]="'common.close' | t"><i class="pi pi-times" aria-hidden="true"></i></button>
-        </header>
+    <app-side-drawer *ngIf="showForm" [title]="(editingId ? 'teams.modal.edit' : 'teams.modal.new') | t"
+      [busy]="saving()" (dismissed)="closeForm()">
+        <span drawer-eyebrow class="eyebrow">{{ 'teams.workbench.drawerEyebrow' | t }}</span>
+        <p drawer-description>{{ 'teams.workbench.drawerDescription' | t }}</p>
 
         <form class="team-form" [formGroup]="form" (ngSubmit)="submit()">
           <div class="form-group">
@@ -248,8 +239,7 @@
             </button>
           </footer>
         </form>
-      </aside>
-    </div>
+    </app-side-drawer>
 
     <div *ngIf="pendingDeleteId()" class="dialog-backdrop" (click)="pendingDeleteId.set(null)">
       <section class="delete-dialog" role="alertdialog" aria-modal="true"

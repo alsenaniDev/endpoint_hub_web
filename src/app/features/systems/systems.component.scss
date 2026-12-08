@@ -492,6 +492,8 @@
   background: var(--wb-surface);
 }
 
+app-side-drawer form { display: grid; gap: 12px; }
+
 @media (max-width: 1050px) {
   .systems-explorer { grid-template-columns: minmax(220px, .75fr) minmax(0, 1.25fr); }
   .system-row { grid-template-columns: 28px minmax(0, 1fr) 11px; }

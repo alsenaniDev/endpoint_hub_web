@@ -196,7 +196,7 @@ describe('Workbench systems explorer', () => {
 
     component.openForm();
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.systems-drawer')).not.toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.wb-side-drawer')).not.toBeNull();
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     fixture.detectChanges();
