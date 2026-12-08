@@ -89,6 +89,7 @@ describe('TeamsComponent Workbench presentation', () => {
     expect(text).toContain('teams.workbench.directory');
     expect(text).toContain('Platform Engineering');
     expect(text).toContain('platform@example.test');
+    expect(text).not.toContain(team.id);
     expect(text).toContain('teams.workbench.systemsOnPage');
     expect(harness.routeNativeElement!.querySelector('.teams-grid')).toBeNull();
     expect(harness.routeNativeElement!.querySelector('table')).not.toBeNull();
