@@ -21,7 +21,7 @@ secondary action must never visually compete with the primary action.
 | Directory toolbar | search then filters then a clear-filter action; PrimeNG dropdowns use an accessible label |
 | Lists and tables | show loading, empty, read-error, and structural/read-only states explicitly |
 | Status | use a labelled badge/dot; never encode status with color alone |
-| Forms | add and edit forms open in the shared side-drawer pattern; keep values after a business rejection and place a `role=alert` next to the action that failed |
+| Forms | add and edit forms open in the shared side-drawer pattern; use the shared `wb-resource-form` sections, label-above-field controls, inline errors, and sticky actions; keep values after a business rejection and place a `role=alert` next to the action that failed |
 | Confirmation | use an in-app `alertdialog`, never `window.confirm` or `alert` |
 | Buttons | one icon per meaning; decorative icons are `aria-hidden`; disabled buttons retain an explanation near the control |
 
@@ -32,6 +32,13 @@ Arabic, fill the available mobile width, keep Save and Cancel in a sticky footer
 and dismiss with Escape only when no save is in progress. A rejected save leaves
 the drawer and its input intact. Destructive confirmations remain in-app
 `alertdialog`s rather than becoming drawers.
+
+Resource forms use a two-column `wb-form-grid` only where the drawer has room;
+they collapse to one column at 640 px. Full-width descriptions and connection
+settings keep their own row. Required markers are presentation for the existing
+validators, never a replacement for them. Use `wb-form-section`,
+`wb-form-field`, `wb-form-label`, `wb-form-error`, and `wb-form-actions` from
+`src/styles.scss` rather than duplicating drawer layout styles in a feature.
 
 All dialogs use `role=dialog` or `role=alertdialog`, a translated accessible
 name, visible focus, Escape/Cancel support where the action is dismissible, and

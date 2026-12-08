@@ -284,6 +284,22 @@ describe('Workbench environments workspace', () => {
     expect(component.showForm).toBeFalse();
   });
 
+  it('uses the shared responsive resource-form structure while retaining environment sections', () => {
+    const fixture = createWorkspace();
+    respondToWorkspace(fixture, [system()], []);
+    const component = fixture.componentInstance;
+
+    component.openForm();
+    fixture.detectChanges();
+    const drawer = (fixture.nativeElement as HTMLElement).querySelector('.wb-side-drawer') as HTMLElement;
+
+    expect(drawer.querySelector('.wb-resource-form')).not.toBeNull();
+    expect(drawer.querySelectorAll('.wb-form-section').length).toBe(2);
+    expect(drawer.querySelector('.wb-form-grid')).not.toBeNull();
+    expect(drawer.querySelector('.wb-form-required')).not.toBeNull();
+    expect(drawer.querySelector('.wb-form-actions')).not.toBeNull();
+  });
+
   it('explains a rejected Swagger destination without exposing its URL', () => {
     const fixture = createWorkspace();
     respondToWorkspace(fixture);

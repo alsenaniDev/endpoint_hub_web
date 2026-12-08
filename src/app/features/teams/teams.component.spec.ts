@@ -186,6 +186,22 @@ describe('TeamsComponent Workbench presentation', () => {
     expect(component.showForm).toBeFalse();
   });
 
+  it('uses the shared responsive resource-form structure without changing the existing controls', async () => {
+    auth.hasPermission.and.returnValue(true);
+    const harness = await RouterTestingHarness.create('/workbench/teams');
+    const component = harness.routeDebugElement!.componentInstance as TeamsComponent;
+
+    component.openForm();
+    harness.detectChanges();
+    const drawer = harness.routeNativeElement!.querySelector('.wb-side-drawer') as HTMLElement;
+
+    expect(drawer.querySelector('.wb-resource-form')).not.toBeNull();
+    expect(drawer.querySelectorAll('.wb-form-section').length).toBe(2);
+    expect(drawer.querySelectorAll('.wb-form-grid').length).toBe(2);
+    expect(drawer.querySelector('label[for="wb-team-name"] .wb-form-required')).not.toBeNull();
+    expect(drawer.querySelector('.wb-form-actions')).not.toBeNull();
+  });
+
   it('requires the existing mutation authorization before opening or confirming delete', async () => {
     const harness = await RouterTestingHarness.create('/workbench/teams');
     const component = harness.routeDebugElement!.componentInstance as TeamsComponent;

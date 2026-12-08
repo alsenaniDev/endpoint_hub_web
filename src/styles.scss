@@ -171,6 +171,112 @@ button {
   }
 }
 
+/* Shared resource-drawer form rhythm. Keep feature forms semantic and let the
+   drawer own the responsive layout instead of duplicating per-page CSS. */
+.wb-resource-form {
+  display: flex;
+  min-height: calc(100% - 4.5rem);
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.wb-form-section {
+  display: grid;
+  gap: .875rem;
+}
+
+.wb-form-section + .wb-form-section {
+  padding-top: 1.125rem;
+  border-top: 1px solid var(--wb-border);
+}
+
+.wb-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .875rem 1rem;
+}
+
+.wb-form-field {
+  display: grid;
+  min-width: 0;
+  gap: .375rem;
+  color: var(--wb-readable-muted);
+}
+
+.wb-form-field--full { grid-column: 1 / -1; }
+
+.wb-form-label {
+  display: flex;
+  align-items: baseline;
+  gap: .25rem;
+  color: var(--wb-readable-muted);
+  font-size: .75rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.wb-form-required {
+  color: var(--wb-danger);
+  font-weight: 750;
+}
+
+.wb-form-field :is(input, textarea) {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: .5625rem .6875rem;
+  border: 1px solid var(--wb-border);
+  border-radius: .4375rem;
+  background: var(--wb-surface);
+  color: var(--wb-ink);
+  font: inherit;
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+
+.wb-form-field textarea {
+  min-height: 5.75rem;
+  resize: vertical;
+}
+
+.wb-form-field :is(input, textarea):focus {
+  border-color: var(--wb-accent);
+  outline: 2px solid color-mix(in srgb, var(--wb-accent) 24%, transparent);
+  outline-offset: 1px;
+}
+
+.wb-form-field .p-dropdown {
+  width: 100%;
+  min-height: 2.5rem;
+  border-color: var(--wb-border);
+  font-size: .8125rem;
+}
+
+.wb-form-error {
+  color: var(--wb-danger);
+  font-size: .75rem;
+  line-height: 1.4;
+}
+
+.wb-form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  gap: .5rem;
+  margin: auto -1.25rem 0;
+  padding: .875rem 1.25rem;
+  border-top: 1px solid var(--wb-border);
+  background: var(--wb-surface);
+}
+
+@media (max-width: 640px) {
+  .wb-form-grid { grid-template-columns: minmax(0, 1fr); }
+  .wb-form-field--full { grid-column: auto; }
+  .wb-form-actions { flex-direction: column-reverse; }
+  .wb-form-actions > button { width: 100%; justify-content: center; }
+}
+
 @media (max-width: 640px) {
   .workbench-resource-toolbar {
     grid-template-columns: minmax(0, 1fr);

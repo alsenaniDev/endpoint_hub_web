@@ -163,18 +163,42 @@
       <app-side-drawer *ngIf="showForm" [title]="(editingId ? 'systems.modal.edit' : 'systems.modal.new') | t" [closeLabel]="'common.close' | t"
         [busy]="saving()" (dismissed)="closeForm()">
             <span drawer-eyebrow class="systems-eyebrow">{{ 'systems.workbench.eyebrow' | t }}</span>
-            <form [formGroup]="form" (ngSubmit)="submit()">
+            <form class="wb-resource-form" [formGroup]="form" (ngSubmit)="submit()">
               <p *ngIf="mutationError() as message" class="mutation-error" role="alert">{{ message | t }}</p>
-              <label class="modal-field">{{ 'systems.form.team' | t }}
-                <p-dropdown formControlName="teamId" [options]="teams()" optionLabel="name" optionValue="id"
+              <section class="wb-form-section">
+              <div class="wb-form-grid">
+              <div class="modal-field wb-form-field">
+                <label class="wb-form-label" for="wb-system-team">{{ 'systems.form.team' | t }} <span class="wb-form-required" aria-hidden="true">*</span></label>
+                <p-dropdown inputId="wb-system-team" formControlName="teamId" [options]="teams()" optionLabel="name" optionValue="id"
                   [showClear]="true" [placeholder]="'common.selectTeam' | t"></p-dropdown>
-              </label>
-              <label class="modal-field">{{ 'systems.form.systemName' | t }}<input formControlName="name"></label>
-              <label class="modal-field">{{ 'common.description' | t }}<textarea formControlName="description" rows="3"></textarea></label>
-              <label class="modal-field">{{ 'systems.form.ownerName' | t }}<input formControlName="ownerName"></label>
-              <label class="modal-field">{{ 'systems.form.ownerEmail' | t }}<input type="email" formControlName="ownerEmail"></label>
-              <label class="modal-field">{{ 'systems.form.repositoryUrl' | t }}<input type="url" formControlName="repositoryUrl"></label>
-              <footer class="systems-modal-actions">
+              </div>
+              <div class="modal-field wb-form-field">
+                <label class="wb-form-label" for="wb-system-name">{{ 'systems.form.systemName' | t }} <span class="wb-form-required" aria-hidden="true">*</span></label>
+                <input id="wb-system-name" formControlName="name">
+              </div>
+              <div class="modal-field wb-form-field wb-form-field--full">
+                <label class="wb-form-label" for="wb-system-description">{{ 'common.description' | t }}</label>
+                <textarea id="wb-system-description" formControlName="description" rows="3"></textarea>
+              </div>
+              </div>
+              </section>
+              <section class="wb-form-section">
+              <div class="wb-form-grid">
+              <div class="modal-field wb-form-field">
+                <label class="wb-form-label" for="wb-system-owner-name">{{ 'systems.form.ownerName' | t }} <span class="wb-form-required" aria-hidden="true">*</span></label>
+                <input id="wb-system-owner-name" formControlName="ownerName">
+              </div>
+              <div class="modal-field wb-form-field">
+                <label class="wb-form-label" for="wb-system-owner-email">{{ 'systems.form.ownerEmail' | t }}</label>
+                <input id="wb-system-owner-email" type="email" formControlName="ownerEmail">
+              </div>
+              <div class="modal-field wb-form-field wb-form-field--full">
+                <label class="wb-form-label" for="wb-system-repository">{{ 'systems.form.repositoryUrl' | t }}</label>
+                <input id="wb-system-repository" type="url" formControlName="repositoryUrl">
+              </div>
+              </div>
+              </section>
+              <footer class="systems-modal-actions wb-form-actions">
                 <button type="button" class="systems-button secondary" (click)="closeForm()">{{ 'common.cancel' | t }}</button>
                 <button type="submit" class="systems-button primary" [disabled]="form.invalid || saving()">
                   {{ saving() ? ('common.saving' | t) : ('common.save' | t) }}

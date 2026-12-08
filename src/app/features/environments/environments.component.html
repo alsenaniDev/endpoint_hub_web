@@ -298,24 +298,29 @@
         <app-side-drawer *ngIf="showForm" [title]="(editingId ? 'environments.modal.edit' : 'environments.modal.new') | t" [closeLabel]="'common.close' | t"
           [busy]="saving()" (dismissed)="closeForm()">
             <p drawer-description class="modal-subtitle">{{ 'environments.modal.subtitle' | t }}</p>
-            <form [formGroup]="form" (ngSubmit)="submit()">
+            <form class="wb-resource-form" [formGroup]="form" (ngSubmit)="submit()">
               <p *ngIf="mutationError() as message" class="mutation-error" role="alert">{{ message | t }}</p>
+              <section class="wb-form-section" [attr.aria-label]="'environments.form.sectionBasic' | t">
               <div class="form-section-title">{{ 'environments.form.sectionBasic' | t }}</div>
-              <div class="form-group">
-                <label>{{ 'environments.form.system' | t }}</label>
+              <div class="wb-form-grid">
+              <div class="form-group wb-form-field">
+                <label class="wb-form-label">{{ 'environments.form.system' | t }} <span class="wb-form-required" aria-hidden="true">*</span></label>
                 <p-dropdown formControlName="systemId" [options]="systems()"
                   [optionLabel]="organization.structuralOnly() ? 'id' : 'name'" optionValue="id"
               [filter]="true" [filterPlaceholder]="'environments.form.searchSystems' | t" [showClear]="true"
                   [placeholder]="'common.selectSystem' | t"></p-dropdown>
               </div>
-              <div class="form-group">
-                <label>{{ 'environments.form.name' | t }}</label>
+              <div class="form-group wb-form-field">
+                <label class="wb-form-label">{{ 'environments.form.name' | t }} <span class="wb-form-required" aria-hidden="true">*</span></label>
                 <input type="text" formControlName="name" placeholder="e.g. Staging">
               </div>
-              <div class="form-group">
-                <label>{{ 'environments.form.type' | t }}</label>
+              <div class="form-group wb-form-field wb-form-field--full">
+                <label class="wb-form-label">{{ 'environments.form.type' | t }} <span class="wb-form-required" aria-hidden="true">*</span></label>
                 <p-dropdown formControlName="environmentType" [options]="envTypes()" optionLabel="label" optionValue="value"></p-dropdown>
               </div>
+              </div>
+              </section>
+              <section class="wb-form-section" [attr.aria-label]="'environments.form.sectionConnectivity' | t">
               <div class="form-section-title">{{ 'environments.form.sectionConnectivity' | t }}</div>
               <div class="form-tabs">
                 <button type="button" class="tab-btn" [class.active]="activeTab() === 'single'" (click)="activeTab.set('single')">{{ 'environments.form.tabSingle' | t }}</button>
@@ -323,16 +328,16 @@
               </div>
               <div class="tab-content" *ngIf="activeTab() === 'single'">
                 <div class="url-info-banner"><span class="url-info-icon">ℹ️</span><span>{{ 'environments.form.swaggerUrlInfo' | t }}</span></div>
-                <div class="form-group">
-                  <label>{{ 'environments.form.swaggerUrl' | t }}</label>
+                <div class="form-group wb-form-field">
+                  <label class="wb-form-label">{{ 'environments.form.swaggerUrl' | t }}</label>
                   <input type="url" formControlName="swaggerUrl" placeholder="https://api.example.com/swagger/v1/swagger.json"
                     [class.input-error]="form.get('swaggerUrl')?.invalid && form.get('swaggerUrl')?.touched">
                   <div class="field-error" *ngIf="form.get('swaggerUrl')?.errors?.['swaggerJson'] && form.get('swaggerUrl')?.touched">
                     {{ 'environments.form.swaggerUrlInvalid' | t }} <code>/swagger/v1/swagger.json</code>
                   </div>
                 </div>
-                <div class="form-group">
-                  <label>{{ 'environments.form.baseUrl' | t }}</label>
+                <div class="form-group wb-form-field">
+                  <label class="wb-form-label">{{ 'environments.form.baseUrl' | t }}</label>
                   <input type="url" formControlName="baseUrl" placeholder="https://api.example.com">
                 </div>
               </div>
@@ -364,7 +369,8 @@
                 <small class="field-hint">{{ 'environments.form.swaggerSourcesHint' | t }}</small>
               </div>
               <div class="form-group checkbox-group"><label><input type="checkbox" formControlName="isActive"> {{ 'environments.form.isActive' | t }}</label></div>
-              <div class="form-actions">
+              </section>
+              <div class="form-actions wb-form-actions">
                 <button type="button" class="btn-secondary" (click)="closeForm()">{{ 'common.cancel' | t }}</button>
                 <button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
                   {{ saving() ? ('common.saving' | t) : ('common.save' | t) }}

@@ -202,4 +202,20 @@ describe('Workbench systems explorer', () => {
     fixture.detectChanges();
     expect(component.showForm).toBeFalse();
   });
+
+  it('uses the shared responsive resource-form structure while retaining its existing controls', () => {
+    const fixture = createExplorer();
+    expectInitialSystems(fixture, []);
+    const component = fixture.componentInstance;
+
+    component.openForm();
+    fixture.detectChanges();
+    const drawer = (fixture.nativeElement as HTMLElement).querySelector('.wb-side-drawer') as HTMLElement;
+
+    expect(drawer.querySelector('.wb-resource-form')).not.toBeNull();
+    expect(drawer.querySelectorAll('.wb-form-section').length).toBe(2);
+    expect(drawer.querySelectorAll('.wb-form-grid').length).toBe(2);
+    expect(drawer.querySelector('label[for="wb-system-name"] .wb-form-required')).not.toBeNull();
+    expect(drawer.querySelector('.wb-form-actions')).not.toBeNull();
+  });
 });
