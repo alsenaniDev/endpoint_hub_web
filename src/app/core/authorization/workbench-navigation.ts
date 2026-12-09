@@ -18,7 +18,7 @@ export const workbenchNavigation: readonly WorkbenchNavItem[] = [
   { label: 'Endpoints', translationKey: 'workbench.nav.endpoints', route: '/workbench/endpoints', icon: 'pi pi-share-alt', permission: 'endpoints.view' },
   { label: 'Swagger', translationKey: 'workbench.nav.swagger', route: '/workbench/swagger', icon: 'pi pi-file', permission: 'swaggersync.view' },
   { label: 'Auth Profiles', translationKey: 'workbench.nav.authProfiles', route: '/workbench/auth-profiles', icon: 'pi pi-key', permission: 'authprofiles.view' },
-  { label: 'Governance', translationKey: 'workbench.nav.governance', route: '/workbench/governance', icon: 'pi pi-shield', permission: 'governance.view' }
+  { label: 'Endpoint Standards', translationKey: 'workbench.nav.governance', route: '/workbench/governance', icon: 'pi pi-shield', permission: 'governance.view' }
 ];
 
 const preferredReadRoutes = [

@@ -30,7 +30,7 @@ const labels: Record<'en' | 'ar', Record<string, string>> = {
     'workbench.nav.endpoints': 'Endpoints',
     'workbench.nav.swagger': 'Swagger',
     'workbench.nav.authProfiles': 'Auth Profiles',
-    'workbench.nav.governance': 'Governance',
+    'workbench.nav.governance': 'Endpoint Standards',
     'workbench.nav.notifications': 'Notifications',
     'workbench.nav.settings': 'Settings',
     'workbench.nav.organizationAdministration': 'Organization administration',
@@ -177,7 +177,7 @@ describe('WorkbenchShellComponent localization', () => {
       .map(link => link.textContent?.trim().replace(/\s+/g, ' '));
     expect(links).toEqual([
       'Overview', 'Teams', 'Systems', 'Environments', 'Endpoints',
-      'Swagger', 'Auth Profiles', 'Governance', 'Notifications', 'Settings', 'Subscription'
+      'Swagger', 'Auth Profiles', 'Endpoint Standards', 'Notifications', 'Settings', 'Subscription'
     ]);
     expect((fixture.nativeElement as HTMLElement).querySelector('.menu-button')?.getAttribute('aria-label'))
       .toBe('Toggle navigation');

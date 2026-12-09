@@ -31,7 +31,7 @@ describe('workbench navigation', () => {
       'endpoints.view', 'swaggersync.view', 'authprofiles.view', 'governance.view'
     ];
     expect(availableLabels(viewerPermissions, false)).toEqual([
-      'Overview', 'Teams', 'Systems', 'Environments', 'Endpoints', 'Swagger', 'Auth Profiles', 'Governance'
+      'Overview', 'Teams', 'Systems', 'Environments', 'Endpoints', 'Swagger', 'Auth Profiles', 'Endpoint Standards'
     ]);
     expect(workbenchLandingRoute(false, permissions(...viewerPermissions))).toBe('/workbench/overview');
   });
@@ -45,7 +45,7 @@ describe('workbench navigation', () => {
       ['Endpoints', 'workbench.nav.endpoints'],
       ['Swagger', 'workbench.nav.swagger'],
       ['Auth Profiles', 'workbench.nav.authProfiles'],
-      ['Governance', 'workbench.nav.governance']
+      ['Endpoint Standards', 'workbench.nav.governance']
     ]);
   });
 
