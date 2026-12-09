@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { organizationOwnerRoleId } from '../core/models/organization';
 import { AuthService } from '../core/services/auth.service';
 import { OrganizationContextService } from '../core/services/organization-context.service';
 import { LangService } from '../core/services/lang.service';
@@ -48,6 +49,14 @@ export class WorkbenchShellComponent implements OnInit {
 
   isOrganizationOptionalRoute(): boolean {
     return this.router.url.split('?')[0] === '/workbench/profile';
+  }
+
+  isSetupVisit(): boolean {
+    if (!this.organization.canMutate() || this.organization.membership()?.role.id !== organizationOwnerRoleId) return false;
+    const url = this.router.parseUrl(this.router.url);
+    const workbenchPage = url.root.children['primary']?.segments[1]?.path;
+    return url.queryParamMap.get('from') === 'setup' &&
+      ['teams', 'systems', 'environments', 'endpoints'].some(page => page === workbenchPage);
   }
 
   closeMobileNav(): void {

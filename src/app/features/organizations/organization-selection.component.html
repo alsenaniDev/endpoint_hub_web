@@ -1,7 +1,7 @@
 <main class="organization-access">
   <header class="access-topbar">
     <div class="brand-mark">
-      <span class="brand-icon" aria-hidden="true">&lt;&gt;</span>
+      <img class="brand-icon" src="assets/brand/endpoints-hub-favicon.svg" width="26" height="26" alt="">
       <span>{{ 'login.title' | t }}</span>
     </div>
     <div class="account-actions">
@@ -82,6 +82,32 @@
       <button type="button" class="secondary-action" *ngIf="!search() || context.error() === 'org.noMembership'" (click)="reload()" [disabled]="context.loading()">
         {{ 'common.retry' | t }}
       </button>
+    </section>
+
+    <section *ngIf="setup() as guide" class="setup-card" aria-labelledby="setup-heading">
+        <div class="setup-heading">
+          <span class="setup-icon pi pi-compass" aria-hidden="true"></span>
+          <div>
+            <h2 id="setup-heading">{{ 'access.gettingStarted.title' | t }}</h2>
+            <p>{{ 'access.gettingStarted.desc' | t }}</p>
+          </div>
+        </div>
+        <ol class="setup-steps">
+            <li *ngFor="let step of setupSteps; index as i" [class.active]="guide.next === i" [class.finished]="guide.next > i"
+              [attr.aria-current]="guide.next === i ? 'step' : null">
+              <span class="setup-step-icon" aria-hidden="true">
+                <span *ngIf="guide.next > i; else stepNumber" class="pi pi-check"></span>
+                <ng-template #stepNumber>{{ i + 1 }}</ng-template>
+              </span>
+              <span>{{ ('access.gettingStarted.' + step.key) | t }}</span>
+            </li>
+        </ol>
+        <div class="setup-footer">
+          <p>{{ ('access.gettingStarted.' + guide.hint) | t }}</p>
+          <a class="organization-action primary" [routerLink]="guide.route" [queryParams]="{ from: 'setup' }">
+            {{ ('access.gettingStarted.' + guide.action) | t }}
+          </a>
+        </div>
     </section>
 
     <p class="selection-note">{{ 'access.organizationSecurityNote' | t }}</p>

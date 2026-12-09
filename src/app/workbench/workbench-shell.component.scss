@@ -1,3 +1,14 @@
+.setup-return {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-block-size: 36px;
+  margin-block-end: .6rem;
+  color: var(--accent);
+  font-size: .875rem;
+  text-underline-offset: .2em;
+}
+
 :host {
   --wb-radius-sm: 4px;
   --wb-radius-md: 7px;

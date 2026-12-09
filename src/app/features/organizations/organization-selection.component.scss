@@ -242,6 +242,7 @@
 }
 
 .organization-action.primary {
+  text-decoration: none;
   border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-fg);
@@ -309,6 +310,96 @@
   margin: 0 auto 12px;
   max-width: 420px;
   line-height: 1.5;
+}
+
+.setup-card {
+  margin-block-start: 20px;
+  padding: clamp(14px, 3vw, 22px);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.setup-heading, .setup-footer {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.setup-heading h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.setup-heading p, .setup-footer p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.setup-icon, .setup-step-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+}
+
+.setup-icon {
+  width: 40px;
+  height: 40px;
+  color: var(--accent);
+  background: var(--blue-bg);
+}
+
+.setup-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setup-steps li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.setup-steps li.active {
+  color: var(--text);
+  border-color: var(--accent);
+  background: var(--blue-bg);
+  font-weight: 650;
+}
+
+.setup-step-icon {
+  inline-size: 22px;
+  block-size: 22px;
+  border: 1px solid var(--border);
+  font-size: 11px;
+}
+
+.finished .setup-step-icon {
+  color: var(--accent);
+}
+
+.setup-footer {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 12px;
+}
+
+.setup-footer a {
+  min-height: 40px;
+  font-size: 12px;
 }
 
 .selection-note {

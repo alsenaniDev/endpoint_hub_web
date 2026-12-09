@@ -1,15 +1,24 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { EMPTY, catchError, filter, map, switchMap } from 'rxjs';
+import { SubscriptionUsage } from '../../core/models/models';
+import { organizationOwnerRoleId } from '../../core/models/organization';
+import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
+function parseSubscriptionTime(value: string): number {
+  // SQL-backed UTC timestamps may arrive without an explicit zone.
+  return Date.parse(/(?:z|[+-]\d{2}:?\d{2})$/i.test(value) ? value : value + 'Z');
+}
+
 @Component({
   selector: 'app-organization-selection',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './organization-selection.component.html',
   styleUrls: ['./organization-selection.component.scss']
 })
@@ -18,6 +27,33 @@ export class OrganizationSelectionComponent {
   readonly auth = inject(AuthService);
   readonly account = this.auth.currentUser;
   private readonly router = inject(Router);
+  private readonly api = inject(ApiService);
+  private readonly setupUsage = signal<{ organizationId: string; usage: SubscriptionUsage } | null>(null);
+  readonly setupSteps = [
+    { key: 'team', count: 'teams', route: '/workbench/teams', action: 'teams' },
+    { key: 'system', count: 'systems', route: '/workbench/systems', action: 'systems' },
+    { key: 'environment', count: 'environments', route: '/workbench/environments', action: 'environments' },
+    { key: 'endpoint', count: 'endpoints', route: '/workbench/environments', action: 'environments' }
+  ] as const;
+  private readonly setupScope = computed(() => {
+    if (!this.context.canMutate() || this.context.membership()?.role.id !== organizationOwnerRoleId ||
+        !['teams.view', 'teams.manage', 'systems.view', 'systems.manage',
+          'environments.view', 'environments.manage', 'endpoints.view'].every(permission => this.context.hasPermission(permission))) return null;
+    return this.context.activeOrganizationId();
+  });
+  readonly setup = computed(() => {
+    const snapshot = this.setupUsage();
+    if (!snapshot || snapshot.organizationId !== this.setupScope()) return null;
+    const index = this.setupSteps.findIndex(step => snapshot.usage[step.count] === 0);
+    const next = index === -1 ? this.setupSteps.length : index;
+    const step = this.setupSteps[index];
+    return {
+      next,
+      route: step?.route ?? '/workbench/endpoints',
+      action: step?.action ?? 'catalog',
+      hint: step ? step.key + 'Hint' : 'browseHint'
+    };
+  });
   readonly search = signal('');
   readonly selectingId = signal<string | null>(null);
   readonly filteredOrganizations = computed(() => {
@@ -25,6 +61,31 @@ export class OrganizationSelectionComponent {
     return this.context.organizations().filter(organization => !search ||
       `${organization.name} ${organization.type}`.toLocaleLowerCase().includes(search));
   });
+
+  constructor() {
+    effect(onCleanup => {
+      const organizationId = this.setupScope();
+      this.setupUsage.set(null);
+      if (!organizationId) return;
+      const sub = this.api.getCurrentSubscription().pipe(
+        map(response => response.success ? response.data : null),
+        // This revision defines the bundled Free journey; don't offer it on older deployments.
+        filter(plan => !!plan && plan.organizationId === organizationId && plan.planCode.toLowerCase() === 'free' &&
+          plan.planVersion === 3 && ['active', '2'].includes(String(plan.status).toLowerCase()) &&
+          parseSubscriptionTime(plan.startsAt) <= Date.now() &&
+          (!plan.accessEndsAt || parseSubscriptionTime(plan.accessEndsAt) > Date.now())),
+        switchMap(() => this.api.getCurrentSubscriptionUsage()),
+        catchError(() => EMPTY)
+      ).subscribe(response => {
+        const usage = response.data;
+        if (response.success && usage && this.setupScope() === organizationId &&
+            this.setupSteps.every(step => Number.isSafeInteger(usage[step.count]) && usage[step.count] >= 0)) {
+          this.setupUsage.set({ organizationId, usage });
+        }
+      });
+      onCleanup(() => sub.unsubscribe());
+    }, { allowSignalWrites: true });
+  }
 
   async selectOrganization(id: string): Promise<void> {
     if (this.context.loading() || this.selectingId()) return;
