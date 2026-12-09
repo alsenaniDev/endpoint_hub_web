@@ -1,3 +1,6 @@
+import { of, Subject } from 'rxjs';
+import { ApiService } from './api.service';
+import { organizationOwnerRoleId } from '../models/organization';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -11,6 +14,7 @@ describe('Onboarding tour', () => {
   const canMutate = signal(true);
   const user = signal({ userId: 'tour-unit-user' });
   const key = 'endpoints-hub:setup-tour-v1:tour-unit-user:tour-org-a';
+  let sub: jasmine.Spy, usage: jasmine.Spy;
   let service: OnboardingTourService;
   let router: { url: string; navigate: jasmine.Spy };
 
@@ -18,9 +22,12 @@ describe('Onboarding tour', () => {
     org.set('tour-org-a'); revision.set(1); canMutate.set(true);
     localStorage.removeItem(key);
     router = { url: '/workbench/teams?from=setup', navigate: jasmine.createSpy().and.resolveTo(true) };
+    sub = jasmine.createSpy().and.returnValue(of({ success: true, data: { organizationId: org(), planCode: 'free', planVersion: 3, status: 2, startsAt: '2000-01-01T00:00:00Z' } }));
+    usage = jasmine.createSpy().and.returnValue(of({ success: true, data: { teams: 0, systems: 0, environments: 0, endpoints: 0 } }));
     TestBed.configureTestingModule({ providers: [
       { provide: AuthService, useValue: { currentUser: user } },
-      { provide: OrganizationContextService, useValue: { activeOrganizationId: org, canMutate, revision } },
+      { provide: OrganizationContextService, useValue: { activeOrganizationId: org, canMutate, revision, membership: () => ({ role: { id: organizationOwnerRoleId } }), hasPermission: () => true } },
+      { provide: ApiService, useValue: { getCurrentSubscription: sub, getCurrentSubscriptionUsage: usage } },
       { provide: Router, useValue: router }
     ] });
     service = TestBed.inject(OnboardingTourService);
@@ -28,15 +35,54 @@ describe('Onboarding tour', () => {
 
   afterEach(() => localStorage.removeItem(key));
 
-  it('auto-starts only after explicit organization selection and only once per browser', () => {
-    expect(service.takeAutoStart(org())).toBeFalse();
-    service.arm(org());
-    expect(service.takeAutoStart(org())).toBeTrue();
-    expect(service.start(0)).toBeTrue();
-    service.stop();
-    service.arm(org());
-    expect(service.takeAutoStart(org())).toBeFalse();
-    expect(service.start(0)).toBeTrue();
+  it('offers a welcome without starting the tour until it is accepted', async () => {
+    expect(service.welcomePrompt()).toBeNull();
+    await service.offerWelcome(org());
+    expect(service.welcomePrompt()?.index).toBe(0);
+    expect(service.active()).toBeNull();
+    expect(router.navigate).not.toHaveBeenCalled();
+    service.startWelcome();
+    expect(service.welcomePrompt()).toBeNull();
+    expect(service.active()?.step).toBe('team');
+    await service.offerWelcome(org());
+    expect(sub).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips completed steps and remembers dismissal', async () => {
+    usage.and.returnValue(of({ success: true, data: { teams: 1, systems: 0, environments: 0, endpoints: 0 } }));
+    await service.offerWelcome(org());
+    expect(service.welcomePrompt()?.index).toBe(1);
+    service.dismissWelcome();
+    expect(service.active()).toBeNull();
+    await service.offerWelcome(org());
+    expect(service.welcomePrompt()).toBeNull();
+    await service.offerWelcome(org(), true);
+    expect(service.welcomePrompt()?.index).toBe(1);
+  });
+
+  it('never carries an asynchronous welcome into another organization context', async () => {
+    const response = new Subject<unknown>(); sub.and.returnValue(response);
+    const pending = service.offerWelcome(org());
+    revision.set(2);
+    response.next({ success: true, data: { organizationId: org() } });
+    await pending;
+    expect(service.welcomePrompt()).toBeNull();
+    expect(usage).not.toHaveBeenCalled();
+  });
+
+  it('does not offer the welcome outside Workbench or to read-only users', async () => {
+    router.url = '/start';
+    await service.offerWelcome(org());
+    router.url = '/workbench/teams'; canMutate.set(false);
+    await service.offerWelcome(org());
+    expect(sub).not.toHaveBeenCalled();
+  });
+
+  it('does not interrupt existing workspaces that have finished the setup', async () => {
+    usage.and.returnValue(of({ success: true, data: { teams: 1, systems: 1, environments: 1, endpoints: 1 } }));
+    await service.offerWelcome(org());
+    expect(service.welcomePrompt()).toBeNull();
+    expect(service.canAutoStart(org())).toBeFalse();
   });
 
   it('advances only from the current page and the original submission, and opens the imported endpoint', () => {

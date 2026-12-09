@@ -1121,5 +1121,9 @@
   "subscriptionWorkspace.systems": "الأنظمة",
   "subscriptionWorkspace.environments": "البيئات",
   "subscriptionWorkspace.endpoints": "نقاط النهاية",
-  "subscriptionWorkspace.scheduledJobs": "الجداول النشطة"
+  "subscriptionWorkspace.scheduledJobs": "الجداول النشطة",
+  "setupTour.welcomeTitle": "أهلًا بك في مساحة عملك",
+  "setupTour.welcomeDescription": "أنشئ فريقك، واربط أول نظام وبيئة، وأضف نقطة نهاية تجريبية. بنمشي معك خطوة بخطوة.",
+  "setupTour.welcomeStart": "ابدأ الرحلة",
+  "setupTour.welcomeSkip": "تخطي الآن"
 }

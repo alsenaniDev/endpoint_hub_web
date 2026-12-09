@@ -1121,5 +1121,9 @@
   "subscriptionWorkspace.systems": "Systems",
   "subscriptionWorkspace.environments": "Environments",
   "subscriptionWorkspace.endpoints": "Endpoints",
-  "subscriptionWorkspace.scheduledJobs": "Active schedules"
+  "subscriptionWorkspace.scheduledJobs": "Active schedules",
+  "setupTour.welcomeTitle": "Welcome to your workspace",
+  "setupTour.welcomeDescription": "Create a team, connect a system and environment, and add a sample endpoint. The tour will guide you one step at a time.",
+  "setupTour.welcomeStart": "Start the tour",
+  "setupTour.welcomeSkip": "Skip for now"
 }

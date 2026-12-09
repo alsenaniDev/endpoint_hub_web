@@ -1,4 +1,7 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, Injector, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { ApiService } from './api.service';
+import { organizationOwnerRoleId } from '../models/organization';
 import { Router } from '@angular/router';
 import { AuthService } from './auth.service';
 import { OrganizationContextService } from './organization-context.service';
@@ -27,7 +30,13 @@ export class OnboardingTourService {
   private completion: { session: TourSession; endpointId: string } | null = null;
   readonly feedback = signal<string | null>(null);
   private readonly seenInSession = new Set<string>();
-  private armedOrganization: string | null = null;
+  private readonly injector = inject(Injector);
+  private readonly welcome = signal<{ userId: string; organizationId: string; revision: number; index: number } | null>(null);
+  private welcomeRequest = 0;
+  readonly welcomePrompt = computed(() => {
+    const pending = this.welcome();
+    return pending && this.sameWelcomeContext(pending) ? pending : null;
+  });
 
   readonly active = computed(() => {
     const session = this.state();
@@ -36,16 +45,56 @@ export class OnboardingTourService {
     return session;
   });
 
-  arm(organizationId: string): void {
-    // Only an explicit choice on the organization picker can auto-start a tour.
-    this.armedOrganization = organizationId;
-    this.stop();
+  canOfferWelcome(organizationId: string | null): boolean {
+    return !!organizationId && this.context.activeOrganizationId() === organizationId && this.context.canMutate() &&
+      this.context.membership()?.role.id === organizationOwnerRoleId &&
+      ['teams.view', 'teams.manage', 'systems.view', 'systems.manage', 'environments.view',
+        'environments.manage', 'endpoints.view'].every(permission => this.context.hasPermission(permission));
   }
 
-  takeAutoStart(organizationId: string): boolean {
-    const armed = this.armedOrganization === organizationId;
-    this.armedOrganization = null;
-    return armed && this.canAutoStart(organizationId);
+  async offerWelcome(organizationId: string, requested = false): Promise<void> {
+    const userId = this.auth.currentUser()?.userId;
+    if (!userId || this.active() || (this.welcomePrompt() && this.welcomePrompt()?.organizationId === organizationId) ||
+        !this.canOfferWelcome(organizationId) || (!requested && !this.canAutoStart(organizationId))) return;
+    const scope = { userId, organizationId, revision: this.context.revision() };
+    if (!this.sameWelcomeContext(scope)) return;
+    const request = ++this.welcomeRequest;
+    const stillCurrent = () => request === this.welcomeRequest && this.sameWelcomeContext(scope);
+    const utcTime = (date: string) => Date.parse(/(?:z|[+-]\d{2}:?\d{2})$/i.test(date) ? date : date + 'Z');
+    try {
+      const api = this.injector.get(ApiService);
+      const reply = await firstValueFrom(api.getCurrentSubscription());
+      const plan = reply.success ? reply.data : null;
+      if (!stillCurrent() || !plan || plan.organizationId !== organizationId || plan.planCode.toLowerCase() !== 'free' ||
+          plan.planVersion !== 3 || !['active', '2'].includes(String(plan.status).toLowerCase()) ||
+          !(utcTime(plan.startsAt) <= Date.now()) || (plan.accessEndsAt && !(utcTime(plan.accessEndsAt) > Date.now()))) return;
+      const usageReply = await firstValueFrom(api.getCurrentSubscriptionUsage());
+      if (!stillCurrent() || !usageReply.success || !usageReply.data) return;
+      const usage = usageReply.data;
+      const counts = [usage.teams, usage.systems, usage.environments, usage.endpoints];
+      if (!counts.every(count => Number.isSafeInteger(count) && count >= 0)) return;
+      const index = counts.findIndex(count => count === 0);
+      if (index < 0) { if (!requested) this.markSeen(organizationId); return; }
+      this.welcome.set({ ...scope, index });
+    } catch { /* Optional onboarding must not block entry to the workspace. */ }
+  }
+
+  dismissWelcome(): void {
+    const prompt = this.welcomePrompt();
+    if (prompt) this.markSeen(prompt.organizationId);
+    this.welcome.set(null);
+  }
+
+  startWelcome(): void {
+    const prompt = this.welcomePrompt();
+    if (!prompt) return;
+    this.dismissWelcome();
+    this.start(prompt.index);
+  }
+
+  private sameWelcomeContext(scope: { userId: string; organizationId: string; revision: number }): boolean {
+    return this.router.url.startsWith('/workbench/') && this.auth.currentUser()?.userId === scope.userId &&
+      this.context.revision() === scope.revision && this.canOfferWelcome(scope.organizationId);
   }
 
   canAutoStart(organizationId: string): boolean {

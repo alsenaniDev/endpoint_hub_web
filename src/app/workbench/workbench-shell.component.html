@@ -43,10 +43,10 @@
     </nav>
 
     <div class="sidebar-bottom">
-      <a *ngIf="organization.membership()?.role?.id === ownerRoleId" class="nav-link" routerLink="/start/setup"
-        data-tour-help (click)="closeMobileNav()">
+      <button *ngIf="tour.canOfferWelcome(organization.activeOrganizationId())" type="button" class="nav-link tour-help"
+        data-tour-help (click)="openTourWelcome()">
         <i class="pi pi-question-circle" aria-hidden="true"></i><span>{{ 'setupTour.help' | t }}</span>
-      </a>
+      </button>
       <div class="shell-preference-controls" role="group" [attr.aria-label]="'workbench.displayPreferences' | t">
         <button class="shell-preference-button" type="button" (click)="theme.toggle()"
           [attr.aria-label]="(theme.theme() === 'light' ? 'header.switchToDark' : 'header.switchToLight') | t"
@@ -83,6 +83,11 @@
     </div>
   </aside>
 
+  <app-welcome-dialog *ngIf="tour.welcomePrompt()"
+    [title]="'setupTour.welcomeTitle' | t" [description]="'setupTour.welcomeDescription' | t"
+    [eyebrow]="organization.activeOrganization()?.name ?? ''" [actionLabel]="'setupTour.welcomeStart' | t"
+    [dismissLabel]="'setupTour.welcomeSkip' | t" (accepted)="tour.startWelcome()" (dismissed)="tour.dismissWelcome()"></app-welcome-dialog>
+
   <app-onboarding-tour *ngIf="tour.active() as session" [step]="session.step"></app-onboarding-tour>
 
   <div class="workbench-main">
@@ -106,9 +111,6 @@
     </header>
 
     <main class="workbench-content">
-      <a *ngIf="isSetupVisit()" class="setup-return" routerLink="/start/setup">
-        <i class="pi pi-compass" aria-hidden="true"></i>{{ 'access.gettingStarted.back' | t }}
-      </a>
       <ng-container *ngFor="let revision of [organization.revision()]; trackBy: trackRevision">
         <router-outlet *ngIf="organization.ready() || isOrganizationOptionalRoute()"></router-outlet>
       </ng-container>

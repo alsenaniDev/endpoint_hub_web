@@ -1,7 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { organizationOwnerRoleId } from '../core/models/organization';
 import { AuthService } from '../core/services/auth.service';
 import { OrganizationContextService } from '../core/services/organization-context.service';
 import { LangService } from '../core/services/lang.service';
@@ -12,6 +11,7 @@ import { OrganizationSwitcherComponent } from '../shared/components/organization
 import { TranslatePipe } from '../core/pipes/translate.pipe';
 import { NotificationService } from '../core/services/notification.service';
 import { OnboardingTourService } from '../core/services/onboarding-tour.service';
+import { WelcomeDialogComponent } from './welcome-dialog.component';
 import { OnboardingTourComponent } from './onboarding-tour/onboarding-tour.component';
 
 @Component({
@@ -24,6 +24,7 @@ import { OnboardingTourComponent } from './onboarding-tour/onboarding-tour.compo
     RouterOutlet,
     NotificationBellComponent,
     OnboardingTourComponent,
+    WelcomeDialogComponent,
     OrganizationSwitcherComponent,
     TranslatePipe
   ],
@@ -39,7 +40,6 @@ export class WorkbenchShellComponent implements OnInit {
   private readonly notificationService = inject(NotificationService);
   readonly navigation = workbenchNavigation;
   readonly tour = inject(OnboardingTourService);
-  readonly ownerRoleId = organizationOwnerRoleId;
   readonly mobileNavOpen = signal(false);
   readonly trackRevision = (_index: number, revision: number): number => revision;
 
@@ -56,12 +56,10 @@ export class WorkbenchShellComponent implements OnInit {
     return this.router.url.split('?')[0] === '/workbench/profile';
   }
 
-  isSetupVisit(): boolean {
-    if (!this.organization.canMutate() || this.organization.membership()?.role.id !== organizationOwnerRoleId) return false;
-    const url = this.router.parseUrl(this.router.url);
-    const workbenchPage = url.root.children['primary']?.segments[1]?.path;
-    return url.queryParamMap.get('from') === 'setup' &&
-      ['teams', 'systems', 'environments', 'endpoints'].some(page => page === workbenchPage);
+  openTourWelcome(): void {
+    this.closeMobileNav();
+    const active = this.organization.activeOrganizationId();
+    if (active) void this.tour.offerWelcome(active, true);
   }
 
   closeMobileNav(): void {
