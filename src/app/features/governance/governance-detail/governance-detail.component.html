@@ -204,7 +204,7 @@
     </div>
     <section class="gov-panel" *ngIf="activeTab === 'assignments'">
       <div class="gov-section-heading"><div><h3>{{ 'gov.scope' | t }}</h3><p>{{ 'gov.scopeHint' | t }}</p></div><button *ngIf="canManage()" class="btn-primary" (click)="openAssignmentForm()">{{ 'gov.assignScope' | t }}</button></div>
-      <div class="gov-state" *ngIf="!assignments().length">{{ 'gov.noAssignments' | t }}</div>
+      <div class="gov-state" *ngIf="!assignments().length">{{ 'gov.scopeDefaultNotice' | t }}</div>
       <div class="gov-table-scroll" *ngIf="assignments().length"><table class="gov-policy-table"><thead><tr><th>{{ 'gov.type' | t }}</th><th>{{ 'gov.resource' | t }}</th><th>{{ 'gov.actions' | t }}</th></tr></thead><tbody><tr *ngFor="let a of assignments()"><td>{{ a.scope }}</td><td>{{ structuralOnly() ? a.scopeId : a.scopeName }}<small>{{ a.scopeId }}</small></td><td><button *ngIf="canManage()" class="btn-ghost" (click)="removeAssignment(a.id)">{{ 'gov.remove' | t }}</button></td></tr></tbody></table></div>
       <p class="gov-action-note" *ngIf="!canManage()">{{ 'gov.configurationUnavailable' | t }}</p>
     </section>

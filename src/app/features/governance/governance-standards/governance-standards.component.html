@@ -66,6 +66,15 @@
         <button *ngIf="canManage()" class="btn-primary" (click)="openForm()">{{ 'gov.newStandard' | t }}</button>
       </div>
     </header>
+    <details class="gov-panel gov-quick-guide" *ngIf="!structuralOnly()">
+      <summary>{{ 'gov.quickGuideTitle' | t }}</summary>
+      <p>{{ 'gov.quickGuideIntro' | t }}</p>
+      <ol>
+        <li>{{ 'gov.quickGuideRule' | t }}</li>
+        <li>{{ 'gov.quickGuideScope' | t }}</li>
+        <li>{{ 'gov.quickGuideRun' | t }}</li>
+      </ol>
+    </details>
     <p class="gov-notice" *ngIf="structuralOnly()" role="note">{{ 'org.structuralOnly' | t }}</p>
     <div class="gov-error" *ngIf="errorKey()" role="alert">
       {{ errorKey()! | t }}

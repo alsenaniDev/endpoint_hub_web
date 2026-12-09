@@ -201,3 +201,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   .modal { padding: 20px; }
   .form-actions { flex-direction: column-reverse; button { width: 100%; } }
 }
+
+.gov-quick-guide { margin-block-end: 1rem; }
+.gov-quick-guide summary { cursor: pointer; font-weight: 650; }
+.gov-quick-guide p, .gov-quick-guide ol { margin-block: .75rem 0; line-height: 1.6; }

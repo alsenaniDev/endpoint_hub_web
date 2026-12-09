@@ -45,6 +45,14 @@ export class ComplianceReportComponent implements OnInit {
     });
   }
 
+  get hasEvaluatedRules(): boolean {
+    return (this.report()?.endpointSummaries ?? []).some(ep => ep.passedRules + ep.failedRules > 0);
+  }
+
+  get hasSkippedRules(): boolean {
+    return (this.report()?.endpointSummaries ?? []).some(ep => ep.skippedRules > 0);
+  }
+
   get filteredSummaries(): EndpointComplianceSummaryDto[] {
     let items = this.report()?.endpointSummaries ?? [];
     if (!this.structuralOnly() && this.searchPath) items = items.filter(e => e.path.toLowerCase().includes(this.searchPath.toLowerCase()));
