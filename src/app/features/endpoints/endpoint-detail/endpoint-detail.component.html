@@ -9,7 +9,7 @@
     <div class="endpoint-header" *ngIf="!isWorkbench">
       <div class="endpoint-title-row">
         <app-method-badge [method]="endpoint()!.method"></app-method-badge>
-        <h1 class="endpoint-path">{{ endpoint()!.path }}</h1>
+        <h1 class="endpoint-path"><bdi dir="ltr">{{ endpoint()!.path }}</bdi></h1>
         <code *ngIf="structuralOnly()">{{ endpoint()!.id }}</code>
         <span *ngIf="endpoint()!.isDeprecated" class="deprecated-badge">{{ 'endpoints.detail.deprecated' | t }}</span>
       </div>
@@ -32,7 +32,7 @@
     <ng-container *ngIf="isWorkbench">
       <header *ngIf="!embedded" class="detail-resource-heading">
         <app-method-badge [method]="endpoint()!.method"></app-method-badge>
-        <h1>{{ structuralOnly() ? endpoint()!.id : endpoint()!.path }}</h1>
+        <h1><bdi dir="ltr">{{ structuralOnly() ? endpoint()!.id : endpoint()!.path }}</bdi></h1>
       </header>
       <div class="documentation-overview" *ngIf="!compactDocumentation">
         <section class="purpose-panel">
@@ -42,7 +42,6 @@
           <dl>
             <div><dt>{{ 'workspace.system' | t }}</dt><dd>{{ structuralOnly() ? endpoint()!.systemId : endpoint()!.systemName }}</dd></div>
             <div><dt>{{ 'workspace.environment' | t }}</dt><dd>{{ structuralOnly() ? endpoint()!.environmentId : endpoint()!.environmentName }}</dd></div>
-            <div><dt>{{ 'runner.endpointId' | t }}</dt><dd><code>{{ endpoint()!.id }}</code></dd></div>
             <div *ngIf="endpoint()!.lastSyncedAt"><dt>{{ 'endpoints.detail.synced' | t }}</dt><dd>{{ endpoint()!.lastSyncedAt | date:'short' }}</dd></div>
           </dl>
         </section>

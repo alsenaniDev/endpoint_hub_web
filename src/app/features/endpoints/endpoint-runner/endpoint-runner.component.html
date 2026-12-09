@@ -89,13 +89,9 @@
             <i class="pi pi-share-alt" aria-hidden="true"></i>
             <span class="resource-endpoint">
               <app-method-badge [method]="currentEndpoint.method"></app-method-badge>
-              <code>{{ currentEndpoint.path }}</code>
+              <code dir="ltr">{{ currentEndpoint.path }}</code>
             </span>
           </div>
-        </div>
-        <div class="resource-meta">
-          <span>{{ 'runner.endpointId' | t }}</span>
-          <code>{{ currentEndpoint.id }}</code>
         </div>
       </aside>
 

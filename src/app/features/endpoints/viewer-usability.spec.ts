@@ -127,14 +127,19 @@ describe('Viewer usability on real feature components', () => {
 
   it('keeps Workbench endpoint history while code generation remains hidden from the detail page', () => {
     viewer.set(false);
+    api.getEndpoint.and.returnValue(of({ success: true, data: { ...ep, path: '/demo/status', systemName: 'Orders API', environmentName: 'Sandbox' } }));
     const fixture = TestBed.createComponent(EndpointDetailComponent);
     fixture.componentInstance.isWorkbench = true;
-    fixture.componentInstance.endpoint.set(ep);
     fixture.componentInstance.loading.set(false);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
 
     expect(element.querySelector('a[href="/workbench/endpoints/endpoint-a/history"]')).not.toBeNull();
+    expect(element.textContent).toContain('/demo/status');
+    expect(element.textContent).toContain('Orders API');
+    expect(element.textContent).toContain('Sandbox');
+    expect(element.textContent).not.toContain('runner.endpointId');
+    expect(element.textContent).not.toContain(ep.id);
     expect(element.querySelector('a[href="/workbench/endpoints/endpoint-a/code"]')).toBeNull();
     expect(element.querySelector('a[href="/endpoints/endpoint-a/history"]')).toBeNull();
   });
