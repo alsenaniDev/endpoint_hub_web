@@ -24,6 +24,7 @@ export class OnboardingTourService {
   private readonly context = inject(OrganizationContextService);
   private readonly router = inject(Router);
   private readonly state = signal<TourSession | null>(null);
+  private completion: { session: TourSession; endpointId: string } | null = null;
   readonly feedback = signal<string | null>(null);
   private readonly seenInSession = new Set<string>();
   private armedOrganization: string | null = null;
@@ -84,8 +85,24 @@ export class OnboardingTourService {
       if (!this.isStepPage(next.key)) this.openStep(next.route);
     } else if (demoEndpoint) {
       this.stop();
-      void this.router.navigate(['/workbench/endpoints'], { queryParams: { demoEndpoint } });
+      const completion = { session: submitted, endpointId: demoEndpoint };
+      this.completion = completion;
+      const clear = (): void => { if (this.completion === completion) this.completion = null; };
+      void this.router.navigate(['/workbench/endpoints'], { queryParams: { demoEndpoint } })
+        .then(opened => { if (!opened) clear(); }).catch(clear);
     }
+  }
+
+  consumeCompletion(endpointId: string): boolean {
+    const completion = this.completion;
+    if (!completion || completion.endpointId !== endpointId ||
+        this.router.url.split(/[?#]/)[0] !== '/workbench/endpoints' ||
+        this.auth.currentUser()?.userId !== completion.session.userId ||
+        this.context.activeOrganizationId() !== completion.session.organizationId ||
+        this.context.revision() !== completion.session.revision ||
+        !this.context.canMutate()) return false;
+    this.completion = null;
+    return true;
   }
 
   report(submitted: TourSession | null, message: string | null): void {
@@ -93,6 +110,7 @@ export class OnboardingTourService {
   }
 
   stop(): void {
+    this.completion = null;
     this.feedback.set(null);
     this.state.set(null);
   }

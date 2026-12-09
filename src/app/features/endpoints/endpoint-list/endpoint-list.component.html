@@ -1,5 +1,17 @@
 <div class="page" [class.workbench-explorer]="isWorkbench" [class.source-documentation]="documentationOnly"
   [class.documentation-explorer-open]="showDocumentationExplorer">
+  <aside *ngIf="tourCompletedEndpoint() as endpoint" class="tour-complete">
+    <i class="pi pi-check-circle tour-complete-icon" aria-hidden="true"></i>
+    <div role="status" class="tour-complete-content">
+      <strong>{{ 'setupTour.completeTitle' | t }}</strong>
+      <p>{{ 'setupTour.completeBody' | t }}</p>
+      <bdi dir="ltr" class="tour-complete-path">{{ endpoint.method }} {{ endpoint.path }}</bdi>
+    </div>
+    <button type="button" class="icon-button tour-complete-close" (click)="tourCompletedEndpointId.set(null)"
+      [attr.aria-label]="'setupTour.closeCompletion' | t">
+      <i class="pi pi-times" aria-hidden="true"></i>
+    </button>
+  </aside>
   <div class="page-header" *ngIf="!isWorkbench">
     <div>
       <h1 class="page-title">{{ 'endpoints.title' | t }}</h1>

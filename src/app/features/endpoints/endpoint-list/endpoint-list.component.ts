@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { DropdownModule } from 'primeng/dropdown';
 import { ApiService } from '../../../core/services/api.service';
+import { OnboardingTourService } from '../../../core/services/onboarding-tour.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ExportDocService } from '../../../core/services/export-doc.service';
 import { TranslateService } from '../../../core/services/translate.service';
@@ -45,6 +46,8 @@ export class EndpointListComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private readonly tour = inject(OnboardingTourService);
+  readonly tourCompletedEndpointId = signal<string | null>(null);
   readonly isWorkbench = this.router.url.startsWith('/workbench');
   @Input() documentationOnly = false;
   @Input() showDocumentationExplorer = false;
@@ -60,6 +63,10 @@ export class EndpointListComponent implements OnInit {
     const visible = this.systemGroups().flatMap(system =>
       system.envGroups.flatMap(environment => environment.tagGroups.flatMap(group => group.endpoints)));
     return visible.find(endpoint => endpoint.id === this.activeEndpointId()) ?? visible[0] ?? null;
+  });
+  readonly tourCompletedEndpoint = computed(() => {
+    const endpoint = this.activeEndpoint();
+    return endpoint && !this.structuralOnly() && endpoint.id === this.tourCompletedEndpointId() ? endpoint : null;
   });
   // Key the existing feature components by endpoint ID so request/response state never leaks between selections.
   readonly workspaceEndpoints = computed(() => {
@@ -283,6 +290,10 @@ export class EndpointListComponent implements OnInit {
             const demoEndpoint = this.route.snapshot.queryParamMap.get('demoEndpoint');
             const requested = demoEndpoint && res.data.items.find(item => item.id === demoEndpoint);
             this.activeEndpointId.set(requested ? requested.id : res.data.items[0].id);
+            if (requested && !this.documentationOnly && this.tour.consumeCompletion(requested.id)) {
+              this.tourCompletedEndpointId.set(requested.id);
+              this.workspaceTab.set('details');
+            }
             this.expandAll();
           }
           this.total.set(res.data.totalCount);

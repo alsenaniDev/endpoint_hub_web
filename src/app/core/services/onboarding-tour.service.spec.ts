@@ -56,6 +56,22 @@ describe('Onboarding tour', () => {
     service.advance(demo, 'returned-endpoint');
     expect(service.active()).toBeNull();
     expect(router.navigate).toHaveBeenCalledWith(['/workbench/endpoints'], { queryParams: { demoEndpoint: 'returned-endpoint' } });
+    expect(service.consumeCompletion('returned-endpoint')).toBeFalse();
+    router.url = '/workbench/endpoints?demoEndpoint=returned-endpoint';
+    expect(service.consumeCompletion('unrelated')).toBeFalse();
+    expect(service.consumeCompletion('returned-endpoint')).toBeTrue();
+    expect(service.consumeCompletion('returned-endpoint')).toBeFalse();
+  });
+
+  it('does not grant a completion banner from a catalog URL alone or after a context change', () => {
+    router.url = '/workbench/endpoints?demoEndpoint=some-endpoint';
+    expect(service.consumeCompletion('some-endpoint')).toBeFalse();
+    router.url = '/workbench/environments';
+    service.start(3);
+    service.advance(service.capture('demo'), 'some-endpoint');
+    router.url = '/workbench/endpoints';
+    revision.set(2);
+    expect(service.consumeCompletion('some-endpoint')).toBeFalse();
   });
 
   it('ignores completion after an organization change even if the user switches back', () => {
