@@ -8,7 +8,7 @@
   .detail-resource-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
   .detail-resource-heading h1 { margin: 0; font: 600 16px ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
   .documentation-overview { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 14px; margin-bottom: 18px; align-items: start; }
-  .purpose-panel, .documentation-context { padding: 16px; background: var(--wb-surface); border: 1px solid var(--wb-border); border-radius: 5px; }
+  .purpose-panel, .documentation-context { padding: 16px; background: var(--wb-surface); border: 1px solid var(--wb-border); border-radius: var(--eh-card-radius); }
   h2 { font-size: 12px; font-weight: 650; margin: 0 0 9px; }
   .purpose-panel p { font-size: 11px; line-height: 1.6; margin: 0 0 16px; color: var(--wb-readable-muted); }
   dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; }

@@ -52,7 +52,7 @@
   .api-workspace-tabs button { padding: 12px 0; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--wb-readable-muted); font-size: 11px; white-space: nowrap; }
   .api-workspace-tabs button.active { color: var(--wb-accent); border-color: var(--wb-accent); }
   .api-metadata-layout { display: grid; grid-template-columns: minmax(0, 1fr) 240px; align-items: start; gap: 16px; padding: 20px; }
-  .api-content-panel { padding: 16px; border: 1px solid var(--wb-border); border-radius: 5px; background: var(--wb-surface); min-width: 0; }
+  .api-content-panel { padding: 16px; border: 1px solid var(--wb-border); border-radius: var(--eh-card-radius); background: var(--wb-surface); min-width: 0; }
   .api-content-panel h3 { font-size: 12px; margin: 0 0 14px; }
   .api-content-panel dl { margin: 0; }
   .api-content-panel dl > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--wb-border); }
@@ -73,11 +73,11 @@
   .source-explorer-tabs button { padding: 4px 7px; font-size: 9px; color: var(--wb-readable-muted); background: var(--wb-canvas); border: 0; border-radius: 10px; }
   .source-explorer-tabs button.active { background: var(--wb-accent-soft); color: var(--wb-accent); }
   .documentation-three-zone { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 12px; padding: 16px; align-items: start; }
-  .imported-documentation { min-width: 0; background: var(--wb-surface); border: 1px solid var(--wb-border); border-radius: 6px; overflow: hidden; }
+  .imported-documentation { min-width: 0; background: var(--wb-surface); border: 1px solid var(--wb-border); border-radius: var(--eh-card-radius); overflow: hidden; }
   .documentation-heading { display: flex; align-items: center; justify-content: space-between; padding: 14px; }
   .documentation-heading h3 { margin: 0; font-size: 14px; }
   .documentation-heading > span { color: var(--wb-readable-muted); font-size: 9px; }
-  .source-inspector { display: grid; gap: 12px; border: 1px solid var(--wb-border); border-radius: 6px; background: var(--wb-surface); padding: 14px; min-width: 0; }
+  .source-inspector { display: grid; gap: 12px; border: 1px solid var(--wb-border); border-radius: var(--eh-card-radius); background: var(--wb-surface); padding: 14px; min-width: 0; }
   .source-inspector-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .source-inspector-heading h3 { margin: 0; font-size: 13px; }
   .source-inspector-heading .api-button { padding: 4px 7px; font-size: 9px; }

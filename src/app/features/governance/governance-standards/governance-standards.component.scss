@@ -32,7 +32,7 @@
 .standard-card {
   background: var(--bg-surface);
   border: 1px solid var(--bg-hover);
-  border-radius: 12px;
+  border-radius: var(--eh-card-radius);
   padding: 20px;
 }
 
@@ -85,7 +85,7 @@
   padding: 48px;
   color: var(--text-secondary);
   background: var(--bg-surface);
-  border-radius: 12px;
+  border-radius: var(--eh-card-radius);
   border: 1px dashed var(--bg-hover);
 }
 

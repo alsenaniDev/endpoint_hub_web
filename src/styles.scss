@@ -7,6 +7,8 @@
 [dir="rtl"] .eh-icon-directional { transform: scaleX(-1); }
 
 :root {
+  /* Shared corner radius for cards and standalone content panels. */
+  --eh-card-radius: 12px;
   --bg-base: #F4F6F8;
   --bg-surface: #FFFFFF;
   --bg-hover: #F8FAFC;
@@ -307,7 +309,7 @@ select option {
 .card {
   background: var(--bg-surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--eh-card-radius);
   box-shadow: var(--shadow-sm);
 }
 
@@ -985,7 +987,7 @@ textarea:focus-visible,
 .wb-admin-heading h1 { margin:3px 0 4px; color:var(--wb-ink,var(--text)); font-size:clamp(22px,3vw,25px); font-weight:680; line-height:1.2; }
 .wb-admin-heading p { margin:0; color:var(--wb-readable-muted,var(--text-secondary)); font-size:.83rem; line-height:1.5; }
 .wb-admin-eyebrow { color:var(--wb-accent,var(--accent)); font-size:.72rem; font-weight:750; }
-.wb-admin-card { min-inline-size:0; padding:clamp(.9rem,2vw,1.25rem); background:var(--wb-surface,var(--bg-surface)); border:1px solid var(--wb-border,var(--border)); border-radius:var(--wb-radius-lg,12px); }
+.wb-admin-card { min-inline-size:0; padding:clamp(.9rem,2vw,1.25rem); background:var(--wb-surface,var(--bg-surface)); border:1px solid var(--wb-border,var(--border)); border-radius: var(--eh-card-radius); }
 .wb-admin-primary { min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:.5rem; }
 
 /* Shared appearance for navigation actions, not inline references or breadcrumbs. */

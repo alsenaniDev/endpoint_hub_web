@@ -11,7 +11,7 @@
     .btn-run-now:disabled { opacity: 0.5; cursor: not-allowed; }
 
     /* Card */
-    .card { background: var(--bg-surface); border: 1px solid var(--bg-hover); border-radius: 12px; margin-bottom: 20px; overflow: hidden; }
+    .card { background: var(--bg-surface); border: 1px solid var(--bg-hover); border-radius: var(--eh-card-radius); margin-bottom: 20px; overflow: hidden; }
     .card-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--bg-hover); }
     .card-title { font-size: 15px; font-weight: 600; color: var(--text); }
     .btn-refresh { background: none; border: 1px solid var(--bg-hover); color: var(--text-secondary); padding: 5px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; }

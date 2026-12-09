@@ -97,7 +97,7 @@
       flex: 1;
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--eh-card-radius);
       padding: 20px;
       min-width: 0;
     }
@@ -409,7 +409,7 @@
       padding: 64px 32px;
       color: var(--text-secondary);
       background: var(--bg-surface);
-      border-radius: 12px;
+      border-radius: var(--eh-card-radius);
       border: 1px dashed var(--border);
     }
 

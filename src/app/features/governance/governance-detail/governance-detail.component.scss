@@ -19,7 +19,7 @@
 }
 
 .stat-card {
-  background: var(--bg-surface); border: 1px solid var(--bg-hover); border-radius: 12px;
+  background: var(--bg-surface); border: 1px solid var(--bg-hover); border-radius: var(--eh-card-radius);
   padding: 16px 24px; text-align: center; min-width: 110px;
   .stat-value { font-size: 24px; font-weight: 700; color: var(--text); line-height: 1; }
   .stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
@@ -73,7 +73,7 @@
 
 .empty-state {
   text-align: center; padding: 48px; color: var(--text-secondary);
-  background: var(--bg-surface); border-radius: 12px; border: 1px dashed var(--bg-hover);
+  background: var(--bg-surface); border-radius: var(--eh-card-radius); border: 1px dashed var(--bg-hover);
 }
 
 .btn-primary {

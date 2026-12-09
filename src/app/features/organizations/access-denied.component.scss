@@ -63,7 +63,7 @@
   width: min(100%, 560px);
   padding: 28px;
   border: 1px solid var(--wb-border);
-  border-radius: 8px;
+  border-radius: var(--eh-card-radius);
   background: var(--wb-surface);
   box-shadow: var(--wb-shadow);
 }

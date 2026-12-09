@@ -151,7 +151,7 @@
 .organization-list {
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--eh-card-radius);
   background: var(--bg-surface);
 }
 
@@ -326,7 +326,7 @@
   padding: clamp(14px, 3vw, 22px);
   background: var(--bg-surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--eh-card-radius);
 }
 
 .setup-heading, .setup-footer {

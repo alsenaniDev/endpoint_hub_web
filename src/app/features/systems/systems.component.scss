@@ -8,14 +8,14 @@
       color: var(--text); padding: 8px 12px; font-size: 14px;
     }
     .systems-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
-    .system-card { background: var(--bg-surface); border: 1px solid var(--bg-hover); border-radius: 12px; padding: 20px; }
+    .system-card { background: var(--bg-surface); border: 1px solid var(--bg-hover); border-radius: var(--eh-card-radius); padding: 20px; }
     .system-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
     .system-name { font-weight: 600; color: var(--text); font-size: 16px; }
     .team-badge { background: var(--bg-hover); color: var(--accent); font-size: 11px; padding: 3px 8px; border-radius: 20px; }
     .system-desc { color: var(--text-secondary); font-size: 14px; margin: 0 0 8px; }
     .system-meta { font-size: 13px; color: var(--text-secondary); margin: 4px 0; }
     .system-actions { display: flex; gap: 8px; margin-top: 16px; border-top: 1px solid var(--bg-hover); padding-top: 16px; }
-    .empty-state { grid-column: 1/-1; text-align: center; padding: 48px; color: var(--text-secondary); background: var(--bg-surface); border-radius: 12px; border: 1px dashed var(--bg-hover); }
+    .empty-state { grid-column: 1/-1; text-align: center; padding: 48px; color: var(--text-secondary); background: var(--bg-surface); border-radius: var(--eh-card-radius); border: 1px dashed var(--bg-hover); }
     .btn-primary { background: var(--primary); color: var(--primary-fg); border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; }
     .btn-secondary { background: var(--bg-hover); color: var(--text); border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; }
     .btn-danger { background: var(--red); color: var(--status-fg); border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
@@ -169,7 +169,7 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--wb-border);
-  border-radius: var(--wb-radius-lg, 10px);
+  border-radius: var(--eh-card-radius);
   background: var(--wb-surface);
   box-shadow: var(--wb-shadow, 0 1px 2px rgb(15 23 42 / 8%));
 }
@@ -356,7 +356,7 @@
 .system-environments {
   overflow: hidden;
   border: 1px solid var(--wb-border);
-  border-radius: var(--wb-radius-md, 7px);
+  border-radius: var(--eh-card-radius);
 }
 
 .environments-heading {

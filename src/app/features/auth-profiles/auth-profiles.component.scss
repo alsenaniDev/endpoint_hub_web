@@ -5,7 +5,7 @@
     .filter-bar { margin-bottom: 24px; }
     .filter-bar select { background: var(--bg-surface); border: 1px solid var(--bg-hover); border-radius: 8px; color: var(--text); padding: 8px 12px; font-size: 14px; }
     .profiles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-    .profile-card { background: var(--bg-surface); border: 1px solid var(--bg-hover); border-radius: 12px; padding: 20px; }
+    .profile-card { background: var(--bg-surface); border: 1px solid var(--bg-hover); border-radius: var(--eh-card-radius); padding: 20px; }
     .profile-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .profile-name { font-weight: 600; color: var(--text); font-size: 15px; }
     .profile-type-badge { background: var(--bg-hover); color: var(--accent); font-size: 11px; padding: 3px 8px; border-radius: 20px; }
@@ -19,7 +19,7 @@
     .profile-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
     .default-badge { color: var(--yellow); font-size: 12px; margin-bottom: 8px; }
     .profile-actions { display: flex; gap: 8px; }
-    .empty-state { grid-column: 1/-1; text-align: center; padding: 48px; color: var(--text-secondary); background: var(--bg-surface); border-radius: 12px; border: 1px dashed var(--bg-hover); }
+    .empty-state { grid-column: 1/-1; text-align: center; padding: 48px; color: var(--text-secondary); background: var(--bg-surface); border-radius: var(--eh-card-radius); border: 1px dashed var(--bg-hover); }
     .header-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
     .header-key-input { flex: 1; background: var(--bg-base); border: 1px solid var(--bg-hover); border-radius: 8px; color: var(--text); padding: 8px 10px; font-size: 13px; min-width: 0; }
     .header-val-input { flex: 2; background: var(--bg-base); border: 1px solid var(--bg-hover); border-radius: 8px; color: var(--text); padding: 8px 10px; font-size: 13px; min-width: 0; }

@@ -3,7 +3,7 @@
     .page-title { font-size: 28px; font-weight: 700; color: var(--text); margin: 0 0 4px; }
     .page-subtitle { color: var(--text-secondary); margin: 0; font-size: 14px; }
     .teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
-    .team-card { background: var(--bg-surface); border: 1px solid var(--bg-hover); border-radius: 12px; padding: 20px; }
+    .team-card { background: var(--bg-surface); border: 1px solid var(--bg-hover); border-radius: var(--eh-card-radius); padding: 20px; }
     .team-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
     .team-avatar { width: 40px; height: 40px; border-radius: 10px; background: var(--accent); color: var(--accent-fg); font-weight: 700; font-size: 18px; display: flex; align-items: center; justify-content: center; }
     .team-name { font-weight: 600; color: var(--text); font-size: 16px; }
@@ -11,7 +11,7 @@
     .team-desc { color: var(--text-secondary); font-size: 14px; margin: 0 0 8px; }
     .team-contact { color: var(--text-secondary); font-size: 13px; margin: 4px 0; }
     .team-actions { display: flex; gap: 8px; margin-top: 16px; border-top: 1px solid var(--bg-hover); padding-top: 16px; }
-    .empty-state { grid-column: 1/-1; text-align: center; padding: 48px; color: var(--text-secondary); background: var(--bg-surface); border-radius: 12px; border: 1px dashed var(--bg-hover); }
+    .empty-state { grid-column: 1/-1; text-align: center; padding: 48px; color: var(--text-secondary); background: var(--bg-surface); border-radius: var(--eh-card-radius); border: 1px dashed var(--bg-hover); }
 
     /* buttons */
     .btn-primary { background: var(--primary); color: var(--primary-fg); border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; }
@@ -231,7 +231,7 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--wb-border);
-  border-radius: var(--wb-radius-lg, 10px);
+  border-radius: var(--eh-card-radius);
   background: var(--wb-surface);
   box-shadow: var(--wb-shadow, 0 1px 2px rgb(15 23 42 / 8%));
 }

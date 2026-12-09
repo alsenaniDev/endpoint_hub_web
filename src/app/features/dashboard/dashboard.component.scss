@@ -29,7 +29,7 @@
     .stat-card {
       background: var(--bg-surface);
       border: 1px solid var(--bg-hover);
-      border-radius: 12px;
+      border-radius: var(--eh-card-radius);
       padding: 20px;
       display: flex;
       align-items: center;
@@ -80,7 +80,7 @@
     .section {
       background: var(--bg-surface);
       border: 1px solid var(--bg-hover);
-      border-radius: 12px;
+      border-radius: var(--eh-card-radius);
       padding: 24px;
     }
 
@@ -481,7 +481,7 @@
   margin-bottom: 14px;
   padding: 12px 14px;
   border: 1px solid var(--wb-border);
-  border-radius: var(--wb-radius-sm);
+  border-radius: var(--eh-card-radius);
   background: var(--wb-surface);
   color: var(--wb-readable-muted);
   font-size: 12px;
@@ -508,7 +508,7 @@
   min-height: 100px;
   padding: 12px 14px;
   border: 1px solid var(--wb-border);
-  border-radius: var(--wb-radius-sm);
+  border-radius: var(--eh-card-radius);
   background: var(--wb-surface);
 }
 
@@ -556,7 +556,7 @@
 .overview-governance {
   min-width: 0;
   border: 1px solid var(--wb-border);
-  border-radius: var(--wb-radius-sm);
+  border-radius: var(--eh-card-radius);
   background: var(--wb-surface);
 }
 

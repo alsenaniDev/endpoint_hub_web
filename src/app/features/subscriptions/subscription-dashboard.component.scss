@@ -4,7 +4,7 @@
 .plan-card p, .usage p { margin:0; color:var(--wb-readable-muted); }
 .status i { font-size:.55rem; }
 .usage-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 10rem),1fr)); gap:.75rem; margin-block-start:1rem; }
-.usage-grid article { display:grid; gap:.35rem; padding:.85rem; border:1px solid var(--wb-border); border-radius:var(--wb-radius-md,8px); background:var(--bg-base); }
+.usage-grid article { display:grid; gap:.35rem; padding:.85rem; border:1px solid var(--wb-border); border-radius: var(--eh-card-radius); background:var(--bg-base); }
 .usage-grid span { color:var(--wb-readable-muted); font-size:.85rem; }
 .usage-grid b { font-size:1.25rem; }
 .error { color:var(--red); }
