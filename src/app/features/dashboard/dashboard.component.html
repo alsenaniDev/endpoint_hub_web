@@ -37,23 +37,23 @@
         <article class="overview-count">
           <span class="count-label">{{ 'dashboard.stat.teams' | t }}</span>
           <strong>{{ overview.totalTeams }}</strong>
-          <a *ngIf="canOpenTeams()" routerLink="/workbench/teams">{{ 'overview.viewTeams' | t }}<i class="pi pi-arrow-up-right" aria-hidden="true"></i></a>
+          <a class="eh-action-link" *ngIf="canOpenTeams()" routerLink="/workbench/teams">{{ 'overview.viewTeams' | t }}<i class="pi pi-arrow-up-right" aria-hidden="true"></i></a>
         </article>
         <article class="overview-count">
           <span class="count-label">{{ 'dashboard.stat.systems' | t }}</span>
           <strong>{{ overview.totalSystems }}</strong>
-          <a *ngIf="canOpenSystems()" routerLink="/workbench/systems">{{ 'overview.viewSystems' | t }}<i class="pi pi-arrow-up-right" aria-hidden="true"></i></a>
+          <a class="eh-action-link" *ngIf="canOpenSystems()" routerLink="/workbench/systems">{{ 'overview.viewSystems' | t }}<i class="pi pi-arrow-up-right" aria-hidden="true"></i></a>
         </article>
         <article class="overview-count">
           <span class="count-label">{{ 'dashboard.stat.environments' | t }}</span>
           <strong>{{ overview.totalEnvironments }}</strong>
-          <a *ngIf="canOpenEnvironments()" routerLink="/workbench/environments">{{ 'overview.viewEnvironments' | t }}<i class="pi pi-arrow-up-right" aria-hidden="true"></i></a>
+          <a class="eh-action-link" *ngIf="canOpenEnvironments()" routerLink="/workbench/environments">{{ 'overview.viewEnvironments' | t }}<i class="pi pi-arrow-up-right" aria-hidden="true"></i></a>
         </article>
         <article class="overview-count endpoints-count">
           <span class="count-label">{{ 'dashboard.stat.uniqueEndpoints' | t }}</span>
           <strong>{{ overview.uniqueEndpoints }}</strong>
           <span class="count-context">{{ overview.totalEndpoints }} {{ 'dashboard.stat.acrossAllEnvs' | t }}</span>
-          <a *ngIf="canOpenEndpoints()" routerLink="/workbench/endpoints">{{ 'overview.viewEndpoints' | t }}<i class="pi pi-arrow-up-right" aria-hidden="true"></i></a>
+          <a class="eh-action-link" *ngIf="canOpenEndpoints()" routerLink="/workbench/endpoints">{{ 'overview.viewEndpoints' | t }}<i class="pi pi-arrow-up-right" aria-hidden="true"></i></a>
         </article>
       </section>
 
@@ -63,7 +63,7 @@
             <h2>{{ 'overview.operationalStatus' | t }}</h2>
             <p>{{ 'overview.operationalSubtitle' | t }}</p>
           </div>
-          <a *ngIf="canOpenSwagger()" routerLink="/workbench/swagger">{{ 'overview.openSwagger' | t }}<i class="pi pi-arrow-up-right" aria-hidden="true"></i></a>
+          <a class="eh-action-link" *ngIf="canOpenSwagger()" routerLink="/workbench/swagger">{{ 'overview.openSwagger' | t }}<i class="pi pi-arrow-up-right" aria-hidden="true"></i></a>
         </div>
         <div class="signal-list">
           <div class="signal-item">
@@ -92,7 +92,7 @@
               <h2>{{ 'overview.resourceHierarchy' | t }}</h2>
               <p>{{ 'overview.resourceHierarchyHint' | t }}</p>
             </div>
-            <a *ngIf="canOpenSystems()" routerLink="/workbench/systems" [attr.aria-label]="'overview.viewSystems' | t">
+            <a class="eh-action-link" *ngIf="canOpenSystems()" routerLink="/workbench/systems" [attr.aria-label]="'overview.viewSystems' | t">
               <i class="pi pi-arrow-up-right" aria-hidden="true"></i>
             </a>
           </header>
@@ -126,7 +126,7 @@
             <div class="panel-empty">
               <i class="pi pi-sitemap" aria-hidden="true"></i>
               <p>{{ allResourceCountsAreZero() ? ('overview.noResources' | t) : ('overview.noEndpointBreakdown' | t) }}</p>
-              <a *ngIf="canOpenSystems() && allResourceCountsAreZero()" routerLink="/workbench/systems">
+              <a class="eh-action-link" *ngIf="canOpenSystems() && allResourceCountsAreZero()" routerLink="/workbench/systems">
                 {{ 'overview.browseSystems' | t }}<i class="pi pi-arrow-right" aria-hidden="true"></i>
               </a>
             </div>
@@ -139,7 +139,7 @@
               <h2>{{ 'dashboard.recentSyncs' | t }}</h2>
               <p>{{ 'overview.syncHint' | t }}</p>
             </div>
-            <a *ngIf="canOpenSwagger()" routerLink="/workbench/swagger" [attr.aria-label]="'overview.openSwagger' | t">
+            <a class="eh-action-link" *ngIf="canOpenSwagger()" routerLink="/workbench/swagger" [attr.aria-label]="'overview.openSwagger' | t">
               <i class="pi pi-arrow-up-right" aria-hidden="true"></i>
             </a>
           </header>
@@ -178,7 +178,7 @@
             <div class="panel-empty compact-empty">
               <i class="pi pi-history" aria-hidden="true"></i>
               <p>{{ 'dashboard.noSyncs' | t }}</p>
-              <a *ngIf="canOpenSwagger()" routerLink="/workbench/swagger">{{ 'overview.openSwagger' | t }}</a>
+              <a class="eh-action-link" *ngIf="canOpenSwagger()" routerLink="/workbench/swagger">{{ 'overview.openSwagger' | t }}</a>
             </div>
           </ng-template>
         </section>
@@ -192,7 +192,7 @@
             <p>{{ 'overview.governanceHint' | t }}</p>
           </div>
         </div>
-        <a routerLink="/workbench/governance">{{ 'overview.openGovernance' | t }}<i class="pi pi-arrow-right" aria-hidden="true"></i></a>
+        <a class="eh-action-link" routerLink="/workbench/governance">{{ 'overview.openGovernance' | t }}<i class="pi pi-arrow-right" aria-hidden="true"></i></a>
       </section>
     </ng-container>
   </main>
@@ -340,7 +340,7 @@
 
               <tr *ngIf="groupedBySystem().length === 0">
                 <td colspan="4" class="empty-state">
-                  {{ 'dashboard.noSyncs' | t }} <a *ngIf="canAddEnvironment()" [routerLink]="environmentRoute()">{{ 'environments.addEnv' | t }}</a>
+                  {{ 'dashboard.noSyncs' | t }} <a class="eh-action-link" *ngIf="canAddEnvironment()" [routerLink]="environmentRoute()">{{ 'environments.addEnv' | t }}</a>
                 </td>
               </tr>
             </tbody>
@@ -404,7 +404,7 @@
 
               <tr *ngIf="!stats()!.recentSyncs.length">
                 <td colspan="4" class="empty-state">
-                  {{ 'dashboard.noSyncs' | t }} <a *ngIf="canAddEnvironment()" [routerLink]="environmentRoute()">{{ 'environments.addEnv' | t }}</a>
+                  {{ 'dashboard.noSyncs' | t }} <a class="eh-action-link" *ngIf="canAddEnvironment()" [routerLink]="environmentRoute()">{{ 'environments.addEnv' | t }}</a>
                 </td>
               </tr>
             </tbody>

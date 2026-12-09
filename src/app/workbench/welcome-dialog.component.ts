@@ -4,7 +4,7 @@ import { AfterViewInit, Component, ElementRef, EventEmitter, Input, Output, View
   selector: 'app-welcome-dialog',
   standalone: true,
   template: `
-    <dialog #dialog aria-labelledby="welcome-title" aria-describedby="welcome-message" (cancel)="cancel($event)">
+    <dialog #dialog [attr.dir]="direction" aria-labelledby="welcome-title" aria-describedby="welcome-message" (cancel)="cancel($event)">
       <div class="welcome-icon"><i class="pi pi-compass" aria-hidden="true"></i></div>
       <p class="welcome-context"><bdi>{{ eyebrow }}</bdi></p>
       <h2 id="welcome-title">{{ title }}</h2>
@@ -32,6 +32,7 @@ export class WelcomeDialogComponent implements AfterViewInit {
   @Input({ required: true }) title = '';
   @Input({ required: true }) description = '';
   @Input() eyebrow = '';
+  @Input() direction: 'ltr' | 'rtl' = 'ltr';
   @Input({ required: true }) actionLabel = '';
   @Input({ required: true }) dismissLabel = '';
   @Output() accepted = new EventEmitter<void>();

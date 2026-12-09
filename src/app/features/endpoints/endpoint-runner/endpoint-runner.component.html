@@ -1,7 +1,7 @@
 <div class="page runner-page" [class.workbench-runner]="isWorkbench" [class.embedded-runner]="embedded">
   <ng-container *ngIf="!isWorkbench">
     <div class="back-link">
-      <a [routerLink]="detailRoute">{{ 'endpoints.backToDetails' | t }}</a>
+      <a class="eh-action-link" [routerLink]="detailRoute">{{ 'endpoints.backToDetails' | t }}</a>
     </div>
   </ng-container>
 
@@ -48,7 +48,7 @@
     <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
     <strong>{{ errorKey()! | t }}</strong>
     <span>{{ 'runner.endpointLoadFailed' | t }}</span>
-    <a [routerLink]="backToList()">{{ 'endpoints.backToList' | t }}</a>
+    <a class="eh-action-link" [routerLink]="backToList()">{{ 'endpoints.backToList' | t }}</a>
   </div>
 
   <ng-container *ngIf="!loading() && endpoint() as currentEndpoint">

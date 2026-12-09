@@ -1,5 +1,5 @@
 <div class="page" [class.workbench-detail]="isWorkbench" [class.embedded-detail]="embedded">
-  <div class="back-link" *ngIf="!embedded"><a [routerLink]="listRoute">{{ 'endpoints.backToList' | t }}</a></div>
+  <div class="back-link" *ngIf="!embedded"><a class="eh-action-link" [routerLink]="listRoute">{{ 'endpoints.backToList' | t }}</a></div>
 
   <app-loading [loading]="loading()"></app-loading>
   <p *ngIf="errorKey()" role="alert">{{ errorKey()! | t }}</p>
@@ -52,8 +52,8 @@
           <div><span>{{ 'endpoints.detail.requestBody' | t }}</span><strong>{{ endpoint()!.requestBodies.length }}</strong></div>
           <div><span>{{ 'endpoints.detail.responses' | t }}</span><strong>{{ endpoint()!.responses.length }}</strong></div>
           <div class="documentation-actions">
-            <a *ngIf="!embedded && !structuralOnly() && auth.hasPermission('endpoints.run')" [routerLink]="endpointRoute('run')">{{ 'endpoints.detail.runRequest' | t }}</a>
-            <a *ngIf="!structuralOnly()" [routerLink]="endpointRoute('history')"><i class="pi pi-history" aria-hidden="true"></i> {{ 'endpoints.detail.changeHistory' | t }}</a>
+            <a class="eh-action-link" *ngIf="!embedded && !structuralOnly() && auth.hasPermission('endpoints.run')" [routerLink]="endpointRoute('run')">{{ 'endpoints.detail.runRequest' | t }}</a>
+            <a class="eh-action-link" *ngIf="!structuralOnly()" [routerLink]="endpointRoute('history')"><i class="pi pi-history" aria-hidden="true"></i> {{ 'endpoints.detail.changeHistory' | t }}</a>
           </div>
         </aside>
       </div>

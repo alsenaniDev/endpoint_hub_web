@@ -84,7 +84,7 @@
   </aside>
 
   <app-welcome-dialog *ngIf="tour.welcomePrompt()"
-    [title]="'setupTour.welcomeTitle' | t" [description]="'setupTour.welcomeDescription' | t"
+    [direction]="lang.lang() === 'ar' ? 'rtl' : 'ltr'" [title]="'setupTour.welcomeTitle' | t" [description]="'setupTour.welcomeDescription' | t"
     [eyebrow]="organization.activeOrganization()?.name ?? ''" [actionLabel]="'setupTour.welcomeStart' | t"
     [dismissLabel]="'setupTour.welcomeSkip' | t" (accepted)="tour.startWelcome()" (dismissed)="tour.dismissWelcome()"></app-welcome-dialog>
 
@@ -117,7 +117,7 @@
       <section class="workbench-context-state" *ngIf="!organization.ready() && !isOrganizationOptionalRoute()">
         <p role="status" *ngIf="organization.loading()">{{ 'common.loading' | t }}</p>
         <p role="alert" *ngIf="!organization.loading() && organization.error()">{{ organization.error()! | t }}</p>
-        <a *ngIf="!organization.loading()" routerLink="/organizations">{{ 'org.select' | t }}</a>
+        <a class="eh-action-link" *ngIf="!organization.loading()" routerLink="/organizations">{{ 'org.select' | t }}</a>
       </section>
     </main>
   </div>

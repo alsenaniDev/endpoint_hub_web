@@ -1,7 +1,7 @@
 <div class="page" [class.workbench-history]="isWorkbench">
   <div class="page-header">
     <div>
-      <a [routerLink]="detailRoute" class="back-link">{{ 'endpoints.backToDetails' | t }}</a>
+      <a [routerLink]="detailRoute" class="back-link eh-action-link">{{ 'endpoints.backToDetails' | t }}</a>
       <h1 class="page-title">{{ 'history.title' | t }}</h1>
     </div>
     <div class="history-meta" *ngIf="history().length">

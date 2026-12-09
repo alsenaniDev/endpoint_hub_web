@@ -41,7 +41,7 @@
       <section *ngIf="!identityRoute() && !organization.ready()" style="padding:1.5rem">
         <p role="status" *ngIf="organization.loading()">{{ 'common.loading' | t }}</p>
         <p role="alert" *ngIf="organization.error()">{{ organization.error()! | t }}</p>
-        <a routerLink="/organizations">{{ 'org.settings' | t }}</a>
+        <a class="eh-action-link" routerLink="/organizations">{{ 'org.settings' | t }}</a>
       </section>
     </main>
   </div>

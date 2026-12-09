@@ -43,7 +43,7 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
       <p>{{ 'org.creationUnsupported' | t }}</p>
 
       <ng-container *ngIf="context.ready()">
-        <a [routerLink]="context.landingPath()">{{ 'org.openWorkspace' | t }}</a>
+        <a class="eh-action-link" [routerLink]="context.landingPath()">{{ 'org.openWorkspace' | t }}</a>
         <p *ngIf="context.structuralOnly()" role="note">{{ 'org.structuralOnly' | t }}</p>
         <h2>{{ 'org.information' | t }}</h2>
         <dl>
@@ -98,7 +98,7 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
           <button type="button" data-settings-tab="members" [class.active]="activeTab === 'members'" [attr.aria-pressed]="activeTab === 'members'" (click)="activeTab = 'members'">{{ 'org.members' | t }}</button>
           <button type="button" data-settings-tab="roles" [class.active]="activeTab === 'roles'" [attr.aria-pressed]="activeTab === 'roles'" (click)="activeTab = 'roles'">{{ 'org.roles' | t }}</button>
           <button type="button" data-settings-tab="invitations" [class.active]="activeTab === 'invitations'" [attr.aria-pressed]="activeTab === 'invitations'" (click)="activeTab = 'invitations'">{{ 'org.invitations' | t }}</button>
-          <a *ngIf="canUseManagementCommands()" data-settings-tab="management" routerLink="/workbench/settings/management">{{ 'management.title' | t }}</a>
+          <a class="eh-action-link" *ngIf="canUseManagementCommands()" data-settings-tab="management" routerLink="/workbench/settings/management">{{ 'management.title' | t }}</a>
         </nav>
         <p class="members-message" *ngIf="context.structuralOnly()" role="note">{{ 'org.structuralOnly' | t }}</p>
         <div class="members-message error" *ngIf="context.error()" role="alert">{{ context.error()! | t }}</div>

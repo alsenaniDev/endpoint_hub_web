@@ -396,7 +396,7 @@
                   <app-method-badge [method]="ep.method"></app-method-badge><h2><bdi dir="ltr">{{ structuralOnly() ? ep.id : ep.path }}</bdi></h2>
                   <span *ngIf="ep.isDeprecated" class="resource-status">{{ 'endpoints.deprecated' | t }}</span>
                   <span *ngIf="ep.changeStatus !== 'Unchanged'" class="resource-status" [style.color]="getChangeColor(ep.changeStatus)">{{ ep.changeStatus }}</span>
-                  <a class="open-resource" [routerLink]="detailRoute(ep.id)"><i class="pi pi-external-link" aria-hidden="true"></i>{{ 'workspace.openEndpoint' | t }}</a>
+                  <a class="open-resource eh-action-link" [routerLink]="detailRoute(ep.id)"><i class="pi pi-external-link" aria-hidden="true"></i>{{ 'workspace.openEndpoint' | t }}</a>
                 </div>
                 <p *ngIf="!structuralOnly() && ep.summary" class="resource-description">{{ ep.summary }}</p>
                 <div class="workspace-navigation">
@@ -419,8 +419,8 @@
                         <button *ngIf="canMutate()" (click)="openSharePanelForEndpoint(ep)">{{ 'endpoints.share' | t }}</button>
                         <button *ngIf="canMutate() && sharedWithMeOnly()" (click)="removeShared(ep)">{{ 'endpoints.removeShared' | t }}</button>
                         <button *ngIf="canExport()" (click)="exportEndpoint(ep)">{{ 'common.export' | t }}</button>
-                        <a [routerLink]="detailRoute(ep.id)">{{ 'workspace.openEndpoint' | t }}</a>
-                        <a *ngIf="canRun()" [routerLink]="runRoute(ep.id)">{{ 'endpoints.detail.runRequest' | t }}</a>
+                        <a class="eh-action-link" [routerLink]="detailRoute(ep.id)">{{ 'workspace.openEndpoint' | t }}</a>
+                        <a class="eh-action-link" *ngIf="canRun()" [routerLink]="runRoute(ep.id)">{{ 'endpoints.detail.runRequest' | t }}</a>
                       </div>
                     </details>
                   </div>

@@ -1,5 +1,5 @@
 <div class="page" [class.workbench-code-generator]="isWorkbench">
-  <div class="back-link"><a [routerLink]="detailRoute">{{ 'endpoints.backToDetails' | t }}</a></div>
+  <div class="back-link"><a class="eh-action-link" [routerLink]="detailRoute">{{ 'endpoints.backToDetails' | t }}</a></div>
   <h1 class="page-title">{{ 'codeGen.title' | t }}</h1>
   <app-loading [loading]="loading()"></app-loading>
   <p *ngIf="errorKey()" role="alert">{{ errorKey()! | t }}</p>
