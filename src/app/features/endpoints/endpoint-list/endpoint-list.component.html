@@ -451,7 +451,44 @@
                     {{ 'workspace.requestPreviewBack' | t }}
                   </button>
                 </section>
-                <app-endpoint-runner *ngIf="canRun()" [hidden]="visibleWorkspaceTab() !== 'request'" [resourceId]="ep.id" [embedded]="true" [isWorkbench]="true"></app-endpoint-runner>
+                <section *ngIf="approvedAllowance() as allowance" class="request-preview approved-request"
+                  aria-labelledby="approved-request-heading">
+                  <div class="request-preview-notice">
+                    <i class="pi pi-shield" aria-hidden="true"></i>
+                    <div>
+                      <h2 id="approved-request-heading">{{ 'workspace.approvedRequestTitle' | t }}</h2>
+                      <p>{{ 'workspace.approvedRequestExplanation' | t }}</p>
+                    </div>
+                  </div>
+                  <div class="request-preview-line">
+                    <app-method-badge [method]="ep.method"></app-method-badge>
+                    <code><bdi dir="ltr">{{ ep.path }}</bdi></code>
+                    <button class="btn-secondary" type="button" (click)="sendApproved()"
+                      [disabled]="approvedSending() || approvedChecking() || allowance.remaining === 0">
+                      {{ 'workspace.requestPreviewSend' | t }}
+                    </button>
+                  </div>
+                  <p class="approved-count" role="status">{{ 'workspace.approvedRequestRemaining' | t }}
+                    <strong><bdi>{{ allowance.remaining }} / {{ allowance.limit }}</bdi></strong>
+                    <span>{{ 'workspace.approvedRequestRenews' | t }}
+                      <time [attr.datetime]="allowance.resetsAtUtc">{{ allowance.resetsAtUtc | date:'dd/MM/yyyy':'UTC' }}</time>
+                    </span>
+                  </p>
+                  <p *ngIf="allowance.remaining === 0">{{ 'workspace.approvedRequestExhausted' | t }}</p>
+                  <p *ngIf="approvedOutcome() as result" role="status">
+                    <ng-container *ngIf="result.outcome === 'response'; else approvedError">
+                      {{ 'workspace.approvedRequestStatus' | t }} <strong>{{ result.statusCode }}</strong>
+                      · {{ result.elapsedMilliseconds }} {{ 'workspace.approvedRequestMilliseconds' | t }}
+                    </ng-container>
+                    <ng-template #approvedError>{{ (result.outcome === 'quota_exhausted' ?
+                      'workspace.approvedRequestExhausted' : 'workspace.approvedRequestUnavailable') | t }}</ng-template>
+                  </p>
+                  <button type="button" class="btn-secondary" (click)="workspaceTab.set('details')">
+                    {{ 'workspace.requestPreviewBack' | t }}
+                  </button>
+                </section>
+                <div *ngIf="approvedChecking()" class="workspace-state" role="status">{{ 'workspace.loading' | t }}</div>
+                <app-endpoint-runner *ngIf="canRun() && !approvedAllowance() && !approvedChecking()" [hidden]="visibleWorkspaceTab() !== 'request'" [resourceId]="ep.id" [embedded]="true" [isWorkbench]="true"></app-endpoint-runner>
               </div>
             </ng-container>
             <div *ngIf="!activeEndpoint()" class="workspace-state">

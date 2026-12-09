@@ -993,3 +993,5 @@
 .request-preview-line { flex-wrap: wrap; align-items: center; }
 .request-preview-line code { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }
 .request-preview-line button:disabled { cursor: not-allowed; opacity: .65; }
+
+.approved-count { display: flex; flex-wrap: wrap; gap: .4rem .65rem; align-items: baseline; }

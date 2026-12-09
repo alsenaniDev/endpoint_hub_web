@@ -29,6 +29,9 @@ import {
   ChangeSubscriptionStatusRequest, RenewSubscriptionRequest
 } from '../models/models';
 
+export interface ApprovedRequestAllowance { limit: number; remaining: number; resetsAtUtc: string; }
+export interface ApprovedRequestOutcome { outcome: string; statusCode?: number; elapsedMilliseconds?: number; }
+
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private readonly base = environment.apiUrl;
@@ -229,6 +232,15 @@ export class ApiService {
   }
 
   // ── Request Runner ────────────────────────────────────────────────────────
+  getApprovedRequestAllowance(endpointId: string): Observable<ApprovedRequestAllowance | null> {
+    return this.http.get<ApprovedRequestAllowance | null>(
+      `${this.base}/requestrunner/approved-free/${encodeURIComponent(endpointId)}/availability`);
+  }
+  sendApprovedRequest(endpointId: string): Observable<ApprovedRequestOutcome> {
+    return this.http.post<ApprovedRequestOutcome>(
+      `${this.base}/requestrunner/approved-free/${encodeURIComponent(endpointId)}`, null);
+  }
+
   runRequest(payload: RunRequestPayload): Observable<ApiResponse<RunRequestResult>> {
     return this.http.post<ApiResponse<RunRequestResult>>(`${this.base}/requestrunner/run`, payload);
   }

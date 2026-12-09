@@ -40,7 +40,7 @@ describe('EndpointListComponent resource workspace', () => {
     api = jasmine.createSpyObj<ApiService>('ApiService', [
       'getEndpoints', 'getEnvironments', 'getEndpoint', 'getAuthProfiles', 'getRequestHistory',
       'getEndpointTags', 'getSwaggerSources', 'getTeams', 'toggleFavorite', 'shareFavorites',
-      'removeShared', 'runRequest', 'updateEndpointNotes'
+      'removeShared', 'runRequest', 'updateEndpointNotes', 'getApprovedRequestAllowance', 'sendApprovedRequest'
     ]);
     api.getEndpoints.and.returnValue(of({ success: true, data: page([first, second]) }));
     api.getEnvironments.and.returnValue(of({ success: true, data: {
@@ -53,6 +53,7 @@ describe('EndpointListComponent resource workspace', () => {
       items: [], totalCount: 0, pageNumber: 1, pageSize: 20, totalPages: 0,
       hasNextPage: false, hasPreviousPage: false
     } }));
+    api.getApprovedRequestAllowance.and.returnValue(of(null));
     api.getEndpointTags.and.returnValue(of({ success: true, data: ['Orders'] }));
     api.getSwaggerSources.and.returnValue(of({ success: true, data: [] }));
     api.toggleFavorite.and.returnValue(of({ success: true, data: true }));
@@ -119,6 +120,30 @@ describe('EndpointListComponent resource workspace', () => {
     harness.detectChanges();
     expect(element.querySelector('.request-preview')).toBeNull();
     expect(element.querySelector('.workspace-tabs [role=tab]:has(.pi-lock)')).toBeNull();
+    expect(element.querySelector('app-endpoint-detail')).not.toBeNull();
+  });
+
+  it('shows the approved request allowance, refreshes it after sending, and keeps documentation at zero', async () => {
+    permissions.add('endpoints.run');
+    const initial = { limit: 10, remaining: 1, resetsAtUtc: '2027-01-01T00:00:00Z' };
+    api.getApprovedRequestAllowance.and.returnValues(of(initial), of({ ...initial, remaining: 0 }));
+    api.sendApprovedRequest.and.returnValue(of({ outcome: 'response', statusCode: 503, elapsedMilliseconds: 10 }));
+    const { harness, element } = await render();
+    expect(element.querySelector('.approved-count')?.textContent).toContain('1 / 10');
+    expect(element.querySelector('.approved-count time')?.textContent).toContain('01/01/2027');
+    expect(element.querySelector('app-endpoint-runner')).toBeNull();
+    element.querySelector<HTMLButtonElement>('.approved-request .request-preview-line button')!.click();
+    harness.detectChanges();
+    expect(api.sendApprovedRequest).toHaveBeenCalledOnceWith(first.id);
+    expect(element.querySelector('.approved-count')?.textContent).toContain('0 / 10');
+    expect(element.querySelector('.approved-request')?.textContent).toContain('503');
+    const blocked = element.querySelector<HTMLButtonElement>('.approved-request .request-preview-line button')!;
+    expect(blocked.disabled).toBeTrue();
+    blocked.click();
+    expect(api.sendApprovedRequest).toHaveBeenCalledTimes(1);
+    expect(api.runRequest).not.toHaveBeenCalled();
+    element.querySelector<HTMLButtonElement>('.approved-request > button')!.click();
+    harness.detectChanges();
     expect(element.querySelector('app-endpoint-detail')).not.toBeNull();
   });
 

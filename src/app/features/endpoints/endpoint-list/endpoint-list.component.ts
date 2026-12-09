@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, DestroyRef, inject, signal, computed } from '@angular/core';
+import { Component, Input, OnInit, DestroyRef, effect, inject, signal, computed } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -6,7 +6,7 @@ import { RouterModule, ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { DropdownModule } from 'primeng/dropdown';
-import { ApiService } from '../../../core/services/api.service';
+import { ApiService, ApprovedRequestAllowance, ApprovedRequestOutcome } from '../../../core/services/api.service';
 import { OnboardingTourService } from '../../../core/services/onboarding-tour.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ExportDocService } from '../../../core/services/export-doc.service';
@@ -99,6 +99,63 @@ export class EndpointListComponent implements OnInit {
   private organization = inject(OrganizationContextService);
   readonly structuralOnly = this.organization.structuralOnly;
   readonly canMutate = this.organization.canMutate;
+  private readonly approvedSnapshot = signal<{ endpointId: string; organizationId: string; allowance: ApprovedRequestAllowance | null } | null>(null);
+  readonly approvedChecking = signal(false);
+  readonly approvedSending = signal(false);
+  readonly approvedOutcome = signal<ApprovedRequestOutcome | null>(null);
+  private readonly approvedRefresh = signal(0);
+  private readonly approvedScope = computed(() => {
+    if (!this.canRun() || this.visibleWorkspaceTab() !== 'request') return null;
+    const endpoint = this.activeEndpoint();
+    const organization = this.organization.activeOrganization();
+    return endpoint && organization ? { endpointId: endpoint.id, organizationId: organization.id } : null;
+  });
+  readonly approvedAllowance = computed(() => {
+    const scope = this.approvedScope();
+    const snapshot = this.approvedSnapshot();
+    return snapshot && scope?.endpointId === snapshot.endpointId && scope.organizationId === snapshot.organizationId
+      ? snapshot.allowance : null;
+  });
+  private readonly refreshApprovedAllowance = effect(onCleanup => {
+    const scope = this.approvedScope();
+    this.approvedRefresh();
+    this.approvedChecking.set(!!scope);
+    if (!scope) {
+      this.approvedSnapshot.set(null);
+      return;
+    }
+    const subscription = this.api.getApprovedRequestAllowance(scope.endpointId).subscribe({
+      next: allowance => { this.approvedSnapshot.set({ ...scope, allowance }); this.approvedChecking.set(false); },
+      error: () => { this.approvedSnapshot.set({ ...scope, allowance: null }); this.approvedChecking.set(false); }
+    });
+    onCleanup(() => subscription.unsubscribe());
+  }, { allowSignalWrites: true });
+  private readonly clearApprovedOutcome = effect(() => {
+    this.approvedScope();
+    this.approvedOutcome.set(null);
+  }, { allowSignalWrites: true });
+
+  sendApproved(): void {
+    const scope = this.approvedScope();
+    const allowance = this.approvedAllowance();
+    if (!scope || !allowance || allowance.remaining <= 0 || this.approvedChecking() || this.approvedSending()) return;
+
+    this.approvedSending.set(true);
+    this.approvedOutcome.set(null);
+    const finish = (outcome: ApprovedRequestOutcome) => {
+      this.approvedSending.set(false);
+      const current = this.approvedScope();
+      if (current?.endpointId === scope.endpointId && current.organizationId === scope.organizationId) {
+        this.approvedOutcome.set(outcome);
+        this.approvedChecking.set(true);
+        this.approvedRefresh.update(value => value + 1);
+      }
+    };
+    this.api.sendApprovedRequest(scope.endpointId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: finish,
+      error: error => finish({ outcome: error.status === 429 ? 'quota_exhausted' : 'request_failed' })
+    });
+  }
   errorKey = signal<string | null>(null);
   private fail(error?: { status?: number }): void {
     this.errorKey.set(apiErrorKey(error?.status ?? 500));
