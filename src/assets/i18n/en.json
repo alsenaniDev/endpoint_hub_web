@@ -1,4 +1,8 @@
 {
+  "setupTour.viewResponse": "View the response example",
+  "endpoints.detail.documentedResponseHint": "This is documentation. No request was sent to the API.",
+  "endpoints.detail.responseExample": "Response example",
+  "endpoints.detail.responseSchema": "Response schema",
   "org.typePersonal": "Personal",
   "org.typeShared": "Shared",
   "setupTour.completeTitle": "Your first endpoint is ready",

@@ -101,6 +101,45 @@ describe('EndpointListComponent resource workspace', () => {
     expect(api.getEndpoint).toHaveBeenCalledWith(first.id);
   });
 
+  it('opens the documented response example from the completion banner without running or reloading an endpoint', async () => {
+    api.getEndpoint.and.returnValue(of({
+      success: true, data: { ...detail(first), responses: [{
+        id: 'response-200', statusCode: '200', description: 'Example response',
+        schema: '{"type":"object"}', example: '{"status":"ok"}'
+      }] }
+    }));
+    const { harness, element, component } = await render();
+    component.tourCompletedEndpointId.set(first.id);
+    harness.detectChanges();
+    const button = element.querySelector<HTMLButtonElement>('.tour-response-button')!;
+    expect(button).not.toBeNull();
+    button.click();
+    harness.detectChanges();
+    expect(element.querySelector('.response-example')?.textContent).toContain('"ok"');
+    expect(element.querySelector('.response-schema')?.textContent).toContain('"object"');
+    expect(element.querySelector('.response-doc-note')?.textContent).toContain('endpoints.detail.documentedResponseHint');
+    expect(api.runRequest).not.toHaveBeenCalled();
+    expect(api.getEndpoint).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not reveal response examples to a structurally restricted viewer', async () => {
+    structuralOnly.set(true);
+    api.getEndpoint.and.returnValue(of({
+      success: true, data: { ...detail(first), responses: [{
+        id: 'response-200', statusCode: '200', schema: '{"type":"object"}', example: '{"sensitiveExample":"hidden"}'
+      }] }
+    }));
+    const { harness, element } = await render();
+    const responses = Array.from(element.querySelectorAll<HTMLButtonElement>('app-endpoint-detail button.tab'))
+      .find(tab => tab.textContent?.includes('endpoints.detail.responses'));
+    expect(responses).toBeDefined();
+    responses?.click();
+    harness.detectChanges();
+    expect(element.querySelector('.response-schema')).not.toBeNull();
+    expect(element.querySelector('.response-example')).toBeNull();
+    expect(element.textContent).not.toContain('sensitiveExample');
+  });
+
   it('exposes a keyboard-accessible horizontal scroll region and mobile hint for parameter columns', async () => {
     api.getEndpoint.and.returnValue(of({
       success: true,

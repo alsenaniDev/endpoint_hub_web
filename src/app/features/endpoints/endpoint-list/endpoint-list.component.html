@@ -2,10 +2,15 @@
   [class.documentation-explorer-open]="showDocumentationExplorer">
   <aside *ngIf="tourCompletedEndpoint() as endpoint" class="tour-complete">
     <i class="pi pi-check-circle tour-complete-icon" aria-hidden="true"></i>
-    <div role="status" class="tour-complete-content">
-      <strong>{{ 'setupTour.completeTitle' | t }}</strong>
-      <p>{{ 'setupTour.completeBody' | t }}</p>
-      <bdi dir="ltr" class="tour-complete-path">{{ endpoint.method }} {{ endpoint.path }}</bdi>
+    <div class="tour-complete-content">
+      <div role="status">
+        <strong>{{ 'setupTour.completeTitle' | t }}</strong>
+        <p>{{ 'setupTour.completeBody' | t }}</p>
+        <bdi dir="ltr" class="tour-complete-path">{{ endpoint.method }} {{ endpoint.path }}</bdi>
+      </div>
+      <button type="button" class="tour-response-button" (click)="openDocumentedResponse()">
+        <i class="pi pi-code" aria-hidden="true"></i>{{ 'setupTour.viewResponse' | t }}
+      </button>
     </div>
     <button type="button" class="icon-button tour-complete-close" (click)="tourCompletedEndpointId.set(null)"
       [attr.aria-label]="'setupTour.closeCompletion' | t">
@@ -423,7 +428,8 @@
               </header>
               <div class="workspace-content">
                 <app-endpoint-detail *ngIf="workspaceTab() === 'details' || !canRun()" [resourceId]="ep.id" [embedded]="true"
-                  [compactDocumentation]="documentationOnly" [isWorkbench]="true"></app-endpoint-detail>
+                  [compactDocumentation]="documentationOnly" [isWorkbench]="true"
+                  [responsePreviewRequest]="tourCompletedEndpointId() === ep.id ? responsePreviewRequest() : 0"></app-endpoint-detail>
                 <app-endpoint-runner *ngIf="canRun()" [hidden]="workspaceTab() !== 'request'" [resourceId]="ep.id" [embedded]="true" [isWorkbench]="true"></app-endpoint-runner>
               </div>
             </ng-container>

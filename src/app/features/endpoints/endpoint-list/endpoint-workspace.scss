@@ -35,6 +35,11 @@
     border-radius: 5px; background: var(--wb-canvas); color: var(--wb-ink);
     font: 600 12px/1.45 ui-monospace, Consolas, monospace; }
 
+  .tour-response-button { display: flex; align-items: center; gap: 6px; margin-block-start: 8px;
+    min-height: 36px; padding: 5px 9px; border: 1px solid var(--wb-border); border-radius: 6px;
+    background: var(--wb-accent-soft); color: var(--wb-accent); font-weight: 650; }
+  .tour-response-button:hover { border-color: var(--wb-accent); }
+
   .endpoint-workspace { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: calc(100vh - 56px); }
   .explorer-pane { display: flex; flex-direction: column; min-width: 0; border-inline-end: 1px solid var(--wb-border); background: var(--wb-surface); }
   .explorer-heading { display: flex; align-items: center; justify-content: space-between; padding: 15px 14px 10px; }

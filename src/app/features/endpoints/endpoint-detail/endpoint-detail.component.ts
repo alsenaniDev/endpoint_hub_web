@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, Input, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -41,6 +41,30 @@ export class EndpointDetailComponent implements OnInit {
   @Input() embedded = false;
   @Input() compactDocumentation = false;
   @Input() resourceId = '';
+  private responsePane?: HTMLElement;
+  private focusResponse = false;
+  @Input() set responsePreviewRequest(request: number) {
+    if (!request || !this.embedded || !this.isWorkbench || this.structuralOnly()) return;
+    this.focusResponse = true;
+    this.activeTab = 'endpoints.detail.responses';
+    this.focusResponsePane();
+  }
+
+  @ViewChild('responsePane') set responsePaneRef(ref: ElementRef<HTMLElement> | undefined) {
+    this.responsePane = ref?.nativeElement;
+    this.focusResponsePane();
+  }
+
+  private focusResponsePane(): void {
+    const pane = this.responsePane;
+    if (!pane || !this.focusResponse) return;
+    this.focusResponse = false;
+    requestAnimationFrame(() => {
+      if (!pane.isConnected) return;
+      pane.focus({ preventScroll: true });
+      pane.scrollIntoView({ block: 'start', behavior: 'auto' });
+    });
+  }
 
   get listRoute(): string {
     return this.isWorkbench ? '/workbench/endpoints' : '/endpoints';

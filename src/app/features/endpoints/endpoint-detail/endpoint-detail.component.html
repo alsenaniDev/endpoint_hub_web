@@ -138,13 +138,25 @@
     </div>
 
     <!-- Responses Tab -->
-    <div class="tab-content" *ngIf="activeTab === 'endpoints.detail.responses'">
+    <div #responsePane class="tab-content documented-responses" *ngIf="activeTab === 'endpoints.detail.responses'"
+      role="region" [attr.aria-label]="'endpoints.detail.responses' | t" tabindex="-1">
+      <p *ngIf="endpoint()!.responses.length" class="response-doc-note">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>{{ 'endpoints.detail.documentedResponseHint' | t }}
+      </p>
+      <ng-container *ngIf="!endpoint()!.responses.length"><ng-container *ngTemplateOutlet="noData"></ng-container></ng-container>
       <div *ngFor="let r of endpoint()!.responses" class="response-section">
         <div class="response-header">
           <span class="status-code" [class]="'status-' + r.statusCode[0]">{{ r.statusCode }}</span>
           <span class="response-desc">{{ r.description }}</span>
         </div>
-        <app-json-viewer *ngIf="r.schema" [content]="r.schema"></app-json-viewer>
+        <section *ngIf="!structuralOnly() && r.example as example" class="response-example">
+          <h3>{{ 'endpoints.detail.responseExample' | t }}</h3>
+          <app-json-viewer [content]="example"></app-json-viewer>
+        </section>
+        <section *ngIf="r.schema as schema" class="response-schema">
+          <h3>{{ 'endpoints.detail.responseSchema' | t }}</h3>
+          <app-json-viewer [content]="schema"></app-json-viewer>
+        </section>
       </div>
     </div>
 

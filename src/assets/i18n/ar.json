@@ -1,4 +1,8 @@
 {
+  "setupTour.viewResponse": "شاهد مثال الاستجابة",
+  "endpoints.detail.documentedResponseHint": "هذا مثال من التوثيق. لم يُرسَل طلب إلى الـ API.",
+  "endpoints.detail.responseExample": "مثال الاستجابة",
+  "endpoints.detail.responseSchema": "بنية الاستجابة",
   "org.typePersonal": "شخصية",
   "org.typeShared": "مشتركة",
   "setupTour.completeTitle": "وصلت لأول نقطة نهاية",

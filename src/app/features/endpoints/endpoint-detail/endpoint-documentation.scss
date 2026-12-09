@@ -51,3 +51,7 @@
   .workbench-detail.page .table-scroll-hint i { color: var(--wb-accent); }
   .workbench-detail.page .param-table-scroll { scrollbar-color: var(--wb-muted) var(--wb-canvas); }
 }
+
+.documented-responses { scroll-margin-block-start: 76px; }
+.response-doc-note { display: flex; align-items: baseline; gap: 6px; color: var(--text-secondary); line-height: 1.55; }
+.response-example h3, .response-schema h3 { margin: 9px 0 5px; font-size: 13px; }

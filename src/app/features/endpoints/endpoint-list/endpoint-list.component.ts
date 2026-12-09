@@ -48,6 +48,7 @@ export class EndpointListComponent implements OnInit {
   private router = inject(Router);
   private readonly tour = inject(OnboardingTourService);
   readonly tourCompletedEndpointId = signal<string | null>(null);
+  readonly responsePreviewRequest = signal(0);
   readonly isWorkbench = this.router.url.startsWith('/workbench');
   @Input() documentationOnly = false;
   @Input() showDocumentationExplorer = false;
@@ -73,6 +74,12 @@ export class EndpointListComponent implements OnInit {
     const endpoint = this.activeEndpoint();
     return endpoint ? [endpoint] : [];
   });
+
+  openDocumentedResponse(): void {
+    if (!this.tourCompletedEndpoint()) return;
+    this.workspaceTab.set('details');
+    this.responsePreviewRequest.update(request => request + 1);
+  }
 
   selectEndpoint(endpoint: EndpointListItem): void {
     this.activeEndpointId.set(endpoint.id);
