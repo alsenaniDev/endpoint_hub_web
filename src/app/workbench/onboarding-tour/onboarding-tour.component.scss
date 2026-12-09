@@ -4,9 +4,10 @@
   --tour-muted: var(--text-muted, #405675);
   --tour-edge: var(--border, #dde6f3);
 }
-.tour-mask { position: fixed; z-index: 970; top: 0; left: 0; width: 100vw; background: #09152db8; touch-action: none; }
-.tour-ring { position: fixed; pointer-events: none; z-index: 971; border: 2px solid #76baff; border-radius: 13px;
-  box-shadow: 0 0 0 3px #76baff50, 0 0 19px #75baff75; }
+/* These panes only catch pointers. One rounded shadow paints the backdrop so no square cutout shows through. */
+.tour-mask { position: fixed; z-index: 970; top: 0; left: 0; width: 100vw; touch-action: none; }
+.tour-ring { position: fixed; pointer-events: none; z-index: 971; border: 2px solid #76baff; border-radius: 18px;
+  box-shadow: 0 0 0 3px #76baff45, 0 0 18px #75baff70, 0 0 0 180vmax #09152db8; }
 .tour-tip { position: fixed; z-index: 972; color: var(--tour-ink); }
 .tour-card { position: relative; overflow: auto; overscroll-behavior: contain; background: var(--tour-paper);
   border: 1px solid var(--tour-edge); border-radius: 17px; padding: 15px 16px; box-shadow: 0 12px 30px #0005; }
