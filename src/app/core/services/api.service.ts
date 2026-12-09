@@ -123,6 +123,9 @@ export class ApiService {
   }
 
   // ── Swagger Sync ──────────────────────────────────────────────────────────
+  importBuiltInSwaggerDemo(environmentId: string): Observable<ApiResponse<string>> {
+    return this.http.post<ApiResponse<string>>(`${this.base}/swaggersync/${environmentId}/demo`, {});
+  }
   syncSwagger(environmentId: string): Observable<ApiResponse<SyncResult>> {
     return this.http.post<ApiResponse<SyncResult>>(`${this.base}/swaggersync/${environmentId}/sync`, {});
   }

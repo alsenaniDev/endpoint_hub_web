@@ -112,7 +112,11 @@
           </div>
           <div class="environment-detail-actions"
             *ngIf="organization.canMutate() && (organization.hasPermission('swaggersync.run') || organization.hasPermission('environments.manage'))">
-            <button *ngIf="organization.canMutate() && organization.hasPermission('swaggersync.run')"
+            <button *ngIf="selectedEnvironment()!.canImportBuiltInDemo && selectedEnvironment()!.isActive && selectedEnvironment()!.endpointCount === 0 && organization.hasPermission('environments.manage')"
+              type="button" class="environment-button sync" (click)="importBuiltInDemo(selectedEnvironment()!)" [disabled]="syncing()[selectedEnvironment()!.id]">
+              {{ 'environments.demoImport' | t }}
+            </button>
+            <button *ngIf="!selectedEnvironment()!.canImportBuiltInDemo && organization.canMutate() && organization.hasPermission('swaggersync.run')"
               type="button" class="environment-button sync" (click)="sync(selectedEnvironment()!.id)"
               [disabled]="syncing()[selectedEnvironment()!.id]">
               <i [class]="syncing()[selectedEnvironment()!.id] ? 'pi pi-spin pi-spinner' : 'pi pi-sync'" aria-hidden="true"></i>
@@ -270,7 +274,9 @@
             </div>
           </div>
           <div class="env-actions">
-            <button *ngIf="auth.hasPermission('swaggersync.run')" class="btn-sm btn-sync" (click)="sync(env.id)"
+            <button *ngIf="env.canImportBuiltInDemo && env.isActive && env.endpointCount === 0 && organization.canMutate() && organization.hasPermission('environments.manage')"
+              type="button" class="btn-sm btn-sync" (click)="importBuiltInDemo(env)" [disabled]="syncing()[env.id]">{{ 'environments.demoImport' | t }}</button>
+            <button *ngIf="!env.canImportBuiltInDemo && auth.hasPermission('swaggersync.run')" class="btn-sm btn-sync" (click)="sync(env.id)"
               [disabled]="syncing()[env.id]">
               {{ syncing()[env.id] ? ('environments.syncing' | t) : ('environments.sync' | t) }}
             </button>
@@ -339,6 +345,8 @@
                 <div class="form-group wb-form-field">
                   <label class="wb-form-label">{{ 'environments.form.baseUrl' | t }}</label>
                   <input type="url" formControlName="baseUrl" placeholder="https://api.example.com">
+                  <small *ngIf="!form.controls.swaggerUrl.value">{{ 'environments.demoNoUrl' | t }}</small>
+                  <small *ngIf="form.hasError('baseUrlRequired')" role="alert">{{ 'environments.demoBaseRequired' | t }}</small>
                 </div>
               </div>
               <div class="tab-content" *ngIf="activeTab() === 'multi'">

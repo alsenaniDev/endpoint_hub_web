@@ -117,6 +117,29 @@ describe('Workbench environments workspace', () => {
     expect(element.querySelector('.environment-option.selected')?.textContent).toContain('Staging');
   });
 
+  it('offers the bundled demo to an eligible empty environment without asking for a URL', () => {
+    const fixture = createWorkspace();
+    respondToWorkspace(fixture, [system()], [environment('environment-a', {
+      canImportBuiltInDemo: true, endpointCount: 0, swaggerUrl: null, baseUrl: ''
+    })]);
+    fixture.componentInstance.form.patchValue({ systemId: 'system-a', name: 'Demo' });
+    expect(fixture.componentInstance.form.valid).toBeTrue();
+    const element = fixture.nativeElement as HTMLElement;
+    const button = Array.from(element.querySelectorAll('button')).find(
+      value => value.textContent?.includes('environments.demoImport'));
+    expect(button).toBeDefined();
+    button!.click();
+    const request = http.expectOne(`${apiBase}/swaggersync/environment-a/demo`);
+    expect(request.request.body).toEqual({});
+    request.flush({ success: true, data: 'demo-endpoint' });
+    http.expectOne(req => req.urlWithParams.startsWith(`${apiBase}/environments?`)).flush({
+      success: true, data: { items: [environment('environment-a', { canImportBuiltInDemo: true, endpointCount: 1 })] }
+    });
+    fixture.detectChanges();
+    expect(element.textContent).toContain('environments.demoImported');
+    expect(Array.from(element.querySelectorAll('button')).some(value => value.textContent?.trim() === 'environments.demoImport')).toBeFalse();
+  });
+
   it('shows creation and contextual actions only when the existing live permissions allow mutations', async () => {
     const fixture = createWorkspace();
     respondToWorkspace(fixture);

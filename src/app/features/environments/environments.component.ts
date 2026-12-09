@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit, inject, signal, computed, effect } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors, FormArray, FormGroup } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
@@ -59,17 +59,6 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
   existingSourceIds = signal<string[]>([]);
   activeTab = signal<'single' | 'multi'>('single');
 
-  constructor() {
-    effect(() => {
-      const ctrl = this.form.get('baseUrl')!;
-      if (this.activeTab() === 'single') {
-        ctrl.setValidators([Validators.required]);
-      } else {
-        ctrl.clearValidators();
-      }
-      ctrl.updateValueAndValidity();
-    });
-  }
 
   hasActiveFilters = computed(() =>
     !!this.filterSystemId() || !!this.filterEnvType() || !!this.filterStatus() || !!this.searchTerm()
@@ -123,6 +112,10 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
     baseUrl: [''],
     isActive: [true],
     sources: this.fb.array([])
+  }, {
+    validators: (form: AbstractControl) =>
+      this.activeTab() === 'single' && form.get('swaggerUrl')?.value?.trim() && !form.get('baseUrl')?.value?.trim()
+        ? { baseUrlRequired: true } : null
   });
 
   get sourcesArray(): FormArray { return this.form.get('sources') as FormArray; }
@@ -336,6 +329,28 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
 
     let remaining = ops.length;
     ops.forEach(op => op.subscribe({ next: () => { if (--remaining === 0) done(); }, error: () => { if (--remaining === 0) done(); } }));
+  }
+
+  importBuiltInDemo(environment: EnvironmentDto): void {
+    if (!environment.canImportBuiltInDemo || !environment.isActive ||
+        !this.organization.requireMutation('environments.manage')) return;
+    const id = environment.id;
+    const organizationId = this.organization.activeOrganizationId();
+    this.syncing.update(state => ({ ...state, [id]: true }));
+    this.syncResults.update(state => ({ ...state, [id]: '' }));
+    const complete = (message: string, success: boolean) => {
+      this.syncing.update(state => ({ ...state, [id]: false }));
+      if (this.organization.activeOrganizationId() !== organizationId) return;
+      this.syncResults.update(state => ({ ...state, [id]: message }));
+      if (success) this.loadEnvironments();
+    };
+    this.api.importBuiltInSwaggerDemo(id).subscribe({
+      next: response => response.success
+        ? complete(this.translate.t('environments.demoImported'), true)
+        : complete(this.translate.t(subscriptionRestrictionKey(response.message)), false),
+      error: (error: HttpErrorResponse) =>
+        complete(this.translate.t(error.status === 403 ? 'org.forbidden' : subscriptionRestrictionKey(error.error?.message)), false)
+    });
   }
 
   sync(envId: string): void {
