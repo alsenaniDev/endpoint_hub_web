@@ -47,7 +47,7 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
     targetType: inline
     script: |
       $headers = @&#123; 'X-OpenAPI-Ingest-Key' = $env:ENDPOINTS_HUB_OPENAPI_INGEST_KEY &#125;
-      Invoke-WebRequest -Method Post -ContentType 'application/json' -Headers $headers -InFile '$(Build.SourcesDirectory)\openapi.json' -Uri $env:ENDPOINTS_HUB_OPENAPI_INGEST_URL -ErrorAction Stop
+      Invoke-WebRequest -Method Post -ContentType 'application/json' -Headers $headers -InFile '$(Build.SourcesDirectory)/openapi.json' -Uri $env:ENDPOINTS_HUB_OPENAPI_INGEST_URL -ErrorAction Stop
   env:
     ENDPOINTS_HUB_OPENAPI_INGEST_URL: $(EndpointsHub.OpenApiIngestUrl)
     ENDPOINTS_HUB_OPENAPI_INGEST_KEY: $(EndpointsHub.OpenApiIngestKey)</code></pre>
