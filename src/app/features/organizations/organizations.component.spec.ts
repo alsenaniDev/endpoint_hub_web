@@ -145,7 +145,8 @@ describe('Organization member/invitation/role UI', () => {
     expect(dropdown).not.toBeNull();
     expect(fixture.componentInstance.organizationOptions()[0].id).toBe(organizationA.id);
     expect(element.textContent).toContain('Workspace A');
-    expect(fixture.componentInstance.organizationOptions()[1].label).toBe('Workspace B (Shared)');
+    expect(fixture.componentInstance.organizationOptions()[1].label).toBe('Workspace B');
+    expect(fixture.componentInstance.organizationOptions()[1].typeKey).toBe('org.typeShared');
     expect(element.textContent).not.toContain(organizationA.id);
   });
 

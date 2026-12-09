@@ -1,4 +1,6 @@
 {
+  "org.typePersonal": "Personal",
+  "org.typeShared": "Shared",
   "setupTour.completeTitle": "Your first endpoint is ready",
   "setupTour.completeBody": "You imported the Swagger sample. You can now browse its documentation in the catalog.",
   "setupTour.closeCompletion": "Dismiss tour completion message",

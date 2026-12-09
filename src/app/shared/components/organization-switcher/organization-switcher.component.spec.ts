@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { signal } from '@angular/core';
+import { Dropdown } from 'primeng/dropdown';
+import { By } from '@angular/platform-browser';
 import { OrganizationSwitcherComponent } from './organization-switcher.component';
 import { OrganizationContextService } from '../../../core/services/organization-context.service';
 import { TranslateService } from '../../../core/services/translate.service';
@@ -73,12 +75,42 @@ describe('OrganizationSwitcherComponent mobile accessibility', () => {
   it('ellipsizes the selected organization visually but exposes its full name accessibly', () => {
     const select = fixture.nativeElement.querySelector('p-dropdown') as HTMLElement;
     expect(select).not.toBeNull();
-    expect(select.getAttribute('aria-label')).toBe(
+    expect(select.querySelector('[role="combobox"]')?.getAttribute('aria-label')).toBe(
       'org.active: Northstar Commerce International Workspace'
     );
     expect(select.title).toBe('Northstar Commerce International Workspace');
-    expect(fixture.componentInstance.organizationOptions()[0].label)
-      .toBe('Northstar Commerce International Workspace (Shared)');
+    const name = select.querySelector('.organization-selected-name');
+    expect(name?.getAttribute('dir')).toBe('auto');
+    expect(name?.textContent?.trim()).toBe(organization.name);
+    expect(fixture.componentInstance.organizationOptions()[0].typeKey).toBe('org.typeShared');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.settings-link')?.getAttribute('aria-label'))
+      .toBe('org.settings');
+  });
+
+  it('keeps a restricted organization masked in the label and omits its type', () => {
+    const restricted = { ...organization, membership: { isReadOnly: true } };
+    contextStub.organizations.set([restricted, organizationB]);
+    contextStub.activeOrganization.set(restricted);
+    fixture.detectChanges();
+    const label = fixture.nativeElement.querySelector('.organization-selected-name') as HTMLElement;
+    expect(label.textContent?.trim()).toBe(organization.id);
+    expect(fixture.componentInstance.organizationOptions()[0].typeKey).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain(organization.name);
+  });
+
+  it('closes on an outside click without treating portaled options as outside', () => {
+    const dropdown = fixture.debugElement.query(By.directive(Dropdown)).componentInstance as Dropdown;
+    dropdown.overlayVisible = true;
+    const hide = spyOn(dropdown, 'hide');
+    const option = document.createElement('span');
+    const panel = document.createElement('div');
+    panel.className = 'organization-switcher-panel';
+    panel.append(option);
+    fixture.componentInstance.closeMenuOnOutsideClick(option);
+    fixture.componentInstance.closeMenuOnOutsideClick(fixture.nativeElement.querySelector('p-dropdown'));
+    expect(hide).not.toHaveBeenCalled();
+    fixture.componentInstance.closeMenuOnOutsideClick(document.body);
+    expect(hide).toHaveBeenCalledTimes(1);
   });
 
   it('keeps a Workbench organization switch in the Workbench and uses its permission-aware destination', async () => {

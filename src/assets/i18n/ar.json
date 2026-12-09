@@ -1,4 +1,6 @@
 {
+  "org.typePersonal": "شخصية",
+  "org.typeShared": "مشتركة",
   "setupTour.completeTitle": "وصلت لأول نقطة نهاية",
   "setupTour.completeBody": "استوردت مثال Swagger بنجاح. تقدر الآن تتصفح توثيق النقطة في الكتالوج.",
   "setupTour.closeCompletion": "إغلاق رسالة اكتمال الجولة",

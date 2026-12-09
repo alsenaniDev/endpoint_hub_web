@@ -1,11 +1,11 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, ElementRef, HostListener, inject, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { OrganizationContextService } from '../../../core/services/organization-context.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { workbenchLandingRoute } from '../../../core/authorization/workbench-navigation';
-import { DropdownModule } from 'primeng/dropdown';
+import { Dropdown, DropdownModule } from 'primeng/dropdown';
 
 @Component({
   selector: 'app-organization-switcher',
@@ -16,14 +16,25 @@ import { DropdownModule } from 'primeng/dropdown';
       <span>{{ 'org.active' | t }}</span>
       <p-dropdown class="organization-select" [options]="organizationOptions()" optionLabel="label" optionValue="id"
         [ngModel]="context.activeOrganizationId() ?? ''" (ngModelChange)="switchOrganization($event)" [disabled]="context.loading()"
-        [attr.aria-label]="('org.active' | t) + ': ' + selectedOrganizationName"
-        [attr.title]="selectedOrganizationName" [placeholder]="'org.select' | t" appendTo="body"></p-dropdown>
+        [ariaLabel]="('org.active' | t) + ': ' + selectedOrganizationName"
+        [attr.title]="selectedOrganizationName" [placeholder]="'org.select' | t"
+        [panelStyle]="{ maxWidth: 'calc(100vw - 24px)' }" panelStyleClass="organization-switcher-panel" appendTo="body">
+        <ng-template pTemplate="selectedItem" let-option>
+          <bdi class="organization-selected-name" dir="auto">{{ option?.label || selectedOrganizationName || ('org.select' | t) }}</bdi>
+        </ng-template>
+        <ng-template pTemplate="item" let-option>
+          <span class="organization-option">
+            <bdi class="organization-option-name" dir="auto">{{ option.label }}</bdi>
+            <small *ngIf="option.typeKey" class="organization-option-type">{{ option.typeKey | t }}</small>
+          </span>
+        </ng-template>
+      </p-dropdown>
     </div>
     <span class="membership-role" *ngIf="context.activeOrganization()?.membership?.role?.name as roleName" [attr.title]="'org.myRole' | t">
       <i class="pi pi-shield" aria-hidden="true"></i>
       {{ roleName }}
     </span>
-    <a class="settings-link" [routerLink]="settingsRoute">
+    <a class="settings-link" [routerLink]="settingsRoute" [attr.aria-label]="'org.settings' | t">
       <i class="pi pi-cog" aria-hidden="true"></i><span>{{ 'org.settings' | t }}</span>
     </a>
   `,
@@ -32,7 +43,11 @@ import { DropdownModule } from 'primeng/dropdown';
     .switcher { display:flex; min-width:0; flex:1; align-items:center; gap:.5rem; }
     .organization-select { display:block; min-width:0; max-width:100%; width:clamp(8rem,18vw,20rem); }
     :host ::ng-deep .organization-select .p-dropdown { width:100%; min-width:0; border:1px solid var(--wb-border); border-radius:5px; background:var(--wb-surface); color:var(--wb-ink); box-shadow:none; }
-    :host ::ng-deep .organization-select .p-dropdown-label { overflow:hidden; padding:.5rem .65rem; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
+    :host ::ng-deep .organization-select .p-dropdown-label { min-width:0; overflow:hidden; padding:.5rem .65rem; font-size:12px; }
+    .organization-selected-name { display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:start; }
+    .organization-option { display:flex; min-width:0; align-items:baseline; gap:.5rem; font-size:13px; white-space:normal; }
+    .organization-option-name { min-width:0; overflow-wrap:anywhere; }
+    .organization-option-type { color:var(--text-secondary); background:var(--bg-hover2); border-radius:99px; padding:.1rem .45rem; white-space:nowrap; }
     :host ::ng-deep .organization-select .p-dropdown-trigger { width:2rem; color:var(--wb-muted); }
     :host ::ng-deep .organization-select .p-dropdown:not(.p-disabled):hover { border-color:var(--wb-accent); }
     .membership-role, .settings-link { display:inline-flex; align-items:center; gap:.35rem; min-width:0; color:var(--text-secondary); white-space:nowrap; }
@@ -48,11 +63,14 @@ import { DropdownModule } from 'primeng/dropdown';
 export class OrganizationSwitcherComponent {
   readonly context = inject(OrganizationContextService);
   private readonly router = inject(Router);
+  private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
+  @ViewChild(Dropdown) private dropdown?: Dropdown;
   readonly organizationOptions = computed(() => this.context.organizations().map(organization => ({
     id: organization.id,
-    label: organization.membership.isReadOnly
-      ? organization.id
-      : `${organization.name} (${organization.type})`
+    label: organization.membership.isReadOnly ? organization.id : organization.name,
+    typeKey: organization.membership.isReadOnly ? null
+      : organization.type === 'Personal' ? 'org.typePersonal'
+      : organization.type === 'Shared' ? 'org.typeShared' : null
   })));
   get selectedOrganizationName(): string {
     const organization = this.context.activeOrganization();
@@ -63,6 +81,13 @@ export class OrganizationSwitcherComponent {
 
   get settingsRoute(): string {
     return this.router.url.startsWith('/workbench') ? '/workbench/settings/members' : '/organizations';
+  }
+
+  @HostListener('document:click', ['$event.target'])
+  closeMenuOnOutsideClick(target: EventTarget | null): void {
+    if (!this.dropdown?.overlayVisible || !(target instanceof Element) ||
+        this.host.nativeElement.contains(target) || target.closest('.organization-switcher-panel')) return;
+    this.dropdown.hide();
   }
 
   async switchOrganization(id: string): Promise<void> {
