@@ -13,7 +13,8 @@
     </div>
   </header>
 
-  <section class="selection-content" aria-labelledby="organization-heading">
+  <section class="selection-content" [attr.aria-label]="(isSetupPage ? 'access.gettingStarted.title' : 'access.chooseOrganization') | t">
+    <ng-container *ngIf="!isSetupPage">
     <div class="selection-heading">
       <span class="eyebrow">{{ 'access.accessContext' | t }}</span>
       <h1 id="organization-heading">{{ 'access.chooseOrganization' | t }}</h1>
@@ -84,11 +85,26 @@
       </button>
     </section>
 
+    </ng-container>
+
+    <div *ngIf="isSetupPage" class="setup-navigation">
+      <a class="text-action" routerLink="/start">{{ 'access.gettingStarted.chooseAnother' | t }}</a>
+      <button *ngIf="context.ready()" type="button" class="secondary-action" (click)="enterWorkspace()">
+        {{ 'access.gettingStarted.enter' | t }}
+      </button>
+    </div>
+    <p *ngIf="isSetupPage && !setup()" class="selection-loading" role="status">
+      {{ (context.loading() || context.ready() ? 'common.loading' : 'access.gettingStarted.chooseFirst') | t }}
+    </p>
+
     <section *ngIf="setup() as guide" class="setup-card" aria-labelledby="setup-heading">
         <div class="setup-heading">
           <span class="setup-icon pi pi-compass" aria-hidden="true"></span>
           <div>
-            <h2 id="setup-heading">{{ 'access.gettingStarted.title' | t }}</h2>
+            <h1 id="setup-heading">{{ 'access.gettingStarted.title' | t }}</h1>
+            <p id="setup-organization" class="setup-organization">
+              {{ 'access.gettingStarted.organization' | t }} <bdi>{{ context.activeOrganization()?.name }}</bdi>
+            </p>
             <p>{{ 'access.gettingStarted.desc' | t }}</p>
           </div>
         </div>
@@ -104,13 +120,13 @@
         </ol>
         <div class="setup-footer">
           <p>{{ ('access.gettingStarted.' + guide.hint) | t }}</p>
-          <a class="organization-action primary" [routerLink]="guide.route" [queryParams]="{ from: 'setup' }">
+          <a class="organization-action primary" [routerLink]="guide.route" [queryParams]="{ from: 'setup' }" aria-describedby="setup-organization">
             {{ ('access.gettingStarted.' + guide.action) | t }}
           </a>
         </div>
     </section>
 
-    <p class="selection-note">{{ 'access.organizationSecurityNote' | t }}</p>
+    <p *ngIf="!isSetupPage" class="selection-note">{{ 'access.organizationSecurityNote' | t }}</p>
     <footer class="selection-footer">
       <span>{{ 'access.switchAccountPrompt' | t }}</span>
       <button type="button" class="text-action" (click)="signOut()">{{ 'access.switchAccount' | t }}</button>

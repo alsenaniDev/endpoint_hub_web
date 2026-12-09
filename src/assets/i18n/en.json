@@ -1,4 +1,8 @@
 {
+  "access.gettingStarted.chooseAnother": "Choose another organization",
+  "access.gettingStarted.enter": "Enter workspace",
+  "access.gettingStarted.chooseFirst": "Choose an organization first to see its setup guide.",
+  "access.gettingStarted.organization": "Selected organization:",
   "access.gettingStarted.back": "Back to setup guide",
   "access.gettingStarted.title": "Try your first endpoint",
   "access.gettingStarted.desc": "Set up a workspace and import our sample OpenAPI definition. No API URL or credentials needed.",

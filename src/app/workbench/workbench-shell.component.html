@@ -100,7 +100,7 @@
     </header>
 
     <main class="workbench-content">
-      <a *ngIf="isSetupVisit()" class="setup-return" routerLink="/start">
+      <a *ngIf="isSetupVisit()" class="setup-return" routerLink="/start/setup">
         <i class="pi pi-compass" aria-hidden="true"></i>{{ 'access.gettingStarted.back' | t }}
       </a>
       <ng-container *ngFor="let revision of [organization.revision()]; trackBy: trackRevision">

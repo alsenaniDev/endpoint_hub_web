@@ -312,6 +312,15 @@
   line-height: 1.5;
 }
 
+.setup-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-block-end: 14px;
+  font-size: 13px;
+}
+
 .setup-card {
   margin-block-start: 20px;
   padding: clamp(14px, 3vw, 22px);
@@ -326,9 +335,16 @@
   align-items: center;
 }
 
-.setup-heading h2 {
+.setup-heading h1 {
   margin: 0 0 4px;
   font-size: 17px;
+}
+
+.setup-heading .setup-organization {
+  margin-block-end: 4px;
+  color: var(--text);
+  font-weight: 650;
+  overflow-wrap: anywhere;
 }
 
 .setup-heading p, .setup-footer p {

@@ -1,4 +1,8 @@
 {
+  "access.gettingStarted.chooseAnother": "اختيار مؤسسة أخرى",
+  "access.gettingStarted.enter": "دخول مساحة العمل",
+  "access.gettingStarted.chooseFirst": "اختر مؤسسة أولًا حتى تظهر خطواتها.",
+  "access.gettingStarted.organization": "المؤسسة المختارة:",
   "access.gettingStarted.back": "العودة إلى خطوات البداية",
   "access.gettingStarted.title": "جرّب أول نقطة نهاية",
   "access.gettingStarted.desc": "جهّز مساحة عملك واستورد تعريف OpenAPI التجريبي. ما تحتاج رابط API ولا بيانات دخول.",

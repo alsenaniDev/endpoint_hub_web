@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { OrganizationSelectionComponent } from './organization-selection.component';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
@@ -14,13 +14,16 @@ import { testUser, organizationA, organizationB, testContext, apiBase, settleAsy
 describe('Pre-workspace organization selection', () => {
   let context: OrganizationContextService;
   let http: HttpTestingController;
+  let routeData: Record<string, unknown>;
 
   beforeEach(async () => {
     localStorage.clear();
+    routeData = {};
     await TestBed.configureTestingModule({
       imports: [OrganizationSelectionComponent],
       providers: [
         provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { data: routeData } } },
         provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
         { provide: TranslateService, useValue: { t: (key: string) => key, translations$: of({}) } }
@@ -93,13 +96,15 @@ describe('Pre-workspace organization selection', () => {
       status: 'Active', startsAt: '2000-01-01T00:00:00'
     };
 
-    async function switchToOwner() {
+    async function switchToOwner(setupPage = true) {
+      routeData['setupPage'] = setupPage;
       const pending = context.selectOrganization(organizationA.id);
       http.expectOne(`${apiBase}/organizations/current`).flush({
         success: true,
         data: { ...testContext(owner), permissions: [...testContext(owner).permissions, 'teams.manage'] }
       });
       await pending;
+      spyOn(TestBed.inject(Router), 'navigateByUrl').and.returnValue(Promise.resolve(true));
       const fixture = TestBed.createComponent(OrganizationSelectionComponent);
       fixture.detectChanges();
       return fixture;
@@ -122,10 +127,21 @@ describe('Pre-workspace organization selection', () => {
         fixture.detectChanges();
         const page = fixture.nativeElement as HTMLElement;
         expect(page.querySelector('.setup-card a')?.getAttribute('href')).toBe('/workbench/' + destination + '?from=setup');
+        expect(page.querySelector('.setup-organization bdi')?.textContent?.trim()).toBe(organizationA.name);
+        expect(page.querySelector('.setup-card a')?.getAttribute('aria-describedby')).toBe('setup-organization');
         expect(page.querySelectorAll('.setup-steps .finished').length).toBe(step);
         expect(page.querySelectorAll('[aria-current="step"]').length).toBe(step === 4 ? 0 : 1);
       });
     }
+
+    it('does not show or query the guide until the owner confirms the organization', async () => {
+      const fixture = await switchToOwner(false);
+      expect(fixture.nativeElement.querySelector('.organization-row.selected button')).toBeTruthy();
+      expect(fixture.nativeElement.querySelector('.setup-card')).toBeNull();
+      http.expectNone(`${apiBase}/subscriptions/current`);
+      await fixture.componentInstance.continueToWorkspace();
+      expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/start/setup');
+    });
 
     it('does not show a demo on an older plan revision', async () => {
       const fixture = await switchToOwner();
@@ -141,7 +157,36 @@ describe('Pre-workspace organization selection', () => {
       http.expectOne(`${apiBase}/subscriptions/current/usage`).flush(null, { status: 500, statusText: 'Unavailable' });
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('.setup-card')).toBeNull();
-      expect(fixture.nativeElement.querySelector('.organization-row.selected button')).toBeTruthy();
+      expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith(context.landingPath());
+    });
+
+    it('replaces the previous owner guide with the new organization name and progress', async () => {
+      const fixture = await switchToOwner();
+      http.expectOne(`${apiBase}/subscriptions/current`).flush({ success: true, data: plan });
+      http.expectOne(`${apiBase}/subscriptions/current/usage`).flush({
+        success: true, data: { teams: 1, systems: 0, environments: 0, endpoints: 0 }
+      });
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.setup-organization bdi').textContent.trim()).toBe(organizationA.name);
+
+      const switchPromise = context.selectOrganization(organizationB.id);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.setup-card')).toBeNull();
+      const secondOwner = { ...organizationB, membership: { ...owner.membership, id: organizationB.membership.id } };
+      http.expectOne(`${apiBase}/organizations/current`).flush({
+        success: true, data: { ...testContext(secondOwner), permissions: [...testContext(secondOwner).permissions, 'teams.manage'] }
+      });
+      await switchPromise;
+      fixture.detectChanges();
+      const subscription = http.expectOne(`${apiBase}/subscriptions/current`);
+      expect(subscription.request.headers.get('X-Organization-Id')).toBe(organizationB.id);
+      subscription.flush({ success: true, data: { ...plan, organizationId: organizationB.id } });
+      http.expectOne(`${apiBase}/subscriptions/current/usage`).flush({
+        success: true, data: { teams: 0, systems: 0, environments: 0, endpoints: 0 }
+      });
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.setup-organization bdi').textContent.trim()).toBe(organizationB.name);
+      expect(fixture.nativeElement.querySelector('.setup-card a').getAttribute('href')).toBe('/workbench/teams?from=setup');
     });
 
     it('cancels a pending guide when switching organization', async () => {

@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { EMPTY, catchError, filter, map, switchMap } from 'rxjs';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { catchError, of, switchMap } from 'rxjs';
 import { SubscriptionUsage } from '../../core/models/models';
 import { organizationOwnerRoleId } from '../../core/models/organization';
 import { ApiService } from '../../core/services/api.service';
@@ -27,6 +27,7 @@ export class OrganizationSelectionComponent {
   readonly auth = inject(AuthService);
   readonly account = this.auth.currentUser;
   private readonly router = inject(Router);
+  readonly isSetupPage = inject(ActivatedRoute).snapshot.data['setupPage'] === true;
   private readonly api = inject(ApiService);
   private readonly setupUsage = signal<{ organizationId: string; usage: SubscriptionUsage } | null>(null);
   readonly setupSteps = [
@@ -35,12 +36,13 @@ export class OrganizationSelectionComponent {
     { key: 'environment', count: 'environments', route: '/workbench/environments', action: 'environments' },
     { key: 'endpoint', count: 'endpoints', route: '/workbench/environments', action: 'environments' }
   ] as const;
-  private readonly setupScope = computed(() => {
+  private readonly setupCandidate = computed(() => {
     if (!this.context.canMutate() || this.context.membership()?.role.id !== organizationOwnerRoleId ||
         !['teams.view', 'teams.manage', 'systems.view', 'systems.manage',
           'environments.view', 'environments.manage', 'endpoints.view'].every(permission => this.context.hasPermission(permission))) return null;
     return this.context.activeOrganizationId();
   });
+  private readonly setupScope = computed(() => this.isSetupPage ? this.setupCandidate() : null);
   readonly setup = computed(() => {
     const snapshot = this.setupUsage();
     if (!snapshot || snapshot.organizationId !== this.setupScope()) return null;
@@ -68,19 +70,23 @@ export class OrganizationSelectionComponent {
       this.setupUsage.set(null);
       if (!organizationId) return;
       const sub = this.api.getCurrentSubscription().pipe(
-        map(response => response.success ? response.data : null),
-        // This revision defines the bundled Free journey; don't offer it on older deployments.
-        filter(plan => !!plan && plan.organizationId === organizationId && plan.planCode.toLowerCase() === 'free' &&
-          plan.planVersion === 3 && ['active', '2'].includes(String(plan.status).toLowerCase()) &&
-          parseSubscriptionTime(plan.startsAt) <= Date.now() &&
-          (!plan.accessEndsAt || parseSubscriptionTime(plan.accessEndsAt) > Date.now())),
-        switchMap(() => this.api.getCurrentSubscriptionUsage()),
-        catchError(() => EMPTY)
+        switchMap(response => {
+          const plan = response.success ? response.data : null;
+          // This revision defines the bundled Free journey; don't offer it on other plans.
+          const supportsSetup = plan && plan.organizationId === organizationId && plan.planCode.toLowerCase() === 'free' &&
+            plan.planVersion === 3 && ['active', '2'].includes(String(plan.status).toLowerCase()) &&
+            parseSubscriptionTime(plan.startsAt) <= Date.now() &&
+            (!plan.accessEndsAt || parseSubscriptionTime(plan.accessEndsAt) > Date.now());
+          return supportsSetup ? this.api.getCurrentSubscriptionUsage() : of(null);
+        }),
+        catchError(() => of(null))
       ).subscribe(response => {
-        const usage = response.data;
-        if (response.success && usage && this.setupScope() === organizationId &&
-            this.setupSteps.every(step => Number.isSafeInteger(usage[step.count]) && usage[step.count] >= 0)) {
+        if (this.setupScope() !== organizationId) return;
+        const usage = response?.success ? response.data : null;
+        if (usage && this.setupSteps.every(step => Number.isSafeInteger(usage[step.count]) && usage[step.count] >= 0)) {
           this.setupUsage.set({ organizationId, usage });
+        } else {
+          void this.enterWorkspace();
         }
       });
       onCleanup(() => sub.unsubscribe());
@@ -103,7 +109,7 @@ export class OrganizationSelectionComponent {
     try {
       const selected = await this.context.selectOrganization(id);
       if (selected && this.context.ready()) {
-        await this.router.navigateByUrl(this.context.landingPath());
+        await this.continueToWorkspace();
       }
     } finally {
       this.selectingId.set(null);
@@ -112,7 +118,15 @@ export class OrganizationSelectionComponent {
 
   async continueToWorkspace(): Promise<void> {
     if (!this.context.ready()) return;
-    await this.router.navigateByUrl(this.context.landingPath());
+    if (this.setupCandidate()) {
+      await this.router.navigateByUrl('/start/setup');
+    } else {
+      await this.enterWorkspace();
+    }
+  }
+
+  async enterWorkspace(): Promise<void> {
+    if (this.context.ready()) await this.router.navigateByUrl(this.context.landingPath());
   }
 
   async reload(): Promise<void> {
