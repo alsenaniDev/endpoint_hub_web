@@ -375,7 +375,7 @@
   "org.deferred": "This operation is deferred and is not currently available.",
   "org.sessionExpired": "Your session has expired. Please sign in again.",
   "org.requestFailed": "The request failed. Check your connection and try again.",
-  "subscription.quotaReached": "Your organization has reached this beta limit. Remove an unused item or try again later.",
+  "subscription.quotaReached": "Your organization has reached the limit for this resource on its current plan.",
   "subscription.featureUnavailable": "This action is not available for the current subscription.",
   "subscription.expired": "The beta access period has ended. Existing data is retained, but creation is unavailable.",
   "subscription.inactive": "This action is unavailable while the subscription is inactive.",
