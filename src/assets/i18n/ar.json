@@ -1157,5 +1157,8 @@
   "openApiImport.errors.unavailable": "خدمة الاستيراد غير متاحة حاليًا. لم يتم حفظ أي تغييرات.",
   "openApiImport.errors.duplicate": "يحتوي المستند على عمليات HTTP مكررة. أزل التكرارات قبل الاستيراد.",
   "openApiImport.errors.size": "يتجاوز الملف الحجم المسموح به.",
-  "openApiImport.errors.json": "اختر مستند OpenAPI JSON صالحًا."
+  "openApiImport.errors.json": "اختر مستند OpenAPI JSON صالحًا.",
+  "openApiImport.saved": "تم استيراد نقاط النهاية. تقدر تستعرضها من دليل نقاط النهاية.",
+  "openApiImport.errors.quota": "وصلت إلى الحد المسموح لنقاط النهاية في خطتك.",
+  "openApiImport.errors.plan": "خطة المؤسسة الحالية لا تسمح بهذا الاستيراد."
 }

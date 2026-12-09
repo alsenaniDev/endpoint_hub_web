@@ -1157,5 +1157,8 @@
   "openApiImport.errors.unavailable": "The import service is currently unavailable. No changes were saved.",
   "openApiImport.errors.duplicate": "This document contains duplicate HTTP operations. Remove the duplicates before importing.",
   "openApiImport.errors.size": "This file exceeds the permitted size.",
-  "openApiImport.errors.json": "Select a valid OpenAPI JSON document."
+  "openApiImport.errors.json": "Select a valid OpenAPI JSON document.",
+  "openApiImport.saved": "Import complete. View the operations in the endpoint catalog.",
+  "openApiImport.errors.quota": "Your organization has reached its plan’s endpoint limit.",
+  "openApiImport.errors.plan": "The organization’s current plan does not allow this import."
 }
