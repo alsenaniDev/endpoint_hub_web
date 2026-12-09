@@ -974,3 +974,22 @@
         order: 5;
       }
     }
+.request-preview {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+.request-preview h2, .request-preview p { margin: 0; }
+.request-preview h2 { font-size: 1rem; }
+.request-preview h2 + p { margin-block-start: .35rem; }
+.request-preview-notice, .request-preview-line {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  width: 100%;
+}
+.request-preview-notice > i { margin-block-start: .2rem; }
+.request-preview-line { flex-wrap: wrap; align-items: center; }
+.request-preview-line code { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }
+.request-preview-line button:disabled { cursor: not-allowed; opacity: .65; }

@@ -101,6 +101,27 @@ describe('EndpointListComponent resource workspace', () => {
     expect(api.getEndpoint).toHaveBeenCalledWith(first.id);
   });
 
+  it('shows a read-only request preview without loading execution information', async () => {
+    const { harness, element } = await render();
+    const previewTab = element.querySelector<HTMLElement>('.workspace-tabs [role=tab]:has(.pi-lock)')!;
+    previewTab.click();
+    harness.detectChanges();
+    expect(previewTab.getAttribute('aria-selected')).toBe('true');
+    expect(element.querySelector('.request-preview')?.textContent).toContain(first.path);
+    expect(element.querySelector('.request-preview')?.textContent).toContain('workspace.requestPreviewNoResponse');
+    expect(element.querySelector<HTMLButtonElement>('.request-preview-line button')?.disabled).toBeTrue();
+    expect(element.querySelector('app-endpoint-runner')).toBeNull();
+    expect(api.getAuthProfiles).not.toHaveBeenCalled();
+    expect(api.getRequestHistory).not.toHaveBeenCalled();
+    expect(api.runRequest).not.toHaveBeenCalled();
+
+    structuralOnly.set(true);
+    harness.detectChanges();
+    expect(element.querySelector('.request-preview')).toBeNull();
+    expect(element.querySelector('.workspace-tabs [role=tab]:has(.pi-lock)')).toBeNull();
+    expect(element.querySelector('app-endpoint-detail')).not.toBeNull();
+  });
+
   it('opens the documented response example from the completion banner without running or reloading an endpoint', async () => {
     api.getEndpoint.and.returnValue(of({
       success: true, data: { ...detail(first), responses: [{

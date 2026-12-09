@@ -60,6 +60,8 @@ export class EndpointListComponent implements OnInit {
   readonly toggleBoolean = (value: boolean): boolean => !value;
   readonly activeEndpointId = signal<string | null>(null);
   readonly workspaceTab = signal<'details' | 'request'>('details');
+  readonly visibleWorkspaceTab = computed(() =>
+    this.documentationOnly || this.structuralOnly() ? 'details' : this.workspaceTab());
   readonly activeEndpoint = computed<EndpointListItem | null>(() => {
     const visible = this.systemGroups().flatMap(system =>
       system.envGroups.flatMap(environment => environment.tagGroups.flatMap(group => group.endpoints)));

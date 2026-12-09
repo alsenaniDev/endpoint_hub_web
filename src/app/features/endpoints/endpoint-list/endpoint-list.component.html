@@ -401,12 +401,12 @@
                 <p *ngIf="!structuralOnly() && ep.summary" class="resource-description">{{ ep.summary }}</p>
                 <div class="workspace-navigation">
                   <div class="workspace-tabs" role="tablist" [attr.aria-label]="'workspace.endpointWorkspace' | t">
-                    <button role="tab" [attr.aria-selected]="workspaceTab() === 'details'" [class.is-active]="workspaceTab() === 'details'"
+                    <button role="tab" [attr.aria-selected]="visibleWorkspaceTab() === 'details'" [class.is-active]="visibleWorkspaceTab() === 'details'"
                       (click)="workspaceTab.set('details')">{{ 'workspace.documentation' | t }}</button>
-                    <button *ngIf="canRun()" role="tab" [attr.aria-selected]="workspaceTab() === 'request'" [class.is-active]="workspaceTab() === 'request'"
-                      (click)="workspaceTab.set('request')">{{ 'runner.testingWorkspace' | t }}</button>
-                    <button *ngIf="!canRun() && !documentationOnly" role="tab" [attr.aria-selected]="false" disabled [title]="'workspace.executionUnavailable' | t">
-                      <i class="pi pi-lock" aria-hidden="true"></i> {{ 'runner.testingWorkspace' | t }}
+                    <button *ngIf="!documentationOnly && !structuralOnly()" role="tab"
+                      [attr.aria-selected]="visibleWorkspaceTab() === 'request'" [class.is-active]="visibleWorkspaceTab() === 'request'"
+                      (click)="workspaceTab.set('request')">
+                      <i *ngIf="!canRun()" class="pi pi-lock" aria-hidden="true"></i> {{ 'runner.testingWorkspace' | t }}
                     </button>
                   </div>
                   <div class="resource-actions">
@@ -427,10 +427,31 @@
                 </div>
               </header>
               <div class="workspace-content">
-                <app-endpoint-detail *ngIf="workspaceTab() === 'details' || !canRun()" [resourceId]="ep.id" [embedded]="true"
+                <app-endpoint-detail *ngIf="visibleWorkspaceTab() === 'details'" [resourceId]="ep.id" [embedded]="true"
                   [compactDocumentation]="documentationOnly" [isWorkbench]="true"
                   [responsePreviewRequest]="tourCompletedEndpointId() === ep.id ? responsePreviewRequest() : 0"></app-endpoint-detail>
-                <app-endpoint-runner *ngIf="canRun()" [hidden]="workspaceTab() !== 'request'" [resourceId]="ep.id" [embedded]="true" [isWorkbench]="true"></app-endpoint-runner>
+                <section *ngIf="visibleWorkspaceTab() === 'request' && !canRun()" class="request-preview"
+                  aria-labelledby="request-preview-heading">
+                  <div class="request-preview-notice" role="note">
+                    <i class="pi pi-lock" aria-hidden="true"></i>
+                    <div>
+                      <h2 id="request-preview-heading">{{ 'workspace.requestPreviewTitle' | t }}</h2>
+                      <p>{{ 'workspace.requestPreviewExplanation' | t }}</p>
+                    </div>
+                  </div>
+                  <div class="request-preview-line">
+                    <app-method-badge [method]="ep.method"></app-method-badge>
+                    <code><bdi dir="ltr">{{ ep.path }}</bdi></code>
+                    <button type="button" class="btn-secondary" disabled aria-describedby="request-preview-heading">
+                      {{ 'workspace.requestPreviewSend' | t }}
+                    </button>
+                  </div>
+                  <p>{{ 'workspace.requestPreviewNoResponse' | t }}</p>
+                  <button type="button" class="btn-secondary" (click)="workspaceTab.set('details')">
+                    {{ 'workspace.requestPreviewBack' | t }}
+                  </button>
+                </section>
+                <app-endpoint-runner *ngIf="canRun()" [hidden]="visibleWorkspaceTab() !== 'request'" [resourceId]="ep.id" [embedded]="true" [isWorkbench]="true"></app-endpoint-runner>
               </div>
             </ng-container>
             <div *ngIf="!activeEndpoint()" class="workspace-state">
