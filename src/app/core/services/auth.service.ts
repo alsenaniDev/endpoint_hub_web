@@ -80,7 +80,7 @@ function isAuthResult(value: unknown): value is AuthResult {
     'accessToken' in value && typeof value.accessToken === 'string' && !!value.accessToken &&
     'refreshToken' in value && typeof value.refreshToken === 'string' &&
     'username' in value && typeof value.username === 'string' &&
-    'role' in value && typeof value.role === 'string' &&
+    'role' in value && (value.role === null || typeof value.role === 'string') &&
     'userId' in value && typeof value.userId === 'string' &&
     'permissions' in value && Array.isArray(value.permissions) &&
     value.permissions.every(permission => typeof permission === 'string');

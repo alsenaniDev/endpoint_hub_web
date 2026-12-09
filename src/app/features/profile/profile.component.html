@@ -14,7 +14,7 @@
         <div>
           <div class="profile-name">{{ profile()?.fullName || profile()?.username }}</div>
           <div class="profile-meta">
-            <span class="role-badge">{{ profile()?.role }}</span>
+            <span *ngIf="profile()?.role === 'SuperAdmin'" class="role-badge">SuperAdmin</span>
             <span class="profile-email">{{ profile()?.email }}</span>
           </div>
           <div class="profile-since">{{ 'profile.memberSince' | t }} {{ profile()?.createdAt | date:'MMMM y' }}</div>

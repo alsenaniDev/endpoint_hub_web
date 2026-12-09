@@ -150,7 +150,7 @@ export class UsersComponent implements OnInit {
         const isDev = this.roles().find(r => r.id === user.roleId)?.name === 'Developer';
         this.editRoleIsDeveloper.set(isDev);
         this.editForm.reset({
-            roleId: user.roleId,
+            roleId: user.roleId ?? '',
             teamId: user.teamId ?? ''
         });
     }

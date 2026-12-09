@@ -2,8 +2,8 @@
 export interface LoginRequest { email: string; password: string; }
 export interface RegisterRequest { username: string; email: string; password: string; fullName?: string; teamId?: string; }
 export interface TeamPublicItem { id: string; name: string; }
-export interface AuthResult { accessToken: string; refreshToken: string; username: string; role: string; userId: string; teamId?: string; teamName?: string; permissions: string[]; }
-export interface UserProfile { id: string; username: string; email: string; fullName?: string; role: string; lastLoginAt?: string; createdAt: string; teamId?: string; teamName?: string; permissions: string[]; }
+export interface AuthResult { accessToken: string; refreshToken: string; username: string; role: string | null; userId: string; teamId?: string; teamName?: string; permissions: string[]; }
+export interface UserProfile { id: string; username: string; email: string; fullName?: string; role: string | null; lastLoginAt?: string; createdAt: string; teamId?: string; teamName?: string; permissions: string[]; }
 export interface UpdateProfileRequest { username: string; fullName?: string; }
 export interface ChangePasswordRequest { currentPassword: string; newPassword: string; }
 export interface OrganizationSubscription { organizationId: string; planCode: string; planVersion: number; status: number; activationSource: number; startsAt: string; accessEndsAt?: string; createdAt: string; updatedAt?: string; }
@@ -97,7 +97,7 @@ export interface SwaggerSourceStats { sourceId?: string; label?: string; url?: s
 export interface EnvironmentEndpointsStatsDto { environmentId: string; environmentName: string; systemId: string; systemName: string; totalEndpoints: number; swaggerSources: SwaggerSourceStats[]; }
 export interface RecentSync { environmentId: string; environmentName: string; systemName: string; swaggerSourceLabel?: string; swaggerSourceUrl?: string; status: SyncStatus; syncedAt: string; errorMessage?: string; }
 
-export interface AppUserListItem { id: string; username: string; email: string; fullName?: string; role: string; roleId: string; teamId?: string; teamName?: string; lastLoginAt?: string; createdAt: string; }
+export interface AppUserListItem { id: string; username: string; email: string; fullName?: string; role: string | null; roleId: string | null; teamId?: string; teamName?: string; lastLoginAt?: string; createdAt: string; }
 export interface AppRole { id: string; name: string; }
 export interface CreateUserRequest { username: string; email: string; password: string; fullName?: string; roleId: string; teamId?: string; }
 
