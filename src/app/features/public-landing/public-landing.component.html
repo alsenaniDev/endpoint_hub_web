@@ -8,8 +8,8 @@
     </nav>
     <div class="top-actions">
       <button class="language" type="button" (click)="toggleLanguage()">{{ isArabic ? 'EN' : 'عربي' }}</button>
-      <a class="login-link" routerLink="/login">{{ isArabic ? 'تسجيل الدخول' : 'Sign in' }}</a>
-      <a class="button button-small" routerLink="/login" [queryParams]="{ mode: 'register' }">{{ isArabic ? 'ابدأ مجاناً' : 'Get started' }}</a>
+      <a class="button button-small button-signin login-link" routerLink="/login">{{ isArabic ? 'عندي حساب' : 'I have an account' }}</a>
+      <a class="button button-small" routerLink="/login" [queryParams]="{ mode: 'register' }">{{ isArabic ? 'ابنِ مساحة فريقك' : 'Build your team workspace' }}</a>
     </div>
   </header>
 
@@ -19,7 +19,8 @@
       <h1>{{ isArabic ? 'كل واجهات API لفريقك، في مكان واحد.' : 'Every API your team owns. In one place.' }}</h1>
       <p class="hero-description">{{ isArabic ? 'رتّب نقاط النهاية والبيئات، تابع تغييرات واجهاتك، وحدد مين يقدر يوصل لها.' : 'Organize endpoints and environments, track API changes, and control who can access them.' }}</p>
       <div class="hero-actions">
-        <a class="button" routerLink="/login" [queryParams]="{ mode: 'register' }">{{ isArabic ? 'ابدأ مجاناً' : 'Start for free' }} <i class="pi pi-arrow-right eh-icon-directional" aria-hidden="true"></i></a>
+        <a class="button" routerLink="/login" [queryParams]="{ mode: 'register' }">{{ isArabic ? 'ابنِ مساحة فريقك' : 'Build your team workspace' }} <i class="pi pi-arrow-right eh-icon-directional" aria-hidden="true"></i></a>
+        <a class="button button-signin" routerLink="/login">{{ isArabic ? 'عندي حساب' : 'I have an account' }}</a>
         <a class="text-link" href="#features">{{ isArabic ? 'اكتشف المنصة' : 'Explore the platform' }} <i class="pi pi-arrow-right eh-icon-directional" aria-hidden="true"></i></a>
       </div>
       <div class="hero-proof"><span class="proof-icon"><i class="pi pi-check" aria-hidden="true"></i></span>{{ isArabic ? 'مصمم لفرق التطوير والبيئات متعددة المؤسسات' : 'One workflow for API documentation, change tracking and team access' }}</div>

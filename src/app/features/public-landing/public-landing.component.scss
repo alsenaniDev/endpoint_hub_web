@@ -8,3 +8,11 @@
 @media(max-width:380px){.topbar{gap:7px;padding-inline:12px}.brand{gap:6px;font-size:14px;white-space:nowrap}.top-actions{gap:6px}.button-small{padding:9px 10px}.hero h1{font-size:37px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}.button:hover,.feature-card:hover{transform:none}}
 .capture-link{color:#2058a7;font-weight:700;text-underline-offset:3px;margin-inline-start:auto}
+
+.button-signin{background:#fff;color:#2259ae;border:1px solid #b6cbed;box-shadow:none;white-space:nowrap}
+.button-signin:hover{background:#edf4ff;color:#173f83}
+.button-signin:focus-visible{outline:2px solid #235fca;outline-offset:3px}
+.hero-actions{flex-wrap:wrap}
+.hero-actions>.button{min-height:44px}
+.hero-actions>.text-link{flex-basis:100%}
+@media(max-width:700px){.topbar .login-link{display:inline-flex}.topbar{height:auto;min-height:68px;flex-wrap:wrap;padding-block:10px;row-gap:8px}.top-actions{flex-wrap:wrap}.top-actions .button-small{white-space:nowrap}.hero-actions{column-gap:10px;row-gap:14px}}
