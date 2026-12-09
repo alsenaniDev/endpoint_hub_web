@@ -46,7 +46,7 @@ export class ComplianceReportComponent implements OnInit {
   }
 
   get hasEvaluatedRules(): boolean {
-    return (this.report()?.endpointSummaries ?? []).some(ep => ep.passedRules + ep.failedRules > 0);
+    return this.report()?.overallScore != null && (this.report()?.endpointSummaries ?? []).some(ep => ep.passedRules + ep.failedRules > 0);
   }
 
   get hasSkippedRules(): boolean {
@@ -67,7 +67,8 @@ export class ComplianceReportComponent implements OnInit {
 
   isExpanded(id: string): boolean { return this.expandedEndpoints.has(id); }
 
-  scoreClass(score: number): string {
+  scoreClass(score: number | null): string {
+    if (score == null) return '';
     if (score >= 80) return 'score-high';
     if (score >= 50) return 'score-mid';
     return 'score-low';

@@ -107,7 +107,8 @@ export class ValidationRunnerComponent implements OnInit {
     if (this.result()?.id) this.router.navigate([this.baseRoute, 'runs', this.result()!.id, 'report']);
   }
 
-  scoreClass(score: number): string {
+  scoreClass(score: number | null): string {
+    if (score == null) return '';
     if (score >= 80) return 'score-high';
     if (score >= 50) return 'score-mid';
     return 'score-low';

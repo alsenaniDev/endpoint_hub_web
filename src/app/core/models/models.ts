@@ -122,14 +122,14 @@ export interface CreateRuleRequest { ruleName: string; ruleDescription?: string;
 export interface ApiStandardAssignmentDto { id: string; standardId: string; standardName: string; scope: AssignmentScope; scopeId: string; scopeName: string; }
 export interface CreateAssignmentRequest { scope: AssignmentScope; scopeId: string; }
 
-export interface ValidationRunDto { id: string; standardId: string; standardName: string; status: ValidationRunStatus; totalEndpoints: number; passedEndpoints: number; failedEndpoints: number; overallComplianceScore: number; createdAt: string; completedAt?: string; errorMessage?: string; }
+export interface ValidationRunDto { id: string; standardId: string; standardName: string; status: ValidationRunStatus; totalEndpoints: number; passedEndpoints: number; failedEndpoints: number; overallComplianceScore: number | null; createdAt: string; completedAt?: string; errorMessage?: string; }
 export interface RunValidationRequest { standardId: string; scopeTeamId?: string; scopeSystemId?: string; scopeEnvironmentId?: string; scopeSwaggerSourceId?: string; scopeEndpointId?: string; }
 
 export interface ValidationResultDto { id: string; endpointId: string; endpointPath: string; endpointMethod: string; endpointTag?: string; ruleId: string; ruleName: string; ruleType: RuleType; status: ValidationStatus; severity: ValidationSeverity; message?: string; suggestedFix?: string; }
 
 export interface SeverityBreakdownDto { severity: ValidationSeverity; failedCount: number; }
-export interface EndpointComplianceSummaryDto { endpointId: string; path: string; method: string; tag?: string; complianceScore: number; passedRules: number; failedRules: number; skippedRules: number; errors: number; warnings: number; violations: ValidationResultDto[]; }
-export interface ComplianceReportDto { runId: string; standardId: string; standardName: string; runDate: string; totalEndpoints: number; passedEndpoints: number; failedEndpoints: number; overallScore: number; severityBreakdown: SeverityBreakdownDto[]; endpointSummaries: EndpointComplianceSummaryDto[]; }
+export interface EndpointComplianceSummaryDto { endpointId: string; path: string; method: string; tag?: string; complianceScore: number | null; passedRules: number; failedRules: number; skippedRules: number; errors: number; warnings: number; violations: ValidationResultDto[]; }
+export interface ComplianceReportDto { runId: string; standardId: string; standardName: string; runDate: string; totalEndpoints: number; passedEndpoints: number; failedEndpoints: number; overallScore: number | null; severityBreakdown: SeverityBreakdownDto[]; endpointSummaries: EndpointComplianceSummaryDto[]; }
 
-export interface EndpointRunComplianceDto { runId: string; standardId: string; standardName: string; complianceScore: number; passedRules: number; failedRules: number; runDate: string; results: ValidationResultDto[]; }
+export interface EndpointRunComplianceDto { runId: string; standardId: string; standardName: string; complianceScore: number | null; passedRules: number; failedRules: number; runDate: string; results: ValidationResultDto[]; }
 export interface EndpointComplianceDto { endpointId: string; path: string; method: string; tag?: string; runHistory: EndpointRunComplianceDto[]; }

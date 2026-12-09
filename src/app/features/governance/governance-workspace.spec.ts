@@ -372,6 +372,31 @@ describe('Governance policy presentation migration', () => {
     expect(element.textContent).toContain('gov.noMatches');
   });
 
+  it('shows an unevaluated score on the run, history, and report without displaying 0% or 100%', async () => {
+    permissions.add('governance.run');
+    const skippedRun = { ...run, passedEndpoints: 0, failedEndpoints: 0, overallComplianceScore: null };
+    api.runValidation.and.returnValue(of({ success: true, data: skippedRun }));
+    api.getValidationRuns.and.returnValue(of({ success: true, data: paged([skippedRun]) }));
+    api.getComplianceReport.and.returnValue(of({ success: true, data: {
+      ...report, passedEndpoints: 0, failedEndpoints: 0, overallScore: null, severityBreakdown: [],
+      endpointSummaries: [{ ...report.endpointSummaries[0], complianceScore: null, passedRules: 0,
+        failedRules: 0, skippedRules: 1, errors: 0, violations: [] }]
+    } }));
+    const { harness } = await render('/workbench/governance/validate?standardId=standard-a');
+    (harness.routeDebugElement!.componentInstance as ValidationRunnerComponent).run();
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toContain('gov.notEvaluated');
+    expect(harness.routeNativeElement?.textContent).not.toMatch(/(?:0|100)%/);
+    await harness.navigateByUrl('/workbench/governance/standards/standard-a');
+    (harness.routeDebugElement!.componentInstance as GovernanceDetailComponent).activeTab = 'runs';
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toContain('gov.notEvaluated');
+    await harness.navigateByUrl('/governance/runs/run-a/report');
+    expect(harness.routeNativeElement?.textContent).toContain('gov.notEvaluated');
+    expect(harness.routeNativeElement?.querySelector('.score-fill')).toBeNull();
+    expect(harness.routeNativeElement?.textContent).toContain('gov.skippedWarning');
+  });
+
   it('redacts endpoint paths, rule text and remediation in structural findings', async () => {
     structural.set(true);
     const { harness, element } = await render('/workbench/governance/runs/run-a/report');

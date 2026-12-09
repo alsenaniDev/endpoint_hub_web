@@ -18,8 +18,8 @@
 
   <!-- Stats Row -->
   <div class="stats-row">
-    <div class="stat-card" [class.score-high]="report()!.overallScore >= 80" [class.score-mid]="report()!.overallScore >= 50 && report()!.overallScore < 80" [class.score-low]="report()!.overallScore < 50">
-      <div class="stat-value">{{ hasEvaluatedRules ? ((report()!.overallScore | number:'1.0-1') + '%') : '—' }}</div>
+    <div class="stat-card" [ngClass]="hasEvaluatedRules ? scoreClass(report()!.overallScore) : ''">= 80" [class.score-mid]="report()!.overallScore >= 50 && report()!.overallScore < 80" [class.score-low]="report()!.overallScore < 50">
+      <div class="stat-value">{{ hasEvaluatedRules ? ((report()!.overallScore | number:'1.0-1') + '%') : ('gov.notEvaluated' | t) }}</div>
       <div class="stat-label">Overall Score</div>
     </div>
     <div class="stat-card">
@@ -41,13 +41,15 @@
           <span class="badge" [ngClass]="severityClass(sv.severity)">{{ sv.severity }}</span>
           <strong>{{ sv.failedCount }}</strong>
         </div>
-        <span *ngIf="report()!.severityBreakdown.length === 0" class="no-violations">🎉 No violations</span>
+        <span *ngIf="hasEvaluatedRules && report()!.severityBreakdown.length === 0" class="no-violations">🎉 No violations</span>
       </div>
     </div>
   </div>
 
   <!-- Score Bar -->
-  <div class="score-bar-row">
+  <p class="gov-notice" *ngIf="hasSkippedRules">{{ 'gov.skippedWarning' | t }}</p>
+  <p class="gov-action-note"><span *ngIf="report()!.totalEndpoints > report()!.passedEndpoints + report()!.failedEndpoints">{{ report()!.totalEndpoints - report()!.passedEndpoints - report()!.failedEndpoints }} {{ 'gov.unverifiedEndpoints' | t }}</span></p>
+  <div class="score-bar-row" *ngIf="hasEvaluatedRules">
     <div class="score-track">
       <div class="score-fill" [class]="scoreClass(report()!.overallScore)" [style.width.%]="report()!.overallScore"></div>
     </div>
@@ -82,7 +84,7 @@
             <span class="stat-skip" *ngIf="ep.skippedRules > 0" title="Skipped">– {{ ep.skippedRules }}</span>
           </div>
           <div class="inline-score" [class]="scoreClass(ep.complianceScore)">
-            {{ ep.passedRules + ep.failedRules ? ((ep.complianceScore | number:'1.0-1') + '%') : '—' }}
+            {{ ep.complianceScore != null && ep.passedRules + ep.failedRules > 0 ? ((ep.complianceScore | number:'1.0-1') + '%') : ('gov.notEvaluated' | t) }}
           </div>
           <span class="expand-icon">{{ isExpanded(ep.endpointId) ? '▲' : '▼' }}</span>
         </div>
@@ -91,7 +93,7 @@
       <p *ngIf="ep.skippedRules > 0" class="gov-action-note">{{ 'gov.skippedWarning' | t }}</p>
       <!-- Violations Detail -->
       <div class="violations" *ngIf="isExpanded(ep.endpointId)">
-        <div *ngIf="ep.violations.length === 0 && ep.skippedRules === 0" class="no-violations">✓ All rules passed for this endpoint.</div>
+        <div *ngIf="ep.passedRules > 0 && ep.failedRules === 0 && ep.skippedRules === 0" class="no-violations">✓ All rules passed for this endpoint.</div>
         <div class="violation-item" *ngFor="let v of ep.violations">
           <div class="violation-header">
             <span class="badge" [ngClass]="severityClass(v.severity)">{{ v.severity }}</span>
@@ -109,7 +111,7 @@
   </ng-container>
   <ng-template #findingsWorkspace>
     <header class="gov-header"><div><nav class="gov-breadcrumb">{{ structuralOnly() ? organization.activeOrganizationId() : organization.activeOrganization()?.name }} / {{ 'gov.title' | t }} / {{ 'gov.results' | t }}</nav><h1>{{ 'gov.findings' | t }}</h1><p>{{ structuralOnly() ? report()!.standardId : report()!.standardName }} · {{ report()!.runDate | date:'short' }}</p></div><a class="btn-secondary" [routerLink]="[baseRoute, 'standards', report()!.standardId]">{{ 'gov.viewStandard' | t }}</a></header>
-    <div class="gov-result-line"><span>{{ 'gov.score' | t }} <strong>{{ hasEvaluatedRules ? ((report()!.overallScore | number:'1.0-1') + '%') : '—' }}</strong></span><span>{{ report()!.totalEndpoints }} {{ 'gov.endpoints' | t }}</span><span>{{ report()!.passedEndpoints }} {{ 'gov.passed' | t }}</span><span>{{ report()!.failedEndpoints }} {{ 'gov.failed' | t }}</span><span *ngFor="let severity of report()!.severityBreakdown">{{ severity.severity }}: {{ severity.failedCount }}</span></div>
+    <div class="gov-result-line"><span>{{ 'gov.score' | t }} <strong>{{ hasEvaluatedRules ? ((report()!.overallScore | number:'1.0-1') + '%') : ('gov.notEvaluated' | t) }}</strong></span><span>{{ report()!.totalEndpoints }} {{ 'gov.endpoints' | t }}</span><span>{{ report()!.passedEndpoints }} {{ 'gov.passed' | t }}</span><span>{{ report()!.failedEndpoints }} {{ 'gov.failed' | t }}</span><span *ngIf="report()!.totalEndpoints > report()!.passedEndpoints + report()!.failedEndpoints">{{ report()!.totalEndpoints - report()!.passedEndpoints - report()!.failedEndpoints }} {{ 'gov.unverifiedEndpoints' | t }}</span><span *ngFor="let severity of report()!.severityBreakdown">{{ severity.severity }}: {{ severity.failedCount }}</span></div>
     <p class="gov-notice" role="note" *ngIf="hasSkippedRules">{{ 'gov.skippedWarning' | t }}</p>
     <div class="gov-findings-filter">
       <label class="gov-search" *ngIf="!structuralOnly()"><span class="pi pi-search" aria-hidden="true"></span><input type="search" [(ngModel)]="searchPath" [attr.aria-label]="'gov.searchEndpoints' | t" [placeholder]="'gov.searchEndpoints' | t"></label>
@@ -121,10 +123,10 @@
       <article class="gov-finding" *ngFor="let ep of filteredSummaries">
         <button (click)="toggleEndpoint(ep.endpointId)" [attr.aria-expanded]="isExpanded(ep.endpointId)">
           <span><span class="method-badge method-{{ep.method.toLowerCase()}}">{{ ep.method }}</span> <code>{{ structuralOnly() ? ep.endpointId : ep.path }}</code></span>
-          <span>{{ ep.failedRules }} {{ 'gov.failed' | t }} · {{ ep.passedRules + ep.failedRules ? ((ep.complianceScore | number:'1.0-1') + '%') : '—' }}</span>
+          <span>{{ ep.failedRules }} {{ 'gov.failed' | t }} · {{ ep.complianceScore != null && ep.passedRules + ep.failedRules > 0 ? ((ep.complianceScore | number:'1.0-1') + '%') : ('gov.notEvaluated' | t) }}</span>
         </button>
         <div *ngIf="isExpanded(ep.endpointId)">
-          <p class="gov-description" *ngIf="!ep.violations.length && ep.skippedRules === 0">{{ 'gov.allRulesPassed' | t }}</p>
+          <p class="gov-description" *ngIf="ep.passedRules > 0 && ep.failedRules === 0 && ep.skippedRules === 0">{{ 'gov.allRulesPassed' | t }}</p>
           <p class="gov-action-note" *ngIf="ep.skippedRules > 0">{{ 'gov.skippedWarning' | t }}</p>
           <div class="gov-finding" *ngFor="let v of ep.violations">
             <div class="gov-actions"><span class="badge" [ngClass]="severityClass(v.severity)">{{ v.severity }}</span><strong>{{ structuralOnly() ? v.ruleId : v.ruleName }}</strong><small>{{ v.ruleType }} · {{ v.status }}</small></div>

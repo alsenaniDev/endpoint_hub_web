@@ -82,6 +82,8 @@
   "gov.quickGuideScope": "Assign it to a team, system, environment, or Swagger source. If you leave both the assignment and run scope empty, all endpoints in your organization are checked.",
   "gov.quickGuideRun": "Run an evaluation with a permitted account, then open the results to see what passed, failed, or was skipped.",
   "gov.scopeDefaultNotice": "No scope assigned. An evaluation with no selected scope will check all endpoints available in your organization.",
+  "gov.notEvaluated": "Not evaluated",
+  "gov.unverifiedEndpoints": "not fully verified",
   "gov.skippedWarning": "Some rules were skipped. No violations does not mean every rule passed.",
   "gov.subtitle": "Policies, validation rules and recorded evidence for your API resources.",
   "gov.refresh": "Refresh",
