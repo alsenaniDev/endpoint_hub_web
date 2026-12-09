@@ -1,0 +1,87 @@
+import { CommonModule } from '@angular/common';
+import { Component, DestroyRef, Input, OnChanges, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ApiService } from '../../core/services/api.service';
+import { OpenApiImportPreview, OpenApiIngestCredential } from '../../core/models/models';
+import { TranslatePipe } from '../../core/pipes/translate.pipe';
+
+@Component({
+  selector: 'app-openapi-intake-panel',
+  standalone: true,
+  imports: [CommonModule, FormsModule, TranslatePipe],
+  template: `
+    <section class="openapi-intake" [attr.aria-label]="'openApiImport.title' | t">
+      <header><div><span class="eyebrow">{{ 'openApiImport.eyebrow' | t }}</span><h3>{{ 'openApiImport.title' | t }}</h3>
+        <p>{{ 'openApiImport.description' | t }}</p></div></header>
+      <div class="intake-options">
+        <section class="intake-option active"><h4>{{ 'openApiImport.manual.title' | t }}</h4><p>{{ 'openApiImport.manual.description' | t }}</p>
+          <label>{{ 'openApiImport.sourceLabel' | t }}<input [(ngModel)]="label" maxlength="100" [placeholder]="'openApiImport.sourceLabelPlaceholder' | t"></label>
+          <label class="file-picker">{{ 'openApiImport.file' | t }}<input type="file" accept="application/json,.json" (change)="selectFile($event)"></label>
+          <small>{{ selectedFile()?.name || ('openApiImport.noFile' | t) }}</small>
+          <div class="intake-actions"><button type="button" class="api-button" [disabled]="!selectedFile() || previewing()" (click)="preview()">{{ 'openApiImport.preview' | t }}</button>
+            <button type="button" class="api-button primary" [disabled]="!previewData() || importing() || previewData()!.duplicateOperationKeys.length > 0" (click)="import()">{{ 'openApiImport.import' | t }}</button></div>
+          <p *ngIf="error()" class="api-inline-error" role="alert">{{ error()! | t }}</p>
+          <div *ngIf="previewData() as preview" class="import-preview" role="status"><strong>{{ preview.operationCount }} {{ 'openApiImport.operationsReady' | t }}</strong>
+            <span *ngIf="preview.openApiVersion">OpenAPI {{ preview.openApiVersion }}</span>
+            <p *ngIf="preview.duplicateOperationKeys.length" class="api-inline-error">{{ 'openApiImport.duplicates' | t }}: {{ preview.duplicateOperationKeys.join(', ') }}</p>
+            <ul><li *ngFor="let operation of preview.operations.slice(0, 8)"><code>{{ operation.method }}</code> {{ operation.path }}<span *ngIf="operation.summary"> — {{ operation.summary }}</span></li></ul>
+          </div>
+        </section>
+        <section class="intake-option"><h4>{{ 'openApiImport.url.title' | t }}</h4><p>{{ 'openApiImport.url.description' | t }}</p>
+          <p class="intake-note">{{ 'openApiImport.url.approval' | t }}</p></section>
+        <section class="intake-option"><h4>{{ 'openApiImport.ci.title' | t }}</h4><p>{{ 'openApiImport.ci.description' | t }}</p>
+          <label>{{ 'openApiImport.sourceLabel' | t }}<input [(ngModel)]="credentialLabel" maxlength="100" [placeholder]="'openApiImport.ci.labelPlaceholder' | t"></label>
+          <button type="button" class="api-button" [disabled]="!credentialLabel.trim() || credentialBusy()" (click)="createCredential()">{{ 'openApiImport.ci.create' | t }}</button>
+          <p *ngIf="secret()" class="secret-once" role="alert"><strong>{{ 'openApiImport.ci.copyNow' | t }}</strong><code>{{ secret() }}</code></p>
+          <p class="intake-note">{{ 'openApiImport.ci.scope' | t }}</p>
+          <pre><code>curl --fail --request POST "$ENDPOINTS_HUB_OPENAPI_INGEST_URL" \
+  --header "X-OpenAPI-Ingest-Key: $ENDPOINTS_HUB_OPENAPI_INGEST_KEY" \
+  --header "Content-Type: application/json" \
+  --data-binary @openapi.json</code></pre>
+          <p class="intake-note">{{ 'openApiImport.ci.azureDevOps' | t }}</p>
+          <pre><code>- task: PowerShell@2
+  inputs:
+    targetType: inline
+    script: |
+      Invoke-WebRequest -Method Post -ContentType 'application/json' \
+        -Headers @&#123; 'X-OpenAPI-Ingest-Key' = $env:ENDPOINTS_HUB_OPENAPI_INGEST_KEY &#125; \
+        -InFile '$(Build.SourcesDirectory)\\openapi.json' \
+        -Uri $env:ENDPOINTS_HUB_OPENAPI_INGEST_URL
+  env:
+    ENDPOINTS_HUB_OPENAPI_INGEST_URL: $(EndpointsHub.OpenApiIngestUrl)
+    ENDPOINTS_HUB_OPENAPI_INGEST_KEY: $(EndpointsHub.OpenApiIngestKey)</code></pre>
+          <ul class="credential-list"><li *ngFor="let credential of credentials()"><span>{{ credential.label }}</span><small>{{ 'openApiImport.ci.sendOnly' | t }}</small>
+            <button type="button" class="link-button" (click)="rotate(credential)">{{ 'openApiImport.ci.rotate' | t }}</button>
+            <button type="button" class="link-button danger" (click)="revoke(credential)">{{ 'openApiImport.ci.revoke' | t }}</button></li></ul>
+        </section>
+      </div>
+    </section>`,
+  styles: [`
+    .openapi-intake{margin:1rem 0;padding:1rem;border:1px solid var(--wb-border,#dbe3ef);border-radius:12px;background:var(--wb-surface,#fff)}
+    header h3,.intake-option h4{margin:.2rem 0;font-size:1rem}.eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.06em;color:var(--wb-accent,#2563eb);text-transform:uppercase} header p,.intake-option p{margin:.35rem 0;color:var(--wb-muted,#62748c);font-size:.86rem}
+    .intake-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}.intake-option{padding:.9rem;border:1px solid var(--wb-border,#dbe3ef);border-radius:10px}.intake-option.active{border-color:var(--wb-accent,#2563eb)}
+    label{display:grid;gap:.3rem;margin:.7rem 0;font-size:.82rem;font-weight:600}input{min-width:0;padding:.55rem;border:1px solid var(--wb-border,#dbe3ef);border-radius:6px;background:var(--wb-surface,#fff)}input:focus-visible{outline:2px solid color-mix(in srgb,var(--wb-accent,#2563eb) 35%,transparent);outline-offset:1px}.file-picker input{padding:.35rem}.intake-actions{display:flex;gap:.5rem;flex-wrap:wrap}.import-preview,.secret-once{margin-top:.75rem;padding:.65rem;background:color-mix(in srgb,var(--wb-accent,#2563eb) 8%,transparent);border-radius:7px}.import-preview ul{margin:.5rem 0 0;padding-inline-start:1.2rem}.import-preview code,.secret-once code,pre{overflow:auto;white-space:pre-wrap;word-break:break-word}.secret-once code{display:block;margin-top:.35rem;user-select:all}.intake-note{padding:.55rem;border-inline-start:3px solid var(--wb-accent,#2563eb);background:color-mix(in srgb,var(--wb-accent,#2563eb) 6%,transparent)}pre{font-size:.72rem;padding:.65rem;background:var(--wb-page,#f6f8fb);border-radius:6px}.credential-list{list-style:none;margin:.75rem 0 0;padding:0}.credential-list li{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;padding:.5rem 0;border-top:1px solid var(--wb-border,#dbe3ef)}.credential-list small{color:var(--wb-muted,#62748c)}.link-button{border:0;background:transparent;color:var(--wb-accent,#2563eb);cursor:pointer}.link-button.danger{color:#b42318}@media(max-width:900px){.intake-options{grid-template-columns:1fr}}
+  `]
+})
+export class OpenApiIntakePanelComponent implements OnChanges {
+  @Input({ required: true }) environmentId = '';
+  private readonly api = inject(ApiService);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly selectedFile = signal<File | null>(null);
+  readonly previewData = signal<OpenApiImportPreview | null>(null);
+  readonly previewing = signal(false); readonly importing = signal(false);
+  readonly credentialBusy = signal(false); readonly credentials = signal<OpenApiIngestCredential[]>([]);
+  readonly error = signal<string | null>(null); readonly secret = signal<string | null>(null);
+  label = ''; credentialLabel = '';
+
+  ngOnChanges(): void { this.previewData.set(null); this.selectedFile.set(null); this.secret.set(null); this.loadCredentials(); }
+  selectFile(event: Event): void { const file = (event.target as HTMLInputElement).files?.item(0) ?? null; this.selectedFile.set(file); this.previewData.set(null); this.error.set(null); }
+  preview(): void { const file = this.selectedFile(); if (!file) return; this.previewing.set(true); this.error.set(null); this.api.previewOpenApiFile(this.environmentId, file).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: r => { this.previewData.set(r.success && r.data ? r.data : null); if (!r.success) this.error.set(this.errorKey(r.message)); this.previewing.set(false); }, error: () => { this.error.set('openApiImport.errors.unavailable'); this.previewing.set(false); } }); }
+  import(): void { const file = this.selectedFile(); if (!file || !this.previewData() || this.previewData()!.duplicateOperationKeys.length) return; this.importing.set(true); this.error.set(null); this.api.importOpenApiFile(this.environmentId, file, this.label).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: r => { if (!r.success) this.error.set(this.errorKey(r.message)); else { this.previewData.set(null); this.selectedFile.set(null); } this.importing.set(false); }, error: () => { this.error.set('openApiImport.errors.unavailable'); this.importing.set(false); } }); }
+  createCredential(): void { this.credentialBusy.set(true); this.secret.set(null); this.api.createOpenApiIngestCredential(this.environmentId, this.credentialLabel.trim()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: r => { if (r.success && r.data) { this.secret.set(r.data.secret ?? null); this.credentialLabel=''; this.loadCredentials(); } else this.error.set(this.errorKey(r.message)); this.credentialBusy.set(false); }, error: () => { this.error.set('openApiImport.errors.unavailable'); this.credentialBusy.set(false); } }); }
+  rotate(credential: OpenApiIngestCredential): void { this.credentialBusy.set(true); this.api.rotateOpenApiIngestCredential(credential.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: r => { if (r.success && r.data) { this.secret.set(r.data.secret ?? null); this.loadCredentials(); } else this.error.set(this.errorKey(r.message)); this.credentialBusy.set(false); }, error: () => { this.error.set('openApiImport.errors.unavailable'); this.credentialBusy.set(false); } }); }
+  revoke(credential: OpenApiIngestCredential): void { this.credentialBusy.set(true); this.api.revokeOpenApiIngestCredential(credential.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: r => { if (r.success) this.loadCredentials(); else this.error.set(this.errorKey(r.message)); this.credentialBusy.set(false); }, error: () => { this.error.set('openApiImport.errors.unavailable'); this.credentialBusy.set(false); } }); }
+  private loadCredentials(): void { if (!this.environmentId) return; this.api.getOpenApiIngestCredentials().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: r => { const credentials = Array.isArray(r.data) ? r.data : []; this.credentials.set(credentials.filter(item => item.environmentId === this.environmentId && !item.revokedAt)); }, error: () => this.credentials.set([]) }); }
+  private errorKey(message?: string): string { if (message?.toLowerCase().includes('duplicate')) return 'openApiImport.errors.duplicate'; if (message?.toLowerCase().includes('size')) return 'openApiImport.errors.size'; if (message?.toLowerCase().includes('json') || message?.toLowerCase().includes('parse')) return 'openApiImport.errors.json'; return 'openApiImport.errors.failed'; }
+}

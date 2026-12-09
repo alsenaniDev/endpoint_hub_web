@@ -68,8 +68,12 @@ export interface TestAuthProfileResult { isSuccess: boolean; generatedHeaders: R
 export interface AppNotification { id: string; message: string; type: string; isRead: boolean; createdAt: string; relatedEntityId?: string | null; }
 
 // ── Swagger Sources ──────────────────────────────────────────────────────────
-export interface SwaggerSourceDto { id: string; environmentId: string; label: string; url: string; baseUrl: string; isActive: boolean; createdAt: string; }
+export type OpenApiSourceKind = 'Url' | 'ManualUpload' | 'CiPush';
+export interface SwaggerSourceDto { id: string; environmentId: string; label: string; url: string; baseUrl: string; isActive: boolean; createdAt: string; kind?: OpenApiSourceKind; }
 export interface CreateSwaggerSourceRequest { label: string; url: string; baseUrl: string; isActive: boolean; }
+export interface OpenApiOperationPreview { method: string; path: string; summary?: string; }
+export interface OpenApiImportPreview { openApiVersion?: string; operationCount: number; duplicateOperationKeys: string[]; operations: OpenApiOperationPreview[]; }
+export interface OpenApiIngestCredential { id: string; environmentId: string; systemId: string; swaggerSourceId: string; label: string; createdAt: string; revokedAt?: string; secret?: string; }
 
 // ── Swagger Sync ──────────────────────────────────────────────────────────────
 export interface SyncResult { syncLogId: string; status: SyncStatus; totalEndpoints: number; newEndpoints: number; modifiedEndpoints: number; deletedEndpoints: number; error?: string; syncedAt: string; }

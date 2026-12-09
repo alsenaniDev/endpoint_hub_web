@@ -12,6 +12,7 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { HttpErrorResponse } from '@angular/common/http';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
 import { apiErrorKey } from '../../core/models/organization';
+import { OpenApiIntakePanelComponent } from './openapi-intake-panel.component';
 
 // ── Quick presets ─────────────────────────────────────────────────────────────
 const PRESETS = [
@@ -34,7 +35,7 @@ type Frequency = 'hourly' | 'every-n-hours' | 'daily' | 'weekly' | 'monthly';
 @Component({
   selector: 'app-swagger-sync',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, DropdownModule, LoadingComponent, TranslatePipe],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, DropdownModule, LoadingComponent, TranslatePipe, OpenApiIntakePanelComponent],
   templateUrl: './swagger-sync.component.html',
   styleUrls: ['./swagger-sync.component.scss', './swagger-workspace.scss']
 })

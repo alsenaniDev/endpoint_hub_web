@@ -38,9 +38,11 @@ describe('Swagger source documentation workspace', () => {
     requireMutation = jasmine.createSpy().and.callFake((key: string) => !structural() && permissions.has(key));
     api = jasmine.createSpyObj<ApiService>('ApiService', [
       'getAllSyncStatus', 'getSwaggerSources', 'getEndpoints', 'getEndpoint', 'getEnvironments',
-      'getSyncSchedule', 'updateSyncSchedule', 'triggerAllSync', 'syncSwagger', 'getSyncLogs'
+      'getSyncSchedule', 'updateSyncSchedule', 'triggerAllSync', 'syncSwagger', 'getSyncLogs',
+      'getOpenApiIngestCredentials'
     ]);
     api.getAllSyncStatus.and.returnValue(of({ success: true, data: [sourceA, sourceB] }));
+    api.getOpenApiIngestCredentials.and.returnValue(of({ success: true, data: [] }));
     api.getSwaggerSources.and.returnValue(of({ success: true, data: [metadata, { ...metadata, id: 'source-b', label: 'Identity v2' }] }));
     const endpoint = {
       id: 'endpoint-a', path: '/auth/token', method: 'POST' as const, tag: 'Auth',
@@ -117,6 +119,13 @@ describe('Swagger source documentation workspace', () => {
         .withContext(`duplicate icon in ${action.textContent?.trim()}`)
         .toBeLessThanOrEqual(1);
     }
+  });
+
+  it('shows file and CI intake only to users allowed to manage environments', async () => {
+    permissions.add('environments.manage');
+    const { element } = await render();
+    expect(element.querySelector('app-openapi-intake-panel')).not.toBeNull();
+    expect(api.getOpenApiIngestCredentials).toHaveBeenCalled();
   });
 
   it('keeps the legacy Swagger route and avoids new source/documentation reads there', async () => {

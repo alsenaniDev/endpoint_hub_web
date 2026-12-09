@@ -293,6 +293,7 @@
                         <span *ngIf="source.lastSyncedAt">{{ 'swaggerSync.col.lastSync' | t }} {{ source.lastSyncedAt | date:'short' }}</span>
                         <span *ngIf="!canRun()"><i class="pi pi-lock" aria-hidden="true"></i>{{ 'swaggerWorkspace.syncRestricted' | t }}</span>
                       </div>
+                      <app-openapi-intake-panel *ngIf="canConfigureSources()" [environmentId]="source.environmentId"></app-openapi-intake-panel>
                       <nav class="api-workspace-tabs" [attr.aria-label]="'swaggerWorkspace.sections' | t">
                         <button [class.active]="activeTab() === 'source'" (click)="activeTab.set('source')">{{ 'swaggerWorkspace.sourceDetails' | t }}</button>
                         <button [class.active]="activeTab() === 'synchronization'" (click)="openSynchronization()">{{ 'swaggerWorkspace.synchronization' | t }}</button>

@@ -11,7 +11,7 @@ import {
   AuthProfile, AuthProfileDetails, CreateAuthProfileRequest, TestAuthProfileResult,
   AppNotification,
   SyncResult, SyncLog, SyncSchedule, EnvironmentSyncStatus,
-  SwaggerSourceDto, CreateSwaggerSourceRequest,
+  SwaggerSourceDto, CreateSwaggerSourceRequest, OpenApiImportPreview, OpenApiIngestCredential,
   RunRequestPayload, RunRequestResult, RequestHistoryItem,
   ChangeHistoryItem, GeneratedCode, DashboardStats,
   UserProfile, UpdateProfileRequest, ChangePasswordRequest,
@@ -123,6 +123,28 @@ export class ApiService {
   }
   syncSwaggerSource(environmentId: string, sourceId: string): Observable<ApiResponse<SyncResult>> {
     return this.http.post<ApiResponse<SyncResult>>(`${this.base}/swaggersync/${environmentId}/sync/${sourceId}`, {});
+  }
+
+  previewOpenApiFile(environmentId: string, file: File): Observable<ApiResponse<OpenApiImportPreview>> {
+    const body = new FormData(); body.append('document', file, file.name);
+    return this.http.post<ApiResponse<OpenApiImportPreview>>(`${this.base}/openapi-imports/environments/${environmentId}/preview`, body);
+  }
+  importOpenApiFile(environmentId: string, file: File, label?: string): Observable<ApiResponse<SyncResult>> {
+    const body = new FormData(); body.append('document', file, file.name);
+    if (label?.trim()) body.append('label', label.trim());
+    return this.http.post<ApiResponse<SyncResult>>(`${this.base}/openapi-imports/environments/${environmentId}/manual`, body);
+  }
+  getOpenApiIngestCredentials(): Observable<ApiResponse<OpenApiIngestCredential[]>> {
+    return this.http.get<ApiResponse<OpenApiIngestCredential[]>>(`${this.base}/openapi-imports/ci-credentials`);
+  }
+  createOpenApiIngestCredential(environmentId: string, label: string): Observable<ApiResponse<OpenApiIngestCredential>> {
+    return this.http.post<ApiResponse<OpenApiIngestCredential>>(`${this.base}/openapi-imports/ci-credentials`, { environmentId, label });
+  }
+  rotateOpenApiIngestCredential(id: string): Observable<ApiResponse<OpenApiIngestCredential>> {
+    return this.http.post<ApiResponse<OpenApiIngestCredential>>(`${this.base}/openapi-imports/ci-credentials/${id}/rotate`, {});
+  }
+  revokeOpenApiIngestCredential(id: string): Observable<ApiResponse<boolean>> {
+    return this.http.delete<ApiResponse<boolean>>(`${this.base}/openapi-imports/ci-credentials/${id}`);
   }
 
   // ── Swagger Sync ──────────────────────────────────────────────────────────
