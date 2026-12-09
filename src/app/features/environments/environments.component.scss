@@ -376,11 +376,6 @@ app-side-drawer .form-actions {
     font-size: 10px;
   }
 
-  &:focus-within {
-    border-color: var(--wb-accent);
-    outline: 2px solid color-mix(in srgb, var(--wb-accent) 22%, transparent);
-    outline-offset: 1px;
-  }
 }
 
 .environment-clear {

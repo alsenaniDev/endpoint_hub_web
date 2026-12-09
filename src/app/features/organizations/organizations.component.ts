@@ -78,21 +78,20 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
     </section>
     <ng-template #membersWorkspace>
       <section class="members-workspace">
-        <header class="members-header">
+        <header class="members-header wb-admin-heading">
           <div>
             <nav class="members-breadcrumb" [attr.aria-label]="'members.context' | t">
               <span>{{ context.structuralOnly() ? context.activeOrganizationId() : context.activeOrganization()?.name }}</span>
               <span aria-hidden="true">/</span><span>{{ 'members.settings' | t }}</span>
             </nav>
             <h1>{{ 'workbench.organizationAdministration' | t }}</h1>
-            <p>{{ 'workbench.organizationAdministrationHint' | t }}</p>
+            <p class="settings-scope-note" role="note">{{ 'workbench.organizationAdministrationScope' | t }}</p>
           </div>
           <div class="members-actions settings-header-actions">
             <a class="members-button" routerLink="/workbench/profile">{{ 'workbench.accountPreferences' | t }}</a>
             <button class="members-button" (click)="reload()" [disabled]="context.loading()">{{ 'org.reload' | t }}</button>
           </div>
         </header>
-        <p class="settings-scope-note" role="note">{{ 'workbench.organizationAdministrationScope' | t }}</p>
         <nav class="settings-tabs" [attr.aria-label]="'members.settings' | t">
           <button type="button" data-settings-tab="organization" [class.active]="activeTab === 'organization'" [attr.aria-pressed]="activeTab === 'organization'" (click)="activeTab = 'organization'">{{ 'members.organization' | t }}</button>
           <button type="button" data-settings-tab="members" [class.active]="activeTab === 'members'" [attr.aria-pressed]="activeTab === 'members'" (click)="activeTab = 'members'">{{ 'org.members' | t }}</button>

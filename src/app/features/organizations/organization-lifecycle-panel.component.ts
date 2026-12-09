@@ -16,7 +16,7 @@ type LifecyclePanelMode = 'organization' | 'members' | 'invitations';
   standalone: true,
   imports: [CommonModule, FormsModule, TranslatePipe],
   template: `
-    <section class="lifecycle-panel">
+    <section class="lifecycle-panel" [class.invitation-workspace]="mode === 'invitations'">
       <div *ngIf="error()" class="lifecycle-message error" role="alert">{{ error()! | t }}</div>
       <div *ngIf="message()" class="lifecycle-message" role="status">{{ message()! | t }}</div>
 
@@ -79,28 +79,51 @@ type LifecyclePanelMode = 'organization' | 'members' | 'invitations';
 
       <ng-container *ngIf="mode === 'invitations'">
         <ng-container *ngIf="canManageInvitations(); else invitationsReadOnly">
-          <form (ngSubmit)="invite()">
+          <form class="invitation-form" (ngSubmit)="invite()">
             <label>{{ 'org.inviteEmail' | t }}
-              <input type="email" name="inviteEmail" [(ngModel)]="inviteEmail" required maxlength="200" autocomplete="off">
+              <input type="email" class="wb-filter-select" name="inviteEmail" [(ngModel)]="inviteEmail" required maxlength="200" autocomplete="off">
             </label>
             <label>{{ 'org.role' | t }}
-              <select name="inviteRole" [(ngModel)]="inviteRoleId" required [disabled]="busy() || !invitableRoles().length">
+              <select class="wb-filter-select" name="inviteRole" [(ngModel)]="inviteRoleId" required [disabled]="busy() || !invitableRoles().length">
                 <option value="">{{ 'org.selectInvitationRole' | t }}</option>
                 <option *ngFor="let role of invitableRoles()" [value]="role.id">{{ role.name }}</option>
               </select>
             </label>
-            <button type="submit" [disabled]="busy() || !inviteEmail.trim() || !inviteRoleId">{{ 'org.invite' | t }}</button>
+            <button type="submit" class="eh-action-link invitation-primary" [disabled]="busy() || !inviteEmail.trim() || !inviteRoleId">{{ 'org.invite' | t }}</button>
           </form>
           <p *ngIf="!invitableRoles().length" role="note">{{ 'org.assignableRolesUnavailable' | t }}</p>
-          <h3>{{ 'org.pendingInvitations' | t }}</h3>
-          <p *ngIf="!invitations().length">{{ 'org.noInvitations' | t }}</p>
-          <div class="lifecycle-invitation" *ngFor="let invitation of invitations(); trackBy: trackInvitation">
-            <span><strong>{{ invitation.email }}</strong><small>{{ invitation.roleName }} · {{ invitation.status }}</small></span>
-            <button type="button" (click)="cancelInvitation(invitation)" [disabled]="busy() || invitation.status !== 'Pending'">
-              {{ 'org.cancelInvitation' | t }}
-            </button>
-          </div>
-          <p>{{ 'org.deliveryNotice' | t }}</p>
+
+          <p class="invitation-note">{{ 'org.deliveryNotice' | t }}</p>
+          <section class="invitation-group" aria-labelledby="pending-invites">
+            <h3 id="pending-invites">{{ 'org.pendingInvitations' | t }}</h3>
+            <p class="invitation-note" *ngIf="!pendingInvitations().length">{{ 'org.noPendingInvitations' | t }}</p>
+            <div class="invitation-rows">
+              <ng-container *ngFor="let invitation of pendingInvitations(); trackBy: trackInvitation">
+                <ng-container *ngTemplateOutlet="invitationRow; context: { $implicit: invitation }"></ng-container>
+              </ng-container>
+            </div>
+          </section>
+          <section class="invitation-group" *ngIf="pastInvitations().length" aria-labelledby="past-invites">
+            <h3 id="past-invites">{{ 'org.invitationHistory' | t }}</h3>
+            <div class="invitation-rows">
+              <ng-container *ngFor="let invitation of pastInvitations(); trackBy: trackInvitation">
+                <ng-container *ngTemplateOutlet="invitationRow; context: { $implicit: invitation }"></ng-container>
+              </ng-container>
+            </div>
+          </section>
+          <ng-template #invitationRow let-invitation>
+            <div class="lifecycle-invitation">
+              <span class="invitation-identity"><strong><bdi>{{ invitation.email }}</bdi></strong>
+                <small>{{ invitation.roleName }} · {{ (invitation.acceptedAt || invitation.createdAt) | date:'mediumDate' }}</small>
+              </span>
+              <span class="wb-admin-badge" [class.wb-admin-badge-success]="invitation.status === 'Accepted'">
+                {{ invitationStatusKey(invitation.status) | t }}
+              </span>
+              <button *ngIf="invitation.status === 'Pending'" type="button" class="eh-action-link" (click)="cancelInvitation(invitation)" [disabled]="busy()">
+                {{ 'org.cancelInvitation' | t }}
+              </button>
+            </div>
+          </ng-template>
         </ng-container>
         <ng-template #invitationsReadOnly>
           <p>{{ 'org.invitationsUnsupported' | t }}</p>
@@ -123,6 +146,21 @@ type LifecyclePanelMode = 'organization' | 'members' | 'invitations';
     .delete-confirmation { align-items:end; }
     .delete-actions { display:flex; gap:.5rem; flex-wrap:wrap; }
     .danger-solid { background:var(--wb-danger, #b42318); color:#fff; border:0; border-radius:.35rem; }
+
+    .invitation-workspace { padding: 14px; margin: 0; gap: 14px; min-inline-size: 0; }
+    .invitation-workspace .invitation-form { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 10px; }
+    .invitation-form label { font-size: 12px; font-weight: 600; min-inline-size: 0; }
+    .invitation-form .wb-filter-select { width: 100%; }
+    .invitation-primary.eh-action-link { min-block-size: 40px; background: var(--wb-accent); color: var(--accent-fg); border-color: transparent; }
+    .invitation-primary:disabled { opacity: .5; cursor: not-allowed; }
+    .invitation-group { display: grid; gap: 8px; }
+    .invitation-group h3 { margin: 0; font-size: 14px; }
+    .invitation-note { color: var(--wb-readable-muted); margin: 0; line-height: 1.5; }
+    .invitation-rows { display: grid; gap: 6px; }
+    .invitation-rows:empty { display: none; }
+    .lifecycle-invitation { align-items: center; justify-content: flex-start; border-radius: var(--eh-card-radius); }
+    .invitation-identity { min-inline-size: 0; flex: 1 1 120px; overflow-wrap: anywhere; }
+    @media (max-width: 620px) { .invitation-workspace .invitation-form { grid-template-columns: minmax(0, 1fr); } .invitation-form button { width: 100%; } }
     .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
   `]
 })
@@ -136,7 +174,14 @@ export class OrganizationLifecyclePanelComponent implements OnInit, OnChanges, O
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   readonly assignableRoles = signal<OrganizationRole[]>([]);
+
   readonly invitations = signal<OrganizationInvitation[]>([]);
+  readonly pendingInvitations = computed(() => this.invitations().filter(item => item.status === 'Pending'));
+  readonly pastInvitations = computed(() => this.invitations().filter(item => item.status !== 'Pending'));
+  invitationStatusKey(status: string): string {
+    const labels: Record<string, string> = { Pending: 'org.invitePending', Accepted: 'org.inviteAccepted', Expired: 'org.inviteExpired', Cancelled: 'org.inviteCancelled', Canceled: 'org.inviteCancelled', Revoked: 'org.inviteCancelled' };
+    return labels[status] ?? status;
+  }
   readonly roleSelections = signal<Record<string, string>>({});
   inviteEmail = '';
   inviteRoleId = '';

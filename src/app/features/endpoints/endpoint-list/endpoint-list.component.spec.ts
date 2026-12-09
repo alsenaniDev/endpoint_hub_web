@@ -295,12 +295,12 @@ describe('EndpointListComponent resource workspace', () => {
     expect(element.querySelector('.accordion')).toBeNull();
   });
 
-  it('keeps filters progressively disclosed and passes them to the unchanged endpoint API', async () => {
-    const { harness, element, component } = await render();
-    expect(element.querySelector('.explorer-filters')).toBeNull();
-    component.showFilters.set(true);
-    harness.detectChanges();
-    expect(element.querySelector('.explorer-filters')).not.toBeNull();
+  it('keeps the search and endpoint filters visible in one panel and passes them to the unchanged endpoint API', async () => {
+    const { element, component } = await render();
+    const controls = element.querySelector('.explorer-controls');
+    expect(controls?.querySelector('input[type="search"]')).not.toBeNull();
+    expect(controls?.querySelectorAll('.explorer-filters p-dropdown').length).toBeGreaterThanOrEqual(3);
+    expect(controls?.querySelector('button.pi-filter, .pi-filter')).toBeNull();
     component.onMethodChanged('POST');
     expect(api.getEndpoints).toHaveBeenCalledWith(jasmine.objectContaining({ method: 'POST', page: 1, pageSize: 100 }));
     component.onSystemChanged('system-a');

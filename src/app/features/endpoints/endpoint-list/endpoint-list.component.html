@@ -251,57 +251,59 @@
             </details>
           </header>
 
-          <div class="explorer-search wb-filter-search">
-            <i class="pi pi-search" aria-hidden="true"></i>
-            <input *ngIf="!structuralOnly()" type="search" [attr.aria-label]="'endpoints.searchPlaceholder' | t"
-              [placeholder]="'workspace.search' | t" (input)="onSearch($event)">
-            <span *ngIf="structuralOnly()">{{ 'org.structuralOnly' | t }}</span>
-            <button *ngIf="!documentationOnly" class="icon-button" [class.is-active]="showFilters()" [attr.aria-label]="'workspace.filters' | t"
-              [attr.aria-expanded]="showFilters()" (click)="showFilters.update(toggleBoolean)">
-              <i class="pi pi-filter" aria-hidden="true"></i>
-            </button>
-          </div>
+          <div class="explorer-controls" role="search" [attr.aria-label]="'endpoints.searchPlaceholder' | t">
+            <div class="explorer-search wb-filter-search">
+              <i class="pi pi-search" aria-hidden="true"></i>
+              <input *ngIf="!structuralOnly()" type="search" [attr.aria-label]="'endpoints.searchPlaceholder' | t"
+                [placeholder]="'workspace.search' | t" (input)="onSearch($event)">
+              <span *ngIf="structuralOnly()">{{ 'org.structuralOnly' | t }}</span>
+            </div>
 
-          <section class="explorer-filters" *ngIf="showFilters()" [attr.aria-label]="'workspace.filters' | t">
-            <label>{{ 'workspace.system' | t }}
-              <select class="wb-filter-select" [ngModel]="selectedSystemId()" (ngModelChange)="onSystemChanged($event)">
-                <option [ngValue]="null">{{ 'endpoints.allSystems' | t }}</option>
-                <option *ngFor="let option of systemOptions()" [ngValue]="option.value">{{ option.label }}</option>
-              </select>
-            </label>
-            <label *ngIf="selectedSystemId()">{{ 'workspace.environment' | t }}
-              <select class="wb-filter-select" [(ngModel)]="selectedEnvId" (ngModelChange)="onEnvChanged($event)">
-                <option [ngValue]="null">{{ 'endpoints.allEnvs' | t }}</option>
-                <option *ngFor="let env of environments()" [hidden]="env.systemId !== selectedSystemId()" [ngValue]="env.id">
-                  {{ structuralOnly() ? env.id : env.name }}
-                </option>
-              </select>
-            </label>
-            <label *ngIf="sourceOptions().length">{{ 'workspace.source' | t }}
-              <select class="wb-filter-select" [(ngModel)]="selectedSourceId" (ngModelChange)="onSourceChanged($event)">
-                <option [ngValue]="null">{{ 'endpoints.allVersions' | t }}</option>
-                <option *ngFor="let option of sourceOptions()" [ngValue]="option.value">{{ option.label }}</option>
-              </select>
-            </label>
-            <label>{{ 'workspace.method' | t }}
-              <select [(ngModel)]="selectedMethod" (ngModelChange)="onMethodChanged($event)">
-                <option [ngValue]="null">{{ 'endpoints.allMethods' | t }}</option>
-                <option *ngFor="let method of methods" [ngValue]="method">{{ method }}</option>
-              </select>
-            </label>
-            <label *ngIf="!structuralOnly() && tags().length">{{ 'workspace.controller' | t }}
-              <select [(ngModel)]="selectedTag" (ngModelChange)="onTagChanged($event)">
-                <option [ngValue]="null">{{ 'endpoints.allTags' | t }}</option>
-                <option *ngFor="let tag of tags()" [ngValue]="tag">{{ tag }}</option>
-              </select>
-            </label>
-            <label>{{ 'workspace.changes' | t }}
-              <select [(ngModel)]="selectedChangeStatus" (ngModelChange)="onChangeStatusChanged($event)">
-                <option [ngValue]="null">{{ 'endpoints.allChanges' | t }}</option>
-                <option *ngFor="let option of changeOptions" [ngValue]="option.value">{{ option.label }}</option>
-              </select>
-            </label>
-          </section>
+            <section class="explorer-filters" *ngIf="!documentationOnly" [attr.aria-label]="'workspace.filters' | t">
+              <div class="explorer-filter-field">
+                <label for="endpoint-filter-0">{{ 'workspace.system' | t }}</label>
+                <p-dropdown inputId="endpoint-filter-0" appendTo="body" styleClass="wb-toolbar-dropdown"
+                  [options]="systemOptions()" optionLabel="label" optionValue="value" [ngModel]="selectedSystemId()"
+                  (ngModelChange)="onSystemChanged($event)" [showClear]="true"
+                  [placeholder]="'endpoints.allSystems' | t"></p-dropdown>
+              </div>
+              <div class="explorer-filter-field" *ngIf="selectedSystemId()">
+                <label for="endpoint-filter-1">{{ 'workspace.environment' | t }}</label>
+                <p-dropdown inputId="endpoint-filter-1" appendTo="body" styleClass="wb-toolbar-dropdown"
+                  [options]="envOptions()" optionLabel="label" optionValue="value" [(ngModel)]="selectedEnvId"
+                  (ngModelChange)="onEnvChanged($event)" [showClear]="true"
+                  [placeholder]="'endpoints.allEnvs' | t"></p-dropdown>
+              </div>
+              <div class="explorer-filter-field" *ngIf="sourceOptions().length">
+                <label for="endpoint-filter-2">{{ 'workspace.source' | t }}</label>
+                <p-dropdown inputId="endpoint-filter-2" appendTo="body" styleClass="wb-toolbar-dropdown"
+                  [options]="sourceOptions()" optionLabel="label" optionValue="value" [(ngModel)]="selectedSourceId"
+                  (ngModelChange)="onSourceChanged($event)" [showClear]="true"
+                  [placeholder]="'endpoints.allVersions' | t"></p-dropdown>
+              </div>
+              <div class="explorer-filter-field">
+                <label for="endpoint-filter-3">{{ 'workspace.method' | t }}</label>
+                <p-dropdown inputId="endpoint-filter-3" appendTo="body" styleClass="wb-toolbar-dropdown"
+                  [options]="methodOptions" optionLabel="label" optionValue="value" [(ngModel)]="selectedMethod"
+                  (ngModelChange)="onMethodChanged($event)" [showClear]="true"
+                  [placeholder]="'endpoints.allMethods' | t"></p-dropdown>
+              </div>
+              <div class="explorer-filter-field" *ngIf="!structuralOnly() && tags().length">
+                <label for="endpoint-filter-4">{{ 'workspace.controller' | t }}</label>
+                <p-dropdown inputId="endpoint-filter-4" appendTo="body" styleClass="wb-toolbar-dropdown"
+                  [options]="tagOptions()" optionLabel="label" optionValue="value" [(ngModel)]="selectedTag"
+                  (ngModelChange)="onTagChanged($event)" [showClear]="true"
+                  [placeholder]="'endpoints.allTags' | t"></p-dropdown>
+              </div>
+              <div class="explorer-filter-field">
+                <label for="endpoint-filter-5">{{ 'workspace.changes' | t }}</label>
+                <p-dropdown inputId="endpoint-filter-5" appendTo="body" styleClass="wb-toolbar-dropdown"
+                  [options]="changeOptions" optionLabel="label" optionValue="value" [(ngModel)]="selectedChangeStatus"
+                  (ngModelChange)="onChangeStatusChanged($event)" [showClear]="true"
+                  [placeholder]="'endpoints.allChanges' | t"></p-dropdown>
+              </div>
+            </section>
+          </div>
 
           <nav class="explorer-views" [attr.aria-label]="'workspace.collections' | t">
             <button [class.is-active]="!favoritesOnly() && !sharedWithMeOnly()"

@@ -56,8 +56,6 @@ export class EndpointListComponent implements OnInit {
   @Input() scopeSourceId = '';
   readonly canRun = computed(() => !this.documentationOnly && !this.structuralOnly() && this.auth.hasPermission('endpoints.run'));
   readonly canExport = computed(() => !this.structuralOnly() && this.auth.hasPermission('export.view'));
-  readonly showFilters = signal(false);
-  readonly toggleBoolean = (value: boolean): boolean => !value;
   readonly activeEndpointId = signal<string | null>(null);
   readonly workspaceTab = signal<'details' | 'request'>('details');
   readonly visibleWorkspaceTab = computed(() =>

@@ -171,8 +171,7 @@ button {
     min-height: 40px;
   }
 
-  :is(input, button):focus-visible,
-  .p-dropdown.p-focus {
+  button:focus-visible {
     outline: 2px solid var(--wb-accent, var(--accent));
     outline-offset: 2px;
   }
@@ -246,12 +245,6 @@ button {
 .wb-form-field textarea {
   min-height: 5.75rem;
   resize: vertical;
-}
-
-.wb-form-field :is(input, textarea):focus {
-  border-color: var(--wb-accent);
-  outline: 2px solid color-mix(in srgb, var(--wb-accent) 24%, transparent);
-  outline-offset: 1px;
 }
 
 .wb-form-field .p-dropdown {
@@ -460,13 +453,6 @@ textarea {
   font-size: 14px;
   padding: 8px 12px;
   transition: border-color 0.15s;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
 }
 
 input::placeholder,
@@ -961,19 +947,14 @@ textarea:focus,
   box-shadow: none !important;
 }
 
-input:focus:not(:focus-visible),
-select:focus:not(:focus-visible),
-textarea:focus:not(:focus-visible),
-.p-inputtext:enabled:focus:not(:focus-visible) {
+html:not(.eh-keyboard-navigation) :is(input, textarea, select, .p-dropdown, .p-multiselect, .p-autocomplete):focus,
+html:not(.eh-keyboard-navigation) :is(.p-dropdown, .p-multiselect, .p-autocomplete, .p-calendar, .p-inputnumber, .p-password):focus-within {
   outline: none !important;
 }
-
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-.p-inputtext:enabled:focus-visible {
+html.eh-keyboard-navigation :is(input:not([tabindex="-1"]), textarea, select):focus-visible,
+html.eh-keyboard-navigation :is(.p-dropdown, .p-multiselect, .p-autocomplete).p-focus {
   outline: 2px solid var(--accent) !important;
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
 /* iOS Safari zooms focused form controls when their computed font-size is
@@ -1086,9 +1067,19 @@ textarea:focus-visible,
   font: inherit;
   font-size: 12px;
 }
-:root .wb-filter-search.wb-filter-search:focus-within,
-:root .wb-filter-select.wb-filter-select:focus-visible {
-  border-color: var(--wb-accent);
+
+html.eh-keyboard-navigation .wb-filter-search.wb-filter-search:has(> input:focus-visible) {
   outline: 2px solid var(--wb-accent);
   outline-offset: 1px;
+}
+.wb-filter-search.wb-filter-search > input:focus-visible {
+  outline: 0 !important;
+}
+.p-dropdown.wb-toolbar-dropdown .p-dropdown-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 768px) {
+  .p-dropdown.wb-toolbar-dropdown .p-dropdown-label { font-size: 16px !important; }
 }

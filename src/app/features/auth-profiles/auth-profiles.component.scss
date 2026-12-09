@@ -122,3 +122,22 @@
 .auth-state h2 { font-size:1rem; }
 .auth-state p { color:var(--wb-readable-muted,var(--text-secondary)); }
 .wb-resource-form .checkbox-group label { display:flex; align-items:center; justify-content:flex-start; gap:.5rem; }
+
+/* Directory uses the same header/filter/record rhythm as the resource workspaces. */
+.auth-directory { min-inline-size: 0; border: 1px solid var(--wb-border); border-radius: var(--eh-card-radius); background: var(--wb-surface); }
+.auth-directory-header { padding: 14px 14px 0; }
+.auth-directory-header h2 { margin: 0; font-size: 14px; font-weight: 680; }
+.auth-tools { padding: 12px 14px; border-bottom: 1px solid var(--wb-border); align-items: end; }
+.auth-heading .auth-primary { background: var(--wb-accent); color: var(--accent-fg); }
+.auth-heading .auth-primary:hover { background: var(--accent-hover); color: var(--accent-fg); }
+.auth-directory .profiles-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.auth-directory .profile-card { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; align-items: center; gap: 10px 14px; padding: 14px; border-bottom: 1px solid var(--wb-border); }
+.auth-directory .profile-card:last-child { border-bottom: 0; }
+.auth-directory .profile-scope > div { justify-content: flex-start; flex-wrap: wrap; }
+.auth-directory .profile-desc { grid-column: 1 / -1; grid-row: 2; color: var(--wb-readable-muted); }
+.auth-directory .profile-actions { margin: 0; padding: 0; border: 0; justify-content: flex-start; }
+@media (max-width: 680px) {
+  .auth-directory .profile-card { grid-template-columns: minmax(0, 1fr); }
+  .auth-directory .profile-desc { grid-row: auto; }
+  .auth-directory .profile-actions { border-top: 1px solid var(--wb-border); padding-top: 10px; }
+}

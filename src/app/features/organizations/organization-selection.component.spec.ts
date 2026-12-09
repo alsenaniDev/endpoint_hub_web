@@ -58,6 +58,11 @@ describe('Pre-workspace organization selection', () => {
     expect(context.ready()).toBeFalse();
     http.expectNone(apiBase + '/organizations/current');
     const picked = fixture.componentInstance.selectOrganization(organizationA.id);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.selection-loading')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.organization-list[aria-busy="true"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.organization-action .pi-spinner')).not.toBeNull();
+    http.expectNone(apiBase + '/organizations');
     http.expectOne(apiBase + '/organizations/current').flush({ success: true, data: testContext(organizationA) });
     await picked;
     expect(context.ready()).toBeTrue();

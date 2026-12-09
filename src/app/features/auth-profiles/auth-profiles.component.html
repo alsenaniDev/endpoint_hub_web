@@ -9,7 +9,9 @@
       <i class="pi pi-plus" aria-hidden="true"></i>{{ 'authProfiles.workspace.new' | t }}
     </button>
   </header>
-  <section class="auth-tools wb-admin-card" [attr.aria-label]="'authProfiles.workspace.filters' | t">
+  <section class="auth-directory" aria-labelledby="auth-directory-title">
+    <header class="auth-directory-header"><h2 id="auth-directory-title">{{ 'authProfiles.title' | t }}</h2></header>
+  <section class="auth-tools" [attr.aria-label]="'authProfiles.workspace.filters' | t">
     <div class="auth-filter">
       <label for="auth-system">{{ 'authProfiles.form.system' | t }}</label>
       <p-dropdown inputId="auth-system" appendTo="body" styleClass="wb-toolbar-dropdown" [ngModel]="selectedSystemId || null" (ngModelChange)="onSysFilter($event)"
@@ -201,13 +203,13 @@
 
   <app-loading [loading]="loading()"></app-loading>
 
-  <div class="auth-state wb-admin-card" *ngIf="loadFailed() && !loading()" role="alert">
+  <div class="auth-state" *ngIf="loadFailed() && !loading()" role="alert">
     <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
     <h2>{{ 'authProfiles.workspace.loadFailed' | t }}</h2>
     <button type="button" class="eh-action-link" (click)="loadProfiles()">{{ 'common.retry' | t }}</button>
   </div>
   <div *ngIf="!loading() && !loadFailed() && profiles().length" class="profiles-grid">
-    <article *ngFor="let p of profiles()" class="profile-card wb-admin-card">
+    <article *ngFor="let p of profiles()" class="profile-card">
       <div class="profile-header">
         <span class="profile-icon" aria-hidden="true"><i class="pi pi-shield"></i></span>
         <div class="profile-identity">
@@ -240,6 +242,8 @@
     <p>{{ (selectedSystemId ? 'authProfiles.workspace.clearHint' : 'authProfiles.workspace.emptyHint') | t }}</p>
     <button *ngIf="selectedSystemId" type="button" class="eh-action-link" (click)="onSysFilter(null)">{{ 'common.allSystems' | t }}</button>
   </div>
+
+  </section>
 
   <!-- Test Auth Result Modal -->
   <div class="modal-overlay" *ngIf="showTestModal() && canTestProfiles()" (click)="closeTestModal()">

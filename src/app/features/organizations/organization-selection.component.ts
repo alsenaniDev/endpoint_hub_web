@@ -22,6 +22,9 @@ export class OrganizationSelectionComponent implements OnInit {
   private readonly tour = inject(OnboardingTourService);
   readonly search = signal('');
   readonly selectingId = signal<string | null>(null);
+  readonly loadingOrganizations = computed(() => this.context.loading() && !this.context.organizations().length);
+  readonly pendingOrganizationId = computed(() => this.selectingId() ??
+    (this.context.loading() ? this.context.activeOrganizationId() : null));
   readonly filteredOrganizations = computed(() => {
     const search = this.search().trim().toLocaleLowerCase();
     return this.context.organizations().filter(organization => !search ||

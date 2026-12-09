@@ -35,12 +35,12 @@
       </button>
     </div>
 
-    <div class="selection-loading" *ngIf="context.loading()" role="status">
+    <div class="selection-loading" *ngIf="loadingOrganizations()" role="status">
       <span class="pi pi-spin pi-spinner" aria-hidden="true"></span>
       {{ 'access.loadingOrganizations' | t }}
     </div>
 
-    <div class="organization-list" *ngIf="!context.loading() && filteredOrganizations().length">
+    <div class="organization-list" *ngIf="!loadingOrganizations() && filteredOrganizations().length" [attr.aria-busy]="pendingOrganizationId() !== null">
       <article class="organization-row" *ngFor="let organization of filteredOrganizations()"
         [class.selected]="context.activeOrganizationId() === organization.id">
         <div class="organization-avatar" aria-hidden="true">
@@ -64,8 +64,8 @@
           [disabled]="context.loading() || selectingId() !== null"
           (click)="context.activeOrganizationId() === organization.id
             ? continueToWorkspace() : openOrganization(organization.id)">
-          <span *ngIf="selectingId() === organization.id" class="pi pi-spin pi-spinner" aria-hidden="true"></span>
-          <span *ngIf="selectingId() !== organization.id"
+          <span *ngIf="pendingOrganizationId() === organization.id" class="pi pi-spin pi-spinner" role="status" [attr.aria-label]="'common.loading' | t"></span>
+          <span *ngIf="pendingOrganizationId() !== organization.id"
             class="pi" [class.pi-arrow-right]="context.activeOrganizationId() === organization.id"
             [class.pi-sign-in]="context.activeOrganizationId() !== organization.id" aria-hidden="true"></span>
           {{ (context.activeOrganizationId() === organization.id ? 'access.continue' : 'access.open') | t }}
@@ -73,7 +73,7 @@
       </article>
     </div>
 
-    <section class="selection-empty" *ngIf="!context.loading() &&
+    <section class="selection-empty" *ngIf="!loadingOrganizations() && selectingId() === null &&
       ((context.error() === 'org.noMembership') || (!context.error() && !filteredOrganizations().length))" role="status">
       <span class="pi pi-building" aria-hidden="true"></span>
       <h2>{{ search() && context.error() !== 'org.noMembership' ? ('access.noOrganizationsMatch' | t) : ('org.noMembership' | t) }}</h2>
