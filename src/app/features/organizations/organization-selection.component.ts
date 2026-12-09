@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { OnboardingTourService } from '../../core/services/onboarding-tour.service';
@@ -14,7 +14,7 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
   templateUrl: './organization-selection.component.html',
   styleUrls: ['./organization-selection.component.scss']
 })
-export class OrganizationSelectionComponent {
+export class OrganizationSelectionComponent implements OnInit {
   readonly context = inject(OrganizationContextService);
   readonly auth = inject(AuthService);
   readonly account = this.auth.currentUser;
@@ -27,6 +27,11 @@ export class OrganizationSelectionComponent {
     return this.context.organizations().filter(organization => !search ||
       `${organization.name} ${organization.type}`.toLocaleLowerCase().includes(search));
   });
+
+  ngOnInit(): void {
+    const user = this.account();
+    if (user) void this.context.initializePicker(user.userId);
+  }
 
   async selectOrganization(id: string): Promise<void> {
     if (this.context.loading() || this.selectingId()) return;
@@ -60,7 +65,7 @@ export class OrganizationSelectionComponent {
 
   async reload(): Promise<void> {
     const user = this.account();
-    if (user && !this.context.loading()) await this.context.initialize(user.userId, true);
+    if (user && !this.context.loading()) await this.context.initializePicker(user.userId, true);
   }
 
   signOut(): void {

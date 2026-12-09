@@ -37,23 +37,23 @@
         <article class="overview-count">
           <span class="count-label">{{ 'dashboard.stat.teams' | t }}</span>
           <strong>{{ overview.totalTeams }}</strong>
-          <a class="eh-action-link" *ngIf="canOpenTeams()" routerLink="/workbench/teams">{{ 'overview.viewTeams' | t }}<i class="pi pi-arrow-up-right" aria-hidden="true"></i></a>
+          <a class="overview-card-shortcut" *ngIf="canOpenTeams()" routerLink="/workbench/teams" [attr.aria-label]="'overview.viewTeams' | t" [attr.title]="'overview.viewTeams' | t"><i class="pi pi-arrow-up-right eh-icon-directional" aria-hidden="true"></i></a>
         </article>
         <article class="overview-count">
           <span class="count-label">{{ 'dashboard.stat.systems' | t }}</span>
           <strong>{{ overview.totalSystems }}</strong>
-          <a class="eh-action-link" *ngIf="canOpenSystems()" routerLink="/workbench/systems">{{ 'overview.viewSystems' | t }}<i class="pi pi-arrow-up-right" aria-hidden="true"></i></a>
+          <a class="overview-card-shortcut" *ngIf="canOpenSystems()" routerLink="/workbench/systems" [attr.aria-label]="'overview.viewSystems' | t" [attr.title]="'overview.viewSystems' | t"><i class="pi pi-arrow-up-right eh-icon-directional" aria-hidden="true"></i></a>
         </article>
         <article class="overview-count">
           <span class="count-label">{{ 'dashboard.stat.environments' | t }}</span>
           <strong>{{ overview.totalEnvironments }}</strong>
-          <a class="eh-action-link" *ngIf="canOpenEnvironments()" routerLink="/workbench/environments">{{ 'overview.viewEnvironments' | t }}<i class="pi pi-arrow-up-right" aria-hidden="true"></i></a>
+          <a class="overview-card-shortcut" *ngIf="canOpenEnvironments()" routerLink="/workbench/environments" [attr.aria-label]="'overview.viewEnvironments' | t" [attr.title]="'overview.viewEnvironments' | t"><i class="pi pi-arrow-up-right eh-icon-directional" aria-hidden="true"></i></a>
         </article>
         <article class="overview-count endpoints-count">
           <span class="count-label">{{ 'dashboard.stat.uniqueEndpoints' | t }}</span>
           <strong>{{ overview.uniqueEndpoints }}</strong>
           <span class="count-context">{{ overview.totalEndpoints }} {{ 'dashboard.stat.acrossAllEnvs' | t }}</span>
-          <a class="eh-action-link" *ngIf="canOpenEndpoints()" routerLink="/workbench/endpoints">{{ 'overview.viewEndpoints' | t }}<i class="pi pi-arrow-up-right" aria-hidden="true"></i></a>
+          <a class="overview-card-shortcut" *ngIf="canOpenEndpoints()" routerLink="/workbench/endpoints" [attr.aria-label]="'overview.viewEndpoints' | t" [attr.title]="'overview.viewEndpoints' | t"><i class="pi pi-arrow-up-right eh-icon-directional" aria-hidden="true"></i></a>
         </article>
       </section>
 

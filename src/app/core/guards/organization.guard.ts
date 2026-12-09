@@ -10,6 +10,8 @@ export const organizationGuard: CanActivateChildFn = async (route, state) => {
   const router = inject(Router);
   const user = auth.currentUser();
   if (!user) return router.createUrlTree(['/login']);
+  // The picker has no tenant data; render its own loading state immediately.
+  if (route.data['organizationPicker'] === true && state.url.split(/[?#]/)[0] === '/start') return true;
   await context.initialize(user.userId);
   if (!auth.isAuthenticated()) return router.createUrlTree(['/login']);
   if (!route.data['organizationOptional'] && !context.ready()) {

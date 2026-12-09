@@ -46,6 +46,23 @@ describe('Pre-workspace organization selection', () => {
     localStorage.clear();
   });
 
+  it('renders the picker and loading state before the list and waits for explicit selection to validate membership', async () => {
+    context.reset();
+    const fixture = TestBed.createComponent(OrganizationSelectionComponent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.selection-heading')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.selection-loading')).not.toBeNull();
+    http.expectOne(apiBase + '/organizations').flush({ success: true, data: { organizations: [organizationA], canManageUsers: false } });
+    await settleAsync(); fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.organization-row')).not.toBeNull();
+    expect(context.ready()).toBeFalse();
+    http.expectNone(apiBase + '/organizations/current');
+    const picked = fixture.componentInstance.selectOrganization(organizationA.id);
+    http.expectOne(apiBase + '/organizations/current').flush({ success: true, data: testContext(organizationA) });
+    await picked;
+    expect(context.ready()).toBeTrue();
+  });
+
   it('shows live organizations and membership details, not token role claims or invented counts', () => {
     const fixture = TestBed.createComponent(OrganizationSelectionComponent);
     fixture.detectChanges();

@@ -1019,3 +1019,8 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 @media (pointer: coarse) { .eh-action-link.eh-action-link { min-block-size: 44px; } }
+
+.wb-admin-stack { display:grid; gap:1rem; }
+.wb-admin-stack > .wb-admin-heading { margin:0; }
+.wb-admin-badge.wb-admin-badge { display:inline-flex; align-items:center; gap:.3rem; padding:.24rem .6rem; border-radius:999px; color:var(--wb-ink,var(--text)); background:var(--bg-hover); font-size:.75rem; font-weight:650; }
+.wb-admin-badge.wb-admin-badge-success { color:var(--green-text); background:color-mix(in srgb,var(--green) 16%,var(--wb-surface,var(--bg-surface))); }

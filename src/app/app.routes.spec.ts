@@ -164,7 +164,7 @@ describe('parallel workbench routing', () => {
     const login = routes.find(route => route.path === 'login');
     expect(await login?.loadComponent?.()).toBe(LoginComponent);
     const start = legacyRoute?.children?.find(route => route.path === 'start');
-    expect(start?.data).toEqual({ organizationOptional: true });
+    expect(start?.data).toEqual({ organizationOptional: true, organizationPicker: true });
     expect(start?.data?.['permission']).toBeUndefined();
     expect(start?.data?.['anyPermissions']).toBeUndefined();
     expect(await start?.loadComponent?.()).toBe(OrganizationSelectionComponent);

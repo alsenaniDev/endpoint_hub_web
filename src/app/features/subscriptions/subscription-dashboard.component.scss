@@ -2,10 +2,7 @@
 .plan-card { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; align-items:flex-start; }
 .plan-card h2, .usage h2 { margin:.3rem 0 .45rem; color:var(--wb-ink); }
 .plan-card p, .usage p { margin:0; color:var(--wb-readable-muted); }
-.status { border-radius:999px; padding:.35rem .65rem; color:var(--text); background:var(--bg-hover); font-weight:650; font-size:.78rem; }
 .status i { font-size:.55rem; }
-.status.active { color:var(--green-text); background:color-mix(in srgb, var(--green) 14%, var(--wb-surface)); }
-.usage { margin-block-start:1rem; }
 .usage-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 10rem),1fr)); gap:.75rem; margin-block-start:1rem; }
 .usage-grid article { display:grid; gap:.35rem; padding:.85rem; border:1px solid var(--wb-border); border-radius:var(--wb-radius-md,8px); background:var(--bg-base); }
 .usage-grid span { color:var(--wb-readable-muted); font-size:.85rem; }

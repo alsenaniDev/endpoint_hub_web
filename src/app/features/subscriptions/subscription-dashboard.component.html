@@ -1,4 +1,4 @@
-<section class="wb-admin-surface" [attr.dir]="ar ? 'rtl' : 'ltr'" aria-labelledby="subscription-heading">
+<section class="wb-admin-surface wb-admin-stack" [attr.dir]="ar ? 'rtl' : 'ltr'" aria-labelledby="subscription-heading">
   <header class="wb-admin-heading">
     <div><span class="wb-admin-eyebrow">{{ 'subscriptionWorkspace.eyebrow' | t }}</span>
       <h1 id="subscription-heading">{{ 'subscriptionWorkspace.title' | t }}</h1>
@@ -12,7 +12,7 @@
         <h2><bdi>{{ sub.planCode | titlecase }}</bdi></h2>
         <p *ngIf="sub.accessEndsAt">{{ 'subscriptionWorkspace.ends' | t }} {{ sub.accessEndsAt | date:'mediumDate' }}</p>
       </div>
-      <span class="status" [class.active]="sub.status === 2"><i class="pi pi-circle-fill" aria-hidden="true"></i> {{ statusKey() | t }}</span>
+      <span class="status wb-admin-badge" [class.wb-admin-badge-success]="sub.status === 2"><i class="pi pi-circle-fill" aria-hidden="true"></i> {{ statusKey() | t }}</span>
     </article>
     <section class="usage wb-admin-card" *ngIf="usage() as value" aria-labelledby="usage-heading">
       <h2 id="usage-heading">{{ 'subscriptionWorkspace.usage' | t }}</h2>

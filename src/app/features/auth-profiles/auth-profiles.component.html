@@ -1,26 +1,26 @@
-<div class="page wb-admin-surface">
-  <header class="page-header wb-admin-heading">
+<section class="auth-workspace wb-admin-surface wb-admin-stack" aria-labelledby="auth-profiles-title">
+  <header class="wb-admin-heading auth-heading">
     <div>
-      <h1 class="page-title">{{ 'authProfiles.title' | t }}</h1>
-      <p class="page-subtitle">{{ 'authProfiles.subtitle' | t }}</p>
+      <p class="wb-admin-eyebrow">{{ 'authProfiles.workspace.eyebrow' | t }}</p>
+      <h1 id="auth-profiles-title">{{ 'authProfiles.title' | t }}</h1>
+      <p>{{ 'authProfiles.workspace.subtitle' | t }}</p>
     </div>
-    <button *ngIf="canCreateProfiles()" type="button" class="btn-primary wb-admin-primary" (click)="openForm()"><i class="pi pi-plus" aria-hidden="true"></i> {{
-      'authProfiles.newBtn' | t }}</button>
+    <button *ngIf="canCreateProfiles()" type="button" class="eh-action-link auth-primary" (click)="openForm()">
+      <i class="pi pi-plus" aria-hidden="true"></i>{{ 'authProfiles.workspace.new' | t }}
+    </button>
   </header>
-
-  <div class="filter-bar">
-    <p-dropdown
-      [(ngModel)]="selectedSystemId"
-      (ngModelChange)="onSysFilter($event)"
-      [options]="systems()"
-      optionLabel="name"
-      optionValue="id"
-      [filter]="true"
-      filterPlaceHolder="Search systems…"
-      [showClear]="true"
-      [placeholder]="'common.allSystems' | t">
-    </p-dropdown>
-  </div>
+  <section class="auth-tools wb-admin-card" [attr.aria-label]="'authProfiles.workspace.filters' | t">
+    <div class="auth-filter">
+      <label for="auth-system">{{ 'authProfiles.form.system' | t }}</label>
+      <p-dropdown inputId="auth-system" [ngModel]="selectedSystemId || null" (ngModelChange)="onSysFilter($event)"
+        [options]="systems()" optionLabel="name" optionValue="id" [filter]="true"
+        [filterPlaceholder]="'authProfiles.workspace.searchSystems' | t" [showClear]="true"
+        [placeholder]="'common.allSystems' | t"></p-dropdown>
+    </div>
+    <span *ngIf="!loading() && !loadFailed()" class="auth-count">
+      {{ 'authProfiles.workspace.results' | t }} <strong>{{ profiles().length }}</strong>
+    </span>
+  </section>
 
   <app-side-drawer *ngIf="showForm && canSaveProfile()"
     [title]="(editingId ? 'authProfiles.modal.edit' : 'authProfiles.modal.new') | t"
@@ -201,29 +201,44 @@
 
   <app-loading [loading]="loading()"></app-loading>
 
-  <div *ngIf="!loading()" class="profiles-grid">
-    <div *ngFor="let p of profiles()" class="profile-card wb-admin-card">
+  <div class="auth-state wb-admin-card" *ngIf="loadFailed() && !loading()" role="alert">
+    <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+    <h2>{{ 'authProfiles.workspace.loadFailed' | t }}</h2>
+    <button type="button" class="eh-action-link" (click)="loadProfiles()">{{ 'common.retry' | t }}</button>
+  </div>
+  <div *ngIf="!loading() && !loadFailed() && profiles().length" class="profiles-grid">
+    <article *ngFor="let p of profiles()" class="profile-card wb-admin-card">
       <div class="profile-header">
-        <div class="profile-name">{{ p.name }}</div>
-        <div class="profile-type-badge">{{ p.type }}</div>
+        <span class="profile-icon" aria-hidden="true"><i class="pi pi-shield"></i></span>
+        <div class="profile-identity">
+          <h2 class="profile-name"><bdi>{{ p.name }}</bdi></h2>
+          <span class="profile-type-badge wb-admin-badge">{{ ('authProfiles.workspace.type.' + p.type) | t }}</span>
+          <span class="default-badge wb-admin-badge wb-admin-badge-success" *ngIf="p.isDefault"><i class="pi pi-check-circle" aria-hidden="true"></i>{{ 'authProfiles.workspace.default' | t }}</span>
+        </div>
       </div>
-      <div class="profile-meta" *ngIf="p.systemId">{{ 'authProfiles.system' | t }} {{ getSystemName(p.systemId) }}</div>
-      <div class="profile-meta pre-auth-meta" *ngIf="p.preAuthProfileName">
-        <span class="pre-auth-badge">pre-auth</span> {{ p.preAuthProfileName }}
-      </div>
-      <div class="profile-desc">{{ p.description }}</div>
-      <div class="default-badge" *ngIf="p.isDefault">{{ 'authProfiles.default' | t }}</div>
-      <div class="profile-actions">
-        <button *ngIf="canTestProfiles()" class="btn-sm btn-test" (click)="testAuth(p)" [disabled]="testingId() === p.id">
-          {{ testingId() === p.id ? 'Testing…' : 'Test Auth' }}
+      <dl class="profile-scope">
+        <div><dt>{{ 'authProfiles.form.system' | t }}</dt><dd><bdi>{{ p.systemId ? ((getSystemName(p.systemId) || 'authProfiles.workspace.unavailableSystem') | t) : ('authProfiles.workspace.global' | t) }}</bdi></dd></div>
+        <div *ngIf="p.preAuthProfileName"><dt>{{ 'authProfiles.form.preAuthProfile' | t }}</dt><dd><bdi>{{ p.preAuthProfileName }}</bdi></dd></div>
+      </dl>
+      <p class="profile-desc" *ngIf="p.description"><bdi>{{ p.description }}</bdi></p>
+      <footer class="profile-actions" *ngIf="canTestProfiles() || canUpdateProfiles() || canDeleteProfiles()">
+        <button *ngIf="canTestProfiles()" type="button" class="eh-action-link btn-test" (click)="testAuth(p)" [disabled]="testingId() === p.id">
+          <i class="pi pi-play" aria-hidden="true"></i>{{ (testingId() === p.id ? 'authProfiles.workspace.testing' : 'authProfiles.workspace.test') | t }}
         </button>
-        <button *ngIf="canUpdateProfiles()" class="btn-sm btn-secondary" (click)="openForm(p)">{{
-          'common.edit' | t }}</button>
-        <button *ngIf="canDeleteProfiles()" class="btn-sm btn-danger" (click)="delete(p.id)">{{
-          'common.delete' | t }}</button>
-      </div>
-    </div>
-    <div *ngIf="!profiles().length" class="empty-state">{{ 'authProfiles.noProfiles' | t }}</div>
+        <button *ngIf="canUpdateProfiles()" type="button" class="eh-action-link btn-secondary" (click)="openForm(p)">
+          <i class="pi pi-pencil" aria-hidden="true"></i>{{ 'common.edit' | t }}
+        </button>
+        <button *ngIf="canDeleteProfiles()" type="button" class="eh-action-link btn-danger auth-delete" (click)="delete(p.id)">
+          <i class="pi pi-trash" aria-hidden="true"></i>{{ 'common.delete' | t }}
+        </button>
+      </footer>
+    </article>
+  </div>
+  <div class="auth-state wb-admin-card" *ngIf="!loading() && !loadFailed() && !profiles().length" role="status">
+    <i class="pi pi-shield" aria-hidden="true"></i>
+    <h2>{{ (selectedSystemId ? 'authProfiles.workspace.noFiltered' : 'authProfiles.noProfiles') | t }}</h2>
+    <p>{{ (selectedSystemId ? 'authProfiles.workspace.clearHint' : 'authProfiles.workspace.emptyHint') | t }}</p>
+    <button *ngIf="selectedSystemId" type="button" class="eh-action-link" (click)="onSysFilter(null)">{{ 'common.allSystems' | t }}</button>
   </div>
 
   <!-- Test Auth Result Modal -->
@@ -271,4 +286,4 @@
       </ng-container>
     </div>
   </div>
-</div>
+</section>

@@ -39,6 +39,7 @@ export class AuthProfilesComponent implements OnInit {
   profileEnvironments = signal<EnvironmentDto[]>([]);
   private environmentRequestVersion = 0;
   loading = signal(true);
+  readonly loadFailed = signal(false);
   saving = signal(false);
   showForm = false;
   editingId: string | null = null;
@@ -182,13 +183,15 @@ export class AuthProfilesComponent implements OnInit {
       return;
     }
 
+    this.loadFailed.set(false);
     this.loading.set(true);
     const requestVersion = ++this.profilesRequestVersion;
     this.api.getAuthProfiles(this.selectedSystemId || undefined).subscribe({
       next: response => {
         if (requestVersion !== this.profilesRequestVersion ||
             organizationId !== this.organization.activeOrganizationId()) return;
-        if (response.success) this.profiles.set(response.data ?? []);
+        this.profiles.set(response.success ? response.data ?? [] : []);
+        this.loadFailed.set(!response.success);
         this.loading.set(false);
       },
       error: () => {
@@ -347,7 +350,7 @@ export class AuthProfilesComponent implements OnInit {
   }
 
   getSystemName(systemId: string): string {
-    return this.systems().find(system => system.id === systemId)?.name ?? systemId;
+    return this.systems().find(system => system.id === systemId)?.name ?? '';
   }
 
   testAuth(profile: AuthProfile): void {

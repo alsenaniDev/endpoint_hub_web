@@ -27,6 +27,7 @@ export class OrganizationContextService {
   private readonly rolesChanged = new Subject<void>();
   private userId: string | null = null;
   private initialized = false;
+  private pickerDiscoveryOnly = false;
   private initialization: Promise<boolean> | null = null;
   private selection: Promise<boolean> | null = null;
   private generation = 0;
@@ -52,14 +53,29 @@ export class OrganizationContextService {
   readonly rolesChanged$ = this.rolesChanged.asObservable();
   readonly revision = this.revisionState.asReadonly();
 
-  initialize(userId: string, force = false): Promise<boolean> {
-    if (!force && this.userId === userId && this.initialization) return this.initialization;
-    if (!force && this.userId === userId && this.initialized) return this.selection ?? Promise.resolve(this.ready());
+  initializePicker(userId: string, force = false): Promise<boolean> {
+    return this.initialize(userId, force, true);
+  }
+
+  initialize(userId: string, force = false, pickerOnly = false): Promise<boolean> {
+    if (!force && this.userId === userId && this.initialization) {
+      const inFlight = this.initialization;
+      return pickerOnly ? inFlight : inFlight.then(result =>
+        this.userId === userId && this.pickerDiscoveryOnly ? this.initialize(userId) : result);
+    }
+    if (!force && this.userId === userId && this.initialized) {
+      if (!pickerOnly && this.pickerDiscoveryOnly) {
+        this.pickerDiscoveryOnly = false;
+        const organization = this.preferredOrganization(userId);
+        return organization ? this.selectOrganization(organization.id) : Promise.resolve(false);
+      }
+      return this.selection ?? Promise.resolve(this.ready());
+    }
     this.reset();
     this.userId = userId;
     const version = this.generation;
     this.loadingState.set(true);
-    const pending = this.load(userId, version);
+    const pending = this.load(userId, version, pickerOnly);
     this.initialization = pending;
     void pending.finally(() => {
       if (this.initialization === pending) this.initialization = null;
@@ -67,7 +83,7 @@ export class OrganizationContextService {
     return pending;
   }
 
-  private async load(userId: string, version: number): Promise<boolean> {
+  private async load(userId: string, version: number, pickerOnly: boolean): Promise<boolean> {
     try {
       const result = await firstValueFrom(this.http.get<ApiResponse<OrganizationDiscovery>>(this.base));
       if (version !== this.generation) return false;
@@ -82,14 +98,19 @@ export class OrganizationContextService {
       this.organizationState.set(Object.freeze(organizations.map(o => this.freezeOrganization(o))));
       this.platform.set(result.data.canManageUsers === true);
       this.initialized = true;
-      const previous = this.readSelection(userId);
-      const organization = organizations.find(o => o.id === previous) ?? organizations[0];
+      const organization = this.preferredOrganization(userId);
       if (!organization) {
         this.removeSelection();
         this.errorState.set('org.noMembership');
         this.loadingState.set(false);
         this.changes.next();
         return false;
+      }
+      if (pickerOnly) {
+        this.pickerDiscoveryOnly = true;
+        this.loadingState.set(false);
+        this.changes.next();
+        return true;
       }
       return await this.selectOrganization(organization.id);
     } catch (error) {
@@ -102,6 +123,11 @@ export class OrganizationContextService {
     }
   }
 
+  private preferredOrganization(userId: string): Organization | undefined {
+    const previous = this.readSelection(userId);
+    return this.organizations().find(o => o.id === previous) ?? this.organizations()[0];
+  }
+
   prepareOrganizationSwitch(): void {
     this.clearTenantState();
     this.selected.set(null);
@@ -109,6 +135,7 @@ export class OrganizationContextService {
   }
 
   selectOrganization(id: string): Promise<boolean> {
+    this.pickerDiscoveryOnly = false;
     const pending = this.activate(id);
     this.selection = pending;
     void pending.finally(() => { if (this.selection === pending) this.selection = null; });
@@ -358,6 +385,7 @@ export class OrganizationContextService {
     this.clearTenantState();
     this.userId = null;
     this.initialized = false;
+    this.pickerDiscoveryOnly = false;
     this.initialization = null;
     this.selection = null;
     this.refresh = null;

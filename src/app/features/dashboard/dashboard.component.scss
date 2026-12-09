@@ -965,3 +965,9 @@
     flex-direction: column;
   }
 }
+.overview-count { position:relative; }
+.overview-count:has(.overview-card-shortcut) > .count-label { padding-inline-end:42px; }
+.overview-count .overview-card-shortcut { position:absolute; inset-block-start:10px; inset-inline-end:10px; display:grid; place-items:center; width:36px; height:36px; margin:0; padding:0; border:1px solid var(--wb-border,var(--border)); border-radius:9px; background:var(--wb-surface,var(--bg-surface)); color:var(--wb-accent,var(--accent)); text-decoration:none; }
+.overview-count .overview-card-shortcut .pi { font-size:.9rem; }
+.overview-count .overview-card-shortcut:hover { background:var(--bg-hover); text-decoration:none; border-color:var(--wb-accent,var(--accent)); }
+@media (pointer:coarse) { .overview-count .overview-card-shortcut { width:40px; height:40px; } }

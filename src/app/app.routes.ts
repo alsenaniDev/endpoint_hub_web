@@ -181,7 +181,7 @@ export const routes: Routes = [
             { path: '', redirectTo: 'start', pathMatch: 'full' },
             { path: 'start/setup', redirectTo: 'start', pathMatch: 'full' },
             {
-                path: 'start', data: { organizationOptional: true },
+                path: 'start', data: { organizationOptional: true, organizationPicker: true },
                 loadComponent: () => import('./features/organizations/organization-selection.component').then(m => m.OrganizationSelectionComponent)
             },
             {

@@ -43,6 +43,12 @@ describe('organizationGuard route transitions', () => {
     return await TestBed.runInInjectionContext(() => organizationGuard(route, state));
   }
 
+  it('renders the picker without waiting for tenant activation', async () => {
+    const result = await guard('/start', { organizationOptional: true, organizationPicker: true });
+    expect(result).toBeTrue();
+    expect(context.initialize).not.toHaveBeenCalled();
+  });
+
   it('redirects protected no-membership Workbench routes to the established organization-selection flow', async () => {
     const result = await guard('/workbench/endpoints', { permission: 'endpoints.view' });
     expect(context.initialize).toHaveBeenCalledOnceWith('user-a');
