@@ -1,15 +1,8 @@
 <main class="landing" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
   <header class="topbar">
     <a class="brand" routerLink="/" aria-label="Endpoints Hub home"><img class="brand-symbol" src="assets/brand/endpoints-hub-favicon.svg" width="36" height="36" alt=""><span>Endpoints <b>Hub</b></span></a>
-    <nav class="desktop-nav" aria-label="Main navigation">
-      <a href="#platform">{{ isArabic ? 'المنصة' : 'Platform' }}</a>
-      <a href="#features">{{ isArabic ? 'المزايا' : 'Features' }}</a>
-      <a href="#pricing">{{ isArabic ? 'الأسعار' : 'Pricing' }}</a>
-    </nav>
     <div class="top-actions">
       <button class="language" type="button" (click)="toggleLanguage()">{{ isArabic ? 'EN' : 'عربي' }}</button>
-      <a class="button button-small button-signin login-link" routerLink="/login">{{ isArabic ? 'عندي حساب' : 'I have an account' }}</a>
-      <a class="button button-small" routerLink="/login" [queryParams]="{ mode: 'register' }">{{ isArabic ? 'ابنِ مساحة فريقك' : 'Build your team workspace' }}</a>
     </div>
   </header>
 
