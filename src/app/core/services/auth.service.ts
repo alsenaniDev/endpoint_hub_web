@@ -40,11 +40,21 @@ export class AuthService {
   }
 
   logout(): void {
+    this.clearSession();
+    void this.router.navigate(['/login']);
+  }
+
+  expireSession(requestToken: string): void {
+    if (!requestToken || this.getToken() !== requestToken) return;
+    this.clearSession();
+    void this.router.navigate(['/login'], { queryParams: { reason: 'session-expired' }, replaceUrl: true });
+  }
+
+  private clearSession(): void {
     this.currentUser.set(null);
     this.organization.reset(true);
     try { localStorage.removeItem('auth'); }
     catch (error) { console.error('Stored session could not be removed.', error); }
-    this.router.navigate(['/login']);
   }
 
   getToken(): string | null {

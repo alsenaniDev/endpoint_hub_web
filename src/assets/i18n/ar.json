@@ -494,6 +494,8 @@
   "access.namePlaceholder": "أدخل اسمك الكامل",
   "access.reviewFields": "راجع الحقول المحددة وصحح المعلومات.",
   "access.signInAction": "تسجيل الدخول",
+  "access.sessionExpired": "انتهت جلستك. سجّل الدخول مرة ثانية عشان تكمل.",
+  "access.wrongCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
   "access.loginFailed": "تعذر تسجيل الدخول. تحقق من بياناتك وحاول مرة أخرى.",
   "access.registrationFailed": "تعذر إنشاء حسابك. يرجى المحاولة مرة أخرى.",
   "access.noAccount": "هل تحتاج إلى حساب؟",

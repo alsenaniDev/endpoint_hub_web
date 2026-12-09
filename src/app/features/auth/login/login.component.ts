@@ -23,6 +23,7 @@ export class LoginComponent {
   private translations = inject(TranslateService);
   private location = inject(Location);
   private invitationReturnUrl: string | null = null;
+  sessionExpired = signal(this.route.snapshot.queryParamMap.get('reason') === 'session-expired');
 
   constructor() {
     const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
@@ -70,6 +71,7 @@ export class LoginComponent {
     }
     this.loading.set(true);
     this.error.set('');
+    this.sessionExpired.set(false);
     const { usernameOrEmail, password } = this.loginForm.getRawValue();
     this.auth.login({ email: usernameOrEmail, password }).subscribe({
       next: result => {
@@ -77,7 +79,12 @@ export class LoginComponent {
         if (result.success && result.data) void this.router.navigateByUrl(this.postLoginUrl());
         else this.error.set(result.message ?? this.translations.t('access.loginFailed'));
       },
-      error: (err) => { this.loading.set(false); this.error.set(err?.error?.message ?? this.translations.t('access.loginFailed')); }
+      error: (err) => {
+        this.loading.set(false);
+        this.error.set(err?.status === 401
+          ? this.translations.t('access.wrongCredentials')
+          : err?.error?.message ?? this.translations.t('access.loginFailed'));
+      }
     });
   }
 

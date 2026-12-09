@@ -86,3 +86,30 @@ describe('Invitation return URL handling', () => {
     expect(replaceState.calls.count()).toBe(1);
   });
 });
+
+describe('Expired-session notice', () => {
+  it('shows a session notice, then replaces it with a distinct invalid-credentials error', async () => {
+    localStorage.clear();
+    await TestBed.configureTestingModule({
+      imports: [LoginComponent],
+      providers: [
+        provideRouter([]), provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ reason: 'session-expired' }) } } },
+        { provide: TranslateService, useValue: { t: (key: string) => key, translations$: of({}) } }
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(LoginComponent);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.form-notice')?.textContent).toContain('access.sessionExpired');
+    const component = fixture.componentInstance;
+    component.loginForm.setValue({ usernameOrEmail: 'demo@example.invalid', password: 'wrong' });
+    component.login();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne(`${apiBase}/auth/login`).flush({}, { status: 401, statusText: 'Unauthorized' });
+    fixture.detectChanges();
+    expect(host.querySelector('.form-notice')).toBeNull();
+    expect(host.querySelector('.form-error')?.textContent).toContain('access.wrongCredentials');
+    http.verify();
+  });
+});

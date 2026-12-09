@@ -24,6 +24,7 @@
           <h1>{{ 'access.signInTitle' | t }}</h1>
           <p>{{ 'access.signInSubtitle' | t }}</p>
         </header>
+        <p class="form-notice" role="status" *ngIf="sessionExpired()">{{ 'access.sessionExpired' | t }}</p>
         <form [formGroup]="loginForm" (ngSubmit)="login()" novalidate>
           <div class="form-field">
             <label for="signin-email">{{ 'access.workEmail' | t }}</label>

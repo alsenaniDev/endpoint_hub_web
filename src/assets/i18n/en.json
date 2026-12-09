@@ -494,6 +494,8 @@
   "access.namePlaceholder": "Enter your full name",
   "access.reviewFields": "Review the highlighted fields and correct the information.",
   "access.signInAction": "Sign in",
+  "access.sessionExpired": "Your session has ended. Sign in again to continue.",
+  "access.wrongCredentials": "The email or password is incorrect.",
   "access.loginFailed": "Sign in failed. Check your details and try again.",
   "access.registrationFailed": "We couldn’t create your account. Please try again.",
   "access.noAccount": "Need an account?",

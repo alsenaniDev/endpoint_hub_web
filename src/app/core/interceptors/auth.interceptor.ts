@@ -24,7 +24,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   if (path === null) return next(req.clone({ headers: req.headers.delete('X-Organization-Id') }));
   const auth = inject(AuthService);
   const organization = inject(OrganizationContextService);
-  const token = auth.getToken();
+  const isPublicEntry = path === 'auth/login' || path === 'auth/register';
+  const token = isPublicEntry ? null : auth.getToken();
   const tenant = requiresOrganization(path);
   const id = tenant ? organization.activeOrganizationId() : null;
   let headers = req.headers.delete('X-Organization-Id');
@@ -40,9 +41,12 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     filter(() => !tenant || id === organization.activeOrganizationId()),
     catchError((error: HttpErrorResponse) => {
       if (token === auth.getToken()) {
-        organization.reportApiError(error.status);
-        if (error.status === 401) auth.logout();
-        else if (tenant && path === 'organizations/current' && error.status === 403) {
+        if (error.status === 401) {
+          if (token) auth.expireSession(token);
+        } else {
+          organization.reportApiError(error.status);
+        }
+        if (tenant && path === 'organizations/current' && error.status === 403) {
           organization.invalidate('org.noMembership');
         } else if (tenant && id && error.status === 403) {
           void organization.revalidate(id);

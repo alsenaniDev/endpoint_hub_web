@@ -186,6 +186,14 @@
   line-height: 1.4;
 }
 
+.form-notice {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 8px;
+}
+
 .form-error {
   margin: 0 0 18px;
   padding: 12px 14px;

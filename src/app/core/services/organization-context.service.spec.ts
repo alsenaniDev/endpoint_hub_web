@@ -220,12 +220,34 @@ describe('Organization context and centralized API boundary', () => {
 
   it('handles 401 by clearing authentication, organization and pending tenant state', async () => {
     await load();
-    spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
     client.get(`${apiBase}/systems`).subscribe({ error: () => undefined });
     http.expectOne(`${apiBase}/systems`).flush({}, { status: 401, statusText: 'Unauthorized' });
     expect(auth.isAuthenticated()).toBeFalse();
+    expect(navigate).toHaveBeenCalledOnceWith(['/login'], { queryParams: { reason: 'session-expired' }, replaceUrl: true });
     expect(context.activeOrganizationId()).toBeNull();
     expect(context.organizations()).toEqual([]);
+  });
+
+
+  it('does not treat invalid credentials as a session timeout or send an existing bearer', () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    auth.login({ email: 'demo@example.invalid', password: 'wrong' }).subscribe({ error: () => undefined });
+    const request = http.expectOne(`${apiBase}/auth/login`);
+    expect(request.request.headers.has('Authorization')).toBeFalse();
+    request.flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(navigate).not.toHaveBeenCalled();
+    expect(auth.currentUser()).toEqual(testUser);
+  });
+
+  it('does not expire a newer session when an older request returns 401', () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    client.get(`${apiBase}/auth/profile`).subscribe({ error: () => undefined });
+    const request = http.expectOne(`${apiBase}/auth/profile`);
+    auth.currentUser.set({ ...testUser, accessToken: 'new-session-token' });
+    request.flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(navigate).not.toHaveBeenCalled();
+    expect(auth.getToken()).toBe('new-session-token');
   });
 
   it('treats 403 as forbidden, refreshes permissions, and does not retry the denied operation', async () => {
