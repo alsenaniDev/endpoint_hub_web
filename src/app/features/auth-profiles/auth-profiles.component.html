@@ -27,10 +27,12 @@
     <div class="modal" (click)="$event.stopPropagation()">
       <h2 class="modal-title">{{ editingId ? ('authProfiles.modal.edit' | t) : ('authProfiles.modal.new' | t) }}</h2>
       <form [formGroup]="form" (ngSubmit)="submit()">
+        <p *ngIf="hasStoredAuthSettings" role="note">{{ 'authProfiles.form.savedSecrets' | t }}</p>
         <div class="form-group">
           <label>{{ 'authProfiles.form.system' | t }}</label>
           <p-dropdown
             formControlName="systemId"
+            (onChange)="onProfileSystemChanged($event.value)"
             [options]="systems()"
             optionLabel="name"
             optionValue="id"
@@ -39,6 +41,12 @@
             [showClear]="true"
             [placeholder]="'authProfiles.form.global' | t">
           </p-dropdown>
+        </div>
+        <div class="form-group" *ngIf="form.controls.systemId.value || form.controls.environmentId.value">
+          <label for="authprofile-environment">{{ 'environments.title' | t }}</label>
+          <p-dropdown inputId="authprofile-environment" formControlName="environmentId"
+            [options]="profileEnvironments()" optionLabel="name" optionValue="id" [showClear]="true"
+            [placeholder]="'authProfiles.form.allSystemEnvironments' | t"></p-dropdown>
         </div>
         <div class="form-group">
           <label>{{ 'authProfiles.form.name' | t }}</label>

@@ -862,6 +862,8 @@
   "authProfiles.noProfiles": "لا توجد ملفات مصادقة بعد.",
   "authProfiles.system": "النظام:",
   "authProfiles.default": "⭐ افتراضي",
+  "authProfiles.form.savedSecrets": "بيانات المصادقة محفوظة ولا تُعرض هنا. اترك الحقول الحساسة فارغة للإبقاء عليها، أو أدخل قيمًا جديدة لاستبدالها.",
+  "authProfiles.form.allSystemEnvironments": "كل بيئات النظام",
   "authProfiles.form.system": "النظام",
   "authProfiles.form.global": "— عام —",
   "authProfiles.form.name": "الاسم *",

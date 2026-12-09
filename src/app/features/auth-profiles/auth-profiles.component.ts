@@ -6,7 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
 import { ApiService } from '../../core/services/api.service';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
-import { AuthProfile, AuthProfileDetails, SystemDto, AuthProfileType, TestAuthProfileResult } from '../../core/models/models';
+import { AuthProfile, AuthProfileDetails, EnvironmentDto, SystemDto, AuthProfileType, TestAuthProfileResult } from '../../core/models/models';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
 import { JsonViewerComponent } from '../../shared/components/json-viewer/json-viewer.component';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
@@ -35,10 +35,13 @@ export class AuthProfilesComponent implements OnInit {
 
   profiles = signal<AuthProfile[]>([]);
   systems = signal<SystemDto[]>([]);
+  profileEnvironments = signal<EnvironmentDto[]>([]);
+  private environmentRequestVersion = 0;
   loading = signal(true);
   saving = signal(false);
   showForm = false;
   editingId: string | null = null;
+  hasStoredAuthSettings = false;
   selectedSystemId = '';
 
   // Test auth state can contain credentials and login response data.
@@ -57,6 +60,7 @@ export class AuthProfilesComponent implements OnInit {
 
   form = this.fb.group({
     systemId: [''],
+    environmentId: [null as string | null],
     name: ['', Validators.required],
     type: ['BearerToken', Validators.required],
     description: [''],
@@ -222,48 +226,53 @@ export class AuthProfilesComponent implements OnInit {
 
   private populateForm(profile?: AuthProfile, details?: AuthProfileDetails): void {
     this.editingId = profile?.id ?? null;
+    this.hasStoredAuthSettings = !!(details?.hasStoredCredential || details?.hasStoredLoginSettings);
     this.form.reset({
-      systemId: profile?.systemId ?? '', name: profile?.name ?? '', type: profile?.type ?? 'BearerToken',
+      systemId: profile?.systemId ?? '', environmentId: profile?.environmentId ?? null, name: profile?.name ?? '', type: profile?.type ?? 'BearerToken',
       description: profile?.description ?? '', token: '', apiKeyHeaderName: details?.apiKeyHeaderName ?? '',
       username: '', password: '',
       customHeaderName: details?.customHeaderName ?? '', customHeaderValue: '',
-      loginUrl: details?.loginUrl ?? '', loginMethod: details?.loginMethod ?? 'POST', loginRequestBodyTemplate: '',
+      loginUrl: '', loginMethod: details?.loginMethod ?? 'POST', loginRequestBodyTemplate: '',
       tokenJsonPath: details?.tokenJsonPath ?? '', tokenPrefix: details?.tokenPrefix ?? 'Bearer',
       tokenExpirySeconds: details?.tokenExpirySeconds ?? null, isDefault: profile?.isDefault ?? false,
       preAuthProfileId: profile?.preAuthProfileId ?? null
     });
 
     while (this.extraHeadersArray.length) this.extraHeadersArray.removeAt(0);
-    if (details?.extraHeaders) {
-      try {
-        const parsed: Record<string, string> = JSON.parse(details.extraHeaders);
-        Object.entries(parsed).forEach(([key, value]) => {
-          this.extraHeadersArray.push(this.fb.group({ key: [key], value: [value] }));
-        });
-      } catch { /* ignore malformed legacy configuration */ }
-    }
-
     while (this.loginQueryParamsArray.length) this.loginQueryParamsArray.removeAt(0);
-    if (details?.loginMethod === 'GET' && details.loginRequestBodyTemplate) {
-      try {
-        const parsed: Record<string, string> = JSON.parse(details.loginRequestBodyTemplate);
-        Object.entries(parsed).forEach(([key, value]) => {
-          this.loginQueryParamsArray.push(this.fb.group({ key: [key], value: [value] }));
-        });
-      } catch { /* ignore malformed legacy configuration */ }
-    } else if (details?.loginRequestBodyTemplate) {
-      this.form.patchValue({ loginRequestBodyTemplate: details.loginRequestBodyTemplate });
-    }
 
     this.showForm = true;
+    this.loadProfileEnvironments(profile?.systemId ?? null, !!profile?.environmentId);
+  }
+
+  onProfileSystemChanged(systemId: string | null): void {
+    this.form.controls.environmentId.setValue(null);
+    this.loadProfileEnvironments(systemId, false);
+  }
+
+  private loadProfileEnvironments(systemId: string | null, includeExisting: boolean): void {
+    const version = ++this.environmentRequestVersion;
+    this.profileEnvironments.set([]);
+    const organizationId = this.organization.activeOrganizationId();
+    if ((!systemId && !includeExisting) || !organizationId) return;
+    this.api.getEnvironments(systemId || undefined).subscribe({
+      next: result => {
+        if (version === this.environmentRequestVersion && organizationId === this.organization.activeOrganizationId())
+          this.profileEnvironments.set(result.success ? result.data?.items ?? [] : []);
+      },
+      error: () => { /* Keep the stored selection until the user chooses a change. */ }
+    });
   }
 
   closeForm(): void {
     this.profileDetailsRequestVersion++;
     this.showForm = false;
     this.editingId = null;
+    this.hasStoredAuthSettings = false;
+    this.environmentRequestVersion++;
+    this.profileEnvironments.set([]);
     this.form.reset({
-      systemId: '', name: '', type: 'BearerToken', description: '', token: '',
+      systemId: '', environmentId: null, name: '', type: 'BearerToken', description: '', token: '',
       apiKeyHeaderName: '', username: '', password: '', customHeaderName: '',
       customHeaderValue: '', loginUrl: '', loginMethod: 'POST', loginRequestBodyTemplate: '',
       tokenJsonPath: '', tokenPrefix: 'Bearer', tokenExpirySeconds: null,

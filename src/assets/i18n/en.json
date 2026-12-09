@@ -862,6 +862,8 @@
   "authProfiles.noProfiles": "No auth profiles yet.",
   "authProfiles.system": "System:",
   "authProfiles.default": "⭐ Default",
+  "authProfiles.form.savedSecrets": "Saved credentials are hidden. Leave sensitive fields empty to keep them, or enter new values to replace them.",
+  "authProfiles.form.allSystemEnvironments": "All system environments",
   "authProfiles.form.system": "System",
   "authProfiles.form.global": "— Global —",
   "authProfiles.form.name": "Name *",
