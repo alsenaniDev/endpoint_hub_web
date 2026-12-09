@@ -29,26 +29,26 @@
             <span *ngIf="!loading() && !readError()">{{ filteredCount() }} {{ 'environments.workbench.environments' | t }}</span>
           </div>
           <div class="environment-filters workbench-resource-toolbar" role="search" [attr.aria-label]="'environments.workbench.explorer' | t">
-            <p-dropdown [ngModel]="filterSystemId() || null" (ngModelChange)="onSysFilter($event)"
-              [options]="systems()" [optionLabel]="organization.structuralOnly() ? 'id' : 'name'"
-              optionValue="id" [filter]="true" [filterBy]="organization.structuralOnly() ? 'id' : 'name'"
-              [showClear]="true" [placeholder]="'common.allSystems' | t"
-              [attr.aria-label]="'environments.workbench.filterSystem' | t">
-            </p-dropdown>
-            <p-dropdown [ngModel]="filterEnvType() || null" (ngModelChange)="onTypeFilter($event)"
-              [options]="envTypes()" optionLabel="label" optionValue="value" [showClear]="true"
-              [placeholder]="'common.allEnvs' | t" [attr.aria-label]="'environments.workbench.filterType' | t">
-            </p-dropdown>
-            <p-dropdown [ngModel]="filterStatus() || null" (ngModelChange)="onStatusFilter($event)"
-              [options]="statusOptions()" optionLabel="label" optionValue="value" [showClear]="true"
-              [placeholder]="'common.allStatuses' | t" [attr.aria-label]="'environments.workbench.filterStatus' | t">
-            </p-dropdown>
-            <label class="environment-search" *ngIf="!organization.structuralOnly()">
+            <label class="environment-search wb-filter-search" *ngIf="!organization.structuralOnly()">
               <i class="pi pi-search" aria-hidden="true"></i>
               <input type="search" [placeholder]="'environments.searchPlaceholder' | t"
                 [attr.aria-label]="'environments.searchPlaceholder' | t" [value]="searchTerm()"
                 (input)="onSearch($event)">
             </label>
+            <p-dropdown appendTo="body" styleClass="wb-toolbar-dropdown" [ngModel]="filterSystemId() || null" (ngModelChange)="onSysFilter($event)"
+              [options]="systems()" [optionLabel]="organization.structuralOnly() ? 'id' : 'name'"
+              optionValue="id" [filter]="true" [filterBy]="organization.structuralOnly() ? 'id' : 'name'"
+              [showClear]="true" [placeholder]="'common.allSystems' | t"
+              [attr.aria-label]="'environments.workbench.filterSystem' | t">
+            </p-dropdown>
+            <p-dropdown appendTo="body" styleClass="wb-toolbar-dropdown" [ngModel]="filterEnvType() || null" (ngModelChange)="onTypeFilter($event)"
+              [options]="envTypes()" optionLabel="label" optionValue="value" [showClear]="true"
+              [placeholder]="'common.allEnvs' | t" [attr.aria-label]="'environments.workbench.filterType' | t">
+            </p-dropdown>
+            <p-dropdown appendTo="body" styleClass="wb-toolbar-dropdown" [ngModel]="filterStatus() || null" (ngModelChange)="onStatusFilter($event)"
+              [options]="statusOptions()" optionLabel="label" optionValue="value" [showClear]="true"
+              [placeholder]="'common.allStatuses' | t" [attr.aria-label]="'environments.workbench.filterStatus' | t">
+            </p-dropdown>
             <button *ngIf="hasActiveFilters()" type="button" class="environment-clear" (click)="clearFilters()">
               {{ 'common.clearFilters' | t }}
             </button>

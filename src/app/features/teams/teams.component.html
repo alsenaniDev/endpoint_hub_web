@@ -50,7 +50,7 @@
             <h2>{{ 'teams.workbench.directory' | t }}</h2>
             <span *ngIf="!loading() && !readError()">{{ 'teams.workbench.matchingCount' | t }}</span>
           </div>
-          <form *ngIf="!organization.structuralOnly()" class="team-search" (ngSubmit)="applySearch()">
+          <form *ngIf="!organization.structuralOnly()" class="team-search wb-filter-search" (ngSubmit)="applySearch()">
             <i class="pi pi-search" aria-hidden="true"></i>
             <input [formControl]="searchControl" [placeholder]="'teams.workbench.searchPlaceholder' | t"
               [attr.aria-label]="'teams.workbench.searchPlaceholder' | t">

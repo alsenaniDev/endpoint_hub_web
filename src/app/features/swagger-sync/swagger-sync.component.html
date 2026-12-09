@@ -244,7 +244,7 @@
             <div class="api-documentation-layout">
               <aside class="api-source-navigation" [attr.aria-label]="'swaggerWorkspace.sources' | t">
                 <div class="api-source-heading"><h2>{{ 'workspace.explorer' | t }}</h2><span>{{ statusList().length }}</span></div>
-                <label class="api-source-search"><i class="pi pi-search" aria-hidden="true"></i>
+                <label class="api-source-search wb-filter-search"><i class="pi pi-search" aria-hidden="true"></i>
                   <input type="search" [ngModel]="sourceSearch()" (ngModelChange)="sourceSearch.set($event)"
                     [placeholder]="'swaggerWorkspace.search' | t" [attr.aria-label]="'swaggerWorkspace.search' | t">
                 </label>

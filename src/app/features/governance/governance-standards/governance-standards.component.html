@@ -83,12 +83,12 @@
     <div class="gov-layout" *ngIf="!errorKey()">
       <aside class="gov-explorer" [attr.aria-label]="'gov.explorer' | t">
         <div class="gov-section-heading"><h2>{{ 'gov.explorer' | t }}</h2><span>{{ totalCount }}</span></div>
-        <label class="gov-search" *ngIf="!structuralOnly()">
+        <label class="gov-search wb-filter-search" *ngIf="!structuralOnly()">
           <span class="pi pi-search" aria-hidden="true"></span>
           <input type="search" [attr.aria-label]="'gov.search' | t" [placeholder]="'gov.search' | t" [value]="search" (input)="onSearch($event)">
         </label>
         <label class="gov-filter">{{ 'gov.status' | t }}
-          <select [value]="statusFilter === undefined ? '' : statusFilter" (change)="onStatusChange($event)">
+          <select class="wb-filter-select" [value]="statusFilter === undefined ? '' : statusFilter" (change)="onStatusChange($event)">
             <option value="">{{ 'gov.allStatuses' | t }}</option>
             <option value="true">{{ 'gov.active' | t }}</option>
             <option value="false">{{ 'gov.inactive' | t }}</option>

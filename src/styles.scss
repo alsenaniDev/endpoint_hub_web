@@ -9,6 +9,8 @@
 :root {
   /* Shared corner radius for cards and standalone content panels. */
   --eh-card-radius: 12px;
+  --eh-filter-height: 40px;
+  --eh-filter-radius: 7px;
   --bg-base: #F4F6F8;
   --bg-surface: #FFFFFF;
   --bg-hover: #F8FAFC;
@@ -665,6 +667,20 @@ textarea::placeholder {
   width: 100% !important;
 }
 
+/* Toolbar dropdowns size to their column, not the form-control default. */
+.p-dropdown.wb-toolbar-dropdown {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--eh-filter-height) !important;
+  border-radius: var(--eh-filter-radius) !important;
+}
+
+.p-dropdown.wb-toolbar-dropdown .p-dropdown-label {
+  min-width: 0;
+  padding: 8px 10px !important;
+  font-size: 12px !important;
+}
+
 /* ── PrimeNG Dropdown: panel (overlay) overrides ────────────────── */
 /* The overlay panel is appended to <body>; component ::ng-deep can't reach it. */
 .p-dropdown-panel {
@@ -1026,3 +1042,53 @@ textarea:focus-visible,
 .wb-admin-stack > .wb-admin-heading { margin:0; }
 .wb-admin-badge.wb-admin-badge { display:inline-flex; align-items:center; gap:.3rem; padding:.24rem .6rem; border-radius:999px; color:var(--wb-ink,var(--text)); background:var(--bg-hover); font-size:.75rem; font-weight:650; }
 .wb-admin-badge.wb-admin-badge-success { color:var(--green-text); background:color-mix(in srgb,var(--green) 16%,var(--wb-surface,var(--bg-surface))); }
+
+/* Opt-in filter primitives; fields in forms and compact action buttons stay independent. */
+:root .wb-filter-search.wb-filter-search {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  min-block-size: var(--eh-filter-height);
+  block-size: var(--eh-filter-height);
+  padding: 0 10px;
+  border: 1px solid var(--wb-border);
+  border-radius: var(--eh-filter-radius);
+  background: var(--wb-surface);
+  color: var(--wb-readable-muted);
+}
+:root .wb-filter-search.wb-filter-search > input {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-block-size: calc(var(--eh-filter-height) - 2px);
+  height: auto;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--wb-ink);
+  font: inherit;
+  font-size: 12px;
+}
+:root .wb-filter-select.wb-filter-select {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--eh-filter-height);
+  padding: 0 10px;
+  border: 1px solid var(--wb-border);
+  border-radius: var(--eh-filter-radius);
+  background: var(--wb-surface);
+  color: var(--wb-ink);
+  font: inherit;
+  font-size: 12px;
+}
+:root .wb-filter-search.wb-filter-search:focus-within,
+:root .wb-filter-select.wb-filter-select:focus-visible {
+  border-color: var(--wb-accent);
+  outline: 2px solid var(--wb-accent);
+  outline-offset: 1px;
+}

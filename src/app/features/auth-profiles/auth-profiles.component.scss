@@ -99,9 +99,8 @@
 .auth-heading .auth-primary { background:#174fbb; color:#fff; border-color:transparent; }
 .auth-heading .auth-primary:hover { background:#124095; color:#fff; }
 .auth-tools { display:flex; gap:.8rem; flex-wrap:wrap; justify-content:space-between; align-items:center; }
-.auth-filter { display:grid; gap:.35rem; width:min(100%,20rem); }
+.auth-filter { display:grid; gap:.35rem; flex:1 1 16rem;min-inline-size:0; }
 .auth-filter label,.profile-scope dt { color:var(--wb-readable-muted,var(--text-secondary)); font-size:.78rem; font-weight:650; }
-:host ::ng-deep .auth-filter .p-dropdown { width:100%; min-height:42px; }
 .auth-count { font-size:.82rem; color:var(--wb-readable-muted,var(--text-secondary)); display:flex; gap:.45rem; align-items:center; }
 .auth-count strong { padding:.2rem .55rem; border-radius:1rem; background:var(--bg-hover); color:var(--wb-ink,var(--text)); }
 .profiles-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); }

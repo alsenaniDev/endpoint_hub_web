@@ -12,7 +12,7 @@
   <section class="auth-tools wb-admin-card" [attr.aria-label]="'authProfiles.workspace.filters' | t">
     <div class="auth-filter">
       <label for="auth-system">{{ 'authProfiles.form.system' | t }}</label>
-      <p-dropdown inputId="auth-system" [ngModel]="selectedSystemId || null" (ngModelChange)="onSysFilter($event)"
+      <p-dropdown inputId="auth-system" appendTo="body" styleClass="wb-toolbar-dropdown" [ngModel]="selectedSystemId || null" (ngModelChange)="onSysFilter($event)"
         [options]="systems()" optionLabel="name" optionValue="id" [filter]="true"
         [filterPlaceholder]="'authProfiles.workspace.searchSystems' | t" [showClear]="true"
         [placeholder]="'common.allSystems' | t"></p-dropdown>

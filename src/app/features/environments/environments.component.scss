@@ -353,7 +353,7 @@ app-side-drawer .form-actions {
 }
 
 .environment-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-.environment-filters p-dropdown { min-width: 0; width: 100%; }
+.environment-filters p-dropdown { display: block; min-width: 0; width: 100%; }
 
 .environment-search {
   display: flex;

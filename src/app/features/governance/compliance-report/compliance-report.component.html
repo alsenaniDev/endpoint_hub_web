@@ -114,8 +114,8 @@
     <div class="gov-result-line"><span>{{ 'gov.score' | t }} <strong>{{ hasEvaluatedRules ? ((report()!.overallScore | number:'1.0-1') + '%') : ('gov.notEvaluated' | t) }}</strong></span><span>{{ report()!.totalEndpoints }} {{ 'gov.endpoints' | t }}</span><span>{{ report()!.passedEndpoints }} {{ 'gov.passed' | t }}</span><span>{{ report()!.failedEndpoints }} {{ 'gov.failed' | t }}</span><span *ngIf="report()!.totalEndpoints > report()!.passedEndpoints + report()!.failedEndpoints">{{ report()!.totalEndpoints - report()!.passedEndpoints - report()!.failedEndpoints }} {{ 'gov.unverifiedEndpoints' | t }}</span><span *ngFor="let severity of report()!.severityBreakdown">{{ severity.severity }}: {{ severity.failedCount }}</span></div>
     <p class="gov-notice" role="note" *ngIf="hasSkippedRules">{{ 'gov.skippedWarning' | t }}</p>
     <div class="gov-findings-filter">
-      <label class="gov-search" *ngIf="!structuralOnly()"><span class="pi pi-search" aria-hidden="true"></span><input type="search" [(ngModel)]="searchPath" [attr.aria-label]="'gov.searchEndpoints' | t" [placeholder]="'gov.searchEndpoints' | t"></label>
-      <select [(ngModel)]="filterSeverity" [attr.aria-label]="'gov.severity' | t"><option value="">{{ 'gov.allSeverities' | t }}</option><option *ngFor="let s of severities" [value]="s">{{ s }}</option></select><span>{{ filteredSummaries.length }} {{ 'gov.endpoints' | t }}</span>
+      <label class="gov-search wb-filter-search" *ngIf="!structuralOnly()"><span class="pi pi-search" aria-hidden="true"></span><input type="search" [(ngModel)]="searchPath" [attr.aria-label]="'gov.searchEndpoints' | t" [placeholder]="'gov.searchEndpoints' | t"></label>
+      <select class="wb-filter-select" [(ngModel)]="filterSeverity" [attr.aria-label]="'gov.severity' | t"><option value="">{{ 'gov.allSeverities' | t }}</option><option *ngFor="let s of severities" [value]="s">{{ s }}</option></select><span>{{ filteredSummaries.length }} {{ 'gov.endpoints' | t }}</span>
     </div>
     <section class="gov-panel">
       <div class="gov-section-heading"><h2>{{ 'gov.endpointFindings' | t }}</h2><span>{{ 'gov.recordedResults' | t }}</span></div>

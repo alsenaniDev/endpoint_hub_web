@@ -251,7 +251,7 @@
             </details>
           </header>
 
-          <div class="explorer-search">
+          <div class="explorer-search wb-filter-search">
             <i class="pi pi-search" aria-hidden="true"></i>
             <input *ngIf="!structuralOnly()" type="search" [attr.aria-label]="'endpoints.searchPlaceholder' | t"
               [placeholder]="'workspace.search' | t" (input)="onSearch($event)">
@@ -264,13 +264,13 @@
 
           <section class="explorer-filters" *ngIf="showFilters()" [attr.aria-label]="'workspace.filters' | t">
             <label>{{ 'workspace.system' | t }}
-              <select [ngModel]="selectedSystemId()" (ngModelChange)="onSystemChanged($event)">
+              <select class="wb-filter-select" [ngModel]="selectedSystemId()" (ngModelChange)="onSystemChanged($event)">
                 <option [ngValue]="null">{{ 'endpoints.allSystems' | t }}</option>
                 <option *ngFor="let option of systemOptions()" [ngValue]="option.value">{{ option.label }}</option>
               </select>
             </label>
             <label *ngIf="selectedSystemId()">{{ 'workspace.environment' | t }}
-              <select [(ngModel)]="selectedEnvId" (ngModelChange)="onEnvChanged($event)">
+              <select class="wb-filter-select" [(ngModel)]="selectedEnvId" (ngModelChange)="onEnvChanged($event)">
                 <option [ngValue]="null">{{ 'endpoints.allEnvs' | t }}</option>
                 <option *ngFor="let env of environments()" [hidden]="env.systemId !== selectedSystemId()" [ngValue]="env.id">
                   {{ structuralOnly() ? env.id : env.name }}
@@ -278,7 +278,7 @@
               </select>
             </label>
             <label *ngIf="sourceOptions().length">{{ 'workspace.source' | t }}
-              <select [(ngModel)]="selectedSourceId" (ngModelChange)="onSourceChanged($event)">
+              <select class="wb-filter-select" [(ngModel)]="selectedSourceId" (ngModelChange)="onSourceChanged($event)">
                 <option [ngValue]="null">{{ 'endpoints.allVersions' | t }}</option>
                 <option *ngFor="let option of sourceOptions()" [ngValue]="option.value">{{ option.label }}</option>
               </select>

@@ -42,10 +42,10 @@
   .members-access-note { display: flex; gap: 10px; margin: 10px 14px; padding: 10px 12px; border-inline-start: 2px solid var(--wb-accent); border-radius: 4px; background: var(--wb-accent-soft); color: var(--wb-accent); font-size: 11px; }
   .members-access-note p { color: var(--wb-readable-muted); margin-top: 4px; font-size: 10px; }
   .member-directory, .roles-directory { margin: 14px; border: 1px solid var(--wb-border); border-radius: var(--eh-card-radius); background: var(--wb-surface); }
-  .directory-toolbar { display: flex; align-items: center; gap: 10px; padding: 12px; border-bottom: 1px solid var(--wb-border); }
-  .member-search { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; max-width: 420px; padding: 7px 8px; border: 1px solid var(--wb-border); border-radius: 4px; color: var(--wb-readable-muted); }
+  .directory-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px; border-bottom: 1px solid var(--wb-border); }
+  .member-search { flex: 2 1 200px; }
   .member-search input { border: 0; background: transparent; color: var(--wb-ink); outline: 0; width: 100%; min-width: 0; }
-  .member-filter { display: flex; align-items: center; gap: 6px; color: var(--wb-readable-muted); font-size: 10px; }
+  .member-filter { display: flex; flex: 1 1 140px; align-items: center; gap: 6px; color: var(--wb-readable-muted); font-size: 10px; }
   select { padding: 6px; background: var(--wb-surface); border: 1px solid var(--wb-border); border-radius: 4px; color: var(--wb-ink); max-width: 100%; }
   .directory-count { color: var(--wb-readable-muted); font-size: 10px; margin-inline-start: auto; }
   .member-table-scroll { position: relative; overflow-x: auto; }

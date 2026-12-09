@@ -20,7 +20,7 @@
       <p>{{ 'access.organizationSubtitle' | t }}</p>
     </div>
 
-    <label class="organization-search">
+    <label class="organization-search wb-filter-search">
       <span class="pi pi-search" aria-hidden="true"></span>
       <input type="search" [ngModel]="search()" (ngModelChange)="search.set($event)"
         [placeholder]="'access.searchOrganizations' | t"
@@ -61,7 +61,6 @@
           </p>
         </div>
         <button type="button" class="organization-action"
-          [class.primary]="context.activeOrganizationId() === organization.id"
           [disabled]="context.loading() || selectingId() !== null"
           (click)="context.activeOrganizationId() === organization.id
             ? continueToWorkspace() : openOrganization(organization.id)">

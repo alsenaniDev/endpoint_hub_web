@@ -32,7 +32,7 @@
             <span>{{ typeCount(type) }}</span>
           </button>
         </div>
-        <label class="notification-search">
+        <label class="notification-search wb-filter-search">
           <i class="pi pi-search" aria-hidden="true"></i>
           <input type="search" [value]="search()" (input)="search.set($any($event.target).value)"
             [placeholder]="'notifications.search' | t" [attr.aria-label]="'notifications.search' | t">

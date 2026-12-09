@@ -241,14 +241,21 @@
   cursor: pointer;
 }
 
-.organization-action.primary {
+.organization-action {
+  min-height: 40px;
+  min-inline-size: 92px;
+  border-radius: 7px;
   text-decoration: none;
   border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-fg);
 }
 
-.organization-action:hover:not(:disabled),
+.organization-action:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
 .secondary-action:hover:not(:disabled) {
   border-color: var(--accent);
 }
@@ -461,7 +468,7 @@
     grid-column: 2;
     justify-self: start;
     min-width: 92px;
-    min-height: 38px;
+    min-height: 44px;
   }
 
   .selection-footer {

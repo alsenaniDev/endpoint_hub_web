@@ -159,8 +159,8 @@
         <button *ngIf="canManage()" class="btn-primary" (click)="openRuleForm()">{{ 'gov.addRule' | t }}</button>
       </div>
       <div class="gov-table-tools">
-        <label class="gov-search" *ngIf="!structuralOnly()"><span class="pi pi-search" aria-hidden="true"></span><input type="search" [(ngModel)]="policySearch" [placeholder]="'gov.searchPolicies' | t" [attr.aria-label]="'gov.searchPolicies' | t"></label>
-        <select [(ngModel)]="policyStatus" [attr.aria-label]="'gov.status' | t"><option value="">{{ 'gov.allStatuses' | t }}</option><option value="active">{{ 'gov.active' | t }}</option><option value="inactive">{{ 'gov.inactive' | t }}</option></select>
+        <label class="gov-search wb-filter-search" *ngIf="!structuralOnly()"><span class="pi pi-search" aria-hidden="true"></span><input type="search" [(ngModel)]="policySearch" [placeholder]="'gov.searchPolicies' | t" [attr.aria-label]="'gov.searchPolicies' | t"></label>
+        <select class="wb-filter-select" [(ngModel)]="policyStatus" [attr.aria-label]="'gov.status' | t"><option value="">{{ 'gov.allStatuses' | t }}</option><option value="active">{{ 'gov.active' | t }}</option><option value="inactive">{{ 'gov.inactive' | t }}</option></select>
       </div>
       <div class="gov-table-scroll">
         <table class="gov-policy-table" *ngIf="filteredRules.length; else noRules">

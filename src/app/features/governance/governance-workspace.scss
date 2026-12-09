@@ -37,7 +37,6 @@
   .gov-explorer { background: var(--wb-surface); border-inline-end: 1px solid var(--wb-border); padding: 14px 10px; min-width: 0; }
   .gov-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
   .gov-section-heading p { margin-top: 5px; color: var(--wb-readable-muted); font-size: 11px; }
-  .gov-search { display: flex; align-items: center; gap: 6px; padding: 7px 8px; border: 1px solid var(--wb-border); border-radius: var(--wb-radius-sm); color: var(--wb-readable-muted); background: var(--wb-surface); }
   .gov-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--wb-ink); background: transparent; }
   select { padding: 6px; border: 1px solid var(--wb-border); border-radius: var(--wb-radius-sm); background: var(--wb-surface); color: var(--wb-ink); max-width: 100%; }
   .gov-filter { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; color: var(--wb-readable-muted); font-size: 10px; }

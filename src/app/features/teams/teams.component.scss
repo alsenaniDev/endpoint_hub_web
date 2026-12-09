@@ -265,7 +265,7 @@
 
 .team-search {
   display: flex;
-  width: min(100%, 310px);
+  flex: 1 1 240px;
   min-height: 32px;
   align-items: center;
   gap: 7px;
@@ -867,6 +867,7 @@
 
   .team-search {
     width: 100%;
+    flex-basis: auto;
   }
 
   .wb-table-wrap table {
