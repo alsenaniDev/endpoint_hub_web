@@ -1,4 +1,4 @@
-    <div class="json-viewer">
+    <div class="json-viewer" dir="ltr">
       <div *ngIf="tree" [innerHTML]="tree" class="json-tree"></div>
       <pre *ngIf="!tree && content" class="json-raw">{{ content }}</pre>
       <span *ngIf="!content" class="empty">— empty —</span>

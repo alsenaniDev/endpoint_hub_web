@@ -35,7 +35,7 @@ export class LoginComponent {
     }
   }
 
-  mode: 'login' | 'register' = 'login';
+  mode: 'login' | 'register' = this.route.snapshot.queryParamMap.get('mode') === 'register' ? 'register' : 'login';
   loading = signal(false);
   error = signal('');
   registrationValidationShown = signal(false);

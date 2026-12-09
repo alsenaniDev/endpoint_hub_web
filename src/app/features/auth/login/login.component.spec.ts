@@ -10,6 +10,22 @@ import { authInterceptor } from '../../../core/interceptors/auth.interceptor';
 import { apiBase } from '../../../core/services/organization.fixtures.spec';
 
 describe('Registration has no implicit tenant membership', () => {
+  it('opens the registration form from the landing-page sign-up URL', async () => {
+    await TestBed.configureTestingModule({
+      imports: [LoginComponent],
+      providers: [
+        provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ mode: 'register' }) } } },
+        { provide: TranslateService, useValue: { t: (key: string) => key, translations$: of({}) } }
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(LoginComponent);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('#register-email')).not.toBeNull();
+    expect(host.querySelector('#signin-email')).toBeNull();
+  });
+
   it('does not fetch public teams or submit a tenant TeamId', async () => {
     localStorage.clear();
     await TestBed.configureTestingModule({

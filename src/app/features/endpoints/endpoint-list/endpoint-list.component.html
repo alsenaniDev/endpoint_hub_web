@@ -340,7 +340,7 @@
                             [attr.aria-label]="('workspace.selectEndpoint' | t) + ' ' + ep.id" (change)="toggleSelection(ep, $event)">
                           <button class="resource-endpoint-button" (click)="selectEndpoint(ep)" [attr.aria-current]="activeEndpoint()?.id === ep.id ? 'true' : null">
                             <span class="resource-method" [attr.data-method]="ep.method">{{ ep.method }}</span>
-                            <code>{{ structuralOnly() ? ep.id : ep.path }}</code>
+                            <code dir="ltr">{{ structuralOnly() ? ep.id : ep.path }}</code>
                             <i *ngIf="ep.isFavorite && !structuralOnly()" class="pi pi-star-fill" aria-hidden="true"></i>
                             <span *ngIf="ep.isNew && !structuralOnly()" class="new-dot" [title]="'workspace.newSharing' | t"></span>
                           </button>
@@ -376,7 +376,7 @@
                   <ng-container *ngIf="!structuralOnly() && ep.tag"><i class="pi pi-angle-right" aria-hidden="true"></i><span>{{ ep.tag }}</span></ng-container>
                 </div>
                 <div class="selected-resource-title">
-                  <app-method-badge [method]="ep.method"></app-method-badge><h2>{{ structuralOnly() ? ep.id : ep.path }}</h2>
+                  <app-method-badge [method]="ep.method"></app-method-badge><h2><bdi dir="ltr">{{ structuralOnly() ? ep.id : ep.path }}</bdi></h2>
                   <span *ngIf="ep.isDeprecated" class="resource-status">{{ 'endpoints.deprecated' | t }}</span>
                   <span *ngIf="ep.changeStatus !== 'Unchanged'" class="resource-status" [style.color]="getChangeColor(ep.changeStatus)">{{ ep.changeStatus }}</span>
                   <a class="open-resource" [routerLink]="detailRoute(ep.id)"><i class="pi pi-external-link" aria-hidden="true"></i>{{ 'workspace.openEndpoint' | t }}</a>
@@ -489,7 +489,7 @@
                 </button>
                 <app-method-badge [method]="ep.method"></app-method-badge>
                 <span class="ep-new-badge" *ngIf="ep.isNew">New Sharing</span>
-                <div class="ep-path">{{ ep.path }}</div>
+                <div class="ep-path" dir="ltr">{{ ep.path }}</div>
                 <code *ngIf="structuralOnly()">{{ ep.id }}</code>
                 <div class="ep-summary">{{ ep.summary }}</div>
                 <div class="ep-change" *ngIf="ep.changeStatus !== 'Unchanged'"
