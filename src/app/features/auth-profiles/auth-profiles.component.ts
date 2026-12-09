@@ -9,12 +9,13 @@ import { OrganizationContextService } from '../../core/services/organization-con
 import { AuthProfile, AuthProfileDetails, EnvironmentDto, SystemDto, AuthProfileType, TestAuthProfileResult } from '../../core/models/models';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
 import { JsonViewerComponent } from '../../shared/components/json-viewer/json-viewer.component';
+import { SideDrawerComponent } from '../../shared/components/side-drawer/side-drawer.component';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-auth-profiles',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, DropdownModule, LoadingComponent, JsonViewerComponent, TranslatePipe],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, DropdownModule, LoadingComponent, JsonViewerComponent, TranslatePipe, SideDrawerComponent],
   templateUrl: './auth-profiles.component.html',
   styleUrls: ['./auth-profiles.component.scss']
 })

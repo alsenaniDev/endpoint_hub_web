@@ -83,3 +83,13 @@
       .form-actions button { width: 100%; }
       .test-modal { width: 100%; }
     }
+
+.page.wb-admin-surface { padding: 0; max-width: none; }
+.wb-admin-heading { margin-bottom: 1rem; }
+.profiles-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.profile-name, .profile-desc, .profile-meta { overflow-wrap: anywhere; }
+.profile-header, .profile-actions { flex-wrap: wrap; gap: .5rem; }
+.wb-resource-form .form-group { margin: 0; }
+.wb-resource-form .form-group input[type="checkbox"] { width: auto; }
+.wb-resource-form .form-actions { margin-top: 0; }
+.wb-resource-form [role="note"] { grid-column: 1 / -1; margin: 0; color: var(--wb-readable-muted); }

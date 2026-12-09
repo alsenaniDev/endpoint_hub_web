@@ -89,7 +89,10 @@ export class OrganizationSelectionComponent {
           this.setupUsage.set({ organizationId, usage });
           if (this.tour.takeAutoStart(organizationId)) {
             const index = this.setup()?.next ?? this.setupSteps.length;
-            if (!this.tour.start(index)) void this.enterWorkspace();
+            if (!this.tour.start(index)) {
+              this.tour.markSeen(organizationId);
+              void this.enterWorkspace();
+            }
           }
         } else {
           void this.enterWorkspace();
@@ -125,7 +128,7 @@ export class OrganizationSelectionComponent {
   async continueToWorkspace(): Promise<void> {
     if (!this.context.ready()) return;
     const organizationId = this.setupCandidate();
-    if (organizationId) {
+    if (organizationId && this.tour.canAutoStart(organizationId)) {
       this.tour.arm(organizationId);
       await this.router.navigateByUrl('/start/setup');
     } else {

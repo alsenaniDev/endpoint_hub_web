@@ -1,9 +1,28 @@
-<section class="subscription-page" [attr.dir]="ar ? 'rtl' : 'ltr'">
-  <header><p class="eyebrow">{{ ar ? 'إدارة المؤسسة' : 'ORGANIZATION ADMINISTRATION' }}</p><h1>{{ ar ? 'الاشتراك والاستخدام' : 'Subscription & usage' }}</h1><p>{{ ar ? 'عرض خطة المؤسسة وحالتها واستخدام موارد مساحة العمل.' : 'Review your organization plan, access status, and workspace resource usage.' }}</p></header>
-  <p *ngIf="loading()" class="state">{{ ar ? 'جارٍ تحميل الاشتراك…' : 'Loading subscription…' }}</p>
-  <p *ngIf="error()" class="state error" role="alert">{{ error() }}</p>
+<section class="wb-admin-surface" [attr.dir]="ar ? 'rtl' : 'ltr'" aria-labelledby="subscription-heading">
+  <header class="wb-admin-heading">
+    <div><span class="wb-admin-eyebrow">{{ 'subscriptionWorkspace.eyebrow' | t }}</span>
+      <h1 id="subscription-heading">{{ 'subscriptionWorkspace.title' | t }}</h1>
+      <p>{{ 'subscriptionWorkspace.subtitle' | t }}</p></div>
+  </header>
+  <p *ngIf="loading()" class="wb-admin-card" role="status">{{ 'common.loading' | t }}</p>
+  <p *ngIf="error()" class="wb-admin-card error" role="alert">{{ 'subscriptionWorkspace.error' | t }}</p>
   <ng-container *ngIf="!loading() && subscription() as sub">
-    <article class="plan-card"><div><span class="label">{{ ar ? 'الخطة الحالية' : 'CURRENT PLAN' }}</span><h2>{{ sub.planCode | titlecase }}</h2><p>{{ status() }}<span *ngIf="sub.accessEndsAt"> · {{ ar ? 'ينتهي' : 'Ends' }} {{ sub.accessEndsAt | date:'mediumDate' }}</span></p></div><span class="status" [class.active]="sub.status === 2">{{ status() }}</span></article>
-    <section class="usage" *ngIf="usage() as value"><h2>{{ ar ? 'استخدام الموارد' : 'Resource usage' }}</h2><p>{{ ar ? 'تُعرض الحدود المعتمدة من مراجعة الخطة.' : 'Limits come from the assigned plan revision.' }}</p><div class="usage-grid"><article><b>{{ value.members }}<ng-container *ngIf="value.limits?.members != null"> / {{ value.limits!.members }}</ng-container></b><span>{{ ar ? 'أعضاء' : 'Members' }}</span></article><article><b>{{ value.teams }}<ng-container *ngIf="value.limits?.teams != null"> / {{ value.limits!.teams }}</ng-container></b><span>{{ ar ? 'فرق' : 'Teams' }}</span></article><article><b>{{ value.systems }}<ng-container *ngIf="value.limits?.systems != null"> / {{ value.limits!.systems }}</ng-container></b><span>{{ ar ? 'أنظمة' : 'Systems' }}</span></article><article><b>{{ value.environments }}<ng-container *ngIf="value.limits?.environments != null"> / {{ value.limits!.environments }}</ng-container></b><span>{{ ar ? 'بيئات' : 'Environments' }}</span></article><article><b>{{ value.endpoints }}<ng-container *ngIf="value.limits?.endpoints != null"> / {{ value.limits!.endpoints }}</ng-container></b><span>{{ ar ? 'نقاط نهاية' : 'Endpoints' }}</span></article><article><b>{{ value.scheduledJobs }}</b><span>{{ ar ? 'جداول مفعّلة' : 'Active schedules' }}</span></article></div></section>
+    <article class="plan-card wb-admin-card">
+      <div><span class="wb-admin-eyebrow">{{ 'subscriptionWorkspace.plan' | t }}</span>
+        <h2><bdi>{{ sub.planCode | titlecase }}</bdi></h2>
+        <p *ngIf="sub.accessEndsAt">{{ 'subscriptionWorkspace.ends' | t }} {{ sub.accessEndsAt | date:'mediumDate' }}</p>
+      </div>
+      <span class="status" [class.active]="sub.status === 2"><i class="pi pi-circle-fill" aria-hidden="true"></i> {{ statusKey() | t }}</span>
+    </article>
+    <section class="usage wb-admin-card" *ngIf="usage() as value" aria-labelledby="usage-heading">
+      <h2 id="usage-heading">{{ 'subscriptionWorkspace.usage' | t }}</h2>
+      <p>{{ 'subscriptionWorkspace.usageHint' | t }}</p>
+      <div class="usage-grid">
+        <article *ngFor="let metric of metrics">
+          <span>{{ ('subscriptionWorkspace.' + metric) | t }}</span>
+          <b><bdi>{{ value[metric] }}<ng-container *ngIf="$any(value.limits)?.[metric] != null"> / {{ $any(value.limits)?.[metric] }}</ng-container></bdi></b>
+        </article>
+      </div>
+    </section>
   </ng-container>
 </section>

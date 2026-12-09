@@ -64,12 +64,12 @@ describe('Workbench settings members and access', () => {
     roleRequest.flush({ success: true, data: roles });
   }
 
-  it('renders Workbench organization settings with the member directory and read-only access panels', async () => {
+  it('renders a single member directory with details closed until requested', async () => {
     await initialize();
     const { harness, element } = await render();
     flushDirectory(); harness.detectChanges();
     expect(element.querySelector('.organization-settings')).toBeNull();
-    for (const selector of ['.members-header', '.settings-tabs', '.member-table', '.member-detail-panel', '.access-context']) {
+    for (const selector of ['.members-header', '.settings-tabs', '.member-table']) {
       expect(element.querySelector(selector)).withContext(selector).not.toBeNull();
     }
     expect(element.querySelector('input[type="email"]')).toBeNull();
@@ -77,7 +77,8 @@ describe('Workbench settings members and access', () => {
     expect(element.textContent).toContain('Workspace A');
     expect(element.textContent).not.toContain('SuperAdmin');
     expect(element.querySelector('tbody')?.textContent).toContain(ownerRole.name);
-    expect(element.querySelector('.selected-member-heading')?.textContent).toContain(alice.fullName!);
+    expect(element.querySelector('.member-detail-panel')).toBeNull();
+    expect(element.querySelectorAll('.member-table tbody tr').length).toBe(2);
     expect(element.querySelector<HTMLAnchorElement>('.settings-header-actions a')?.getAttribute('href')).toBe('/workbench/profile');
     expect(element.querySelector('.settings-scope-note')?.textContent).toContain('workbench.organizationAdministrationScope');
     http.expectNone(req => req.method !== 'GET');
@@ -299,8 +300,7 @@ describe('Workbench settings members and access', () => {
       expect(invite).toBeNull();
       const menu = element.querySelector('details')!;
       menu.open = true; harness.detectChanges();
-      expect(menu.querySelectorAll('button:disabled').length).toBe(2);
-      expect(element.textContent).toContain('org.invitationsUnsupported');
+      expect(menu.querySelectorAll('button').length).toBe(1);
       expect(element.textContent).toContain('org.memberActionsUnsupported');
       (element.querySelector('[data-settings-tab="invitations"]') as HTMLButtonElement).click();
       harness.detectChanges();
@@ -324,7 +324,7 @@ describe('Workbench settings members and access', () => {
     flushDirectory([], []); harness.detectChanges();
     expect(element.textContent).toContain('members.empty');
     expect(component.selectedMember()).toBeNull();
-    expect(element.textContent).toContain('members.selectPrompt');
+    expect(element.querySelector('[role=dialog]')).toBeNull();
     component.activeTab = 'roles'; harness.detectChanges();
     expect(element.textContent).toContain('members.noRoles');
   });

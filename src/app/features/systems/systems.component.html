@@ -8,7 +8,7 @@
       </div>
       <button *ngIf="organization.canMutate() && auth.hasPermission('systems.manage')"
         type="button" data-tour-target="system" class="systems-button primary" (click)="openForm()">
-        <i class="pi pi-plus" aria-hidden="true"></i>{{ 'systems.newBtn' | t }}
+        <i class="pi pi-plus" aria-hidden="true"></i><span>{{ 'systems.newBtn' | t }}</span>
       </button>
     </header>
 

@@ -154,9 +154,21 @@ export class OnboardingTourComponent implements AfterViewInit, OnDestroy {
     } else if (event.key === 'Tab') {
       const skip = this.host.nativeElement.querySelector<HTMLButtonElement>('.tour-skip');
       event.preventDefault();
-      if (this.doc.activeElement === skip && !this.anchor?.matches(':disabled')) this.anchor?.focus({ preventScroll: true });
-      else skip?.focus({ preventScroll: true });
+      const action = this.host.nativeElement.querySelector<HTMLButtonElement>('.tour-primary');
+      const items = [this.anchor?.matches(':disabled') ? null : this.anchor, action, skip]
+        .filter((item): item is HTMLElement => !!item);
+      if (items.length) {
+        const current = items.indexOf(this.doc.activeElement as HTMLElement);
+        const next = current < 0 ? (event.shiftKey ? items.length - 1 : 0) :
+          (current + (event.shiftKey ? -1 : 1) + items.length) % items.length;
+        items[next].focus({ preventScroll: true });
+      }
     }
+  }
+
+  activateSystemAction(): void {
+    if (this.current === 'system' && this.tour.isStepPage('system') &&
+        this.anchor?.isConnected && !this.anchor.matches(':disabled')) this.anchor.click();
   }
 
   skip(): void {

@@ -32,3 +32,8 @@ footer { border-top: 1px solid var(--tour-edge); margin-top: 12px; padding-top: 
 .tour-skip { min-height: 36px; padding: 3px 9px; border: 1px solid var(--tour-edge); border-radius: 8px;
   color: var(--tour-ink); background: var(--bg-base, #f1f5fb); font: inherit; font-size: .8rem; cursor: pointer; }
 .tour-skip:focus-visible { outline: 2px solid var(--accent, #2457d1); outline-offset: 2px; }
+
+.tour-primary { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; margin-block-start:10px;
+  padding:.45rem .85rem; border:0; border-radius:9px; font:inherit; font-weight:650; cursor:pointer;
+  color:white; background:#174fbb; }
+.tour-primary:focus-visible { outline:2px solid var(--accent, #2457d1); outline-offset:2px; }

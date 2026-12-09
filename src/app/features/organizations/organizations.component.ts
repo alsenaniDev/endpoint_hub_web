@@ -11,6 +11,7 @@ import { apiErrorKey } from '../../core/models/organization';
 import { managementPermissions } from '../../core/authorization/organization-navigation';
 import { OrganizationLifecyclePanelComponent } from './organization-lifecycle-panel.component';
 import { OrganizationCustomRolesComponent } from './organization-custom-roles.component';
+import { SideDrawerComponent } from '../../shared/components/side-drawer/side-drawer.component';
 import { DismissibleDetailsDirective } from '../../shared/directives/dismissible-details.directive';
 
 
@@ -18,7 +19,7 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
 @Component({
   selector: 'app-organizations',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, OrganizationLifecyclePanelComponent, OrganizationCustomRolesComponent, DismissibleDetailsDirective],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, OrganizationLifecyclePanelComponent, OrganizationCustomRolesComponent, DismissibleDetailsDirective, SideDrawerComponent],
   template: `
     <section class="organization-settings" *ngIf="!workbench; else membersWorkspace">
       <h1>{{ 'org.settings' | t }}</h1>
@@ -132,11 +133,6 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
             <app-organization-lifecycle-panel mode="invitations" (changed)="reload()"></app-organization-lifecycle-panel>
           </section>
           <ng-container *ngIf="activeTab === 'members'">
-          <!-- Keep one directory.  The lifecycle panel exposes actions only for
-               the row selected in that directory, rather than rendering a
-               second member list above it. -->
-          <app-organization-lifecycle-panel mode="members" [members]="selectedMember() ? [selectedMember()!] : []"
-            (changed)="reload()"></app-organization-lifecycle-panel>
           <div class="membership-strip">
             <div><span>{{ 'members.directoryCount' | t }}</span><strong>{{ members().length }}</strong></div>
             <div><span>{{ 'members.activeCount' | t }}</span><strong>{{ activeMemberCount() }}</strong></div>
@@ -159,7 +155,7 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
                   <td>{{ context.structuralOnly() ? member.userId : member.username }}</td>
                   <td><span class="member-role-badge">{{ context.structuralOnly() ? member.role.id : member.role.name }}</span></td>
                   <td><span class="membership-status">{{ member.state }}</span></td>
-                  <td><details appDismissibleDetails class="member-menu"><summary [attr.aria-label]="'members.actions' | t"><span class="pi pi-ellipsis-h" aria-hidden="true"></span></summary><div><button (click)="selectMember(member.id)">{{ 'members.inspect' | t }}</button><button disabled [attr.title]="'org.memberActionsUnsupported' | t">{{ 'members.changeRole' | t }}</button><button disabled [attr.title]="'org.memberActionsUnsupported' | t">{{ 'members.remove' | t }}</button><p>{{ 'org.memberActionsUnsupported' | t }}</p></div></details></td>
+                  <td><details appDismissibleDetails class="member-menu"><summary [attr.aria-label]="'members.actions' | t"><span class="pi pi-ellipsis-h" aria-hidden="true"></span></summary><div><button (click)="selectMember(member.id)">{{ 'members.inspect' | t }}</button></div></details></td>
                 </tr></tbody>
               </table>
             </div>
@@ -172,24 +168,20 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
             <app-organization-custom-roles *ngIf="canManageCustomRoles()" (changed)="reloadRoles()" />
           </section>
           <ng-container *ngIf="activeTab === 'members'">
-          <div class="member-detail-layout">
+          <app-side-drawer *ngIf="drawerMember() as member" [title]="'members.selected' | t"
+            [closeLabel]="'common.close' | t" (dismissed)="memberDrawerOpen.set(false)">
             <section class="member-detail-panel">
-              <div class="members-section-heading"><h2>{{ 'members.selected' | t }}</h2><span>{{ 'members.readOnly' | t }}</span></div>
-              <ng-container *ngIf="selectedMember() as member; else selectPrompt">
-                <div class="selected-member-heading"><span class="member-avatar" aria-hidden="true">{{ context.structuralOnly() ? '#' : (member.fullName || member.username).slice(0,1).toUpperCase() }}</span><div><strong>{{ context.structuralOnly() ? member.userId : (member.fullName || member.username) }}</strong><p>{{ member.state }}</p></div></div>
-                <dl><div><dt>{{ 'org.role' | t }}</dt><dd>{{ context.structuralOnly() ? member.role.id : member.role.name }}</dd></div><div><dt>{{ 'members.username' | t }}</dt><dd>{{ context.structuralOnly() ? member.userId : member.username }}</dd></div><div><dt>{{ 'members.membershipId' | t }}</dt><dd><code>{{ member.id }}</code></dd></div><div><dt>{{ 'members.userId' | t }}</dt><dd><code>{{ member.userId }}</code></dd></div></dl>
-                <p class="role-description" *ngIf="!context.structuralOnly() && member.role.description">{{ member.role.description }}</p>
+              <ng-container *ngIf="!context.hasPermission('organizations.members.manage'); else memberManagement">
+                <div class="selected-member-heading"><strong>{{ context.structuralOnly() ? member.userId : (member.fullName || member.username) }}</strong></div>
+                <dl><div><dt>{{ 'org.role' | t }}</dt><dd>{{ context.structuralOnly() ? member.role.id : member.role.name }}</dd></div>
+                <div><dt>{{ 'common.status' | t }}</dt><dd>{{ member.state }}</dd></div></dl>
               </ng-container>
-              <ng-template #selectPrompt><div class="members-state">{{ 'members.selectPrompt' | t }}</div></ng-template>
+              <ng-template #memberManagement>
+                <app-organization-lifecycle-panel mode="members" [members]="[member]"
+                  (changed)="memberDrawerOpen.set(false); reload()"></app-organization-lifecycle-panel>
+              </ng-template>
             </section>
-            <aside class="member-detail-panel access-context">
-              <div class="members-section-heading"><h2>{{ 'members.accessContext' | t }}</h2><span class="pi pi-shield" aria-hidden="true"></span></div>
-              <p>{{ 'members.accessHint' | t }}</p>
-              <dl><div><dt>{{ 'org.myRole' | t }}</dt><dd>{{ context.structuralOnly() ? context.membership()?.role?.id : context.membership()?.role?.name }}</dd></div><div><dt>{{ 'members.accessMode' | t }}</dt><dd>{{ (context.structuralOnly() ? 'org.structuralOnly' : 'members.liveMembership') | t }}</dd></div><div><dt>{{ 'org.invitations' | t }}</dt><dd>{{ 'members.unavailable' | t }}</dd></div></dl>
-              <p class="unsupported-note">{{ 'org.invitationsUnsupported' | t }}</p>
-              <p class="unsupported-note">{{ 'members.permissionHint' | t }}</p>
-            </aside>
-          </div>
+          </app-side-drawer>
           </ng-container>
         </ng-container>
       </section>
@@ -220,6 +212,7 @@ export class OrganizationsComponent implements OnInit, OnDestroy {
   readonly directoryErrorKey = signal('org.directoryFailed');
   readonly search = signal('');
   readonly roleFilter = signal('');
+  readonly memberDrawerOpen = signal(false);
   readonly selectedId = signal<string | null>(null);
   readonly page = signal(1);
   readonly pageSize = 10;
@@ -233,6 +226,7 @@ export class OrganizationsComponent implements OnInit, OnDestroy {
   readonly pagedMembers = computed(() => this.filteredMembers().slice((this.page() - 1) * this.pageSize, this.page() * this.pageSize));
   readonly totalPages = computed(() => Math.max(1, Math.ceil(this.filteredMembers().length / this.pageSize)));
   readonly selectedMember = computed(() => this.filteredMembers().find(member => member.id === this.selectedId()) ?? null);
+  readonly drawerMember = computed(() => this.memberDrawerOpen() ? this.selectedMember() : null);
   private subscription: Subscription | null = null;
 
   ngOnInit(): void {
@@ -241,7 +235,7 @@ export class OrganizationsComponent implements OnInit, OnDestroy {
       tap(() => {
         this.members.set([]); this.roles.set([]); this.directoryError.set(false);
         this.directoryErrorKey.set('org.directoryFailed');
-        this.selectedId.set(null); this.search.set(''); this.roleFilter.set(''); this.page.set(1);
+        this.memberDrawerOpen.set(false); this.selectedId.set(null); this.search.set(''); this.roleFilter.set(''); this.page.set(1);
         this.activeTab = 'members';
       }),
       switchMap(() => {
@@ -299,7 +293,7 @@ export class OrganizationsComponent implements OnInit, OnDestroy {
       this.selectedId.set(this.filteredMembers()[0]?.id ?? null);
     }
   }
-  selectMember(id: string): void { this.selectedId.set(id); }
+  selectMember(id: string): void { this.selectedId.set(id); this.memberDrawerOpen.set(true); }
   changePage(delta: number): void {
     const page = this.page() + delta;
     if (page < 1 || page > this.totalPages()) return;

@@ -45,8 +45,12 @@ export class OnboardingTourService {
   takeAutoStart(organizationId: string): boolean {
     const armed = this.armedOrganization === organizationId;
     this.armedOrganization = null;
+    return armed && this.canAutoStart(organizationId);
+  }
+
+  canAutoStart(organizationId: string): boolean {
     const userId = this.auth.currentUser()?.userId;
-    if (!armed || !userId) return false;
+    if (!userId) return false;
     const key = this.storageKey(userId, organizationId);
     if (this.seenInSession.has(key)) return false;
     try { return localStorage.getItem(key) !== 'seen'; }
@@ -58,13 +62,19 @@ export class OnboardingTourService {
     const userId = this.auth.currentUser()?.userId;
     const organizationId = this.context.activeOrganizationId();
     if (!step || !userId || !organizationId || !this.context.canMutate()) return false;
-    const key = this.storageKey(userId, organizationId);
-    this.seenInSession.add(key);
-    try { localStorage.setItem(key, 'seen'); } catch { /* Still offer the tour in this browser session. */ }
+    this.markSeen(organizationId);
     this.feedback.set(null);
     this.state.set({ step: step.key, organizationId, userId, revision: this.context.revision() });
     this.openStep(step.route);
     return true;
+  }
+
+  markSeen(organizationId: string): void {
+    const userId = this.auth.currentUser()?.userId;
+    if (!userId) return;
+    const key = this.storageKey(userId, organizationId);
+    this.seenInSession.add(key);
+    try { localStorage.setItem(key, 'seen'); } catch { /* Retain the in-memory marker. */ }
   }
 
   isStepPage(step: TourStep): boolean {

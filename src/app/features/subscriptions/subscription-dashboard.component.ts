@@ -1,11 +1,12 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../../core/services/api.service';
+import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { LangService } from '../../core/services/lang.service';
 import { OrganizationSubscription, SubscriptionUsage } from '../../core/models/models';
 
 @Component({
-  selector: 'app-subscription-dashboard', standalone: true, imports: [CommonModule],
+  selector: 'app-subscription-dashboard', standalone: true, imports: [CommonModule, TranslatePipe],
   templateUrl: './subscription-dashboard.component.html', styleUrls: ['./subscription-dashboard.component.scss']
 })
 export class SubscriptionDashboardComponent implements OnInit {
@@ -18,6 +19,10 @@ export class SubscriptionDashboardComponent implements OnInit {
     this.api.getCurrentSubscription().subscribe({ next: r => { if (r.success) this.subscription.set(r.data ?? null); else this.error.set(r.message ?? 'Unable to load subscription.'); this.finish(); }, error: () => { this.error.set('Unable to load subscription.'); this.finish(); } });
     this.api.getCurrentSubscriptionUsage().subscribe({ next: r => { if (r.success && r.data) this.usage.set(r.data); }, error: () => undefined });
   }
+  readonly metrics = ['members', 'teams', 'systems', 'environments', 'endpoints', 'scheduledJobs'] as const;
   private finish(): void { this.loading.set(false); }
-  status(): string { const value = this.subscription()?.status; return value === 2 ? (this.ar ? 'نشط' : 'Active') : value === 5 ? (this.ar ? 'ملغى' : 'Cancelled') : (this.ar ? 'مقيّد' : 'Restricted'); }
+  statusKey(): string {
+    const value = this.subscription()?.status;
+    return value === 2 ? 'subscriptionWorkspace.active' : value === 5 ? 'subscriptionWorkspace.cancelled' : 'subscriptionWorkspace.restricted';
+  }
 }

@@ -1104,5 +1104,22 @@
   "accountDeletion.confirmationLabel": "Email confirmation",
   "accountDeletion.passwordRequired": "Your current password is required.",
   "accountDeletion.confirmationMismatch": "The email confirmation does not match this account.",
-  "accountDeletion.failed": "We could not delete the account. Confirm that you no longer own an organization, then try again."
+  "accountDeletion.failed": "We could not delete the account. Confirm that you no longer own an organization, then try again.",
+  "subscriptionWorkspace.eyebrow": "Organization administration",
+  "subscriptionWorkspace.title": "Subscription & usage",
+  "subscriptionWorkspace.subtitle": "Review your organization's plan and resource usage.",
+  "subscriptionWorkspace.error": "Unable to load the subscription.",
+  "subscriptionWorkspace.plan": "Current plan",
+  "subscriptionWorkspace.ends": "Ends",
+  "subscriptionWorkspace.active": "Active",
+  "subscriptionWorkspace.cancelled": "Cancelled",
+  "subscriptionWorkspace.restricted": "Restricted",
+  "subscriptionWorkspace.usage": "Resource usage",
+  "subscriptionWorkspace.usageHint": "Limits reflect your current plan.",
+  "subscriptionWorkspace.members": "Members",
+  "subscriptionWorkspace.teams": "Teams",
+  "subscriptionWorkspace.systems": "Systems",
+  "subscriptionWorkspace.environments": "Environments",
+  "subscriptionWorkspace.endpoints": "Endpoints",
+  "subscriptionWorkspace.scheduledJobs": "Active schedules"
 }

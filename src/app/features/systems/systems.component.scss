@@ -532,3 +532,19 @@ app-side-drawer form { gap: 1.25rem; }
   .systems-modal-actions { flex-direction: column-reverse; }
   .systems-modal-actions .systems-button { width: 100%; }
 }
+
+/* Keep the spotlight action legible on narrow screens and both themes. */
+.systems-workbench-header [data-tour-target='system'] {
+  min-height: 44px;
+  flex: 0 0 auto;
+  gap: .5rem;
+  white-space: normal;
+}
+.systems-workbench-header [data-tour-target='system']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .systems-workbench-header { flex-wrap: wrap; }
+  .systems-workbench-header [data-tour-target='system'] { max-width: 100%; }
+}

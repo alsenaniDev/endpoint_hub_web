@@ -1,12 +1,12 @@
-<div class="page">
-  <div class="page-header">
+<div class="page wb-admin-surface">
+  <header class="page-header wb-admin-heading">
     <div>
       <h1 class="page-title">{{ 'authProfiles.title' | t }}</h1>
       <p class="page-subtitle">{{ 'authProfiles.subtitle' | t }}</p>
     </div>
-    <button *ngIf="canCreateProfiles()" class="btn-primary" (click)="openForm()">{{
+    <button *ngIf="canCreateProfiles()" type="button" class="btn-primary wb-admin-primary" (click)="openForm()"><i class="pi pi-plus" aria-hidden="true"></i> {{
       'authProfiles.newBtn' | t }}</button>
-  </div>
+  </header>
 
   <div class="filter-bar">
     <p-dropdown
@@ -22,13 +22,13 @@
     </p-dropdown>
   </div>
 
-  <!-- Form Modal -->
-  <div class="modal-overlay" *ngIf="showForm && canSaveProfile()" (click)="closeForm()">
-    <div class="modal" (click)="$event.stopPropagation()">
-      <h2 class="modal-title">{{ editingId ? ('authProfiles.modal.edit' | t) : ('authProfiles.modal.new' | t) }}</h2>
-      <form [formGroup]="form" (ngSubmit)="submit()">
+  <app-side-drawer *ngIf="showForm && canSaveProfile()"
+    [title]="(editingId ? 'authProfiles.modal.edit' : 'authProfiles.modal.new') | t"
+    [closeLabel]="'common.close' | t" [busy]="saving()" (dismissed)="closeForm()">
+      <form class="wb-resource-form" [formGroup]="form" (ngSubmit)="submit()">
+      <section class="wb-form-section"><div class="wb-form-grid">
         <p *ngIf="hasStoredAuthSettings" role="note">{{ 'authProfiles.form.savedSecrets' | t }}</p>
-        <div class="form-group">
+        <div class="form-group wb-form-field wb-form-field--full">
           <label>{{ 'authProfiles.form.system' | t }}</label>
           <p-dropdown
             formControlName="systemId"
@@ -42,17 +42,17 @@
             [placeholder]="'authProfiles.form.global' | t">
           </p-dropdown>
         </div>
-        <div class="form-group" *ngIf="form.controls.systemId.value || form.controls.environmentId.value">
+        <div class="form-group wb-form-field wb-form-field--full" *ngIf="form.controls.systemId.value || form.controls.environmentId.value">
           <label for="authprofile-environment">{{ 'environments.title' | t }}</label>
           <p-dropdown inputId="authprofile-environment" formControlName="environmentId"
             [options]="profileEnvironments()" optionLabel="name" optionValue="id" [showClear]="true"
             [placeholder]="'authProfiles.form.allSystemEnvironments' | t"></p-dropdown>
         </div>
-        <div class="form-group">
+        <div class="form-group wb-form-field wb-form-field--full">
           <label>{{ 'authProfiles.form.name' | t }}</label>
           <input type="text" formControlName="name" placeholder="e.g. Production Bearer">
         </div>
-        <div class="form-group">
+        <div class="form-group wb-form-field wb-form-field--full">
           <label>{{ 'authProfiles.form.type' | t }}</label>
           <p-dropdown
             formControlName="type"
@@ -62,51 +62,51 @@
         </div>
         <!-- Bearer Token -->
         <ng-container *ngIf="form.get('type')?.value === 'BearerToken'">
-          <div class="form-group">
+          <div class="form-group wb-form-field wb-form-field--full">
             <label>{{ 'authProfiles.form.bearerToken' | t }}</label>
             <input type="password" formControlName="token" placeholder="eyJhbGci...">
           </div>
         </ng-container>
         <!-- API Key -->
         <ng-container *ngIf="form.get('type')?.value === 'ApiKey'">
-          <div class="form-group">
+          <div class="form-group wb-form-field wb-form-field--full">
             <label>{{ 'authProfiles.form.apiKeyHeader' | t }}</label>
             <input type="text" formControlName="apiKeyHeaderName" placeholder="X-API-Key">
           </div>
-          <div class="form-group">
+          <div class="form-group wb-form-field wb-form-field--full">
             <label>{{ 'authProfiles.form.apiKeyValue' | t }}</label>
             <input type="password" formControlName="token">
           </div>
         </ng-container>
         <!-- Basic Auth -->
         <ng-container *ngIf="form.get('type')?.value === 'BasicAuth'">
-          <div class="form-group">
+          <div class="form-group wb-form-field wb-form-field--full">
             <label>{{ 'authProfiles.form.username' | t }}</label>
             <input type="text" formControlName="username">
           </div>
-          <div class="form-group">
+          <div class="form-group wb-form-field wb-form-field--full">
             <label>{{ 'authProfiles.form.password' | t }}</label>
             <input type="password" formControlName="password">
           </div>
         </ng-container>
         <!-- Custom Header -->
         <ng-container *ngIf="form.get('type')?.value === 'CustomHeader'">
-          <div class="form-group">
+          <div class="form-group wb-form-field wb-form-field--full">
             <label>{{ 'authProfiles.form.headerName' | t }}</label>
             <input type="text" formControlName="customHeaderName" placeholder="X-Custom-Header">
           </div>
-          <div class="form-group">
+          <div class="form-group wb-form-field wb-form-field--full">
             <label>{{ 'authProfiles.form.headerValue' | t }}</label>
             <input type="password" formControlName="customHeaderValue">
           </div>
         </ng-container>
         <!-- Auto Login Token -->
         <ng-container *ngIf="form.get('type')?.value === 'AutoLoginToken'">
-          <div class="form-group">
+          <div class="form-group wb-form-field wb-form-field--full">
             <label>{{ 'authProfiles.form.loginUrl' | t }}</label>
             <input type="text" formControlName="loginUrl" placeholder="https://api.example.com/auth/login">
           </div>
-          <div class="form-group">
+          <div class="form-group wb-form-field wb-form-field--full">
             <label>{{ 'authProfiles.form.loginMethod' | t }}</label>
             <p-dropdown
               formControlName="loginMethod"
@@ -115,7 +115,7 @@
           </div>
           <!-- POST: JSON body -->
           <ng-container *ngIf="!isGetLogin">
-            <div class="form-group">
+            <div class="form-group wb-form-field wb-form-field--full">
               <label>{{ 'authProfiles.form.loginBody' | t }}</label>
               <textarea formControlName="loginRequestBodyTemplate" rows="3"
                 placeholder='{"username":"admin","password":"secret"}'></textarea>
@@ -123,7 +123,7 @@
           </ng-container>
           <!-- GET: query params key-value builder -->
           <ng-container *ngIf="isGetLogin">
-            <div class="form-group">
+            <div class="form-group wb-form-field wb-form-field--full">
               <label>Login Query Params</label>
               <small style="color:var(--text-subtle);display:block;margin-bottom:8px">Parameters sent as query string in
                 the GET login request (e.g. ?username=admin&password=secret).</small>
@@ -138,22 +138,22 @@
               <button type="button" class="btn-add-header" (click)="addLoginQueryParam()">+ Add Param</button>
             </div>
           </ng-container>
-          <div class="form-group">
+          <div class="form-group wb-form-field wb-form-field--full">
             <label>{{ 'authProfiles.form.tokenPath' | t }}</label>
             <input type="text" formControlName="tokenJsonPath" placeholder="e.g. data.accessToken">
             <small style="color:var(--text-subtle)">Dot-notation path to extract the token from the JSON response (e.g.
               <code>data.accessToken</code>). Leave empty if the login response is a raw string token.</small>
           </div>
-          <div class="form-group">
+          <div class="form-group wb-form-field wb-form-field--full">
             <label>{{ 'authProfiles.form.tokenPrefix' | t }}</label>
             <input type="text" formControlName="tokenPrefix" placeholder="Bearer">
           </div>
-          <div class="form-group">
+          <div class="form-group wb-form-field wb-form-field--full">
             <label>{{ 'authProfiles.form.tokenExpiry' | t }}</label>
             <input type="number" formControlName="tokenExpirySeconds" placeholder="3600">
           </div>
           <!-- Pre-Auth Profile -->
-          <div class="form-group">
+          <div class="form-group wb-form-field wb-form-field--full">
             <label>{{ 'authProfiles.form.preAuthProfile' | t }}</label>
             <small style="color:var(--text-subtle);display:block;margin-bottom:8px">{{ 'authProfiles.form.preAuthProfileHint' | t }}</small>
             <p-dropdown
@@ -168,7 +168,7 @@
             </p-dropdown>
           </div>
           <!-- Extra Custom Headers -->
-          <div class="form-group">
+          <div class="form-group wb-form-field wb-form-field--full">
             <label>{{ 'authProfiles.form.extraHeaders' | t }}</label>
             <small style="color:var(--text-subtle);display:block;margin-bottom:8px">Additional headers injected into
               every request alongside the Authorization header (e.g. X-Tenant-Id, X-App-Version).</small>
@@ -183,26 +183,26 @@
               }}</button>
           </div>
         </ng-container>
-        <div class="form-group">
+        <div class="form-group wb-form-field wb-form-field--full">
           <label>{{ 'authProfiles.form.description' | t }}</label>
           <textarea formControlName="description" rows="2"></textarea>
         </div>
-        <div class="form-group checkbox-group">
+        <div class="form-group wb-form-field wb-form-field--full checkbox-group">
           <label><input type="checkbox" formControlName="isDefault"> {{ 'authProfiles.form.isDefault' | t }}</label>
         </div>
-        <div class="form-actions">
+        </div></section>
+        <footer class="form-actions wb-form-actions">
           <button type="button" class="btn-secondary" (click)="closeForm()">{{ 'common.cancel' | t }}</button>
           <button type="submit" class="btn-primary" [disabled]="form.invalid || saving() || !canSaveProfile()">{{ saving() ? ('common.saving'
             | t) : ('common.save' | t) }}</button>
-        </div>
+        </footer>
       </form>
-    </div>
-  </div>
+  </app-side-drawer>
 
   <app-loading [loading]="loading()"></app-loading>
 
   <div *ngIf="!loading()" class="profiles-grid">
-    <div *ngFor="let p of profiles()" class="profile-card">
+    <div *ngFor="let p of profiles()" class="profile-card wb-admin-card">
       <div class="profile-header">
         <div class="profile-name">{{ p.name }}</div>
         <div class="profile-type-badge">{{ p.type }}</div>

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { OnboardingTourService } from '../../core/services/onboarding-tour.service';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
@@ -141,6 +142,16 @@ describe('Pre-workspace organization selection', () => {
       http.expectNone(`${apiBase}/subscriptions/current`);
       await fixture.componentInstance.continueToWorkspace();
       expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/start/setup');
+    });
+
+    it('opens the workspace without repeating the setup screen for a returning owner', async () => {
+      const fixture = await switchToOwner(false);
+      const tour = TestBed.inject(OnboardingTourService);
+      spyOn(tour, 'canAutoStart').and.returnValue(false);
+      expect(fixture.nativeElement.querySelector('.setup-card')).toBeNull();
+      await fixture.componentInstance.continueToWorkspace();
+      expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledOnceWith(context.landingPath());
+      http.expectNone(apiBase + '/subscriptions/current');
     });
 
     it('does not show a demo on an older plan revision', async () => {
