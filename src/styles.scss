@@ -1005,14 +1005,14 @@ textarea:focus-visible,
   color: var(--wb-ink, var(--text, #182b49));
   font-size: .8rem;
   font-weight: 650;
-  text-decoration: none;
+  text-decoration: none !important;
   cursor: pointer;
 }
 .eh-action-link.eh-action-link:hover {
   background: var(--bg-hover, #edf3ff);
   border-color: var(--wb-accent, var(--accent, #225ac2));
   color: var(--wb-accent, var(--accent, #225ac2));
-  text-decoration: none;
+  text-decoration: none !important;
 }
 .eh-action-link.eh-action-link:focus-visible {
   outline: 2px solid var(--wb-accent, var(--accent, #225ac2));
