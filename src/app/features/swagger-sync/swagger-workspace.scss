@@ -133,3 +133,6 @@
   .swagger-workspace.page .api-source-context { padding: 16px 14px 0; }
   .swagger-workspace.page .api-content-panel dl > div { grid-template-columns: minmax(0, 1fr); gap: 5px; }
 }
+
+.swagger-intake-drawer { min-inline-size: 0; }
+.swagger-intake-environment { display:grid; gap:6px; font-weight:600; }

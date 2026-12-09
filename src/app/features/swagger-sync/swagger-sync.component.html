@@ -230,15 +230,39 @@
                 <p>{{ 'swaggerWorkspace.subtitle' | t }}</p>
               </div>
               <div class="api-header-actions">
+                <button *ngIf="canConfigureSources()" type="button" class="api-button primary" data-add-openapi (click)="openIntake()"><i class="pi pi-plus" aria-hidden="true"></i>{{ 'swaggerWorkspace.addSource' | t }}</button>
                 <button class="api-button" (click)="loadStatus()" [disabled]="loadingStatus()"><i class="pi pi-refresh" aria-hidden="true"></i>{{ 'swaggerWorkspace.refresh' | t }}</button>
                 <button *ngIf="canSchedule()" class="api-button" (click)="showSchedule.set(true)"><i class="pi pi-clock" aria-hidden="true"></i>{{ 'swaggerSync.schedule' | t }}</button>
-                <button *ngIf="canRun()" class="api-button primary" [disabled]="running()" (click)="runNow()">
+                <button *ngIf="canRun()" class="api-button" [disabled]="running() || loadingStatus() || !!readError() || !hasUrlSources()" (click)="runNow()">
                   <i [class]="running() ? 'pi pi-spin pi-spinner' : 'pi pi-sync'" aria-hidden="true"></i>{{ (running() ? 'swaggerSync.running' : 'swaggerSync.runAllNow') | t }}
                 </button>
               </div>
             </header>
             <div *ngIf="organization.structuralOnly()" class="api-notice" role="note"><i class="pi pi-lock" aria-hidden="true"></i>{{ 'org.structuralOnly' | t }}</div>
             <div *ngIf="actionError()" class="api-notice error" role="alert">{{ actionError()! | t }}</div>
+            <div *ngIf="canRun() && !loadingStatus() && !readError() && !hasUrlSources() && !actionError()" class="api-notice" role="note">{{ 'swaggerWorkspace.noUrlSourcesToRun' | t }}</div>
+            <app-side-drawer *ngIf="intakeOpen() && canConfigureSources()" [title]="'swaggerWorkspace.addSource' | t"
+              [closeLabel]="'common.close' | t" (dismissed)="closeIntake()">
+              <div class="swagger-intake-drawer">
+                <p *ngIf="intakeLoading()" role="status">{{ 'common.loading' | t }}</p>
+                <p *ngIf="intakeError()" role="alert">{{ intakeError()! | t }}
+                  <button type="button" class="eh-action-link" (click)="openIntake()">{{ 'common.retry' | t }}</button>
+                </p>
+                <ng-container *ngIf="!intakeLoading() && !intakeError()">
+                  <label *ngIf="intakeEnvironments().length" class="swagger-intake-environment">
+                    <span>{{ 'swaggerWorkspace.chooseEnvironment' | t }}</span>
+                    <select class="wb-filter-select" [ngModel]="intakeEnvironmentId()" (ngModelChange)="intakeEnvironmentId.set($event)">
+                      <option [ngValue]="null">{{ 'swaggerWorkspace.chooseEnvironment' | t }}</option>
+                      <option *ngFor="let target of intakeEnvironments()" [ngValue]="target.id">{{ target.label }}</option>
+                    </select>
+                  </label>
+                  <p *ngIf="!intakeEnvironments().length" role="status">{{ 'swaggerWorkspace.noActiveEnvironments' | t }}
+                    <a class="eh-action-link" routerLink="/workbench/environments">{{ 'environments.title' | t }}</a>
+                  </p>
+                  <app-openapi-intake-panel *ngFor="let targetId of intakeTarget()" [environmentId]="targetId" (sourceChanged)="loadStatus()"></app-openapi-intake-panel>
+                </ng-container>
+              </div>
+            </app-side-drawer>
             <div *ngIf="running()" class="api-notice" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i>{{ 'swaggerSync.running' | t }}</div>
 
             <div class="api-documentation-layout">
@@ -284,7 +308,7 @@
                         <h2>{{ organization.structuralOnly() ? (source.swaggerSourceId || source.environmentId) : (sourceMetadata()?.label || source.environmentName) }}</h2>
                         <span class="api-status" [attr.data-status]="source.lastStatus">{{ source.lastStatus || ('swaggerSync.neverSynced' | t) }}</span>
                         <a *ngIf="canConfigureSources()" class="api-button" routerLink="/workbench/environments">{{ 'swaggerWorkspace.manageSources' | t }}</a>
-                        <button *ngIf="canRun()" class="api-button" [disabled]="syncingEnvId() === source.environmentId" (click)="syncEnv(source)">
+                        <button *ngIf="canRun() && isUrlSource(source)" class="api-button" [disabled]="syncingEnvId() === source.environmentId" (click)="syncEnv(source)">
                           <i class="pi pi-sync" aria-hidden="true"></i>{{ (syncingEnvId() === source.environmentId ? 'swaggerSync.running' : 'swaggerWorkspace.syncEnvironment') | t }}
                         </button>
                       </div>

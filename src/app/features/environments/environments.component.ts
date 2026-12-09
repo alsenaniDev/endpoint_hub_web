@@ -2,7 +2,7 @@ import { Component, HostListener, OnDestroy, OnInit, inject, signal, computed } 
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors, FormArray, FormGroup } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { forkJoin, Subscription } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
 import { OnboardingTourService } from '../../core/services/onboarding-tour.service';
@@ -30,6 +30,8 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
   readonly organization = inject(OrganizationContextService);
   readonly readError = signal<string | null>(null);
   private fb = inject(FormBuilder);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
   readonly isWorkbench = inject(Router).url.startsWith('/workbench');
 
   environments = signal<EnvironmentDto[]>([]);
@@ -176,6 +178,13 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
         this.environments.set(result.environments.data.items);
         this.loading.set(false);
         this.syncWorkbenchSelection();
+        const targetId = this.route.snapshot.queryParamMap.get('configureSwagger');
+        const target = targetId && this.environments().find(e => e.id === targetId && e.isActive);
+        if (target && this.organization.canMutate() && this.organization.hasPermission('environments.manage')) {
+          this.selectEnvironment(target.id);
+          this.openForm(target);
+          void this.router.navigate([], {relativeTo: this.route, queryParams: {configureSwagger: null}, queryParamsHandling: 'merge', replaceUrl: true});
+        }
       },
       error: (error: HttpErrorResponse) => {
         this.readError.set(apiErrorKey(error.status));

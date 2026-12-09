@@ -90,8 +90,8 @@ export class ApiService {
   }
 
   // ── Environments ──────────────────────────────────────────────────────────
-  getEnvironments(systemId?: string): Observable<ApiResponse<PagedResult<EnvironmentDto>>> {
-    let params = new HttpParams().set('pageSize', 100);
+  getEnvironments(systemId?: string, page = 1): Observable<ApiResponse<PagedResult<EnvironmentDto>>> {
+    let params = new HttpParams().set('pageSize', 100).set('page', page);
     if (systemId) params = params.set('systemId', systemId);
     return this.http.get<ApiResponse<PagedResult<EnvironmentDto>>>(`${this.base}/environments`, { params });
   }

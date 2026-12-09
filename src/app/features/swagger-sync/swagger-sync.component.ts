@@ -1,3 +1,4 @@
+import { EMPTY, expand, reduce } from 'rxjs';
 import { Component, OnInit, OnDestroy, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterModule } from '@angular/router';
@@ -6,12 +7,13 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
-import { EnvironmentSyncStatus, SwaggerSourceDto, SyncSchedule, SyncLog } from '../../core/models/models';
+import { EnvironmentDto, EnvironmentSyncStatus, SwaggerSourceDto, SyncSchedule, SyncLog } from '../../core/models/models';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { HttpErrorResponse } from '@angular/common/http';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
-import { apiErrorKey } from '../../core/models/organization';
+import { apiErrorKey, subscriptionRestrictionKey } from '../../core/models/organization';
+import { SideDrawerComponent } from '../../shared/components/side-drawer/side-drawer.component';
 import { OpenApiIntakePanelComponent } from './openapi-intake-panel.component';
 
 // ── Quick presets ─────────────────────────────────────────────────────────────
@@ -35,7 +37,7 @@ type Frequency = 'hourly' | 'every-n-hours' | 'daily' | 'weekly' | 'monthly';
 @Component({
   selector: 'app-swagger-sync',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, DropdownModule, LoadingComponent, TranslatePipe, OpenApiIntakePanelComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, DropdownModule, LoadingComponent, TranslatePipe, SideDrawerComponent, OpenApiIntakePanelComponent],
   templateUrl: './swagger-sync.component.html',
   styleUrls: ['./swagger-sync.component.scss', './swagger-workspace.scss']
 })
@@ -53,7 +55,47 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
   readonly sourceMetadata = signal<SwaggerSourceDto | null>(null);
   readonly sourceError = signal<string | null>(null);
   readonly sourceLoading = signal(false);
+
   readonly actionError = signal<string | null>(null);
+  readonly intakeOpen = signal(false);
+  readonly intakeLoading = signal(false);
+  readonly intakeError = signal<string | null>(null);
+  readonly intakeEnvironmentId = signal<string | null>(null);
+  readonly intakeTarget = computed(() => { const id = this.intakeEnvironmentId(); return id ? [id] : []; });
+  readonly intakeEnvironments = signal<Array<{id: string; label: string}>>([]);
+  readonly hasUrlSources = computed(() => this.statusList().some(source => this.isUrlSource(source)));
+  isUrlSource(source: EnvironmentSyncStatus): boolean {
+    const url = source.swaggerUrl?.trim().toLowerCase() ?? '';
+    return url.startsWith('https://') || url.startsWith('http://');
+  }
+  openIntake(): void {
+    if (!this.canConfigureSources() || this.intakeLoading()) return;
+    this.intakeOpen.set(true);
+    this.intakeLoading.set(true);
+    this.intakeError.set(null);
+    this.intakeEnvironmentId.set(null);
+    this.intakeEnvironments.set([]);
+    let page = 1;
+    this.api.getEnvironments(undefined, page).pipe(
+      expand(result => result.success && result.data?.hasNextPage ? this.api.getEnvironments(undefined, ++page) : EMPTY),
+      reduce((all, result) => {
+        if (!result.success || !result.data) throw new Error('Environment directory unavailable.');
+        return [...all, ...result.data.items];
+      }, [] as EnvironmentDto[]),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: items => {
+        this.intakeEnvironments.set(items.filter(e => e.isActive).map(e => ({ id: e.id, label: e.systemName + ' / ' + e.name })));
+        this.intakeLoading.set(false);
+      },
+      error: () => { this.intakeError.set('swaggerWorkspace.intakeLoadFailed'); this.intakeLoading.set(false); }
+    });
+  }
+  closeIntake(): void {
+    this.intakeOpen.set(false);
+    this.intakeEnvironmentId.set(null);
+    this.loadStatus();
+  }
   readonly syncLogs = signal<SyncLog[]>([]);
   readonly logsLoading = signal(false);
   readonly logsError = signal<string | null>(null);
@@ -309,11 +351,22 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
 
   runNow(): void {
     if (!this.organization.requireMutation('swaggersync.run')) return;
+    if (this.running()) return;
+    if (!this.hasUrlSources()) {
+      this.actionError.set('swaggerWorkspace.noUrlSourcesToRun');
+      return;
+    }
     this.running.set(true);
     this.actionError.set(null);
     this.api.triggerAllSync().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: response => {
-        if (!response.success) { this.running.set(false); this.actionError.set('org.requestFailed'); return; }
+        if (!response.success) {
+          this.running.set(false);
+          const reason = subscriptionRestrictionKey(response.message);
+          this.actionError.set(response.message?.startsWith('Subscription restriction:') && reason === 'org.requestFailed'
+            ? 'subscription.featureUnavailable' : reason);
+          return;
+        }
         if (this.pollTimer) clearInterval(this.pollTimer);
         let polls = 0;
         this.pollTimer = setInterval(() => {
@@ -322,7 +375,8 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
           if (polls >= 10) { clearInterval(this.pollTimer!); this.pollTimer = null; this.running.set(false); }
         }, 3000);
       },
-      error: (error: HttpErrorResponse) => { this.running.set(false); this.actionError.set(apiErrorKey(error.status)); }
+      error: (error: HttpErrorResponse) => { this.running.set(false); this.actionError.set(error.status === 409 || error.status === 503
+        ? 'swaggerWorkspace.bulkUnavailable' : apiErrorKey(error.status, error.error?.message)); }
     });
   }
 

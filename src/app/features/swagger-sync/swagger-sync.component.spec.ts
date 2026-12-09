@@ -128,6 +128,44 @@ describe('Swagger source documentation workspace', () => {
     expect(api.getOpenApiIngestCredentials).toHaveBeenCalled();
   });
 
+
+  it('opens the intake on an active environment before any sources exist, including paged results', async () => {
+    permissions.add('environments.manage');
+    api.getAllSyncStatus.and.returnValue(of({ success: true, data: [] }));
+    const target = {id:'new-env', name:'QC', systemId:'sys', systemName:'Demo API', isActive:true,
+      baseUrl:'', endpointCount:0, environmentType:'Development' as const, createdAt:''};
+    api.getEnvironments.and.returnValues(
+      of({success:true,data:{items:[{...target,id:'inactive',isActive:false}],totalCount:2,pageNumber:1,pageSize:1,totalPages:2,hasNextPage:true,hasPreviousPage:false}}),
+      of({success:true,data:{items:[target],totalCount:2,pageNumber:2,pageSize:1,totalPages:2,hasNextPage:false,hasPreviousPage:true}}));
+    const {element, component, harness} = await render();
+    element.querySelector<HTMLButtonElement>('[data-add-openapi]')!.click();
+    harness.detectChanges();
+    expect(api.getEnvironments).toHaveBeenCalledWith(undefined, 2);
+    expect(component.intakeEnvironments()).toEqual([{ id:'new-env', label:'Demo API / QC' }]);
+    component.intakeEnvironmentId.set('new-env');
+    harness.detectChanges();
+    expect(element.querySelector('app-side-drawer app-openapi-intake-panel')).not.toBeNull();
+  });
+
+  it('does not queue URL synchronization for file and CI sources and explains why', async () => {
+    permissions.add('swaggersync.run');
+    api.getAllSyncStatus.and.returnValue(of({success:true,data:[{...sourceA,swaggerUrl:'manual-upload://demo'},{...sourceB,swaggerUrl:'ci-push://demo'}]}));
+    const { component, element } = await render();
+    component.runNow();
+    expect(component.actionError()).toBe('swaggerWorkspace.noUrlSourcesToRun');
+    expect(element.textContent).toContain('swaggerWorkspace.noUrlSourcesToRun');
+    expect(api.triggerAllSync).not.toHaveBeenCalled();
+  });
+
+  it('shows the subscription reason when the run-all API returns HTTP 200 with a business error', async () => {
+    permissions.add('swaggersync.run');
+    api.triggerAllSync.and.returnValue(of({success:false,message:'Subscription restriction: entitlement.not_included.'}));
+    const { component } = await render();
+    component.runNow();
+    expect(component.actionError()).toBe('subscription.featureUnavailable');
+    expect(component.running()).toBeFalse();
+  });
+
   it('keeps the legacy Swagger route and avoids new source/documentation reads there', async () => {
     const { element } = await render('/swagger-sync');
     expect(element.querySelector('.page-header')).not.toBeNull();
