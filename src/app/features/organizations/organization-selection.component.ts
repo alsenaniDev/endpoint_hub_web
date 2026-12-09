@@ -6,6 +6,7 @@ import { catchError, of, switchMap } from 'rxjs';
 import { SubscriptionUsage } from '../../core/models/models';
 import { organizationOwnerRoleId } from '../../core/models/organization';
 import { ApiService } from '../../core/services/api.service';
+import { OnboardingTourService } from '../../core/services/onboarding-tour.service';
 import { AuthService } from '../../core/services/auth.service';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
@@ -29,6 +30,7 @@ export class OrganizationSelectionComponent {
   private readonly router = inject(Router);
   readonly isSetupPage = inject(ActivatedRoute).snapshot.data['setupPage'] === true;
   private readonly api = inject(ApiService);
+  private readonly tour = inject(OnboardingTourService);
   private readonly setupUsage = signal<{ organizationId: string; usage: SubscriptionUsage } | null>(null);
   readonly setupSteps = [
     { key: 'team', count: 'teams', route: '/workbench/teams', action: 'teams' },
@@ -85,6 +87,10 @@ export class OrganizationSelectionComponent {
         const usage = response?.success ? response.data : null;
         if (usage && this.setupSteps.every(step => Number.isSafeInteger(usage[step.count]) && usage[step.count] >= 0)) {
           this.setupUsage.set({ organizationId, usage });
+          if (this.tour.takeAutoStart(organizationId)) {
+            const index = this.setup()?.next ?? this.setupSteps.length;
+            if (!this.tour.start(index)) void this.enterWorkspace();
+          }
         } else {
           void this.enterWorkspace();
         }
@@ -118,11 +124,18 @@ export class OrganizationSelectionComponent {
 
   async continueToWorkspace(): Promise<void> {
     if (!this.context.ready()) return;
-    if (this.setupCandidate()) {
+    const organizationId = this.setupCandidate();
+    if (organizationId) {
+      this.tour.arm(organizationId);
       await this.router.navigateByUrl('/start/setup');
     } else {
       await this.enterWorkspace();
     }
+  }
+
+  startTour(): void {
+    const step = this.setup()?.next;
+    if (step !== undefined) this.tour.start(step);
   }
 
   async enterWorkspace(): Promise<void> {

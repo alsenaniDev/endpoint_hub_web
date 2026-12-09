@@ -5,6 +5,7 @@ import { DropdownModule } from 'primeng/dropdown';
 import { Router, RouterModule } from '@angular/router';
 import { forkJoin, Subscription } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
+import { OnboardingTourService } from '../../core/services/onboarding-tour.service';
 import { AuthService } from '../../core/services/auth.service';
 import { EnvironmentDto, SystemDto, EnvironmentType, SwaggerSourceDto } from '../../core/models/models';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
@@ -272,9 +273,12 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
 
   closeForm(): void { this.showForm = false; this.mutationError.set(null); }
 
+  private readonly tour = inject(OnboardingTourService);
+
   submit(): void {
     if (!this.organization.requireMutation('environments.manage')) return;
     if (this.form.invalid) return;
+    const tourStep = !this.editingId && this.isWorkbench ? this.tour.capture('environment') : null;
     this.saving.set(true);
     this.mutationError.set(null);
     const { sources, ...envPayload } = this.form.value as any;
@@ -296,6 +300,7 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
           this.closeForm();
           this.loadEnvironments();
           this.saving.set(false);
+          this.tour.advance(tourStep);
         });
       },
       error: (error: HttpErrorResponse) => {
@@ -344,12 +349,24 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
       this.syncResults.update(state => ({ ...state, [id]: message }));
       if (success) this.loadEnvironments();
     };
+    const tourStep = this.isWorkbench ? this.tour.capture('demo') : null;
+    this.tour.report(tourStep, null);
     this.api.importBuiltInSwaggerDemo(id).subscribe({
-      next: response => response.success
-        ? complete(this.translate.t('environments.demoImported'), true)
-        : complete(this.translate.t(subscriptionRestrictionKey(response.message)), false),
-      error: (error: HttpErrorResponse) =>
-        complete(this.translate.t(error.status === 403 ? 'org.forbidden' : subscriptionRestrictionKey(error.error?.message)), false)
+      next: response => {
+        if (response.success) {
+          complete(this.translate.t('environments.demoImported'), true);
+          if (response.data) this.tour.advance(tourStep, response.data);
+        } else {
+          const message = this.translate.t(subscriptionRestrictionKey(response.message));
+          complete(message, false);
+          this.tour.report(tourStep, message);
+        }
+      },
+      error: (error: HttpErrorResponse) => {
+        const message = this.translate.t(error.status === 403 ? 'org.forbidden' : subscriptionRestrictionKey(error.error?.message));
+        complete(message, false);
+        this.tour.report(tourStep, message);
+      }
     });
   }
 

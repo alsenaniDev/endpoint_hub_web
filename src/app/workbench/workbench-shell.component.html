@@ -43,6 +43,10 @@
     </nav>
 
     <div class="sidebar-bottom">
+      <a *ngIf="organization.membership()?.role?.id === ownerRoleId" class="nav-link" routerLink="/start/setup"
+        data-tour-help (click)="closeMobileNav()">
+        <i class="pi pi-question-circle" aria-hidden="true"></i><span>{{ 'setupTour.help' | t }}</span>
+      </a>
       <div class="shell-preference-controls" role="group" [attr.aria-label]="'workbench.displayPreferences' | t">
         <button class="shell-preference-button" type="button" (click)="theme.toggle()"
           [attr.aria-label]="(theme.theme() === 'light' ? 'header.switchToDark' : 'header.switchToLight') | t"
@@ -78,6 +82,8 @@
       </div>
     </div>
   </aside>
+
+  <app-onboarding-tour *ngIf="tour.active() as session" [step]="session.step"></app-onboarding-tour>
 
   <div class="workbench-main">
     <header class="context-bar">

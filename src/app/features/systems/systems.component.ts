@@ -5,6 +5,7 @@ import { DropdownModule } from 'primeng/dropdown';
 import { Router, RouterModule } from '@angular/router';
 import { Subscription, forkJoin } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
+import { OnboardingTourService } from '../../core/services/onboarding-tour.service';
 import { AuthService } from '../../core/services/auth.service';
 import { EnvironmentDto, SystemDto, Team } from '../../core/models/models';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
@@ -207,9 +208,12 @@ export class SystemsComponent implements OnInit, OnDestroy {
     return !!document.querySelector('.p-dropdown-panel:not(.p-hidden), .p-multiselect-panel:not(.p-hidden), .p-menu-overlay:not(.p-hidden)');
   }
 
+  private readonly tour = inject(OnboardingTourService);
+
   submit(): void {
     if (!this.organization.requireMutation('systems.manage')) return;
     if (this.form.invalid) return;
+    const tourStep = !this.editingId && this.isWorkbench ? this.tour.capture('system') : null;
     this.saving.set(true);
     this.mutationError.set(null);
     const payload = this.form.value as any;
@@ -224,6 +228,7 @@ export class SystemsComponent implements OnInit, OnDestroy {
         this.closeForm();
         this.loadSystems();
         this.saving.set(false);
+        this.tour.advance(tourStep);
       },
       error: (error: HttpErrorResponse) => {
         this.mutationError.set(subscriptionRestrictionKey(error.error?.message));

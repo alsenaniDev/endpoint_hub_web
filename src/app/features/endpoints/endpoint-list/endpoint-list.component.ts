@@ -280,7 +280,9 @@ export class EndpointListComponent implements OnInit {
         if (res.success && res.data) {
           this.endpoints.set(res.data.items);
           if (this.isWorkbench && !this.activeEndpointId() && res.data.items.length) {
-            this.activeEndpointId.set(res.data.items[0].id);
+            const demoEndpoint = this.route.snapshot.queryParamMap.get('demoEndpoint');
+            const requested = demoEndpoint && res.data.items.find(item => item.id === demoEndpoint);
+            this.activeEndpointId.set(requested ? requested.id : res.data.items[0].id);
             this.expandAll();
           }
           this.total.set(res.data.totalCount);

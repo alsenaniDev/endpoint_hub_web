@@ -7,7 +7,7 @@
         <p>{{ 'systems.workbench.subtitle' | t }}</p>
       </div>
       <button *ngIf="organization.canMutate() && auth.hasPermission('systems.manage')"
-        type="button" class="systems-button primary" (click)="openForm()">
+        type="button" data-tour-target="system" class="systems-button primary" (click)="openForm()">
         <i class="pi pi-plus" aria-hidden="true"></i>{{ 'systems.newBtn' | t }}
       </button>
     </header>

@@ -7,7 +7,7 @@
         <p>{{ 'environments.workbench.subtitle' | t }}</p>
       </div>
       <button *ngIf="organization.canMutate() && organization.hasPermission('environments.manage')"
-        type="button" class="environment-button primary" (click)="openForm()">
+        type="button" data-tour-target="environment" class="environment-button primary" (click)="openForm()">
         <i class="pi pi-plus" aria-hidden="true"></i>{{ 'environments.newBtn' | t }}
       </button>
     </header>
@@ -113,7 +113,7 @@
           <div class="environment-detail-actions"
             *ngIf="organization.canMutate() && (organization.hasPermission('swaggersync.run') || organization.hasPermission('environments.manage'))">
             <button *ngIf="selectedEnvironment()!.canImportBuiltInDemo && selectedEnvironment()!.isActive && selectedEnvironment()!.endpointCount === 0 && organization.hasPermission('environments.manage')"
-              type="button" class="environment-button sync" (click)="importBuiltInDemo(selectedEnvironment()!)" [disabled]="syncing()[selectedEnvironment()!.id]">
+              type="button" class="environment-button sync" data-tour-target="demo" (click)="importBuiltInDemo(selectedEnvironment()!)" [disabled]="syncing()[selectedEnvironment()!.id]">
               {{ 'environments.demoImport' | t }}
             </button>
             <button *ngIf="!selectedEnvironment()!.canImportBuiltInDemo && organization.canMutate() && organization.hasPermission('swaggersync.run')"

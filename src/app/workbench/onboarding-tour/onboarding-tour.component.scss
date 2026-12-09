@@ -1,0 +1,33 @@
+:host {
+  --tour-paper: var(--bg-surface, #fff);
+  --tour-ink: var(--text, #14233e);
+  --tour-muted: var(--text-muted, #405675);
+  --tour-edge: var(--border, #dde6f3);
+}
+.tour-mask { position: fixed; z-index: 970; top: 0; left: 0; width: 100vw; background: #09152db8; touch-action: none; }
+.tour-ring { position: fixed; pointer-events: none; z-index: 971; border: 2px solid #76baff; border-radius: 13px;
+  box-shadow: 0 0 0 3px #76baff50, 0 0 19px #75baff75; }
+.tour-tip { position: fixed; z-index: 972; color: var(--tour-ink); }
+.tour-card { position: relative; overflow: auto; overscroll-behavior: contain; background: var(--tour-paper);
+  border: 1px solid var(--tour-edge); border-radius: 17px; padding: 15px 16px; box-shadow: 0 12px 30px #0005; }
+.tour-tip::before { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 2px;
+  background: var(--tour-paper); transform: rotate(45deg); }
+.tour-tip[data-side='right']::before { left: -6px; top: calc(var(--arrow) - 7px); }
+.tour-tip[data-side='left']::before { right: -6px; top: calc(var(--arrow) - 7px); }
+.tour-tip[data-side='below']::before { top: -6px; left: calc(var(--arrow) - 7px); }
+.tour-tip[data-side='above'] { transform: translateY(-100%); }
+.tour-tip[data-side='above']::before { bottom: -6px; left: calc(var(--arrow) - 7px); }
+.tour-meta, footer { display: flex; justify-content: space-between; align-items: center; gap: 9px; }
+.tour-meta { color: var(--tour-muted); font-size: .77rem; }
+.tour-meta span:first-child { display: flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 99px;
+  color: var(--accent, #2457d1); background: var(--blue-bg, #ebf2ff); font-weight: 650; }
+h2 { margin: 10px 0 4px; font-size: 1.2rem; }
+p { margin: 0; font-size: .89rem; color: var(--tour-muted); line-height: 1.55; }
+.tour-error { margin-top: 8px; color: var(--red, #b42318); }
+footer { border-top: 1px solid var(--tour-edge); margin-top: 12px; padding-top: 8px; }
+.tour-progress { display: flex; gap: 5px; }
+.tour-progress i { width: 21px; height: 5px; border-radius: 5px; background: var(--tour-edge); }
+.tour-progress i.reached { background: var(--accent, #2457d1); }
+.tour-skip { min-height: 36px; padding: 3px 9px; border: 1px solid var(--tour-edge); border-radius: 8px;
+  color: var(--tour-ink); background: var(--bg-base, #f1f5fb); font: inherit; font-size: .8rem; cursor: pointer; }
+.tour-skip:focus-visible { outline: 2px solid var(--accent, #2457d1); outline-offset: 2px; }

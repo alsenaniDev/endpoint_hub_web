@@ -6,7 +6,7 @@
         <h1 id="teams-heading">{{ 'teams.title' | t }}</h1>
         <p>{{ 'teams.subtitle' | t }}</p>
       </div>
-      <button *ngIf="canManageTeams()" type="button" class="wb-button wb-button-primary" (click)="openForm()">
+      <button *ngIf="canManageTeams()" type="button" data-tour-target="team" class="wb-button wb-button-primary" (click)="openForm()">
         <i class="pi pi-plus" aria-hidden="true"></i>
         {{ 'teams.workbench.create' | t }}
       </button>

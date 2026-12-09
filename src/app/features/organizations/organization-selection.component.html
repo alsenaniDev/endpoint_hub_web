@@ -124,6 +124,11 @@
             {{ ('access.gettingStarted.' + guide.action) | t }}
           </a>
         </div>
+        <div class="setup-replay" *ngIf="guide.next < setupSteps.length">
+          <button class="secondary-action" type="button" (click)="startTour()">
+            <i class="pi pi-compass" aria-hidden="true"></i>{{ 'setupTour.start' | t }}
+          </button>
+        </div>
     </section>
 
     <p *ngIf="!isSetupPage" class="selection-note">{{ 'access.organizationSecurityNote' | t }}</p>

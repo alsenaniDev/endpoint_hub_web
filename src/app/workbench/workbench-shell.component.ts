@@ -11,6 +11,8 @@ import { NotificationBellComponent } from '../shared/components/notification-bel
 import { OrganizationSwitcherComponent } from '../shared/components/organization-switcher/organization-switcher.component';
 import { TranslatePipe } from '../core/pipes/translate.pipe';
 import { NotificationService } from '../core/services/notification.service';
+import { OnboardingTourService } from '../core/services/onboarding-tour.service';
+import { OnboardingTourComponent } from './onboarding-tour/onboarding-tour.component';
 
 @Component({
   selector: 'app-workbench-shell',
@@ -21,6 +23,7 @@ import { NotificationService } from '../core/services/notification.service';
     RouterLinkActive,
     RouterOutlet,
     NotificationBellComponent,
+    OnboardingTourComponent,
     OrganizationSwitcherComponent,
     TranslatePipe
   ],
@@ -35,6 +38,8 @@ export class WorkbenchShellComponent implements OnInit {
   readonly theme = inject(ThemeService);
   private readonly notificationService = inject(NotificationService);
   readonly navigation = workbenchNavigation;
+  readonly tour = inject(OnboardingTourService);
+  readonly ownerRoleId = organizationOwnerRoleId;
   readonly mobileNavOpen = signal(false);
   readonly trackRevision = (_index: number, revision: number): number => revision;
 

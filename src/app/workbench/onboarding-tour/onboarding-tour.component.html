@@ -1,0 +1,28 @@
+<ng-container *ngIf="layout() as x">
+  <div class="tour-mask" aria-hidden="true" [style.height.px]="x.anchor.top"></div>
+  <div class="tour-mask" aria-hidden="true" [style.top.px]="x.anchor.top + x.anchor.height" [style.height.px]="x.vh - x.anchor.top - x.anchor.height"></div>
+  <div class="tour-mask" aria-hidden="true" [style.top.px]="x.anchor.top" [style.width.px]="x.anchor.left" [style.height.px]="x.anchor.height"></div>
+  <div class="tour-mask" aria-hidden="true" [style.left.px]="x.anchor.left + x.anchor.width" [style.width.px]="x.vw - x.anchor.left - x.anchor.width" [style.top.px]="x.anchor.top" [style.height.px]="x.anchor.height"></div>
+  <div class="tour-ring" aria-hidden="true" [style.left.px]="x.anchor.left" [style.top.px]="x.anchor.top"
+    [style.width.px]="x.anchor.width" [style.height.px]="x.anchor.height"></div>
+  <section class="tour-tip" [attr.dir]="lang.lang() === 'ar' ? 'rtl' : 'ltr'" [attr.data-side]="x.tip.side" [style.left.px]="x.tip.left" [style.top.px]="x.tip.top"
+    [style.width.px]="x.tip.width" [style.--arrow]="x.tip.arrow + 'px'" aria-labelledby="onboarding-tour-heading">
+    <div class="tour-card" [style.max-height.px]="x.tip.maxHeight">
+      <div class="tour-meta">
+        <span><i class="pi pi-compass" aria-hidden="true"></i>{{ 'setupTour.label' | t }}</span>
+        <span>{{ 'setupTour.step' | t }} {{ number(stepNumber) }} {{ 'setupTour.of' | t }} {{ number(steps.length) }}</span>
+      </div>
+      <div aria-live="polite">
+        <h2 id="onboarding-tour-heading">{{ text[current].title | t }}</h2>
+        <p>{{ text[current].body | t }}</p>
+        <p *ngIf="tour.feedback() as issue" class="tour-error" role="alert">{{ issue }}</p>
+      </div>
+      <footer>
+        <div class="tour-progress" aria-hidden="true">
+          <i *ngFor="let item of steps; index as index" [class.reached]="index < stepNumber"></i>
+        </div>
+        <button type="button" class="tour-skip" (click)="skip()">{{ 'setupTour.skip' | t }}</button>
+      </footer>
+    </div>
+  </section>
+</ng-container>

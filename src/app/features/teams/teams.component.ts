@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
+import { OnboardingTourService } from '../../core/services/onboarding-tour.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CreateTeamRequest, Team } from '../../core/models/models';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
@@ -136,9 +137,12 @@ export class TeamsComponent implements OnInit {
         return !!document.querySelector('.p-dropdown-panel:not(.p-hidden), .p-multiselect-panel:not(.p-hidden), .p-menu-overlay:not(.p-hidden)');
     }
 
+    private readonly tour = inject(OnboardingTourService);
+
     submit(): void {
         if (!this.canManage()) return;
         if (this.form.invalid) return;
+        const tourStep = !this.editingId && this.isWorkbench ? this.tour.capture('team') : null;
         this.saving.set(true);
         this.mutationError.set(null);
         const payload: CreateTeamRequest = this.form.getRawValue();
@@ -156,6 +160,7 @@ export class TeamsComponent implements OnInit {
                 this.editingId = null;
                 this.saving.set(false);
                 this.loadTeams();
+                this.tour.advance(tourStep);
             },
             error: (error: HttpErrorResponse) => {
                 this.mutationError.set(subscriptionRestrictionKey(error.error?.message));
