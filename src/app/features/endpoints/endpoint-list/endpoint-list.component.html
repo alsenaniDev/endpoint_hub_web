@@ -15,7 +15,7 @@
       <button class="btn-sm-outline" (click)="collapseAll()">{{ 'endpoints.collapseAll' | t }}</button>
       <button class="btn-fav-filter" [class.active]="favoritesOnly()" (click)="toggleFavoritesFilter()"
         title="Show only my favorited endpoints">
-        {{ favoritesOnly() ? '★' : '☆' }}
+        <i class="pi" [ngClass]="favoritesOnly() ? 'pi-star-fill' : 'pi-star'" aria-hidden="true"></i>
         {{ favoritesOnly() ? ' ' + ('endpoints.favoritesOnly' | t) : ('endpoints.favorites' | t) }}
 
 
@@ -28,7 +28,7 @@
       <button class="btn-new-sharing-filter" [class.active]="newSharingOnly()" (click)="toggleNewSharingFilter()"
         *ngIf="sharedWithMeOnly()"
         title="Show only newly shared endpoints">
-        ✦ New Sharing Only
+        <i class="pi pi-bolt" aria-hidden="true"></i> New Sharing Only
       </button>
       <button *ngIf="canMutate()" class="btn-share" (click)="showSharePanel() ? showSharePanel.set(false) : openSharePanel()"
         title="Share endpoints with another user or team">
@@ -60,7 +60,7 @@
         <span class="share-panel-title">{{ 'endpoints.shareTitle' | t }}</span>
         <span class="share-panel-ep-label" *ngIf="shareEndpointLabel()"> — {{ shareEndpointLabel() }}</span>
       </div>
-      <button class="share-close" (click)="showSharePanel.set(false)">✕</button>
+      <button class="share-close" [attr.aria-label]="'common.close' | t" (click)="showSharePanel.set(false)"><i class="pi pi-times" aria-hidden="true"></i></button>
     </div>
 
     <!-- Mode tabs -->
@@ -443,7 +443,7 @@
         <span class="change-badge new" *ngIf="group.newCount > 0">+{{ group.newCount }} new</span>
         <span class="change-badge modified" *ngIf="group.modifiedCount > 0">~{{ group.modifiedCount }} modified</span>
         <span class="change-badge deleted" *ngIf="group.deletedCount > 0">-{{ group.deletedCount }} deleted</span>
-        <span class="change-badge new-sharing" *ngIf="sharedWithMeOnly() && group.newSharingCount > 0">✦ {{ group.newSharingCount }} new sharing</span>
+        <span class="change-badge new-sharing" *ngIf="sharedWithMeOnly() && group.newSharingCount > 0"><i class="pi pi-bolt" aria-hidden="true"></i> {{ group.newSharingCount }} new sharing</span>
         <button *appPermission="'export.view'" [disabled]="structuralOnly()" class="btn-export-icon" (click)="$event.stopPropagation(); exportSystem(group)"
           title="Export {{ group.systemName }} documentation">Export Docs</button>
       </button>
@@ -466,11 +466,11 @@
               <span class="tag-icon">⬡</span>
               <span class="tag-name">{{ tg.tag }}</span>
               <span class="tag-ep-count">{{ tg.endpoints.length }}</span>
-              <span class="change-badge fav" *ngIf="tg.favoriteCount > 0">★ {{ tg.favoriteCount }}</span>
+              <span class="change-badge fav" *ngIf="tg.favoriteCount > 0"><i class="pi pi-star-fill" aria-hidden="true"></i> {{ tg.favoriteCount }}</span>
               <span class="change-badge new" *ngIf="tg.newCount > 0">+{{ tg.newCount }} new</span>
               <span class="change-badge modified" *ngIf="tg.modifiedCount > 0">~{{ tg.modifiedCount }} modified</span>
               <span class="change-badge deleted" *ngIf="tg.deletedCount > 0">-{{ tg.deletedCount }} deleted</span>
-              <span class="change-badge new-sharing" *ngIf="sharedWithMeOnly() && tg.newSharingCount > 0">✦ {{ tg.newSharingCount }} new sharing</span>
+              <span class="change-badge new-sharing" *ngIf="sharedWithMeOnly() && tg.newSharingCount > 0"><i class="pi pi-bolt" aria-hidden="true"></i> {{ tg.newSharingCount }} new sharing</span>
               <button *appPermission="'export.view'" [disabled]="structuralOnly()" class="btn-export-icon" (click)="$event.stopPropagation(); exportTag(group, eg, tg)"
                 title="Export {{ tg.tag }} controller documentation">Export Docs</button>
             </button>
@@ -479,13 +479,13 @@
                 class="endpoint-row" [class.ep-fav]="ep.isFavorite" [class.ep-shared]="ep.isShared"
                 [class.ep-selected]="selectionMode() && isSelected(ep.id)"
                 (click)="canMutate() && selectionMode() ? toggleSelection(ep, $event) : null">
-                <span class="ep-checkbox" *ngIf="canMutate() && selectionMode()">{{ isSelected(ep.id) ? '☑' : '☐' }}</span>
+                <span class="ep-checkbox" *ngIf="canMutate() && selectionMode()"><i class="pi" [ngClass]="isSelected(ep.id) ? 'pi-check-square' : 'pi-stop'" aria-hidden="true"></i></span>
                 <!-- Star / favorite toggle (hidden in shared-with-me view) -->
                 <button class="btn-star" [class.starred]="ep.isFavorite"
                   *ngIf="canMutate() && !sharedWithMeOnly()"
                   (click)="$event.preventDefault(); $event.stopPropagation(); onToggleFavorite(ep)"
                   [title]="ep.isFavorite ? 'Remove from favorites' : 'Add to favorites'">
-                  {{ ep.isFavorite ? '★' : '☆' }}
+                  <i class="pi" [ngClass]="ep.isFavorite ? 'pi-star-fill' : 'pi-star'" aria-hidden="true"></i>
                 </button>
                 <app-method-badge [method]="ep.method"></app-method-badge>
                 <span class="ep-new-badge" *ngIf="ep.isNew">New Sharing</span>

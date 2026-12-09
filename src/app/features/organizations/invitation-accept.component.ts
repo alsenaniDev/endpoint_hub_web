@@ -16,7 +16,7 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
     <main class="invitation-page">
       <section class="invitation-accept" aria-labelledby="invitation-title">
         <a class="brand" href="/" aria-label="Endpoints Hub">EH</a>
-        <div class="icon" aria-hidden="true">✦</div>
+        <div class="icon" aria-hidden="true"><i class="pi pi-envelope" aria-hidden="true"></i></div>
         <p class="eyebrow">{{ 'org.invitations' | t }}</p>
         <h1 id="invitation-title">{{ 'org.acceptInvitation' | t }}</h1>
         <p class="description">{{ 'org.acceptUnsupported' | t }}</p>

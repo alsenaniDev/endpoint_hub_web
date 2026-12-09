@@ -136,7 +136,7 @@
         <div *ngIf="syncResults()[selectedEnvironment()!.id]" class="environment-sync-result"
           [class.success]="syncResults()[selectedEnvironment()!.id].startsWith('✓')"
           [class.failure]="syncResults()[selectedEnvironment()!.id].startsWith('✗')" role="status">
-          {{ syncResults()[selectedEnvironment()!.id] }}
+          <i *ngIf="syncResults()[selectedEnvironment()!.id].startsWith('✓')" class="pi pi-check" aria-hidden="true"></i><i *ngIf="syncResults()[selectedEnvironment()!.id].startsWith('✗')" class="pi pi-times-circle" aria-hidden="true"></i>{{ syncResultText(syncResults()[selectedEnvironment()!.id]) }}
         </div>
 
         <section class="environment-resource-summary" aria-label="Environment summary">
@@ -251,7 +251,7 @@
     <!-- System groups -->
     <div *ngFor="let group of systemGroups()" class="system-section">
       <div class="system-section-header">
-        <span class="system-section-icon">🖥️</span>
+        <span class="system-section-icon"><i class="pi pi-desktop" aria-hidden="true"></i></span>
         <span class="system-section-name">{{ organization.structuralOnly() ? group.envs[0].systemId : group.systemName }}</span>
         <span class="system-section-count">{{ group.envs.length }} environment{{ group.envs.length !== 1 ? 's' : ''
           }}</span>
@@ -267,10 +267,10 @@
               getEnvLabel(env.environmentType) }}</span>
           </div>
           <div class="env-details">
-            <div *ngIf="!organization.structuralOnly()" class="env-url" title="{{ env.swaggerUrl }}">🔗 {{ env.swaggerUrl || ('environments.sourcesConfigured' | t) }}</div>
+            <div *ngIf="!organization.structuralOnly()" class="env-url" title="{{ env.swaggerUrl }}"><i class="pi pi-link" aria-hidden="true"></i> {{ env.swaggerUrl || ('environments.sourcesConfigured' | t) }}</div>
             <div class="env-meta-row">
-              <span class="env-stats">📊 {{ env.endpointCount }} endpoints</span>
-              <span class="env-sync" *ngIf="env.lastSyncedAt">🕐 {{ env.lastSyncedAt | date:'MMM d, y' }}</span>
+              <span class="env-stats"><i class="pi pi-chart-bar" aria-hidden="true"></i> {{ env.endpointCount }} endpoints</span>
+              <span class="env-sync" *ngIf="env.lastSyncedAt"><i class="pi pi-clock" aria-hidden="true"></i> {{ env.lastSyncedAt | date:'MMM d, y' }}</span>
             </div>
           </div>
           <div class="env-actions">
@@ -287,7 +287,7 @@
           </div>
           <div class="sync-result" *ngIf="syncResults()[env.id]" [class.sync-ok]="syncResults()[env.id].startsWith('✓')"
             [class.sync-err]="syncResults()[env.id].startsWith('✗')">
-            {{ syncResults()[env.id] }}
+            <i *ngIf="syncResults()[env.id].startsWith('✓')" class="pi pi-check" aria-hidden="true"></i><i *ngIf="syncResults()[env.id].startsWith('✗')" class="pi pi-times-circle" aria-hidden="true"></i>{{ syncResultText(syncResults()[env.id]) }}
           </div>
         </div>
       </div>
@@ -357,7 +357,7 @@
                       <span class="source-card-badge">Version {{ i + 1 }}</span>
                       <div class="source-card-header-right">
                         <label class="source-active-toggle"><input type="checkbox" formControlName="isActive"><span>{{ 'environments.form.sourceActive' | t }}</span></label>
-                        <button type="button" class="source-remove-btn" (click)="removeSource(i)" title="Remove">✕</button>
+                        <button type="button" class="source-remove-btn" (click)="removeSource(i)" [attr.aria-label]="'common.remove' | t"><i class="pi pi-times" aria-hidden="true"></i></button>
                       </div>
                     </div>
                     <div class="source-fields">

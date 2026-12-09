@@ -45,9 +45,9 @@
   </div>
 
   <div class="pagination" *ngIf="!loading() && totalPages > 1">
-    <button class="btn-secondary btn-sm" (click)="prev()" [disabled]="page === 1">← Prev</button>
+    <button class="btn-secondary btn-sm" (click)="prev()" [disabled]="page === 1"><i class="pi pi-arrow-left eh-icon-directional" aria-hidden="true"></i> Prev</button>
     <span>{{ page }} / {{ totalPages }}</span>
-    <button class="btn-secondary btn-sm" (click)="next()" [disabled]="page === totalPages">Next →</button>
+    <button class="btn-secondary btn-sm" (click)="next()" [disabled]="page === totalPages">Next <i class="pi pi-arrow-right eh-icon-directional" aria-hidden="true"></i></button>
   </div>
   </ng-container>
 

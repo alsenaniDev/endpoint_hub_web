@@ -21,7 +21,7 @@
         <!-- Header -->
         <div class="history-header">
           <span class="change-badge" [class]="'change-' + ch.changeType.toLowerCase()">
-            <span class="badge-icon">{{ changeIcon(ch.changeType) }}</span>
+            <i class="pi badge-icon" [ngClass]="changeIcon(ch.changeType)" aria-hidden="true"></i>
             {{ ch.changeType }}
           </span>
           <span class="history-date">{{ ch.createdAt | date:'MMM d, y · h:mm a' }}</span>
@@ -94,7 +94,7 @@
     </div>
 
     <div *ngIf="!history().length" class="empty-state">
-      <div class="empty-icon">📜</div>
+      <div class="empty-icon"><i class="pi pi-history" aria-hidden="true"></i></div>
       <div>{{ 'history.noHistory' | t }}</div>
     </div>
   </div>

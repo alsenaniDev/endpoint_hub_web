@@ -1,6 +1,6 @@
 <div class="page" [class.governance-workspace]="workbench">
 <div class="back-nav">
-  <a [routerLink]="baseRoute" class="back-link">← Back to Standards</a>
+  <a [routerLink]="baseRoute" class="back-link"><i class="pi pi-arrow-left eh-icon-directional" aria-hidden="true"></i> Back to Standards</a>
 </div>
 
 <app-loading *ngIf="loading()"></app-loading>
@@ -41,7 +41,7 @@
           <span class="badge" [ngClass]="severityClass(sv.severity)">{{ sv.severity }}</span>
           <strong>{{ sv.failedCount }}</strong>
         </div>
-        <span *ngIf="hasEvaluatedRules && report()!.severityBreakdown.length === 0" class="no-violations">🎉 No violations</span>
+        <span *ngIf="hasEvaluatedRules && report()!.severityBreakdown.length === 0" class="no-violations"><i class="pi pi-check-circle" aria-hidden="true"></i> No violations</span>
       </div>
     </div>
   </div>
@@ -79,8 +79,8 @@
         </div>
         <div class="endpoint-right">
           <div class="mini-stats">
-            <span class="stat-pass" title="Passed">✓ {{ ep.passedRules }}</span>
-            <span class="stat-fail" *ngIf="ep.failedRules > 0" title="Failed">✗ {{ ep.failedRules }}</span>
+            <span class="stat-pass" title="Passed"><i class="pi pi-check" aria-hidden="true"></i> {{ ep.passedRules }}</span>
+            <span class="stat-fail" *ngIf="ep.failedRules > 0" title="Failed"><i class="pi pi-times-circle" aria-hidden="true"></i> {{ ep.failedRules }}</span>
             <span class="stat-skip" *ngIf="ep.skippedRules > 0" title="Skipped">– {{ ep.skippedRules }}</span>
           </div>
           <div class="inline-score" [class]="scoreClass(ep.complianceScore)">
@@ -93,7 +93,7 @@
       <p *ngIf="ep.skippedRules > 0" class="gov-action-note">{{ 'gov.skippedWarning' | t }}</p>
       <!-- Violations Detail -->
       <div class="violations" *ngIf="isExpanded(ep.endpointId)">
-        <div *ngIf="ep.passedRules > 0 && ep.failedRules === 0 && ep.skippedRules === 0" class="no-violations">✓ All rules passed for this endpoint.</div>
+        <div *ngIf="ep.passedRules > 0 && ep.failedRules === 0 && ep.skippedRules === 0" class="no-violations"><i class="pi pi-check" aria-hidden="true"></i> All rules passed for this endpoint.</div>
         <div class="violation-item" *ngFor="let v of ep.violations">
           <div class="violation-header">
             <span class="badge" [ngClass]="severityClass(v.severity)">{{ v.severity }}</span>
@@ -102,7 +102,7 @@
           </div>
           <div class="violation-message" *ngIf="!structuralOnly() && v.message">{{ v.message }}</div>
           <div class="suggested-fix" *ngIf="!structuralOnly() && v.suggestedFix">
-            <span class="fix-label">💡 Fix:</span> {{ v.suggestedFix }}
+            <span class="fix-label"><i class="pi pi-info-circle" aria-hidden="true"></i> Fix:</span> {{ v.suggestedFix }}
           </div>
         </div>
       </div>

@@ -3,6 +3,9 @@
 @import "primeng/resources/primeng.css";
 @import "primeicons/primeicons.css";
 
+/* Directional icons follow reading order; status icons and external links do not. */
+[dir="rtl"] .eh-icon-directional { transform: scaleX(-1); }
+
 :root {
   --bg-base: #F4F6F8;
   --bg-surface: #FFFFFF;

@@ -376,6 +376,10 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
   }
 
   /** Do not expose a rejected source URL; explain the approved-source policy instead. */
+  syncResultText(result: string): string {
+    return result.replace(/^[\u2713\u2717]\s*/, '');
+  }
+
   private syncFailureMessage(message: unknown): string {
     const value = typeof message === 'string' ? message : '';
     return value.includes('Swagger destination is not approved')

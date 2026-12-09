@@ -132,7 +132,7 @@
                   class="header-row">
                   <input formControlName="key" placeholder="Param name" class="header-key-input">
                   <input formControlName="value" placeholder="Value" class="header-val-input">
-                  <button type="button" class="btn-remove-header" (click)="removeLoginQueryParam(i)">✕</button>
+                  <button type="button" class="btn-remove-header" [attr.aria-label]="'common.remove' | t" (click)="removeLoginQueryParam(i)"><i class="pi pi-times" aria-hidden="true"></i></button>
                 </div>
               </div>
               <button type="button" class="btn-add-header" (click)="addLoginQueryParam()">+ Add Param</button>
@@ -176,7 +176,7 @@
               <div *ngFor="let row of extraHeadersArray.controls; let i = index" [formGroupName]="i" class="header-row">
                 <input formControlName="key" placeholder="Header name" class="header-key-input">
                 <input formControlName="value" placeholder="Value" class="header-val-input">
-                <button type="button" class="btn-remove-header" (click)="removeExtraHeader(i)">✕</button>
+                <button type="button" class="btn-remove-header" [attr.aria-label]="'common.remove' | t" (click)="removeExtraHeader(i)"><i class="pi pi-times" aria-hidden="true"></i></button>
               </div>
             </div>
             <button type="button" class="btn-add-header" (click)="addExtraHeader()">{{ 'authProfiles.form.addHeader' | t
@@ -231,7 +231,7 @@
     <div class="modal test-modal" (click)="$event.stopPropagation()">
       <div class="test-modal-header">
         <h2 class="modal-title">Test Auth — {{ testingProfileName() }}</h2>
-        <button class="btn-close" (click)="closeTestModal()">✕</button>
+        <button class="btn-close" [attr.aria-label]="'common.close' | t" (click)="closeTestModal()"><i class="pi pi-times" aria-hidden="true"></i></button>
       </div>
 
       <div *ngIf="!testResult() && testingId()" class="test-loading">
@@ -251,7 +251,7 @@
           <div class="token-box">
             <pre class="token-value">{{ result.extractedToken }}</pre>
             <button class="btn-copy" (click)="copyToken()">
-              {{ copiedToken() ? '✓ Copied' : 'Copy Token' }}
+              {{ copiedToken() ? 'Copied' : 'Copy Token' }}
             </button>
           </div>
         </div>

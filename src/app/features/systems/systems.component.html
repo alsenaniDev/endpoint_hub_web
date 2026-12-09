@@ -294,8 +294,8 @@
         <span class="team-badge">{{ organization.structuralOnly() ? sys.teamId : sys.teamName }}</span>
       </div>
       <p class="system-desc" *ngIf="!organization.structuralOnly()">{{ sys.description || ('common.noDescription' | t) }}</p>
-      <div class="system-meta" *ngIf="!organization.structuralOnly() && sys.ownerName">👤 {{ sys.ownerName }}</div>
-      <div class="system-meta">🌍 {{ sys.environmentCount }} env</div>
+      <div class="system-meta" *ngIf="!organization.structuralOnly() && sys.ownerName"><i class="pi pi-user" aria-hidden="true"></i> {{ sys.ownerName }}</div>
+      <div class="system-meta"><i class="pi pi-globe" aria-hidden="true"></i> {{ sys.environmentCount }} env</div>
       <div class="system-actions">
         <button *ngIf="auth.hasPermission('systems.manage')" class="btn-sm btn-secondary" (click)="openForm(sys)">{{
           'common.edit' | t }}</button>

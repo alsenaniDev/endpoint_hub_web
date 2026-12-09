@@ -18,13 +18,13 @@
       <div class="endpoint-meta">
         <span>{{ structuralOnly() ? endpoint()!.environmentId : endpoint()!.environmentName }}</span>
         <span *ngIf="!structuralOnly()">{{ endpoint()!.tag }}</span>
-        <span>🕐 {{ 'endpoints.detail.synced' | t }} {{ endpoint()!.lastSyncedAt | date:'short' }}</span>
+        <span><i class="pi pi-clock" aria-hidden="true"></i> {{ 'endpoints.detail.synced' | t }} {{ endpoint()!.lastSyncedAt | date:'short' }}</span>
       </div>
       <div class="endpoint-actions">
         <a *ngIf="!structuralOnly() && auth.hasPermission('endpoints.run')" [routerLink]="endpointRoute('run')"
           class="btn-primary">{{ 'endpoints.detail.runRequest' | t
           }}</a>
-        <a *ngIf="!structuralOnly()" [routerLink]="endpointRoute('history')" class="btn-secondary">{{
+        <a *ngIf="!structuralOnly()" [routerLink]="endpointRoute('history')" class="btn-secondary"><i class="pi pi-history" aria-hidden="true"></i> {{
           'endpoints.detail.changeHistory' | t }}</a>
       </div>
     </div>
@@ -54,7 +54,7 @@
           <div><span>{{ 'endpoints.detail.responses' | t }}</span><strong>{{ endpoint()!.responses.length }}</strong></div>
           <div class="documentation-actions">
             <a *ngIf="!embedded && !structuralOnly() && auth.hasPermission('endpoints.run')" [routerLink]="endpointRoute('run')">{{ 'endpoints.detail.runRequest' | t }}</a>
-            <a *ngIf="!structuralOnly()" [routerLink]="endpointRoute('history')">{{ 'endpoints.detail.changeHistory' | t }}</a>
+            <a *ngIf="!structuralOnly()" [routerLink]="endpointRoute('history')"><i class="pi pi-history" aria-hidden="true"></i> {{ 'endpoints.detail.changeHistory' | t }}</a>
           </div>
         </aside>
       </div>
@@ -90,7 +90,7 @@
                 <td class="param-name">{{ p.name }}</td>
                 <td><span class="location-badge">{{ p.location }}</span></td>
                 <td class="mono">{{ p.schema }}</td>
-                <td>{{ p.required ? '✓' : '—' }}</td>
+                <td><i *ngIf="p.required; else notRequired" class="pi pi-check" [attr.aria-label]="'common.required' | t" role="img"></i><ng-template #notRequired>—</ng-template></td>
                 <td class="text-muted">{{ p.description }}</td>
               </tr>
             </tbody>
@@ -114,7 +114,7 @@
           <tbody>
             <tr *ngFor="let h of endpoint()!.headers">
               <td class="param-name">{{ h.name }}</td>
-              <td>{{ h.required ? '✓' : '—' }}</td>
+              <td><i *ngIf="h.required; else notRequired" class="pi pi-check" [attr.aria-label]="'common.required' | t" role="img"></i><ng-template #notRequired>—</ng-template></td>
               <td class="mono">{{ h.defaultValue }}</td>
               <td class="text-muted">{{ h.description }}</td>
             </tr>

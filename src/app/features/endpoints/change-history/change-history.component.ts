@@ -55,9 +55,9 @@ export class ChangeHistoryComponent implements OnInit {
 
   changeIcon(type: string): string {
     switch (type.toLowerCase()) {
-      case 'new': return '✦';
-      case 'modified': return '✎';
-      case 'deleted': return '✕';
+      case 'new': return 'pi-plus';
+      case 'modified': return 'pi-pencil';
+      case 'deleted': return 'pi-times';
       default: return '●';
     }
   }

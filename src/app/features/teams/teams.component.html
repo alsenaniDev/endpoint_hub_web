@@ -319,8 +319,8 @@
           </div>
         </div>
         <p class="team-desc" *ngIf="!organization.structuralOnly()">{{ team.description || ('common.noDescription' | t) }}</p>
-        <div class="team-contact" *ngIf="!organization.structuralOnly() && team.contactEmail">📧 {{ team.contactEmail }}</div>
-        <div class="team-contact" *ngIf="!organization.structuralOnly() && team.slackChannel">💬 {{ team.slackChannel }}</div>
+        <div class="team-contact" *ngIf="!organization.structuralOnly() && team.contactEmail"><i class="pi pi-envelope" aria-hidden="true"></i> {{ team.contactEmail }}</div>
+        <div class="team-contact" *ngIf="!organization.structuralOnly() && team.slackChannel"><i class="pi pi-comments" aria-hidden="true"></i> {{ team.slackChannel }}</div>
         <div class="team-actions">
           <button *ngIf="auth.hasPermission('teams.manage')" class="btn-sm btn-secondary" (click)="openForm(team)">{{ 'common.edit' | t }}</button>
           <button *ngIf="auth.hasPermission('teams.manage')" class="btn-sm btn-danger" (click)="delete(team.id)">{{ 'common.delete' | t }}</button>

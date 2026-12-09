@@ -33,7 +33,7 @@
         {{ organization.structuralOnly() ? workbenchEndpoint.environmentId : workbenchEndpoint.environmentName }}
       </span>
       <button type="button" class="mock-toggle" [class.active]="mockMode()" (click)="toggleMockMode()">
-        <span class="mock-icon">⚗</span>
+        <span class="mock-icon"><i class="pi pi-code" aria-hidden="true"></i></span>
         {{ mockMode() ? ('runner.mockOn' | t) : ('runner.mockOff' | t) }}
       </button>
       <button class="wb-send-button" [class.mock-send]="mockMode()" (click)="run()" [disabled]="running()">
@@ -56,7 +56,7 @@
       <app-method-badge [method]="currentEndpoint.method"></app-method-badge>
       <span class="ep-path">{{ currentEndpoint.path }}</span>
       <button class="mock-toggle" [class.active]="mockMode()" (click)="toggleMockMode()">
-        <span class="mock-icon">⚗</span>
+        <span class="mock-icon"><i class="pi pi-code" aria-hidden="true"></i></span>
         {{ mockMode() ? ('runner.mockOn' | t) : ('runner.mockOff' | t) }}
       </button>
     </div>
@@ -166,7 +166,7 @@
           <div *ngFor="let h of customHeaders; let i = index" class="kv-row">
             <input type="text" [(ngModel)]="h.key" [placeholder]="'runner.headerName' | t">
             <input type="text" [(ngModel)]="h.value" placeholder="Value">
-            <button class="btn-icon" (click)="removeHeader(i)">✕</button>
+            <button class="btn-icon" [attr.aria-label]="'common.remove' | t" (click)="removeHeader(i)"><i class="pi pi-times" aria-hidden="true"></i></button>
           </div>
           <button class="btn-sm-outline" (click)="addHeader()">{{ 'runner.addHeader' | t }}</button>
         </div>
@@ -176,7 +176,7 @@
           <div class="body-label-row">
             <label>{{ 'runner.requestBody' | t }}</label>
             <button class="btn-reset-body" (click)="requestBody = buildBodyShape(currentEndpoint.requestBodies[0])"
-              [title]="'runner.resetBody' | t">↺ {{ 'runner.resetBody' | t }}</button>
+              [title]="'runner.resetBody' | t"><i class="pi pi-refresh" aria-hidden="true"></i> {{ 'runner.resetBody' | t }}</button>
           </div>
           <textarea [(ngModel)]="requestBody" rows="10" class="code-area" placeholder="{}"></textarea>
         </div>
@@ -225,11 +225,11 @@
               {{ result()!.statusCode ?? (result()!.isSuccess ? 'OK' : 'ERR') }}
             </span>
             <span class="response-time">{{ result()!.responseTimeMs }}ms</span>
-            <span class="mock-badge" *ngIf="isMockResult()">⚗ MOCK</span>
+            <span class="mock-badge" *ngIf="isMockResult()"><i class="pi pi-code" aria-hidden="true"></i> MOCK</span>
           </div>
           <!-- Connection / transport error -->
           <div class="response-error" *ngIf="result()!.error">
-            <span class="response-error-icon">⚠</span>
+            <span class="response-error-icon"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i></span>
             <span>{{ result()!.error }}</span>
           </div>
           <div class="response-body" *ngIf="result()!.responseBody != null">
