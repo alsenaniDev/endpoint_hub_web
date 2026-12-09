@@ -1,5 +1,5 @@
-<div class="wb-drawer-backdrop" (click)="close()" (keydown)="onKeydown($event)">
-  <aside class="wb-side-drawer" role="dialog" aria-modal="true" [attr.aria-label]="title" (click)="$event.stopPropagation()">
+<div class="wb-drawer-backdrop" (click)="onBackdropClick($event)" (keydown)="onKeydown($event)">
+  <aside class="wb-side-drawer" role="dialog" aria-modal="true" [attr.aria-label]="title">
     <header class="wb-drawer-header">
       <div class="wb-drawer-heading">
         <ng-content select="[drawer-eyebrow]"></ng-content>

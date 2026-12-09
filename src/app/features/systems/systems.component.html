@@ -167,32 +167,32 @@
               <p *ngIf="mutationError() as message" class="mutation-error" role="alert">{{ message | t }}</p>
               <section class="wb-form-section">
               <div class="wb-form-grid">
-              <div class="modal-field wb-form-field">
+              <div class="wb-form-field wb-form-field--full">
                 <label class="wb-form-label" for="wb-system-team">{{ 'systems.form.team' | t }} <span class="wb-form-required" aria-hidden="true">*</span></label>
                 <p-dropdown inputId="wb-system-team" formControlName="teamId" [options]="teams()" optionLabel="name" optionValue="id"
                   [showClear]="true" [placeholder]="'common.selectTeam' | t"></p-dropdown>
               </div>
-              <div class="modal-field wb-form-field">
+              <div class="wb-form-field wb-form-field--full">
                 <label class="wb-form-label" for="wb-system-name">{{ 'systems.form.systemName' | t }} <span class="wb-form-required" aria-hidden="true">*</span></label>
                 <input id="wb-system-name" formControlName="name">
               </div>
-              <div class="modal-field wb-form-field wb-form-field--full">
+              <div class="wb-form-field wb-form-field--full">
                 <label class="wb-form-label" for="wb-system-description">{{ 'common.description' | t }}</label>
-                <textarea id="wb-system-description" formControlName="description" rows="3"></textarea>
+                <textarea id="wb-system-description" formControlName="description" rows="4"></textarea>
               </div>
               </div>
               </section>
               <section class="wb-form-section">
               <div class="wb-form-grid">
-              <div class="modal-field wb-form-field">
+              <div class="wb-form-field">
                 <label class="wb-form-label" for="wb-system-owner-name">{{ 'systems.form.ownerName' | t }} <span class="wb-form-required" aria-hidden="true">*</span></label>
                 <input id="wb-system-owner-name" formControlName="ownerName">
               </div>
-              <div class="modal-field wb-form-field">
+              <div class="wb-form-field">
                 <label class="wb-form-label" for="wb-system-owner-email">{{ 'systems.form.ownerEmail' | t }}</label>
                 <input id="wb-system-owner-email" type="email" formControlName="ownerEmail">
               </div>
-              <div class="modal-field wb-form-field wb-form-field--full">
+              <div class="wb-form-field wb-form-field--full">
                 <label class="wb-form-label" for="wb-system-repository">{{ 'systems.form.repositoryUrl' | t }}</label>
                 <input id="wb-system-repository" type="url" formControlName="repositoryUrl">
               </div>

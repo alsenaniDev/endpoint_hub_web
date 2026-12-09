@@ -24,6 +24,10 @@ export class SideDrawerComponent implements AfterViewInit {
 
   close(): void { if (!this.busy) this.dismissed.emit(); }
 
+  onBackdropClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) this.close();
+  }
+
   onKeydown(event: KeyboardEvent): void {
     if (event.key !== 'Escape' || this.busy) return;
     event.preventDefault();

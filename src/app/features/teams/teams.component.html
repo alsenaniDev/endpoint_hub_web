@@ -200,7 +200,7 @@
         <form class="team-form wb-resource-form" [formGroup]="form" (ngSubmit)="submit()">
           <section class="wb-form-section">
           <div class="wb-form-grid">
-          <div class="form-group wb-form-field wb-form-field--full">
+          <div class="wb-form-field wb-form-field--full">
             <label class="wb-form-label" for="wb-team-name">{{ 'teams.form.name' | t }} <span class="wb-form-required" aria-hidden="true">*</span></label>
             <input id="wb-team-name" type="text" formControlName="name" maxlength="100" required>
             <small *ngIf="form.controls.name.touched && form.controls.name.hasError('required')" class="field-error">
@@ -210,7 +210,7 @@
               {{ 'teams.workbench.nameTooLong' | t }}
             </small>
           </div>
-          <div class="form-group wb-form-field wb-form-field--full">
+          <div class="wb-form-field wb-form-field--full">
             <label class="wb-form-label" for="wb-team-description">{{ 'teams.form.description' | t }}</label>
             <textarea id="wb-team-description" formControlName="description" rows="4"></textarea>
           </div>
@@ -218,14 +218,14 @@
           </section>
           <section class="wb-form-section">
           <div class="wb-form-grid">
-          <div class="form-group wb-form-field">
+          <div class="wb-form-field">
             <label class="wb-form-label" for="wb-team-email">{{ 'teams.form.contactEmail' | t }}</label>
             <input id="wb-team-email" type="email" formControlName="contactEmail" autocomplete="email">
             <small *ngIf="form.controls.contactEmail.touched && form.controls.contactEmail.hasError('email')" class="field-error">
               {{ 'teams.workbench.emailInvalid' | t }}
             </small>
           </div>
-          <div class="form-group wb-form-field">
+          <div class="wb-form-field">
             <label class="wb-form-label" for="wb-team-slack">{{ 'teams.form.slackChannel' | t }}</label>
             <input id="wb-team-slack" type="text" formControlName="slackChannel">
           </div>

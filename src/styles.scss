@@ -221,6 +221,7 @@ button {
 }
 
 .wb-form-field :is(input, textarea) {
+  box-sizing: border-box;
   width: 100%;
   min-height: 2.5rem;
   padding: .5625rem .6875rem;
@@ -232,6 +233,8 @@ button {
   font-size: .8125rem;
   line-height: 1.4;
 }
+
+.wb-form-field > input { height: 2.5rem; }
 
 .wb-form-field textarea {
   min-height: 5.75rem;
@@ -245,10 +248,17 @@ button {
 }
 
 .wb-form-field .p-dropdown {
+  box-sizing: border-box;
   width: 100%;
-  min-height: 2.5rem;
+  height: 2.5rem;
   border-color: var(--wb-border);
   font-size: .8125rem;
+}
+
+.wb-form-field .p-dropdown-label {
+  padding: .5625rem .6875rem;
+  font-size: .8125rem;
+  line-height: 1.4;
 }
 
 .wb-form-error {

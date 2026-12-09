@@ -1,6 +1,6 @@
 <main class="landing" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
   <header class="topbar">
-    <a class="brand" routerLink="/" aria-label="Endpoints Hub home"><span class="brand-symbol">&lt;/&gt;</span><span>Endpoints <b>Hub</b></span></a>
+    <a class="brand" routerLink="/" aria-label="Endpoints Hub home"><img class="brand-symbol" src="assets/brand/endpoints-hub-favicon.svg" width="36" height="36" alt=""><span>Endpoints <b>Hub</b></span></a>
     <nav class="desktop-nav" aria-label="Main navigation">
       <a href="#platform">{{ isArabic ? 'المنصة' : 'Platform' }}</a>
       <a href="#features">{{ isArabic ? 'المزايا' : 'Features' }}</a>
@@ -58,5 +58,5 @@
 
   <section class="closing"><div><span class="section-kicker">{{ isArabic ? 'ابدأ بتنظيم واجهات API' : 'YOUR APIs. YOUR WORKSPACE.' }}</span><h2>{{ isArabic ? 'جاهز لتجربة طريقة أوضح لإدارة API؟' : 'Ready for a clearer way to manage APIs?' }}</h2><p>{{ isArabic ? 'ابدأ ببناء مساحة عمل فريقك على Endpoints Hub.' : 'Bring your team’s API workflow into one connected workspace.' }}</p></div><a class="button" routerLink="/login">{{ isArabic ? 'ابدأ الآن' : 'Get started' }} ↗</a></section>
 
-  <footer class="footer"><a class="brand" routerLink="/"><span class="brand-symbol">&lt;/&gt;</span><span>Endpoints <b>Hub</b></span></a><span>© {{ '2026' }} Endpoints Hub. {{ isArabic ? 'جميع الحقوق محفوظة.' : 'All rights reserved.' }}</span><a href="mailto:hello@endpoints-hub.com">Contact</a></footer>
+  <footer class="footer"><a class="brand" routerLink="/"><img class="brand-symbol" src="assets/brand/endpoints-hub-favicon.svg" width="36" height="36" alt=""><span>Endpoints <b>Hub</b></span></a><span>© {{ '2026' }} Endpoints Hub. {{ isArabic ? 'جميع الحقوق محفوظة.' : 'All rights reserved.' }}</span><a href="mailto:hello@endpoints-hub.com">Contact</a></footer>
 </main>

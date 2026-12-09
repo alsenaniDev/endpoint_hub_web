@@ -26,6 +26,16 @@ describe('DismissibleDetailsDirective', () => {
     expect(details.open).toBeFalse();
   });
 
+  it('closes even when the outside control stops propagation, while keeping inside clicks open', () => {
+    const outside = fixture.nativeElement.querySelector('#outside') as HTMLButtonElement;
+    outside.addEventListener('click', event => event.stopPropagation());
+    details.open = true;
+    details.querySelector('button')?.click();
+    expect(details.open).toBeTrue();
+    outside.click();
+    expect(details.open).toBeFalse();
+  });
+
   it('closes an action menu with Escape without changing its actions', () => {
     details.open = true;
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
