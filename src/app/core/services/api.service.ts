@@ -29,6 +29,15 @@ import {
   ChangeSubscriptionStatusRequest, RenewSubscriptionRequest
 } from '../models/models';
 
+export interface PlatformPlanSummary {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  version: number;
+  isPublished: boolean;
+  isArchived: boolean;
+}
+
 export interface ApprovedRequestAllowance { limit: number; remaining: number; resetsAtUtc: string; }
 export interface ApprovedRequestOutcome { outcome: string; statusCode?: number; elapsedMilliseconds?: number; }
 
@@ -41,6 +50,10 @@ export class ApiService {
   // ── Public (no auth) ──────────────────────────────────────────────────────
   getPublicTeams(): Observable<ApiResponse<TeamPublicItem[]>> {
     return this.http.get<ApiResponse<TeamPublicItem[]>>(`${this.base}/teams/public`);
+  }
+
+  getPlatformPlans(): Observable<ApiResponse<PlatformPlanSummary[]>> {
+    return this.http.get<ApiResponse<PlatformPlanSummary[]>>(`${this.base}/platform/subscription-plans`);
   }
 
   getCurrentSubscription(): Observable<ApiResponse<OrganizationSubscription | null>> { return this.http.get<ApiResponse<OrganizationSubscription | null>>(`${this.base}/subscriptions/current`); }

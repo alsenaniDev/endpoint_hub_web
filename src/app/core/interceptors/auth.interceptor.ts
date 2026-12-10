@@ -14,7 +14,7 @@ export function apiRequestPath(url: string): string | null {
 }
 
 export function requiresOrganization(path: string): boolean {
-  return !path.startsWith('auth/') && path !== 'organizations' &&
+  return path !== 'platform/subscription-plans' && !path.startsWith('auth/') && path !== 'organizations' &&
     !path.startsWith('organization-invitations/') &&
     path !== 'teams/public' && path !== 'users' && !path.startsWith('users/');
 }

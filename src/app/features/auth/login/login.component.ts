@@ -90,7 +90,8 @@ export class LoginComponent {
 
   private postLoginUrl(): string {
     // Only restore the expected invitation route captured before the login URL was scrubbed.
-    return this.invitationReturnUrl ?? '/start';
+    if (this.route.snapshot.queryParamMap.get('returnUrl') === '/platform') return '/platform';
+      return this.invitationReturnUrl ?? '/start';
   }
 
   register(): void {

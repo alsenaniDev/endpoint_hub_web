@@ -8,6 +8,11 @@ import { WorkbenchLandingComponent } from './workbench/workbench-landing.compone
 
 export const routes: Routes = [
     {
+        path: 'platform',
+        canActivate: [authGuard],
+        loadComponent: () => import('./features/platform/platform-console.component').then(m => m.PlatformConsoleComponent)
+    },
+    {
         path: '',
         pathMatch: 'full',
         loadComponent: () => import('./features/public-landing/public-landing.component').then(m => m.PublicLandingComponent)
