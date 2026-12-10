@@ -52,6 +52,7 @@ describe('InvitationAcceptComponent', () => {
     expect(details).toContain('Developer');
     expect(details).toContain('guest@example.invalid');
     expect(fixture.nativeElement.querySelector('.accept-action')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('a[href="/start"]')).toBeNull();
     const blocked = fixture.componentInstance.accept();
     http.expectOne(`${apiBase}/organization-invitations/accept`)
       .flush({ success: false, message: 'entitlement.quota_exceeded' }, { status: 409, statusText: 'Conflict' });
@@ -112,6 +113,7 @@ describe('InvitationAcceptComponent', () => {
     const component = fixture.componentInstance;
     expect(fixture.nativeElement.querySelector('.invitation-details').textContent).toContain('Synthetic team');
     expect(fixture.nativeElement.querySelector('#invite-code')).toBeNull();
+    expect(fixture.nativeElement.querySelector('a[href="/start"]')).toBeNull();
     await component.registerAndAccept();
     expect(auth.registerFromInvitation).not.toHaveBeenCalled();
     http.expectNone(`${base}/request-code`);

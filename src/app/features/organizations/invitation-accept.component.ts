@@ -100,7 +100,6 @@ interface InvitePreview {
           [disabled]="!token() || loading() || !!outcome() || terminal()">
           {{ 'org.acceptInvitationAction' | t }}
         </button>
-        <a class="secondary-action" href="/start">{{ 'org.settings' | t }}</a>
       </section>
     </main>
   `
