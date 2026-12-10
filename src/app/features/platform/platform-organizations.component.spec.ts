@@ -1,7 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { authInterceptor } from '../../core/interceptors/auth.interceptor';
+import { AuthService } from '../../core/services/auth.service';
+import { OrganizationContextService } from '../../core/services/organization-context.service';
 import { PlatformOrganizationsComponent } from './platform-organizations.component';
 import { environment } from '../../../environments/environment';
 import { PlatformPlanSummary } from '../../core/services/api.service';
@@ -11,14 +14,18 @@ describe('Platform organization plan assignment', () => {
   const free = { id: 'free-1', code: 'free', displayOrder: 0, nameAr: 'مجاني', nameEn: 'Free', version: 1,
     isPublished: true, isArchived: false, isAvailableForAssignment: true, isVisible: true };
   const pro = { ...free, id: 'pro-2', code: 'pro', displayOrder: 1, nameEn: 'Professional', nameAr: 'احترافي', version: 2 };
-  const row = { organizationId: 'organization-1', name: 'Sample Org', slug: 'sample-org', organizationType: 'Shared',
+  const row = { organizationId: 'a146e546-4455-4ee3-a135-eedd74a07da1', name: 'Sample Org', slug: 'sample-org', organizationType: 'Shared',
     planRevisionId: free.id, planKey: 'free', planNameEn: 'Free', planNameAr: 'مجاني', planVersion: 1,
     subscriptionStatus: 'Active', subscriptionRowVersion: 'VGVzdA==', accessEndsAt: null };
 
   function render(plans: PlatformPlanSummary[]) {
     TestBed.configureTestingModule({
       imports: [PlatformOrganizationsComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations()]
+      providers: [
+        provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting(), provideNoopAnimations(),
+        { provide: AuthService, useValue: { getToken: () => 'synthetic-admin' } },
+        { provide: OrganizationContextService, useValue: { activeOrganizationId: () => null } }
+      ]
     });
     const fixture = TestBed.createComponent(PlatformOrganizationsComponent);
     fixture.componentRef.setInput('plans', plans);
@@ -26,6 +33,8 @@ describe('Platform organization plan assignment', () => {
     fixture.detectChanges();
     const http = TestBed.inject(HttpTestingController);
     const list = http.expectOne(r => r.url === url && r.params.get('page') === '1');
+    expect(list.request.headers.has('X-Organization-Id')).toBeFalse();
+    expect(list.request.headers.get('Authorization')).toBe('Bearer synthetic-admin');
     list.flush({ success: true, data: { items: [row], page: 1, pageSize: 25, totalCount: 1 } });
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
@@ -48,8 +57,9 @@ describe('Platform organization plan assignment', () => {
     fixture.detectChanges();
     host.querySelector<HTMLTextAreaElement>('textarea')!.value = ' Pilot access ';
     host.querySelector('.edit')!.dispatchEvent(new Event('submit', { cancelable: true }));
-    const request = http.expectOne(url + '/organization-1/subscription-plan');
+    const request = http.expectOne(url + '/a146e546-4455-4ee3-a135-eedd74a07da1/subscription-plan');
     expect(request.request.method).toBe('POST');
+    expect(request.request.headers.has('X-Organization-Id')).toBeFalse();
     expect(request.request.body).toEqual({ planRevisionId: pro.id, reason: 'Pilot access', expectedSubscriptionRowVersion: row.subscriptionRowVersion });
     request.flush({ success: true, data: { ...row, planRevisionId: pro.id, planNameEn: pro.nameEn, planVersion: 2 } });
     fixture.detectChanges();
@@ -63,7 +73,7 @@ describe('Platform organization plan assignment', () => {
     const { http, host } = render([free]);
     expect(host.textContent).toContain('No other plan');
     expect(host.querySelector<HTMLButtonElement>('.edit button[type=submit]')?.disabled).toBeTrue();
-    http.expectNone(url + '/organization-1/subscription-plan');
+    http.expectNone(url + '/a146e546-4455-4ee3-a135-eedd74a07da1/subscription-plan');
     http.verify();
   });
 });
