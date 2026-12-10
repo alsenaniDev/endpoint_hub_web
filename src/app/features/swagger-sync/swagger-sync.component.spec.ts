@@ -142,9 +142,23 @@ describe('Swagger source documentation workspace', () => {
     harness.detectChanges();
     expect(api.getEnvironments).toHaveBeenCalledWith(undefined, 2);
     expect(component.intakeEnvironments()).toEqual([{ id:'new-env', label:'Demo API / QC' }]);
-    component.intakeEnvironmentId.set('new-env');
+    const drawer = element.querySelector('app-side-drawer')!;
+    expect(drawer.querySelector('select')).toBeNull();
+    drawer.querySelector<HTMLElement>('.p-dropdown')!.click();
     harness.detectChanges();
-    expect(element.querySelector('app-side-drawer app-openapi-intake-panel')).not.toBeNull();
+    const choices = Array.from(drawer.querySelectorAll<HTMLElement>('.p-dropdown-item'));
+    expect(choices.map(choice => choice.textContent?.trim())).toEqual(['Demo API / QC']);
+    choices[0].click();
+    harness.detectChanges();
+    expect(component.intakeEnvironmentId()).toBe('new-env');
+
+    const intake = drawer.querySelector('app-openapi-intake-panel')!;
+    intake.querySelector<HTMLButtonElement>('.intake-methods button:nth-child(2)')!.click();
+    harness.detectChanges();
+    const urlPanel = intake.querySelector('.intake-option:not([hidden])')!;
+    expect(urlPanel.textContent).toContain('openApiImport.url.approval');
+    expect(urlPanel.textContent).toContain('openApiImport.url.privateAlternative');
+    expect(urlPanel.querySelector('a')?.getAttribute('href')).toContain('configureSwagger=new-env');
   });
 
   it('does not queue URL synchronization for file and CI sources and explains why', async () => {

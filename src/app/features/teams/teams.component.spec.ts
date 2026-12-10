@@ -200,6 +200,10 @@ describe('TeamsComponent Workbench presentation', () => {
     expect(drawer.querySelectorAll('.wb-form-grid').length).toBe(2);
     expect(drawer.querySelector('label[for="wb-team-name"] .wb-form-required')).not.toBeNull();
     expect(drawer.querySelector('.wb-form-actions')).not.toBeNull();
+    const buttons = Array.from(drawer.querySelectorAll<HTMLButtonElement>('.wb-form-actions > .wb-form-action'));
+    expect(buttons.length).toBe(2);
+    expect(buttons.map(button => button.getBoundingClientRect().height)).toEqual([44, 44]);
+    expect(drawer.scrollWidth).toBeLessThanOrEqual(drawer.clientWidth);
   });
 
   it('requires the existing mutation authorization before opening or confirming delete', async () => {

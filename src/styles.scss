@@ -274,10 +274,44 @@ button {
   display: flex;
   justify-content: flex-end;
   gap: .5rem;
-  margin: auto -1.25rem 0;
-  padding: .875rem 1.25rem;
+  margin: auto 0 0;
+  margin-inline: calc(0px - var(--wb-drawer-inline-gutter, 1.25rem));
+  padding: .875rem var(--wb-drawer-inline-gutter, 1.25rem);
   border-top: 1px solid var(--wb-border);
   background: var(--wb-surface);
+}
+
+/* Submit/cancel controls shared by the resource drawers. */
+.wb-form-actions > .wb-form-action {
+  display: inline-flex;
+  min-block-size: 44px;
+  min-inline-size: 0;
+  justify-content: center;
+  align-items: center;
+  gap: .375rem;
+  padding: .625rem 1rem;
+  border: 1px solid var(--wb-border);
+  border-radius: .5625rem;
+  background: var(--wb-surface);
+  color: var(--wb-ink);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 650;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.wb-form-actions > .wb-form-action:hover:not(:disabled) { background: var(--bg-hover); }
+.wb-form-actions > .wb-form-action--primary {
+  border-color: var(--wb-accent);
+  background: var(--wb-accent);
+  color: var(--accent-fg);
+}
+.wb-form-actions > .wb-form-action--primary:hover:not(:disabled) { background: var(--accent-hover); }
+.wb-form-actions > .wb-form-action:disabled { opacity: .5; cursor: not-allowed; }
+.wb-form-actions > .wb-form-action:focus-visible {
+  outline: 2px solid var(--wb-accent);
+  outline-offset: 2px;
 }
 
 @media (max-width: 640px) {

@@ -378,12 +378,12 @@
               </div>
               <div class="form-group checkbox-group"><label><input type="checkbox" formControlName="isActive"> {{ 'environments.form.isActive' | t }}</label></div>
               </section>
-              <div class="form-actions wb-form-actions">
-                <button type="button" class="btn-secondary" (click)="closeForm()">{{ 'common.cancel' | t }}</button>
-                <button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+              <footer class="wb-form-actions">
+                <button type="button" class="wb-form-action" (click)="closeForm()" [disabled]="saving()">{{ 'common.cancel' | t }}</button>
+                <button type="submit" class="wb-form-action wb-form-action--primary" [disabled]="form.invalid || saving()">
                   {{ saving() ? ('common.saving' | t) : ('common.save' | t) }}
                 </button>
-              </div>
+              </footer>
             </form>
         </app-side-drawer>
       </ng-template>

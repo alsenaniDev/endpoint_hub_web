@@ -233,12 +233,11 @@
           </section>
           <p *ngIf="mutationError() as message" class="mutation-error" role="alert">{{ message | t }}</p>
 
-          <footer class="drawer-actions wb-form-actions">
-            <button type="button" class="wb-button wb-button-secondary" (click)="closeForm()" [disabled]="saving()">
+          <footer class="wb-form-actions">
+            <button type="button" class="wb-form-action" (click)="closeForm()" [disabled]="saving()">
               {{ 'common.cancel' | t }}
             </button>
-            <button type="submit" class="wb-button wb-button-primary" [disabled]="form.invalid || saving()">
-              <i class="pi pi-check" aria-hidden="true"></i>
+            <button type="submit" class="wb-form-action wb-form-action--primary" [disabled]="form.invalid || saving()">
               {{ saving() ? ('common.saving' | t) : ('common.save' | t) }}
             </button>
           </footer>

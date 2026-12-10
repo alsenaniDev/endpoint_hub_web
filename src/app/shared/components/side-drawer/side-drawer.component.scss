@@ -10,11 +10,12 @@
 :host-context([dir='rtl']) .wb-drawer-backdrop { justify-content: flex-start; }
 
 .wb-side-drawer {
+  --wb-drawer-inline-gutter: 1.25rem;
   width: min(34rem, 100%);
   height: 100%;
   overflow: auto;
   box-sizing: border-box;
-  padding: 1.25rem 1.25rem 0;
+  padding: 1.25rem var(--wb-drawer-inline-gutter) 0;
   background: var(--wb-surface, #fff);
   color: var(--wb-ink, #172033);
   border-inline-start: 1px solid var(--wb-border, #dbe2ea);
@@ -34,5 +35,9 @@
 .wb-drawer-close:focus-visible { outline: 3px solid var(--wb-accent-soft, #bfd0ff); outline-offset: 2px; }
 
 @media (max-width: 560px) {
-  .wb-side-drawer { width: 100%; padding: 1rem 1rem 0; }
+  .wb-side-drawer {
+    --wb-drawer-inline-gutter: 1rem;
+    width: 100%;
+    padding: 1rem var(--wb-drawer-inline-gutter) 0;
+  }
 }

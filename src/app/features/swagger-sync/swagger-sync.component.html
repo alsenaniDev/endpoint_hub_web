@@ -249,13 +249,15 @@
                   <button type="button" class="eh-action-link" (click)="openIntake()">{{ 'common.retry' | t }}</button>
                 </p>
                 <ng-container *ngIf="!intakeLoading() && !intakeError()">
-                  <label *ngIf="intakeEnvironments().length" class="swagger-intake-environment">
-                    <span>{{ 'swaggerWorkspace.chooseEnvironment' | t }}</span>
-                    <select class="wb-filter-select" [ngModel]="intakeEnvironmentId()" (ngModelChange)="intakeEnvironmentId.set($event)">
-                      <option [ngValue]="null">{{ 'swaggerWorkspace.chooseEnvironment' | t }}</option>
-                      <option *ngFor="let target of intakeEnvironments()" [ngValue]="target.id">{{ target.label }}</option>
-                    </select>
-                  </label>
+                  <div *ngIf="intakeEnvironments().length" class="wb-form-field">
+                    <label for="swagger-intake-environment" class="wb-form-label">{{ 'swaggerWorkspace.chooseEnvironment' | t }}</label>
+                    <p-dropdown inputId="swagger-intake-environment"
+                      [options]="intakeEnvironments()" optionLabel="label" optionValue="id"
+                      [ngModel]="intakeEnvironmentId()" (ngModelChange)="intakeEnvironmentId.set($event)"
+                      [placeholder]="'swaggerWorkspace.chooseEnvironment' | t"
+                      [filter]="true" [filterPlaceholder]="'openApiImport.searchEnvironments' | t"
+                      scrollHeight="12rem"></p-dropdown>
+                  </div>
                   <p *ngIf="!intakeEnvironments().length" role="status">{{ 'swaggerWorkspace.noActiveEnvironments' | t }}
                     <a class="eh-action-link" routerLink="/workbench/environments">{{ 'environments.title' | t }}</a>
                   </p>

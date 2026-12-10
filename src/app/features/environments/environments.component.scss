@@ -213,19 +213,20 @@
   background: var(--wb-surface);
 }
 
-app-side-drawer form {
-  display: flex;
-  min-height: calc(100% - 75px);
-  flex-direction: column;
-}
+/* Keep connectivity text and mode tabs from setting an intrinsic drawer width. */
+.wb-resource-form {
+  min-inline-size: 0;
 
-app-side-drawer .form-actions {
-  position: sticky;
-  bottom: 0;
-  margin: auto -20px 0;
-  padding: 12px 20px;
-  border-top: 1px solid var(--wb-border);
-  background: var(--wb-surface);
+  .wb-form-section {
+    min-inline-size: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-tabs { flex-wrap: wrap; }
+  .tab-btn { min-inline-size: 0; white-space: normal; }
+  .tab-content { min-inline-size: 0; overflow-wrap: anywhere; }
+  .url-info-banner > span:last-child { min-inline-size: 0; }
+  .checkbox-group label > input[type="checkbox"] { inline-size: auto; flex: 0 0 auto; }
 }
 
 .environments-workbench-header {

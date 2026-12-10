@@ -321,6 +321,19 @@ describe('Workbench environments workspace', () => {
     expect(drawer.querySelector('.wb-form-grid')).not.toBeNull();
     expect(drawer.querySelector('.wb-form-required')).not.toBeNull();
     expect(drawer.querySelector('.wb-form-actions')).not.toBeNull();
+    const buttons = Array.from(drawer.querySelectorAll<HTMLButtonElement>('.wb-form-actions > .wb-form-action'));
+    expect(buttons.length).toBe(2);
+    expect(buttons.map(button => button.getBoundingClientRect().height)).toEqual([44, 44]);
+    const overflowing = () => Array.from(drawer.querySelectorAll<HTMLElement>('*'))
+      .filter(node => node.getBoundingClientRect().right > drawer.getBoundingClientRect().right + 1)
+      .map(node => node.localName + ':' + node.className + ':' + Math.round(node.getBoundingClientRect().width)).slice(0, 20).join('|');
+    expect(drawer.scrollWidth).withContext(overflowing()).toBeLessThanOrEqual(drawer.clientWidth);
+    drawer.setAttribute('dir', 'rtl');
+    component.activeTab.set('multi');
+    component.addSource();
+    fixture.detectChanges();
+    expect(drawer.querySelector('.swagger-source-card')).not.toBeNull();
+    expect(drawer.scrollWidth).toBeLessThanOrEqual(drawer.clientWidth);
   });
 
   it('explains a rejected Swagger destination without exposing its URL', () => {
