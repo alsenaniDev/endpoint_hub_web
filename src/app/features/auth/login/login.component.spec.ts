@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { LoginComponent } from './login.component';
 import { TranslateService } from '../../../core/services/translate.service';
@@ -128,4 +128,36 @@ describe('Expired-session notice', () => {
     expect(host.querySelector('.form-error')?.textContent).toContain('access.wrongCredentials');
     http.verify();
   });
+});
+
+describe('Post-login landing by platform role', () => {
+  for (const [role, expected] of [['SuperAdmin', '/platform'], [null, '/start'], ['Developer', '/start']] as const) {
+    it(`routes ${role ?? 'organization-only user'} to ${expected}`, async () => {
+      await TestBed.configureTestingModule({
+        imports: [LoginComponent],
+        providers: [
+          provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
+          { provide: TranslateService, useValue: { t: (key: string) => key, translations$: of({}) } }
+        ]
+      }).compileComponents();
+      const fixture = TestBed.createComponent(LoginComponent);
+      const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true);
+      const http = TestBed.inject(HttpTestingController);
+      try {
+        fixture.componentInstance.loginForm.setValue({
+          usernameOrEmail: 'person@example.invalid', password: 'test-only-password'
+        });
+        fixture.componentInstance.login();
+        http.expectOne(`${apiBase}/auth/login`).flush({
+          success: true,
+          data: { accessToken: 'test-access', refreshToken: 'test-refresh', username: 'person',
+            role, userId: 'test-user', permissions: [] }
+        });
+        expect(navigate).toHaveBeenCalledOnceWith(expected);
+        http.verify();
+      } finally {
+        localStorage.removeItem('auth');
+      }
+    });
+  }
 });
