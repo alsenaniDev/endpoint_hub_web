@@ -4,7 +4,7 @@ import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, S
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { firstValueFrom, Subscription } from 'rxjs';
-import { OrganizationInvitation, OrganizationMember, OrganizationRole, apiErrorKey } from '../../core/models/organization';
+import { OrganizationInvitation, OrganizationMember, OrganizationRole, apiErrorKey, invitationErrorKey } from '../../core/models/organization';
 import { AuthService } from '../../core/services/auth.service';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
@@ -279,12 +279,17 @@ export class OrganizationLifecyclePanelComponent implements OnInit, OnChanges, O
     this.busy.set(true); this.error.set(null); this.message.set(null);
     try {
       const response = await firstValueFrom(this.context.createInvitation(this.inviteEmail.trim(), this.inviteRoleId));
-      if (!response.success) throw new Error('org.requestFailed');
+      if (!response.success) {
+        this.error.set(invitationErrorKey(409, response.message));
+        return;
+      }
       this.inviteEmail = ''; this.inviteRoleId = '';
       this.message.set('org.invitationCreated');
       await this.loadInvitations();
     } catch (error) {
-      this.error.set(this.errorKey(error));
+      this.error.set(error instanceof HttpErrorResponse
+        ? invitationErrorKey(error.status, error.error?.message)
+        : 'org.requestFailed');
       // The API persists before sending. Surface the undelivered Pending row so
       // the manager can cancel it before attempting a replacement invitation.
       if (error instanceof HttpErrorResponse && error.error?.message === 'InvitationDeliveryFailed')

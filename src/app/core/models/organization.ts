@@ -126,3 +126,19 @@ export function subscriptionRestrictionKey(message?: string): string {
   }
   return 'org.requestFailed';
 }
+
+/** Use the server's stable invitation entitlement reason without affecting other forms. */
+export function invitationErrorKey(status: number, message?: unknown): string {
+  if (status !== 409) return apiErrorKey(status, message);
+  switch (message) {
+    case 'entitlement.quota_exceeded': return 'org.invitationQuotaReached';
+    case 'entitlement.not_included':
+    case 'entitlement.disabled': return 'org.invitationPlanUnavailable';
+    case 'entitlement.limit_not_configured':
+    case 'entitlement.configuration_invalid':
+    case 'entitlement.catalog_unavailable': return 'org.invitationPlanConfigurationUnavailable';
+    case 'subscription.expired': return 'subscription.expired';
+    case 'subscription.inactive': return 'subscription.inactive';
+    default: return apiErrorKey(status, message);
+  }
+}
