@@ -76,7 +76,7 @@ export class LoginComponent {
     this.auth.login({ email: usernameOrEmail, password }).subscribe({
       next: result => {
         this.loading.set(false);
-        if (result.success && result.data) void this.router.navigateByUrl(this.postLoginUrl());
+        if (result.success && result.data) void this.router.navigateByUrl(this.postLoginUrl(result.data.role));
         else this.error.set(result.message ?? this.translations.t('access.loginFailed'));
       },
       error: (err) => {
@@ -88,10 +88,13 @@ export class LoginComponent {
     });
   }
 
-  private postLoginUrl(): string {
+  private postLoginUrl(platformRole: string | null = null): string {
+    // The platform role is issued by the server. This only selects the landing
+    // route; platform endpoints still enforce authorization server-side.
+    if (platformRole === 'SuperAdmin') return '/platform';
+
     // Only restore the expected invitation route captured before the login URL was scrubbed.
-    if (this.route.snapshot.queryParamMap.get('returnUrl') === '/platform') return '/platform';
-      return this.invitationReturnUrl ?? '/start';
+    return this.invitationReturnUrl ?? '/start';
   }
 
   register(): void {
