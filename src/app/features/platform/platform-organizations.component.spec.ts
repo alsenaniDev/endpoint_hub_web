@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PlatformOrganizationsComponent } from './platform-organizations.component';
@@ -17,7 +18,7 @@ describe('Platform organization plan assignment', () => {
   function render(plans: PlatformPlanSummary[]) {
     TestBed.configureTestingModule({
       imports: [PlatformOrganizationsComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()]
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations()]
     });
     const fixture = TestBed.createComponent(PlatformOrganizationsComponent);
     fixture.componentRef.setInput('plans', plans);
@@ -33,12 +34,18 @@ describe('Platform organization plan assignment', () => {
     return { fixture, http, host };
   }
 
-  it('offers only the current eligible alternative and submits an audited, no-payment request', () => {
+  it('offers only the current eligible alternative and submits an audited, no-payment request', async () => {
     const { fixture, http, host } = render([free, pro, { ...pro, id: 'pro-1', version: 1 },
       { ...pro, id: 'qa', code: 'private-beta' }]);
-    const select = host.querySelector<HTMLSelectElement>('select')!;
-    expect(Array.from(select.options).map(option => option.value)).toEqual(['', 'pro-2']);
-    select.value = 'pro-2';
+    await fixture.whenStable();
+    host.querySelector<HTMLElement>('.p-dropdown-trigger')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const options = Array.from(document.querySelectorAll<HTMLElement>('.p-dropdown-panel [role=option]'));
+    expect(options.length).toBe(1);
+    expect(options[0].textContent).toContain('Professional');
+    options[0].click();
+    fixture.detectChanges();
     host.querySelector<HTMLTextAreaElement>('textarea')!.value = ' Pilot access ';
     host.querySelector('.edit')!.dispatchEvent(new Event('submit', { cancelable: true }));
     const request = http.expectOne(url + '/organization-1/subscription-plan');
