@@ -6,7 +6,7 @@ import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { authInterceptor } from '../../core/interceptors/auth.interceptor';
 import { AuthService } from '../../core/services/auth.service';
-import { apiBase } from '../../core/services/organization.fixtures.spec';
+import { apiBase, settleAsync } from '../../core/services/organization.fixtures.spec';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
 import { TranslateService } from '../../core/services/translate.service';
 import { InvitationAcceptComponent } from './invitation-accept.component';
@@ -43,7 +43,9 @@ describe('InvitationAcceptComponent', () => {
       outcome: 'Pending', organizationId: '00000000-0000-0000-0000-000000000000',
       invitationDetails: { organizationName: 'Madar Team', roleName: 'Developer', invitedEmail: 'guest@example.invalid' }
     } });
-    await fixture.whenStable();
+    await settleAsync();
+    expect(fixture.componentInstance.error()).toBeNull();
+    expect(fixture.componentInstance.details()?.organizationName).toBe('Madar Team');
     fixture.detectChanges();
     const details = fixture.nativeElement.querySelector('.invitation-details').textContent;
     expect(details).toContain('Madar Team');
