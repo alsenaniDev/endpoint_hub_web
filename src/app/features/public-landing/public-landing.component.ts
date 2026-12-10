@@ -1,12 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { DisplayPreferencesComponent } from '../../shared/components/display-preferences/display-preferences.component';
 import { LangService } from '../../core/services/lang.service';
 
 @Component({
   selector: 'app-public-landing',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, DisplayPreferencesComponent],
   templateUrl: './public-landing.component.html',
   styleUrls: ['./public-landing.component.scss']
 })
@@ -57,5 +58,4 @@ export class PublicLandingComponent {
     }
   ];
   get isArabic(): boolean { return this.language.lang() === 'ar'; }
-  toggleLanguage(): void { this.language.toggle(); }
 }
