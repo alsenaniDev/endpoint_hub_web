@@ -480,3 +480,6 @@
   font-family: var(--eh-ui-font);
   letter-spacing: normal;
 }
+
+.access-topbar, .account-actions { flex-wrap: wrap; }
+.account-actions { justify-content: flex-end; }
