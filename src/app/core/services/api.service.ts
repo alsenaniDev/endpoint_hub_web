@@ -38,6 +38,10 @@ export interface PlatformQaGrant {
 
 export interface PlatformPlanSummary {
   id: string;
+  code: string;
+  displayOrder: number;
+  isVisible: boolean;
+  isAvailableForAssignment: boolean;
   nameAr: string;
   nameEn: string;
   version: number;
