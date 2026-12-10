@@ -47,6 +47,7 @@ export class OrganizationContextService {
   readonly apiIssue = this.issue.asReadonly();
   readonly storageUnavailable = this.storageIssue.asReadonly();
   readonly ready = computed(() => !!this.context() && !this.loadingState());
+  readonly canViewSubscription = computed(() => this.ready() && this.context()?.canViewSubscription === true);
   readonly structuralOnly = computed(() => !this.ready() || this.membership()?.isReadOnly !== false);
   readonly canMutate = computed(() => this.ready() && !this.structuralOnly());
   readonly canAccessSensitiveContent = computed(() => this.ready() && !this.structuralOnly());

@@ -21,6 +21,7 @@ export const organizationGuard: CanActivateChildFn = async (route, state) => {
   const anyPermissions = route.data['anyPermissions'] as readonly string[] | undefined;
   if ((permission && !context.hasPermission(permission)) ||
       (anyPermissions && !anyPermissions.some(key => context.hasPermission(key))) ||
+      (route.data['subscriptionAccess'] === true && !context.canViewSubscription()) ||
       (route.data['dashboard'] && !canEnterDashboard(key => context.hasPermission(key))) ||
       (route.data['effect'] === 'Mutation' && !context.canMutate()) ||
       (route.data['effect'] === 'CredentialAccess' && !context.canAccessSensitiveContent())) {

@@ -105,7 +105,7 @@ export const routes: Routes = [
             },
             {
                 path: 'settings/subscription',
-                data: { organizationOptional: false },
+                data: { organizationOptional: false, subscriptionAccess: true },
                 loadComponent: () => import('./features/subscriptions/subscription-dashboard.component').then(m => m.SubscriptionDashboardComponent)
             },
             {

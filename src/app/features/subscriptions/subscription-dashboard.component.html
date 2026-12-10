@@ -5,7 +5,7 @@
       <p>{{ 'subscriptionWorkspace.subtitle' | t }}</p></div>
   </header>
   <p *ngIf="loading()" class="wb-admin-card" role="status">{{ 'common.loading' | t }}</p>
-  <p *ngIf="error()" class="wb-admin-card error" role="alert">{{ 'subscriptionWorkspace.error' | t }}</p>
+  <p *ngIf="error()" class="wb-admin-card error" role="alert">{{ (error() === 'org.forbidden' ? 'org.forbidden' : 'subscriptionWorkspace.error') | t }}</p>
   <ng-container *ngIf="!loading() && subscription() as sub">
     <article class="plan-card wb-admin-card">
       <div><span class="wb-admin-eyebrow">{{ 'subscriptionWorkspace.plan' | t }}</span>

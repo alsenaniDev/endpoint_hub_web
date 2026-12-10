@@ -16,7 +16,7 @@ export class SubscriptionDashboardComponent implements OnInit {
   readonly loading = signal(true); readonly error = signal('');
   get ar(): boolean { return this.lang.lang() === 'ar'; }
   ngOnInit(): void {
-    this.api.getCurrentSubscription().subscribe({ next: r => { if (r.success) this.subscription.set(r.data ?? null); else this.error.set(r.message ?? 'Unable to load subscription.'); this.finish(); }, error: () => { this.error.set('Unable to load subscription.'); this.finish(); } });
+    this.api.getCurrentSubscription().subscribe({ next: r => { if (r.success) this.subscription.set(r.data ?? null); else this.error.set(r.message ?? 'Unable to load subscription.'); this.finish(); }, error: error => { this.error.set(error?.status === 403 ? 'org.forbidden' : 'subscriptionWorkspace.error'); this.finish(); } });
     this.api.getCurrentSubscriptionUsage().subscribe({ next: r => { if (r.success && r.data) this.usage.set(r.data); }, error: () => undefined });
   }
   readonly metrics = ['members', 'teams', 'systems', 'environments', 'endpoints', 'scheduledJobs'] as const;

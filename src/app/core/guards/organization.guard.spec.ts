@@ -10,6 +10,7 @@ describe('organizationGuard route transitions', () => {
   let context: {
     initialize: jasmine.Spy;
     ready: ReturnType<typeof signal<boolean>>;
+    canViewSubscription: ReturnType<typeof signal<boolean>>;
     canManageUsers: ReturnType<typeof signal<boolean>>;
     canMutate: ReturnType<typeof signal<boolean>>;
     canAccessSensitiveContent: ReturnType<typeof signal<boolean>>;
@@ -21,6 +22,7 @@ describe('organizationGuard route transitions', () => {
     context = {
       initialize: jasmine.createSpy('initialize').and.resolveTo(false),
       ready: signal(false),
+      canViewSubscription: signal(false),
       canManageUsers: signal(false),
       canMutate: signal(false),
       canAccessSensitiveContent: signal(false),
@@ -60,6 +62,16 @@ describe('organizationGuard route transitions', () => {
     const result = await guard('/workbench/settings/members', { organizationOptional: true });
     expect(result).toBeTrue();
     expect(context.hasPermission).not.toHaveBeenCalled();
+  });
+
+  it('denies a direct subscription URL unless the active organization allows subscription access', async () => {
+    context.ready.set(true);
+    context.canMutate.set(true);
+    const url = '/workbench/settings/subscription';
+    const denied = await guard(url, { subscriptionAccess: true });
+    expect(router.serializeUrl(denied as ReturnType<Router['createUrlTree']>)).toBe('/access-denied?from=workbench');
+    context.canViewSubscription.set(true);
+    expect(await guard(url, { subscriptionAccess: true })).toBeTrue();
   });
 
   it('marks Workbench-origin authorization denials for a Workbench-aware return destination', async () => {

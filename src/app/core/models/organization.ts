@@ -41,6 +41,7 @@ export interface OrganizationDiscovery {
 export interface OrganizationContext {
   readonly organization: Organization;
   readonly permissions: readonly string[];
+  readonly canViewSubscription?: boolean;
 }
 
 export interface OrganizationMember {

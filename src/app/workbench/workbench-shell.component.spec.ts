@@ -81,6 +81,7 @@ describe('WorkbenchShellComponent localization', () => {
   let fixture: ComponentFixture<WorkbenchShellComponent>;
   let lang: LangService;
   let theme: ThemeService;
+  let subscriptionAccess: ReturnType<typeof signal<boolean>>;
   let organizationReady: ReturnType<typeof signal<boolean>>;
   let organizationLoading: ReturnType<typeof signal<boolean>>;
   let organizationError: ReturnType<typeof signal<string | null>>;
@@ -89,6 +90,7 @@ describe('WorkbenchShellComponent localization', () => {
 
   beforeEach(async () => {
     organizationReady = signal(true);
+    subscriptionAccess = signal(true);
     organizationLoading = signal(false);
     organizationError = signal<string | null>(null);
     localStorage.removeItem('endpoints-hub-lang');
@@ -109,6 +111,7 @@ describe('WorkbenchShellComponent localization', () => {
           provide: OrganizationContextService,
           useValue: {
             ready: organizationReady,
+            canViewSubscription: subscriptionAccess,
             revision: () => 0,
             activeOrganizationId: signal('org-a'),
             activeOrganization: signal({
@@ -181,6 +184,15 @@ describe('WorkbenchShellComponent localization', () => {
     ]);
     expect((fixture.nativeElement as HTMLElement).querySelector('.menu-button')?.getAttribute('aria-label'))
       .toBe('Toggle navigation');
+  });
+
+  it('hides the subscription link when the active organization does not allow billing access', () => {
+    subscriptionAccess.set(false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('a[href="/workbench/settings/subscription"]')).toBeNull();
+    subscriptionAccess.set(true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('a[href="/workbench/settings/subscription"]')).not.toBeNull();
   });
 
   it('uses the shared Figma brand mark without changing navigation behavior', () => {
