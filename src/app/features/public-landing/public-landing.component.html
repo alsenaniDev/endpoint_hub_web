@@ -1,9 +1,7 @@
 <main class="landing" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
   <header class="topbar">
     <a class="brand" routerLink="/" aria-label="Endpoints Hub home"><img class="brand-symbol" src="assets/brand/endpoints-hub-favicon.svg" width="36" height="36" alt=""><span>Endpoints <b>Hub</b></span></a>
-    <div class="top-actions">
-      <button class="language" type="button" (click)="toggleLanguage()">{{ isArabic ? 'EN' : 'عربي' }}</button>
-    </div>
+    <eh-display-preferences></eh-display-preferences>
   </header>
 
   <section class="hero" id="platform">
