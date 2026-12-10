@@ -29,6 +29,13 @@ import {
   ChangeSubscriptionStatusRequest, RenewSubscriptionRequest
 } from '../models/models';
 
+export interface PlatformQaGrant {
+  workspaceName: string;
+  workspaceSlug: string;
+  canGrant: boolean;
+  accessEndsAt?: string | null;
+}
+
 export interface PlatformPlanSummary {
   id: string;
   nameAr: string;
@@ -50,6 +57,13 @@ export class ApiService {
   // ── Public (no auth) ──────────────────────────────────────────────────────
   getPublicTeams(): Observable<ApiResponse<TeamPublicItem[]>> {
     return this.http.get<ApiResponse<TeamPublicItem[]>>(`${this.base}/teams/public`);
+  }
+
+  getPlatformQaGrant(): Observable<ApiResponse<PlatformQaGrant>> {
+    return this.http.get<ApiResponse<PlatformQaGrant>>(`${this.base}/platform/qa-grant`);
+  }
+  activatePlatformQaGrant(input: { confirmWorkspace: string; reason: string }): Observable<ApiResponse<PlatformQaGrant>> {
+    return this.http.post<ApiResponse<PlatformQaGrant>>(`${this.base}/platform/qa-grant`, input);
   }
 
   getPlatformPlans(): Observable<ApiResponse<PlatformPlanSummary[]>> {
