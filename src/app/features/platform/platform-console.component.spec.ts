@@ -32,10 +32,10 @@ describe('PlatformConsoleComponent', () => {
   });
 
   it('renders the read-only catalog only after a successful server response', () => {
-    getPlatformPlans.and.returnValue(of({ success: true, data: [{ nameEn: 'Sample plan', nameAr: 'باقة تجريبية', version: 2, isPublished: true, isArchived: false }] }));
+    getPlatformPlans.and.returnValue(of({ success: true, data: [{ id: 'free-2', code: 'free', displayOrder: 0, isVisible: true, isAvailableForAssignment: true, nameEn: 'Sample plan', nameAr: 'باقة تجريبية', version: 2, isPublished: true, isArchived: false }] }));
     const fixture = TestBed.createComponent(PlatformConsoleComponent);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.catalog li')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.catalog li .wb-admin-badge-success')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('form')).toBeNull();
   });
 
