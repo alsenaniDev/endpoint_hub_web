@@ -32,10 +32,24 @@ describe('InvitationAcceptComponent', () => {
     expect(replaceState).toHaveBeenCalledWith('/invitations/accept');
 
     const http = TestBed.inject(HttpTestingController);
-    // Acceptance is only available after a successful inspection. This request-contract
-    // test isolates the accept call; inspection state is covered by its own journey tests.
-    fixture.componentInstance.loading.set(false);
-    fixture.componentInstance.pending.set(true);
+    const inspection = http.expectOne(`${apiBase}/organization-invitations/inspect`);
+    expect(inspection.request.method).toBe('POST');
+    expect(inspection.request.body).toEqual({ token: 'one-time-secret' });
+    expect(inspection.request.headers.get('Authorization')).toBe('Bearer test-jwt');
+    expect(inspection.request.headers.has('X-Organization-Id')).toBeFalse();
+    expect(inspection.request.urlWithParams).not.toContain('one-time-secret');
+    expect(fixture.nativeElement.querySelector('.accept-action')).toBeNull();
+    inspection.flush({ success: true, data: {
+      outcome: 'Pending', organizationId: '00000000-0000-0000-0000-000000000000',
+      invitationDetails: { organizationName: 'Madar Team', roleName: 'Developer', invitedEmail: 'guest@example.invalid' }
+    } });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const details = fixture.nativeElement.querySelector('.invitation-details').textContent;
+    expect(details).toContain('Madar Team');
+    expect(details).toContain('Developer');
+    expect(details).toContain('guest@example.invalid');
+    expect(fixture.nativeElement.querySelector('.accept-action')).not.toBeNull();
     const pending = fixture.componentInstance.accept();
     const request = http.expectOne(`${apiBase}/organization-invitations/accept`);
     expect(request.request.method).toBe('POST');

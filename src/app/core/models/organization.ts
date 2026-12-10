@@ -63,11 +63,18 @@ export interface OrganizationInvitation {
   readonly invitedByUserId: string;
 }
 
+export interface OrganizationInvitationDetails {
+  readonly organizationName: string;
+  readonly roleName: string;
+  readonly invitedEmail: string;
+}
+
 export interface OrganizationLifecycleResult {
   readonly outcome: string;
   readonly organizationId: string;
   readonly membershipId: string | null;
   readonly roleName: string | null;
+  readonly invitationDetails?: OrganizationInvitationDetails | null;
 }
 
 export const organizationIdPattern =

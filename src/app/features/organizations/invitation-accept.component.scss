@@ -20,15 +20,26 @@
   text-align: center;
 }
 
-.brand, .icon { display: grid; place-items: center; margin-inline: auto; }
 .brand {
-  width: 38px; height: 38px; border-radius: 10px; background: var(--code); color: var(--sidebar-fg);
-  font-size: 12px; font-weight: 800; letter-spacing: .06em; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 10px; color: var(--text);
+  text-decoration: none; font-size: 16px; font-weight: 700;
 }
-.icon { width: 52px; height: 52px; margin-top: 26px; border-radius: 50%; background: var(--blue-bg); color: var(--accent); font-size: 22px; }
-.eyebrow { margin: 20px 0 8px; color: var(--text-secondary); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-h1 { margin: 0; color: var(--text); font-size: clamp(26px, 5vw, 34px); letter-spacing: -.025em; }
-.description { margin: 12px auto 26px; color: var(--text-secondary); font-size: 14px; line-height: 1.6; }
+.brand b { color: var(--accent); }
+.eyebrow {
+  width: fit-content; margin: 20px auto 9px; padding: 4px 10px; border-radius: 999px;
+  color: var(--accent); background: var(--blue-bg); font-size: 12px; font-weight: 700;
+}
+h1 { margin: 0; color: var(--text); font-size: clamp(24px, 5vw, 34px); overflow-wrap: anywhere; }
+.description { margin: 9px 0 16px; color: var(--text-secondary); font-size: 14px; line-height: 1.6; }
+.invitation-details {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px; margin: 0 0 16px; padding: 13px;
+  border: 1px solid var(--border); border-radius: 12px;
+  background: var(--blue-bg); text-align: start;
+}
+.invitation-details dt { color: var(--text-secondary); font-size: 12px; }
+.invitation-details dd { color: var(--text); margin: 2px 0 0; font-weight: 650; overflow-wrap: anywhere; }
+.invitation-email { grid-column: 1 / -1; border-block-start: 1px solid var(--border); padding-block-start: 9px; }
 .status { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 18px 0; padding: 13px 14px; border-radius: 10px; font-size: 14px; line-height: 1.5; text-align: start; }
 .loading, .neutral { background: var(--blue-bg); color: var(--text-secondary); }
 .error { background: var(--red-bg); color: var(--red); }

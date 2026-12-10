@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { apiErrorKey } from '../../core/models/organization';
+import { OrganizationInvitationDetails, apiErrorKey } from '../../core/models/organization';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
@@ -15,11 +15,26 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
   template: `
     <main class="invitation-page">
       <section class="invitation-accept" aria-labelledby="invitation-title">
-        <a class="brand" href="/" aria-label="Endpoints Hub">EH</a>
-        <div class="icon" aria-hidden="true"><i class="pi pi-envelope" aria-hidden="true"></i></div>
+        <a class="brand" href="/" aria-label="Endpoints Hub">
+          <img src="assets/brand/endpoints-hub-favicon.svg" width="32" height="32" alt="">
+          <span dir="ltr">Endpoints <b>Hub</b></span>
+        </a>
         <p class="eyebrow">{{ 'org.invitations' | t }}</p>
-        <h1 id="invitation-title">{{ 'org.acceptInvitation' | t }}</h1>
-        <p class="description">{{ 'org.acceptUnsupported' | t }}</p>
+        <h1 id="invitation-title">
+          <ng-container *ngIf="details() as invitation; else defaultTitle">{{ 'org.invitationJoinTitle' | t }} <bdi>{{ invitation.organizationName }}</bdi></ng-container>
+          <ng-template #defaultTitle>{{ 'org.acceptInvitation' | t }}</ng-template>
+        </h1>
+        <ng-container *ngIf="details() as invitation">
+          <p class="description">{{ 'org.invitationReviewDetails' | t }}</p>
+          <dl class="invitation-details">
+            <div><dt>{{ 'org.invitationOrganizationLabel' | t }}</dt><dd><bdi>{{ invitation.organizationName }}</bdi></dd></div>
+            <div><dt>{{ 'org.invitationRoleLabel' | t }}</dt><dd><bdi>{{ invitation.roleName }}</bdi></dd></div>
+            <div class="invitation-email">
+              <dt>{{ 'org.invitationEmailLabel' | t }}</dt>
+              <dd><bdi dir="ltr">{{ invitation.invitedEmail }}</bdi></dd>
+            </div>
+          </dl>
+        </ng-container>
 
         <div class="status loading" *ngIf="loading()" role="status" aria-live="polite">
           <span class="spinner" aria-hidden="true"></span>{{ 'common.loading' | t }}
@@ -36,6 +51,7 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
         </button>
         <a class="secondary-action" href="/start">{{ 'org.settings' | t }}</a>
       </section>
+    </main>
   `
 })
 export class InvitationAcceptComponent {
@@ -48,6 +64,7 @@ export class InvitationAcceptComponent {
   readonly loading = signal(false);
   readonly terminal = signal(false);
   readonly pending = signal(false);
+  readonly details = signal<OrganizationInvitationDetails | null>(null);
   readonly error = signal<string | null>(null);
   readonly outcome = signal<string | null>(null);
 
@@ -75,6 +92,7 @@ export class InvitationAcceptComponent {
           await this.router.navigateByUrl('/workbench', { replaceUrl: true });
         }
       } else if (response.data.outcome === 'Pending') {
+        this.details.set(response.data.invitationDetails ?? null);
         this.pending.set(true);
       } else {
         this.error.set('org.requestFailed');
@@ -102,6 +120,7 @@ export class InvitationAcceptComponent {
         Rejoined: 'org.invitationRejoined'
       };
       this.outcome.set(outcomeKey[response.data.outcome] ?? 'org.invitationAccepted');
+      this.details.set(null);
       this.token.set(null);
       if (await this.context.refreshDiscoveryWithoutSwitching(false) &&
           await this.context.selectOrganization(response.data.organizationId)) {
@@ -113,6 +132,7 @@ export class InvitationAcceptComponent {
         this.error.set(key);
         if (["org.invitationAlreadyAccepted", "org.invitationExpired", "org.invitationCancelled", "org.unavailable"].includes(key)) {
           this.terminal.set(true);
+          this.details.set(null);
           this.token.set(null);
         }
       } else {
