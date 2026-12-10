@@ -32,7 +32,7 @@ describe('Entry display preferences', () => {
       expect(second.nativeElement.querySelector('button.language').textContent.trim()).toBe('EN');
       expect(second.nativeElement.querySelector('button.theme').getAttribute('aria-label')).toBe('تفعيل المظهر الفاتح');
     } finally {
-      for (const [key, value] of [[langKey, initialLang], [themeKey, initialTheme]]) {
+      for (const [key, value] of [[langKey, initialLang], [themeKey, initialTheme]] as const) {
         if (value === null) localStorage.removeItem(key);
         else localStorage.setItem(key, value);
       }
