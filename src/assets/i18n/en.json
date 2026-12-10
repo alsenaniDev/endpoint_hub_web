@@ -469,6 +469,8 @@
   "workbench.theme.light": "Light",
   "workbench.theme.dark": "Dark",
   "org.unavailable": "This resource is unavailable or not visible in the active organization.",
+  "org.invitationMemberLimit": "This organization has reached its member limit. Contact the person who invited you.",
+  "org.invitationMembershipUnavailable": "This organization’s plan does not currently allow adding members. Contact the person who invited you.",
   "org.invitationQuotaReached": "You’ve reached your plan’s limit for pending invitations. Cancel a pending invitation or wait until one is accepted or expires before sending another.",
   "org.invitationPlanUnavailable": "Your current plan does not include sending invitations.",
   "org.invitationPlanConfigurationUnavailable": "Invitations are unavailable due to your plan configuration. Contact support.",

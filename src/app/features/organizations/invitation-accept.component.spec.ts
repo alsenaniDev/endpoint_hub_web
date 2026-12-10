@@ -52,6 +52,12 @@ describe('InvitationAcceptComponent', () => {
     expect(details).toContain('Developer');
     expect(details).toContain('guest@example.invalid');
     expect(fixture.nativeElement.querySelector('.accept-action')).not.toBeNull();
+    const blocked = fixture.componentInstance.accept();
+    http.expectOne(`${apiBase}/organization-invitations/accept`)
+      .flush({ success: false, message: 'entitlement.quota_exceeded' }, { status: 409, statusText: 'Conflict' });
+    await blocked;
+    expect(fixture.componentInstance.error()).toBe('org.invitationMemberLimit');
+    expect(fixture.componentInstance.token()).toBe('one-time-secret');
     const pending = fixture.componentInstance.accept();
     const request = http.expectOne(`${apiBase}/organization-invitations/accept`);
     expect(request.request.method).toBe('POST');

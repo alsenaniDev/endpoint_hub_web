@@ -469,6 +469,8 @@
   "workbench.theme.light": "فاتح",
   "workbench.theme.dark": "داكن",
   "org.unavailable": "المورد غير متاح أو غير مرئي في المؤسسة النشطة.",
+  "org.invitationMemberLimit": "وصلت المؤسسة إلى الحد المسموح للأعضاء. تواصل مع الشخص اللي أرسل لك الدعوة.",
+  "org.invitationMembershipUnavailable": "خطة المؤسسة ما تسمح بإضافة أعضاء حاليًا. تواصل مع الشخص اللي أرسل لك الدعوة.",
   "org.invitationQuotaReached": "وصلت للحد المسموح للدعوات المعلّقة في خطتك. ألغِ دعوة معلّقة أو انتظر قبولها أو انتهاء صلاحيتها قبل إرسال دعوة جديدة.",
   "org.invitationPlanUnavailable": "خطتك الحالية لا تشمل إرسال الدعوات.",
   "org.invitationPlanConfigurationUnavailable": "إرسال الدعوات غير متاح حالياً بسبب إعدادات الخطة. تواصل مع الدعم.",

@@ -236,9 +236,22 @@ export class InvitationAcceptComponent {
     if (error instanceof HttpErrorResponse) {
       if (error.status === 429) return 'org.invitationCodeRateLimited';
       if (error.status === 401) return 'org.invitationLoginFailed';
-      return codes[error.error?.message] ?? apiErrorKey(error.status, error.error?.message);
+      return codes[error.error?.message] ?? this.acceptanceErrorKey(error);
     }
     return error instanceof Error && error.message.startsWith('org.') ? error.message : 'org.requestFailed';
+  }
+
+  private acceptanceErrorKey(error: HttpErrorResponse): string {
+    if (error.status === 409) {
+      switch (error.error?.message) {
+        case 'entitlement.quota_exceeded': return 'org.invitationMemberLimit';
+        case 'entitlement.not_included':
+        case 'entitlement.disabled':
+        case 'entitlement.limit_not_configured':
+        case 'entitlement.configuration_invalid': return 'org.invitationMembershipUnavailable';
+      }
+    }
+    return apiErrorKey(error.status, error.error?.message);
   }
 
   private async openOrganization(organizationId: string): Promise<void> {
@@ -295,7 +308,7 @@ export class InvitationAcceptComponent {
       await this.openOrganization(response.data.organizationId);
     } catch (error) {
       if (error instanceof HttpErrorResponse) {
-        const key = apiErrorKey(error.status, error.error?.message);
+        const key = this.acceptanceErrorKey(error);
         this.error.set(key);
         if (["org.invitationAlreadyAccepted", "org.invitationExpired", "org.invitationCancelled", "org.unavailable"].includes(key)) {
           this.terminal.set(true);
