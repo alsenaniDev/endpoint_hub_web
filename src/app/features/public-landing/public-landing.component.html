@@ -16,6 +16,7 @@
         <a class="button button-signin" routerLink="/login">{{ isArabic ? 'عندي حساب' : 'I have an account' }}</a>
         <a class="text-link" href="#features">{{ isArabic ? 'اكتشف المنصة' : 'Explore the platform' }} <i class="pi pi-arrow-right eh-icon-directional" aria-hidden="true"></i></a>
       </div>
+      <a class="text-link hero-plan-link" href="#pricing">{{ isArabic ? 'قارن الخطط' : 'Compare plans' }} <i class="pi pi-angle-down" aria-hidden="true"></i></a>
       <div class="hero-proof"><span class="proof-icon"><i class="pi pi-check" aria-hidden="true"></i></span>{{ isArabic ? 'مصمم لفرق التطوير والبيئات متعددة المؤسسات' : 'One workflow for API documentation, change tracking and team access' }}</div>
     </div>
     <figure class="product-visual">
@@ -44,9 +45,36 @@
 
   <section class="workflow"><div class="workflow-copy"><span class="section-kicker">{{ isArabic ? 'طريقة العمل' : 'ONE CONNECTED WORKFLOW' }}</span><h2>{{ isArabic ? 'من تعريف الخدمة إلى تشغيلها وحوكمتها.' : 'From API definition to operation and governance.' }}</h2><p>{{ isArabic ? 'نظم خدماتك، اربط البيئات، اختبر نقاط النهاية، وراقب التغييرات من مساحة عمل واحدة مصممة للتوسع.' : 'Structure services, connect environments, run endpoints and track changes from one workspace designed to scale with your organization.' }}</p><a class="text-link eh-action-link" routerLink="/login" [queryParams]="{ mode: 'register' }">{{ isArabic ? 'ابدأ باستخدام المنصة' : 'Explore the workspace' }} <i class="pi pi-arrow-right eh-icon-directional" aria-hidden="true"></i></a></div><div class="workflow-steps"><div><span>01</span><b>{{ isArabic ? 'نظم' : 'Organize' }}</b><small>{{ isArabic ? 'الخدمات ونقاط النهاية' : 'Services & endpoints' }}</small></div><div><span>02</span><b>{{ isArabic ? 'اختبر' : 'Execute' }}</b><small>{{ isArabic ? 'الطلبات والبيئات' : 'Requests & environments' }}</small></div><div><span>03</span><b>{{ isArabic ? 'اضبط' : 'Govern' }}</b><small>{{ isArabic ? 'الصلاحيات والتغييرات' : 'Access & change history' }}</small></div></div></section>
 
-  <section class="section pricing-section" id="pricing"><div class="section-heading"><span class="section-kicker">{{ isArabic ? 'خطط مرنة' : 'PLANS THAT SCALE WITH YOU' }}</span><h2>{{ isArabic ? 'ابدأ صغيراً. وتوسع بثقة.' : 'Start simple. Scale with confidence.' }}</h2><p>{{ isArabic ? 'جرّب الرحلة الأساسية مجانًا. الخطط المدفوعة قادمة، وسنعلن أسعارها وحدودها وقت الإطلاق.' : 'Try the core workflow for free. Paid tiers are planned; pricing and limits will be announced at launch.' }}</p></div>
-    <div class="plans"><article class="plan-card" *ngFor="let plan of plans" [class.enterprise]="plan.key === 'Enterprise'"><span class="plan-name">{{ plan.key }}</span><small class="plan-availability" *ngIf="plan.key !== 'Free'">{{ isArabic ? 'قريبًا' : 'Planned' }}</small><h3>{{ isArabic ? plan.ar : plan.en }}</h3><p>{{ isArabic ? plan.arText : plan.enText }}</p><a class="plan-link eh-action-link" *ngIf="plan.key === 'Free'" routerLink="/login" [queryParams]="{ mode: 'register' }">{{ isArabic ? plan.ctaAr : plan.ctaEn }} <i class="pi pi-arrow-right eh-icon-directional" aria-hidden="true"></i></a>
-      <a class="plan-link" *ngIf="plan.key !== 'Free'" href="mailto:hello@endpoints-hub.com?subject=Endpoints%20Hub%20-%20Early%20Access">{{ isArabic ? plan.ctaAr : plan.ctaEn }} <i class="pi pi-envelope" aria-hidden="true"></i></a></article></div>
+  <section class="section pricing-section" id="pricing" aria-labelledby="plans-title">
+    <div class="section-heading">
+      <span class="section-kicker">{{ isArabic ? 'الخطط والاشتراكات' : 'PLANS & SUBSCRIPTIONS' }}</span>
+      <h2 id="plans-title">{{ isArabic ? 'أي خطة تناسب فريقك؟' : 'Which plan fits your team?' }}</h2>
+      <p>{{ isArabic ? 'تقدر تبدأ بالخطة المجانية الآن. الخطط المدفوعة قيد الإعداد، وما فيه شراء أو تجديد تلقائي حاليًا.' : 'Start on Free today. Paid plans are in development and aren’t available to buy or renew automatically yet.' }}</p>
+    </div>
+
+    <div class="plans">
+      <article class="plan-card" [class.plan-card-free]="plan.key === 'free'" *ngFor="let plan of plans">
+        <div class="plan-header">
+          <h3>{{ isArabic ? plan.name.ar : plan.name.en }}</h3>
+          <span class="plan-badge" [class.plan-badge-live]="plan.key === 'free'">
+            {{ plan.key === 'free' ? (isArabic ? 'متاحة الآن' : 'Available now') : (isArabic ? 'قيد الإعداد' : 'Planned') }}
+          </span>
+        </div>
+        <strong class="plan-audience">{{ isArabic ? plan.audience.ar : plan.audience.en }}</strong>
+        <p>{{ isArabic ? plan.detail.ar : plan.detail.en }}</p>
+        <ul class="plan-highlights">
+          <li *ngFor="let highlight of plan.highlights">
+            <i [class]="plan.key === 'free' ? 'pi pi-check' : 'pi pi-angle-right eh-icon-directional'" aria-hidden="true"></i>
+            <span>{{ isArabic ? highlight.ar : highlight.en }}</span>
+          </li>
+        </ul>
+        <a *ngIf="plan.key === 'free'" class="button plan-cta" routerLink="/login" [queryParams]="{ mode: 'register' }">
+          {{ isArabic ? 'ابنِ مساحة فريقك' : 'Build your team workspace' }}
+          <i class="pi pi-arrow-right eh-icon-directional" aria-hidden="true"></i>
+        </a>
+      </article>
+    </div>
+    <p class="plan-footnote">{{ isArabic ? 'نعلن الأسعار والحدود النهائية لكل خطة مدفوعة عند إطلاقها.' : 'We’ll announce pricing and final limits for each paid plan at launch.' }}</p>
   </section>
 
   <section class="closing"><div><span class="section-kicker">{{ isArabic ? 'ابدأ بتنظيم واجهات API' : 'YOUR APIs. YOUR WORKSPACE.' }}</span><h2>{{ isArabic ? 'جاهز لتجربة طريقة أوضح لإدارة API؟' : 'Ready for a clearer way to manage APIs?' }}</h2><p>{{ isArabic ? 'ابدأ ببناء مساحة عمل فريقك على Endpoints Hub.' : 'Bring your team’s API workflow into one connected workspace.' }}</p></div><a class="button" routerLink="/login" [queryParams]="{ mode: 'register' }">{{ isArabic ? 'ابدأ الآن' : 'Get started' }} <i class="pi pi-arrow-right eh-icon-directional" aria-hidden="true"></i></a></section>

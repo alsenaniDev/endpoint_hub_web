@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -39,7 +40,7 @@ describe('Swagger source documentation workspace', () => {
     api = jasmine.createSpyObj<ApiService>('ApiService', [
       'getAllSyncStatus', 'getSwaggerSources', 'getEndpoints', 'getEndpoint', 'getEnvironments',
       'getSyncSchedule', 'updateSyncSchedule', 'triggerAllSync', 'syncSwagger', 'getSyncLogs',
-      'getOpenApiIngestCredentials'
+      'getOpenApiIngestCredentials', 'syncReviewedSwagger', 'pauseSwaggerUrlSource'
     ]);
     api.getAllSyncStatus.and.returnValue(of({ success: true, data: [sourceA, sourceB] }));
     api.getOpenApiIngestCredentials.and.returnValue(of({ success: true, data: [] }));
@@ -68,7 +69,7 @@ describe('Swagger source documentation workspace', () => {
       syncedAt: '2026-10-01T10:00:00Z'
     } }));
     await TestBed.configureTestingModule({
-      imports: [SwaggerSyncComponent],
+      imports: [SwaggerSyncComponent, HttpClientTestingModule],
       providers: [
         provideRouter([
           { path: 'workbench/swagger', component: SwaggerSyncComponent },
@@ -159,6 +160,40 @@ describe('Swagger source documentation workspace', () => {
     expect(urlPanel.textContent).toContain('openApiImport.url.approval');
     expect(urlPanel.textContent).toContain('openApiImport.url.privateAlternative');
     expect(urlPanel.querySelector('a')?.getAttribute('href')).toContain('configureSwagger=new-env');
+  });
+
+  it('shows the exact chosen URL and sends no request before confirmation, then targets only that source', async () => {
+    permissions.add('swaggersync.run');
+    api.syncReviewedSwagger.and.returnValue(of({success:false,message:'swaggerWorkspace.reviewedSourceChanged'}));
+    const {element, harness} = await render();
+    const sync = Array.from(element.querySelectorAll<HTMLButtonElement>('.api-source-title button'))
+      .find(button => button.textContent?.includes('swaggerWorkspace.syncThisSource'))!;
+    sync.click();
+    harness.detectChanges();
+    const drawer = element.querySelector('app-side-drawer .swagger-reviewed-url')!;
+    expect(drawer.textContent).toContain(sourceA.swaggerUrl);
+    expect(api.syncReviewedSwagger).not.toHaveBeenCalled();
+    element.querySelector<HTMLButtonElement>('[data-confirm-swagger-action]')!.click();
+    harness.detectChanges();
+    expect(api.syncReviewedSwagger).toHaveBeenCalledOnceWith(sourceA.environmentId, sourceA.swaggerSourceId, sourceA.swaggerUrl!);
+    expect(api.syncSwagger).not.toHaveBeenCalled();
+    expect(element.textContent).toContain('swaggerWorkspace.reviewedSourceChanged');
+  });
+
+  it('pauses only the reviewed URL source after confirmation and keeps cancellation read-only', async () => {
+    permissions.add('environments.manage');
+    api.pauseSwaggerUrlSource.and.returnValue(of({success:true,data:true}));
+    const {element, harness, component} = await render();
+    element.querySelector<HTMLButtonElement>('[data-pause-swagger-source]')!.click();
+    harness.detectChanges();
+    expect(element.querySelector('.swagger-reviewed-url')?.textContent).toContain(sourceA.swaggerUrl);
+    expect(api.pauseSwaggerUrlSource).not.toHaveBeenCalled();
+    component.closeUrlAction();
+    expect(api.pauseSwaggerUrlSource).not.toHaveBeenCalled();
+    component.openUrlAction(sourceA, 'pause');
+    component.confirmUrlAction();
+    expect(api.pauseSwaggerUrlSource).toHaveBeenCalledOnceWith(sourceA.environmentId, sourceA.swaggerSourceId!, sourceA.swaggerUrl!);
+    expect(component.urlActionNotice()).toBe('swaggerWorkspace.sourcePaused');
   });
 
   it('does not queue URL synchronization for file and CI sources and explains why', async () => {

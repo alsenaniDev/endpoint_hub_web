@@ -125,6 +125,14 @@ export class ApiService {
     return this.http.post<ApiResponse<SyncResult>>(`${this.base}/swaggersync/${environmentId}/sync/${sourceId}`, {});
   }
 
+  syncReviewedSwagger(environmentId: string, sourceId: string | undefined, expectedUrl: string): Observable<ApiResponse<SyncResult>> {
+    return this.http.post<ApiResponse<SyncResult>>(`${this.base}/swaggersync/${environmentId}/sync/reviewed`, {sourceId, expectedUrl});
+  }
+
+  pauseSwaggerUrlSource(environmentId: string, sourceId: string, expectedUrl: string): Observable<ApiResponse<boolean>> {
+    return this.http.post<ApiResponse<boolean>>(`${this.base}/environments/${environmentId}/swagger-sources/${sourceId}/pause`, {expectedUrl});
+  }
+
   previewOpenApiFile(environmentId: string, file: File): Observable<ApiResponse<OpenApiImportPreview>> {
     const body = new FormData(); body.append('document', file, file.name);
     return this.http.post<ApiResponse<OpenApiImportPreview>>(`${this.base}/openapi-imports/environments/${environmentId}/preview`, body);

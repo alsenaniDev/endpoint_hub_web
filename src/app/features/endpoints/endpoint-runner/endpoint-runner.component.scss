@@ -443,7 +443,7 @@
   padding: 12px;
   background: var(--bg-base);
   color: var(--text);
-  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  font-family: var(--eh-ui-font);
 }
 
 .runner-breadcrumb {

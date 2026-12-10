@@ -135,3 +135,8 @@
 }
 
 .swagger-intake-drawer { min-inline-size: 0; }
+
+.swagger-url-action { min-inline-size:0; margin-block-end:1rem; grid-template-columns:minmax(0,1fr); }
+.swagger-url-action p { color:var(--wb-readable-muted); margin:0; }
+.swagger-reviewed-url { min-inline-size:0; padding:.75rem; border:1px solid var(--wb-border); border-radius:var(--eh-card-radius); }
+.swagger-reviewed-url code { display:block; margin-block-start:.35rem; overflow-wrap:anywhere; text-align:start; }

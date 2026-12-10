@@ -355,3 +355,8 @@
     margin-bottom: 12px;
   }
 }
+
+:host-context(html[lang="ar"]) .brand-eyebrow {
+  font-family: var(--eh-ui-font);
+  letter-spacing: normal;
+}

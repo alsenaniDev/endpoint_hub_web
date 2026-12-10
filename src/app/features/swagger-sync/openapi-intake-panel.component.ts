@@ -7,12 +7,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { environment } from '../../../environments/environment';
 import { ApiService } from '../../core/services/api.service';
 import { OpenApiImportPreview, OpenApiIngestCredential } from '../../core/models/models';
+import { SwaggerDomainProofComponent } from './swagger-domain-proof.component';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-openapi-intake-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe, SwaggerDomainProofComponent],
   template: `
     <section class="openapi-intake" [attr.aria-label]="'openApiImport.title' | t">
       <header><div><span class="eyebrow">{{ 'openApiImport.eyebrow' | t }}</span><h3>{{ 'openApiImport.title' | t }}</h3>
@@ -55,9 +56,10 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
         <section class="intake-option" [hidden]="method() !== 'url'"><h4>{{ 'openApiImport.url.title' | t }}</h4><p>{{ 'openApiImport.url.description' | t }}</p>
           <ol class="url-steps">
             <li>{{ 'openApiImport.url.directLink' | t }}</li>
-            <li>{{ 'openApiImport.url.approval' | t }}</li>
+            <li>{{ (domainProofAvailable() ? 'swaggerDomainProof.useProofInstead' : 'openApiImport.url.approval') | t }}</li>
             <li>{{ 'openApiImport.url.afterApproval' | t }}</li>
           </ol>
+          <app-swagger-domain-proof *ngIf="method() === 'url'" (availability)="domainProofAvailable.set($event)"></app-swagger-domain-proof>
           <p class="intake-note">{{ 'openApiImport.url.privateAlternative' | t }}</p>
           <a class="eh-action-link" routerLink="/workbench/environments" [queryParams]="{configureSwagger: environmentId}">{{ 'openApiImport.url.openEnvironment' | t }}</a></section>
         <section class="intake-option" [hidden]="method() !== 'ci'"><h4>{{ 'openApiImport.ci.title' | t }}</h4><p>{{ 'openApiImport.ci.description' | t }}</p>
@@ -101,6 +103,7 @@ export class OpenApiIntakePanelComponent implements OnChanges {
   private readonly destroyRef = inject(DestroyRef);
   readonly methods = ['manual', 'url', 'ci'] as const;
   readonly method = signal<'manual' | 'url' | 'ci'>('manual');
+  readonly domainProofAvailable = signal(false);
   readonly selectedFile = signal<File | null>(null);
   readonly previewData = signal<OpenApiImportPreview | null>(null);
   readonly previewing = signal(false); readonly importing = signal(false);

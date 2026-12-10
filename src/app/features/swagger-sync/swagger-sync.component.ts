@@ -56,6 +56,10 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
   readonly sourceError = signal<string | null>(null);
   readonly sourceLoading = signal(false);
 
+  readonly pendingUrlAction = signal<{kind: 'sync' | 'pause'; environmentId: string; sourceId?: string; url: string} | null>(null);
+  readonly urlActionBusy = signal(false);
+  readonly pausedEnvironmentId = signal<string | null>(null);
+  readonly urlActionNotice = signal<string | null>(null);
   readonly actionError = signal<string | null>(null);
   readonly intakeOpen = signal(false);
   readonly intakeLoading = signal(false);
@@ -378,6 +382,61 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
       error: (error: HttpErrorResponse) => { this.running.set(false); this.actionError.set(error.status === 409 || error.status === 503
         ? 'swaggerWorkspace.bulkUnavailable' : apiErrorKey(error.status, error.error?.message)); }
     });
+  }
+
+  openUrlAction(source: EnvironmentSyncStatus, kind: 'sync' | 'pause'): void {
+    if (this.urlActionBusy() || !this.isUrlSource(source) || !source.swaggerUrl) return;
+    if (kind === 'sync' ? !this.canRun() : !this.canConfigureSources() || !source.swaggerSourceId) return;
+    this.actionError.set(null);
+    this.urlActionNotice.set(null);
+    this.pausedEnvironmentId.set(null);
+    this.pendingUrlAction.set({kind, environmentId: source.environmentId, sourceId: source.swaggerSourceId, url: source.swaggerUrl});
+  }
+
+  closeUrlAction(): void {
+    if (!this.urlActionBusy()) this.pendingUrlAction.set(null);
+  }
+
+  confirmUrlAction(): void {
+    const pending = this.pendingUrlAction();
+    if (!pending || this.urlActionBusy()) return;
+    const permission = pending.kind === 'sync' ? 'swaggersync.run' : 'environments.manage';
+    if (!this.organization.requireMutation(permission)) return;
+    this.urlActionBusy.set(true);
+
+    if (pending.kind === 'pause' && pending.sourceId) {
+      this.api.pauseSwaggerUrlSource(pending.environmentId, pending.sourceId, pending.url).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: response => this.finishUrlAction(response.success, response.message, 'swaggerWorkspace.sourcePaused'),
+        error: (error: HttpErrorResponse) => this.failUrlAction(error)
+      });
+      return;
+    }
+    this.api.syncReviewedSwagger(pending.environmentId, pending.sourceId, pending.url).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: response => this.finishUrlAction(response.success, response.message),
+      error: (error: HttpErrorResponse) => this.failUrlAction(error)
+    });
+  }
+
+  private finishUrlAction(success: boolean, message?: string, notice?: string): void {
+    const action = this.pendingUrlAction();
+    this.urlActionBusy.set(false);
+    this.pendingUrlAction.set(null);
+    if (success) {
+      if (notice && action?.kind === 'pause') {
+        this.urlActionNotice.set(notice);
+        this.pausedEnvironmentId.set(action.environmentId);
+      }
+    } else {
+      this.actionError.set(message === 'swaggerWorkspace.reviewedSourceChanged' ? message : subscriptionRestrictionKey(message));
+    }
+    this.loadStatus();
+  }
+
+  private failUrlAction(error: HttpErrorResponse): void {
+    this.urlActionBusy.set(false);
+    this.pendingUrlAction.set(null);
+    this.actionError.set(error.status === 409 ? 'swaggerWorkspace.reviewedSourceChanged' : apiErrorKey(error.status));
+    if (error.status === 409) this.loadStatus();
   }
 
   syncEnv(s: EnvironmentSyncStatus): void {

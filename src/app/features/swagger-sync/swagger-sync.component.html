@@ -241,6 +241,26 @@
             <div *ngIf="organization.structuralOnly()" class="api-notice" role="note"><i class="pi pi-lock" aria-hidden="true"></i>{{ 'org.structuralOnly' | t }}</div>
             <div *ngIf="actionError()" class="api-notice error" role="alert">{{ actionError()! | t }}</div>
             <div *ngIf="canRun() && !loadingStatus() && !readError() && !hasUrlSources() && !actionError()" class="api-notice" role="note">{{ 'swaggerWorkspace.noUrlSourcesToRun' | t }}</div>
+                <p *ngIf="urlActionNotice() as notice" class="api-empty-inline" role="status">{{ notice | t }}
+                  <a *ngIf="pausedEnvironmentId() as environmentId" class="eh-action-link" routerLink="/workbench/environments"
+                    [queryParams]="{configureSwagger: environmentId}">{{ 'openApiImport.url.openEnvironment' | t }}</a>
+                </p>
+                <app-side-drawer *ngIf="pendingUrlAction() as action"
+                  [title]="(action.kind === 'sync' ? 'swaggerWorkspace.reviewSyncTitle' : 'swaggerWorkspace.pauseSource') | t"
+                  [closeLabel]="'common.close' | t" [busy]="urlActionBusy()" (dismissed)="closeUrlAction()">
+                  <div class="wb-form-section swagger-url-action">
+                    <p>{{ (action.kind === 'sync' ? 'swaggerWorkspace.reviewSyncInfo' : 'swaggerWorkspace.pauseSourceInfo') | t }}</p>
+                    <div class="swagger-reviewed-url"><span class="wb-form-label">{{ 'swaggerWorkspace.documentUrl' | t }}</span>
+                      <code dir="ltr">{{ action.url }}</code></div>
+                  </div>
+                  <footer class="wb-form-actions">
+                    <button type="button" class="wb-form-action" [disabled]="urlActionBusy()" (click)="closeUrlAction()">{{ 'common.cancel' | t }}</button>
+                    <button type="button" class="wb-form-action wb-form-action--primary" data-confirm-swagger-action
+                      [disabled]="urlActionBusy()" (click)="confirmUrlAction()">
+                      {{ (action.kind === 'sync' ? 'swaggerWorkspace.confirmRead' : 'swaggerWorkspace.confirmPause') | t }}
+                    </button>
+                  </footer>
+                </app-side-drawer>
             <app-side-drawer *ngIf="intakeOpen() && canConfigureSources()" [title]="'swaggerWorkspace.addSource' | t"
               [closeLabel]="'common.close' | t" (dismissed)="closeIntake()">
               <div class="swagger-intake-drawer">
@@ -309,9 +329,13 @@
                         <span class="api-source-icon"><i class="pi pi-file" aria-hidden="true"></i></span>
                         <h2>{{ organization.structuralOnly() ? (source.swaggerSourceId || source.environmentId) : (sourceMetadata()?.label || source.environmentName) }}</h2>
                         <span class="api-status" [attr.data-status]="source.lastStatus">{{ source.lastStatus || ('swaggerSync.neverSynced' | t) }}</span>
-                        <a *ngIf="canConfigureSources()" class="api-button" routerLink="/workbench/environments">{{ 'swaggerWorkspace.manageSources' | t }}</a>
-                        <button *ngIf="canRun() && isUrlSource(source)" class="api-button" [disabled]="syncingEnvId() === source.environmentId" (click)="syncEnv(source)">
-                          <i class="pi pi-sync" aria-hidden="true"></i>{{ (syncingEnvId() === source.environmentId ? 'swaggerSync.running' : 'swaggerWorkspace.syncEnvironment') | t }}
+                        <a *ngIf="canConfigureSources()" class="api-button" routerLink="/workbench/environments" [queryParams]="{configureSwagger: source.environmentId}">{{ 'swaggerWorkspace.manageSources' | t }}</a>
+                        <button *ngIf="canRun() && isUrlSource(source)" class="api-button" [disabled]="urlActionBusy() || syncingEnvId() === source.environmentId" (click)="openUrlAction(source, 'sync')">
+                          <i class="pi pi-sync" aria-hidden="true"></i>{{ (syncingEnvId() === source.environmentId ? 'swaggerSync.running' : 'swaggerWorkspace.syncThisSource') | t }}
+                        </button>
+                        <button *ngIf="canConfigureSources() && source.swaggerSourceId && isUrlSource(source)" type="button"
+                          class="api-button" data-pause-swagger-source [disabled]="urlActionBusy()" (click)="openUrlAction(source, 'pause')">
+                          <i class="pi pi-pause" aria-hidden="true"></i>{{ 'swaggerWorkspace.pauseSource' | t }}
                         </button>
                       </div>
                       <div class="api-source-summary">

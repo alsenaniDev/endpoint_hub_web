@@ -475,3 +475,8 @@
     flex-wrap: wrap;
   }
 }
+
+:host-context(html[lang="ar"]) .eyebrow {
+  font-family: var(--eh-ui-font);
+  letter-spacing: normal;
+}

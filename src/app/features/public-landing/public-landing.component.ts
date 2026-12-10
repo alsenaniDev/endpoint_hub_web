@@ -21,11 +21,40 @@ export class PublicLandingComponent {
     { icon: 'pi pi-users', en: 'Team collaboration', ar: 'تعاون الفرق', enText: 'Work across organizations with roles and tenant-level permissions.', arText: 'اعمل ضمن مؤسسات متعددة مع أدوار وصلاحيات مستقلة.' }
   ];
   readonly plans = [
-    { key: 'Free', en: 'Start exploring', ar: 'ابدأ الاستكشاف', enText: 'One team, one system and one environment, with a built-in Swagger demo. No external API needed.', arText: 'فريق واحد ونظام واحد وبيئة واحدة مع Swagger تجريبي مدمج، بدون اتصال بواجهة خارجية.', ctaEn: 'Get started', ctaAr: 'ابدأ الآن' },
-    { key: 'Starter', en: 'For small teams', ar: 'للفرق الصغيرة', enText: 'A practical starting point for teams organizing their APIs.', arText: 'بداية عملية للفرق التي تنظم واجهات API.', ctaEn: 'Join the launch list', ctaAr: 'انضم لقائمة الإطلاق' },
-    { key: 'Professional', en: 'For growing teams', ar: 'للفرق المتنامية', enText: 'More room for collaboration, automation and API operations.', arText: 'مساحة أكبر للتعاون والأتمتة وعمليات API.', ctaEn: 'Join the launch list', ctaAr: 'انضم لقائمة الإطلاق' },
-    { key: 'Business', en: 'For established teams', ar: 'للشركات والفرق الكبيرة', enText: 'Advanced controls and capacity for business-critical workflows.', arText: 'تحكم وسعة أكبر لسير العمل الحيوي للأعمال.', ctaEn: 'Talk to sales', ctaAr: 'تواصل معنا' },
-    { key: 'Enterprise', en: 'For organizations', ar: 'للمؤسسات', enText: 'Tailored limits, onboarding and support for complex needs.', arText: 'حدود مخصصة وتهيئة ودعم للاحتياجات المتقدمة.', ctaEn: 'Talk to sales', ctaAr: 'تواصل مع المبيعات' }
+    {
+      key: 'free', name: { ar: 'المجانية', en: 'Free' },
+      audience: { ar: 'للتجربة الأولى', en: 'For your first workspace' },
+      detail: { ar: 'جرّب تنظيم واجهاتك بنفسك قبل ما تختار خطة لفريقك.', en: 'Try the core workflow before choosing a plan for your team.' },
+      highlights: [
+        { ar: 'ابدأ بفريق ونظام وبيئة', en: 'Set up a team, a system and an environment' },
+        { ar: 'جرّب مزامنة Swagger على مصدر مدمج', en: 'Try Swagger sync with a built-in demo source' },
+        { ar: 'استعرض نقاط النهاية في الكتالوج', en: 'Explore endpoints in the catalog' }
+      ]
+    },
+    {
+      key: 'starter', name: { ar: 'البداية', en: 'Starter' },
+      audience: { ar: 'للفرق الصغيرة', en: 'For small teams' },
+      detail: { ar: 'للانتقال من تجربة فردية إلى مساحة عمل لفريق صغير.', en: 'Move from exploring on your own to a shared team workspace.' },
+      highlights: [{ ar: 'التركيز: تنظيم واجهات الفريق', en: 'Focus: keeping your team’s APIs organized' }]
+    },
+    {
+      key: 'professional', name: { ar: 'الاحترافية', en: 'Professional' },
+      audience: { ar: 'للفرق المتنامية', en: 'For growing teams' },
+      detail: { ar: 'لما تزيد الأنظمة والبيئات ويصير تحديث تعريفات الواجهات جزءًا من عملكم اليومي.', en: 'For teams whose growing set of systems and environments needs a repeatable API update workflow.' },
+      highlights: [{ ar: 'التركيز: التعاون وأتمتة التحديثات', en: 'Focus: collaboration and automated updates' }]
+    },
+    {
+      key: 'business', name: { ar: 'الأعمال', en: 'Business' },
+      audience: { ar: 'لعدة فرق داخل الجهة', en: 'For organizations with several teams' },
+      detail: { ar: 'لجهات تحتاج تنسيقًا أوضح بين الفرق المسؤولة عن أنظمة مختلفة.', en: 'For organizations coordinating API work across multiple teams and systems.' },
+      highlights: [{ ar: 'التركيز: الحوكمة وإدارة الوصول', en: 'Focus: governance and access management' }]
+    },
+    {
+      key: 'enterprise', name: { ar: 'المؤسسات', en: 'Enterprise' },
+      audience: { ar: 'للمتطلبات المؤسسية الخاصة', en: 'For specific enterprise requirements' },
+      detail: { ar: 'للجهات التي تحتاج مناقشة متطلبات التشغيل والخصوصية والدعم قبل اختيار الخطة.', en: 'For organizations that need to discuss rollout, privacy and support requirements before choosing a plan.' },
+      highlights: [{ ar: 'التركيز: متطلبات المؤسسة قبل التعاقد', en: 'Focus: understanding enterprise requirements first' }]
+    }
   ];
   get isArabic(): boolean { return this.language.lang() === 'ar'; }
   toggleLanguage(): void { this.language.toggle(); }
