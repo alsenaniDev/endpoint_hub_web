@@ -5,7 +5,7 @@
       <h1 class="page-title">API Standards</h1>
       <p class="page-subtitle">Define standards and validate your APIs for compliance</p>
     </div>
-    <button *appPermission="'governance.manage'" class="btn-primary" (click)="openForm()">+ New Standard</button>
+    <button data-eh-action="standard" *appPermission="'governance.manage'" class="btn-primary" (click)="openForm()">+ New Standard</button>
   </div>
 
   <p *ngIf="structuralOnly()" role="note">{{ 'org.structuralOnly' | t }}</p>
@@ -30,9 +30,9 @@
           </span>
         </div>
         <div class="card-actions">
-          <a [routerLink]="['/governance/standards', std.id]" class="btn-secondary btn-sm">Manage</a>
-          <button *appPermission="'governance.manage'" class="btn-ghost btn-sm" (click)="openForm(std)">Edit</button>
-          <button *appPermission="'governance.manage'" class="btn-danger btn-sm" (click)="delete(std.id)">Delete</button>
+          <a data-eh-action="compact" [routerLink]="['/governance/standards', std.id]" class="btn-secondary btn-sm">Manage</a>
+          <button data-eh-action="compact" *appPermission="'governance.manage'" class="btn-ghost btn-sm" (click)="openForm(std)">Edit</button>
+          <button data-eh-action="compact" *appPermission="'governance.manage'" class="btn-danger btn-sm" (click)="delete(std.id)">Delete</button>
         </div>
       </div>
       <p class="card-desc" *ngIf="!structuralOnly()">{{ std.description || '—' }}</p>
@@ -45,9 +45,9 @@
   </div>
 
   <div class="pagination" *ngIf="!loading() && totalPages > 1">
-    <button class="btn-secondary btn-sm" (click)="prev()" [disabled]="page === 1"><i class="pi pi-arrow-left eh-icon-directional" aria-hidden="true"></i> Prev</button>
+    <button data-eh-action="compact" class="btn-secondary btn-sm" (click)="prev()" [disabled]="page === 1"><i class="pi pi-arrow-left eh-icon-directional" aria-hidden="true"></i> Prev</button>
     <span>{{ page }} / {{ totalPages }}</span>
-    <button class="btn-secondary btn-sm" (click)="next()" [disabled]="page === totalPages">Next <i class="pi pi-arrow-right eh-icon-directional" aria-hidden="true"></i></button>
+    <button data-eh-action="compact" class="btn-secondary btn-sm" (click)="next()" [disabled]="page === totalPages">Next <i class="pi pi-arrow-right eh-icon-directional" aria-hidden="true"></i></button>
   </div>
   </ng-container>
 
@@ -62,8 +62,8 @@
         <p>{{ 'gov.subtitle' | t }}</p>
       </div>
       <div class="gov-actions">
-        <button class="btn-secondary" (click)="load()">{{ 'gov.refresh' | t }}</button>
-        <button *ngIf="canManage()" class="btn-primary" (click)="openForm()">{{ 'gov.newStandard' | t }}</button>
+        <button data-eh-action="standard" class="btn-secondary" (click)="load()">{{ 'gov.refresh' | t }}</button>
+        <button data-eh-action="standard" *ngIf="canManage()" class="btn-primary" (click)="openForm()">{{ 'gov.newStandard' | t }}</button>
       </div>
     </header>
     <details class="gov-panel gov-quick-guide" *ngIf="!structuralOnly()">
@@ -78,7 +78,7 @@
     <p class="gov-notice" *ngIf="structuralOnly()" role="note">{{ 'org.structuralOnly' | t }}</p>
     <div class="gov-error" *ngIf="errorKey()" role="alert">
       {{ errorKey()! | t }}
-      <button class="btn-secondary" (click)="load()">{{ 'gov.retry' | t }}</button>
+      <button data-eh-action="standard" class="btn-secondary" (click)="load()">{{ 'gov.retry' | t }}</button>
     </div>
     <div class="gov-layout" *ngIf="!errorKey()">
       <aside class="gov-explorer" [attr.aria-label]="'gov.explorer' | t">
@@ -105,9 +105,9 @@
           </button>
         </nav>
         <div class="gov-pagination" *ngIf="totalPages > 1">
-          <button class="btn-secondary" (click)="prev()" [disabled]="page === 1 || loading()" [attr.aria-label]="'gov.previous' | t">&lt;</button>
+          <button data-eh-action="standard" class="btn-secondary" (click)="prev()" [disabled]="page === 1 || loading()" [attr.aria-label]="'gov.previous' | t">&lt;</button>
           <span>{{ page }} / {{ totalPages }}</span>
-          <button class="btn-secondary" (click)="next()" [disabled]="page === totalPages || loading()" [attr.aria-label]="'gov.next' | t">&gt;</button>
+          <button data-eh-action="standard" class="btn-secondary" (click)="next()" [disabled]="page === totalPages || loading()" [attr.aria-label]="'gov.next' | t">&gt;</button>
         </div>
         <p class="gov-explorer-note">{{ 'gov.explorerNote' | t }}</p>
       </aside>
@@ -115,13 +115,13 @@
         <div class="gov-state" *ngIf="loading()" role="status"><app-loading></app-loading>{{ 'gov.loading' | t }}</div>
         <div class="gov-state" *ngIf="!loading() && !standards().length">
           <span class="pi pi-shield" aria-hidden="true"></span><h2>{{ 'gov.emptyTitle' | t }}</h2><p>{{ 'gov.emptyText' | t }}</p>
-          <button *ngIf="canManage()" class="btn-primary" (click)="openForm()">{{ 'gov.newStandard' | t }}</button>
+          <button data-eh-action="standard" *ngIf="canManage()" class="btn-primary" (click)="openForm()">{{ 'gov.newStandard' | t }}</button>
         </div>
         <ng-container *ngIf="!loading()">
           <div *ngFor="let std of selectedStandards(); trackBy: trackStandard">
             <div class="gov-resource-actions" *ngIf="canManage()">
-              <button class="btn-secondary" (click)="openForm(std)">{{ 'gov.editStandard' | t }}</button>
-              <button class="btn-ghost" (click)="delete(std.id)">{{ 'gov.deleteStandard' | t }}</button>
+              <button data-eh-action="standard" class="btn-secondary" (click)="openForm(std)">{{ 'gov.editStandard' | t }}</button>
+              <button data-eh-action="standard" class="btn-ghost" (click)="delete(std.id)">{{ 'gov.deleteStandard' | t }}</button>
             </div>
             <app-governance-detail [sourceStandardId]="std.id" [embedded]="true" (standardChanged)="refreshList()"></app-governance-detail>
           </div>
@@ -149,8 +149,8 @@
           <label for="isActive">Active (enabled for validation)</label>
         </div>
         <div class="form-actions">
-          <button type="button" class="btn-secondary" (click)="closeForm()">Cancel</button>
-          <button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+          <button data-eh-action="standard" type="button" class="btn-secondary" (click)="closeForm()">Cancel</button>
+          <button data-eh-action="standard" type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
             {{ saving() ? 'Saving...' : (editingId ? 'Update' : 'Create') }}
           </button>
         </div>

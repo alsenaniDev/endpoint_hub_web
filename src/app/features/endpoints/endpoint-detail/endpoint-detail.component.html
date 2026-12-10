@@ -1,5 +1,5 @@
 <div class="page" [class.workbench-detail]="isWorkbench" [class.embedded-detail]="embedded">
-  <div class="back-link" *ngIf="!embedded"><a class="eh-action-link" [routerLink]="listRoute">{{ 'endpoints.backToList' | t }}</a></div>
+  <div class="back-link" *ngIf="!embedded"><a data-eh-action="standard" class="eh-action-link" [routerLink]="listRoute">{{ 'endpoints.backToList' | t }}</a></div>
 
   <app-loading [loading]="loading()"></app-loading>
   <p *ngIf="errorKey()" role="alert">{{ errorKey()! | t }}</p>
@@ -21,10 +21,10 @@
         <span><i class="pi pi-clock" aria-hidden="true"></i> {{ 'endpoints.detail.synced' | t }} {{ endpoint()!.lastSyncedAt | date:'short' }}</span>
       </div>
       <div class="endpoint-actions">
-        <a *ngIf="!structuralOnly() && auth.hasPermission('endpoints.run')" [routerLink]="endpointRoute('run')"
+        <a data-eh-action="standard" *ngIf="!structuralOnly() && auth.hasPermission('endpoints.run')" [routerLink]="endpointRoute('run')"
           class="btn-primary">{{ 'endpoints.detail.runRequest' | t
           }}</a>
-        <a *ngIf="!structuralOnly()" [routerLink]="endpointRoute('history')" class="btn-secondary"><i class="pi pi-history" aria-hidden="true"></i> {{
+        <a data-eh-action="standard" *ngIf="!structuralOnly()" [routerLink]="endpointRoute('history')" class="btn-secondary"><i class="pi pi-history" aria-hidden="true"></i> {{
           'endpoints.detail.changeHistory' | t }}</a>
       </div>
     </div>
@@ -52,8 +52,8 @@
           <div><span>{{ 'endpoints.detail.requestBody' | t }}</span><strong>{{ endpoint()!.requestBodies.length }}</strong></div>
           <div><span>{{ 'endpoints.detail.responses' | t }}</span><strong>{{ endpoint()!.responses.length }}</strong></div>
           <div class="documentation-actions">
-            <a class="eh-action-link" *ngIf="!embedded && !structuralOnly() && auth.hasPermission('endpoints.run')" [routerLink]="endpointRoute('run')">{{ 'endpoints.detail.runRequest' | t }}</a>
-            <a class="eh-action-link" *ngIf="!structuralOnly()" [routerLink]="endpointRoute('history')"><i class="pi pi-history" aria-hidden="true"></i> {{ 'endpoints.detail.changeHistory' | t }}</a>
+            <a data-eh-action="standard" class="eh-action-link" *ngIf="!embedded && !structuralOnly() && auth.hasPermission('endpoints.run')" [routerLink]="endpointRoute('run')">{{ 'endpoints.detail.runRequest' | t }}</a>
+            <a data-eh-action="standard" class="eh-action-link" *ngIf="!structuralOnly()" [routerLink]="endpointRoute('history')"><i class="pi pi-history" aria-hidden="true"></i> {{ 'endpoints.detail.changeHistory' | t }}</a>
           </div>
         </aside>
       </div>
@@ -61,7 +61,7 @@
 
     <!-- Tabs -->
     <div class="tabs">
-      <button *ngFor="let t of tabs" class="tab" [class.active]="activeTab === t" (click)="activeTab = t">{{ t | t
+      <button data-eh-action="segment" *ngFor="let t of tabs" class="tab" [class.active]="activeTab === t" (click)="activeTab = t">{{ t | t
         }}</button>
     </div>
 
@@ -170,7 +170,7 @@
         <label>{{ 'endpoints.detail.usedInPages' | t }}</label>
         <input type="text" [readOnly]="!canEditNotes()" [(ngModel)]="usedInPages" placeholder="e.g. Login page, User profile">
       </div>
-      <button *ngIf="canEditNotes()" class="btn-primary" (click)="saveNotes()"
+      <button data-eh-action="standard" *ngIf="canEditNotes()" class="btn-primary" (click)="saveNotes()"
         [disabled]="savingNotes()">
         {{ savingNotes() ? ('endpoints.detail.savingNotes' | t) : ('endpoints.detail.saveNotes' | t) }}
       </button>

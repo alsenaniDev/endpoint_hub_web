@@ -17,14 +17,14 @@
         <p>{{ text[current].body | t }}</p>
         <p *ngIf="tour.feedback() as issue" class="tour-error" role="alert">{{ issue }}</p>
       </div>
-      <button *ngIf="current === 'system'" type="button" class="tour-primary" (click)="activateSystemAction()">
+      <button data-eh-action="standard" *ngIf="current === 'system'" type="button" class="tour-primary" (click)="activateSystemAction()">
         <i class="pi pi-plus" aria-hidden="true"></i> {{ 'systems.newBtn' | t }}
       </button>
       <footer>
         <div class="tour-progress" aria-hidden="true">
           <i *ngFor="let item of steps; index as index" [class.reached]="index < stepNumber"></i>
         </div>
-        <button type="button" class="tour-skip" (click)="skip()">{{ 'setupTour.skip' | t }}</button>
+        <button data-eh-action="standard" type="button" class="tour-skip" (click)="skip()">{{ 'setupTour.skip' | t }}</button>
       </footer>
     </div>
   </section>

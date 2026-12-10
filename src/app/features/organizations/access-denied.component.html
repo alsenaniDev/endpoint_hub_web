@@ -17,7 +17,7 @@
       <h1 id="access-denied-title">
         {{ organization.ready() ? ('accessDenied.permission' | t) : ('accessDenied.context' | t) }}
       </h1>
-      <a [routerLink]="returnRoute" class="organization-link">{{ 'accessDenied.return' | t }}</a>
+      <a data-eh-action="standard" [routerLink]="returnRoute" class="organization-link">{{ 'accessDenied.return' | t }}</a>
     </div>
   </section>
 </main>

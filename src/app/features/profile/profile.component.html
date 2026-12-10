@@ -41,7 +41,7 @@
         <input class="form-input" [value]="profile()?.email" disabled title="Email cannot be changed" />
       </div>
 
-      <button class="btn btn-primary" (click)="saveProfile()" [disabled]="savingProfile()">
+      <button data-eh-action="standard" class="btn btn-primary" (click)="saveProfile()" [disabled]="savingProfile()">
         {{ savingProfile() ? ('profile.saving' | t) : ('profile.saveChanges' | t) }}
       </button>
     </div>
@@ -68,7 +68,7 @@
           autocomplete="new-password" />
       </div>
 
-      <button class="btn btn-primary" (click)="changePassword()" [disabled]="savingPw()">
+      <button data-eh-action="standard" class="btn btn-primary" (click)="changePassword()" [disabled]="savingPw()">
         {{ savingPw() ? ('profile.changingPassword' | t) : ('profile.changePassword' | t) }}
       </button>
     </div>
@@ -78,7 +78,7 @@
         <div class="section-title" id="account-danger-zone-title">{{ 'accountDeletion.dangerZone' | t }}</div>
         <p>{{ 'accountDeletion.description' | t }}</p>
       </div>
-      <button *ngIf="!accountDeleteOpen()" class="btn btn-danger" type="button" (click)="openAccountDeletion()">
+      <button data-eh-action="standard" *ngIf="!accountDeleteOpen()" class="btn btn-danger" type="button" (click)="openAccountDeletion()">
         {{ 'accountDeletion.deleteAccount' | t }}
       </button>
       <form *ngIf="accountDeleteOpen()" class="delete-account-form" (ngSubmit)="deleteAccount()">
@@ -96,7 +96,7 @@
         </div>
         <div class="danger-actions">
           <button class="btn" type="button" (click)="closeAccountDeletion()" [disabled]="deletingAccount()">{{ 'common.cancel' | t }}</button>
-          <button class="btn btn-danger" type="submit" [disabled]="deletingAccount()">
+          <button data-eh-action="standard" class="btn btn-danger" type="submit" [disabled]="deletingAccount()">
             {{ deletingAccount() ? ('common.loading' | t) : ('accountDeletion.deleteAccount' | t) }}
           </button>
         </div>

@@ -19,7 +19,7 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
           <h3 id="custom-role-manager-title">{{ 'org.customRolesTitle' | t }}</h3>
           <p>{{ 'org.customRolesHint' | t }}</p>
         </div>
-        <button type="button" class="members-button" (click)="startCreate()"
+        <button data-eh-action="standard" type="button" class="members-button" (click)="startCreate()"
           [disabled]="saving() || loading()">{{ 'org.customRoleCreate' | t }}</button>
       </div>
 
@@ -35,9 +35,9 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
               <p>{{ role.description || ('members.notProvided' | t) }}</p>
             </div>
             <div class="custom-role-actions">
-              <button type="button" class="members-button" (click)="startEdit(role)"
+              <button data-eh-action="standard" type="button" class="members-button" (click)="startEdit(role)"
                 [disabled]="saving() || deletingRoleId() === role.id">{{ 'org.customRoleEdit' | t }}</button>
-              <button type="button" class="members-button danger" (click)="requestDelete(role)"
+              <button data-eh-action="standard" type="button" class="members-button danger" (click)="requestDelete(role)"
                 [disabled]="saving() || deletingRoleId() === role.id">{{ 'org.customRoleDelete' | t }}</button>
             </div>
           </div>
@@ -50,11 +50,11 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
           <div class="custom-role-delete-confirmation" *ngIf="deleteConfirmationId() === role.id">
             <p>{{ 'org.customRoleDeleteConfirm' | t }}</p>
             <div class="custom-role-actions">
-              <button type="button" class="members-button danger" (click)="confirmDelete(role)"
+              <button data-eh-action="standard" type="button" class="members-button danger" (click)="confirmDelete(role)"
                 [disabled]="deletingRoleId() === role.id">
                 {{ (deletingRoleId() === role.id ? 'common.loading' : 'org.customRoleConfirmDelete') | t }}
               </button>
-              <button type="button" class="members-button" (click)="cancelDelete()"
+              <button data-eh-action="standard" type="button" class="members-button" (click)="cancelDelete()"
                 [disabled]="deletingRoleId() === role.id">{{ 'org.customRoleCancel' | t }}</button>
             </div>
           </div>
@@ -88,11 +88,11 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
         </fieldset>
         <p *ngIf="formErrorKey()" class="custom-role-error" role="alert">{{ formErrorKey()! | t }}</p>
         <div class="custom-role-actions">
-          <button type="submit" class="members-button primary"
+          <button data-eh-action="standard" type="submit" class="members-button primary"
             [disabled]="saving() || !isDraftValid()">
             {{ (saving() ? 'common.loading' : 'org.customRoleSave') | t }}
           </button>
-          <button type="button" class="members-button" (click)="cancelEdit()"
+          <button data-eh-action="standard" type="button" class="members-button" (click)="cancelEdit()"
             [disabled]="saving()">{{ 'org.customRoleCancel' | t }}</button>
         </div>
       </form>

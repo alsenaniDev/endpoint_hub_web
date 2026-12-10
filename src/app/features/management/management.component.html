@@ -190,7 +190,7 @@
           </label>
 
           <div class="form-actions">
-            <button type="submit" [class.delete-action]="operation() === 'delete'">
+            <button data-eh-action="standard" type="submit" [class.delete-action]="operation() === 'delete'">
               <i [class]="operation() === 'delete' ? 'pi pi-trash' : operation() === 'create' ? 'pi pi-plus' : 'pi pi-check'"
                 aria-hidden="true"></i>
               <span>{{ (busy() ? 'common.saving' : 'management.action.' + operation()) | t }}</span>

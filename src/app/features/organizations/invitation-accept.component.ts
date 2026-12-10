@@ -30,11 +30,11 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
           {{ 'org.invitationTokenMissing' | t }}
         </div>
 
-        <button class="accept-action" *ngIf="pending() && !terminal()" type="button" (click)="accept()"
+        <button data-eh-action="standard" class="accept-action" *ngIf="pending() && !terminal()" type="button" (click)="accept()"
           [disabled]="!token() || loading() || !!outcome() || terminal()">
           {{ 'org.acceptInvitationAction' | t }}
         </button>
-        <a class="secondary-action" href="/start">{{ 'org.settings' | t }}</a>
+        <a data-eh-action="standard" class="secondary-action" href="/start">{{ 'org.settings' | t }}</a>
       </section>
   `
 })

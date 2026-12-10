@@ -6,7 +6,7 @@
         <h1 id="environments-heading">{{ 'environments.title' | t }}</h1>
         <p>{{ 'environments.workbench.subtitle' | t }}</p>
       </div>
-      <button *ngIf="organization.canMutate() && organization.hasPermission('environments.manage')"
+      <button data-eh-action="standard" *ngIf="organization.canMutate() && organization.hasPermission('environments.manage')"
         type="button" data-tour-target="environment" class="environment-button primary" (click)="openForm()">
         <i class="pi pi-plus" aria-hidden="true"></i>{{ 'environments.newBtn' | t }}
       </button>
@@ -18,7 +18,7 @@
     <div *ngIf="readError() as message" class="environment-state error" role="alert">
       <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       <div><strong>{{ message | t }}</strong><span>{{ 'environments.workbench.loadFailed' | t }}</span></div>
-      <button type="button" class="environment-button secondary" (click)="loadWorkbenchData()">{{ 'common.retry' | t }}</button>
+      <button data-eh-action="standard" type="button" class="environment-button secondary" (click)="loadWorkbenchData()">{{ 'common.retry' | t }}</button>
     </div>
 
     <section class="environment-workspace" aria-label="Environment resource workspace">
@@ -49,7 +49,7 @@
               [options]="statusOptions()" optionLabel="label" optionValue="value" [showClear]="true"
               [placeholder]="'common.allStatuses' | t" [attr.aria-label]="'environments.workbench.filterStatus' | t">
             </p-dropdown>
-            <button *ngIf="hasActiveFilters()" type="button" class="environment-clear" (click)="clearFilters()">
+            <button data-eh-action="icon" *ngIf="hasActiveFilters()" type="button" class="environment-clear" (click)="clearFilters()">
               {{ 'common.clearFilters' | t }}
             </button>
           </div>
@@ -84,7 +84,7 @@
           <i class="pi pi-globe" aria-hidden="true"></i>
           <strong>{{ environments().length ? ('environments.workbench.noMatches' | t) : ('environments.workbench.emptyTitle' | t) }}</strong>
           <p>{{ environments().length ? ('environments.noEnvsMatch' | t) : ('environments.noEnvs' | t) }}</p>
-          <button *ngIf="!environments().length && organization.canMutate() && organization.hasPermission('environments.manage')"
+          <button data-eh-action="standard" *ngIf="!environments().length && organization.canMutate() && organization.hasPermission('environments.manage')"
             type="button" class="environment-button primary" (click)="openForm()">
             <i class="pi pi-plus" aria-hidden="true"></i>{{ 'environments.addEnv' | t }}
           </button>
@@ -112,21 +112,21 @@
           </div>
           <div class="environment-detail-actions"
             *ngIf="organization.canMutate() && (organization.hasPermission('swaggersync.run') || organization.hasPermission('environments.manage'))">
-            <button *ngIf="selectedEnvironment()!.canImportBuiltInDemo && selectedEnvironment()!.isActive && selectedEnvironment()!.endpointCount === 0 && organization.hasPermission('environments.manage')"
+            <button data-eh-action="standard" *ngIf="selectedEnvironment()!.canImportBuiltInDemo && selectedEnvironment()!.isActive && selectedEnvironment()!.endpointCount === 0 && organization.hasPermission('environments.manage')"
               type="button" class="environment-button sync" data-tour-target="demo" (click)="importBuiltInDemo(selectedEnvironment()!)" [disabled]="syncing()[selectedEnvironment()!.id]">
               {{ 'environments.demoImport' | t }}
             </button>
-            <button *ngIf="!selectedEnvironment()!.canImportBuiltInDemo && organization.canMutate() && organization.hasPermission('swaggersync.run')"
+            <button data-eh-action="standard" *ngIf="!selectedEnvironment()!.canImportBuiltInDemo && organization.canMutate() && organization.hasPermission('swaggersync.run')"
               type="button" class="environment-button sync" (click)="sync(selectedEnvironment()!.id)"
               [disabled]="syncing()[selectedEnvironment()!.id]">
               <i [class]="syncing()[selectedEnvironment()!.id] ? 'pi pi-spin pi-spinner' : 'pi pi-sync'" aria-hidden="true"></i>
               {{ syncing()[selectedEnvironment()!.id] ? ('environments.syncing' | t) : ('environments.sync' | t) }}
             </button>
-            <button *ngIf="organization.canMutate() && organization.hasPermission('environments.manage')"
+            <button data-eh-action="standard" *ngIf="organization.canMutate() && organization.hasPermission('environments.manage')"
               type="button" class="environment-button secondary" (click)="openForm(selectedEnvironment()!)">
               <i class="pi pi-pencil" aria-hidden="true"></i>{{ 'common.edit' | t }}
             </button>
-            <button *ngIf="organization.canMutate() && organization.hasPermission('environments.manage')"
+            <button data-eh-action="standard" *ngIf="organization.canMutate() && organization.hasPermission('environments.manage')"
               type="button" class="environment-button danger" (click)="delete(selectedEnvironment()!.id)">
               <i class="pi pi-trash" aria-hidden="true"></i>{{ 'common.delete' | t }}
             </button>
@@ -170,7 +170,7 @@
               <h3>{{ 'environments.workbench.endpoints' | t }}</h3>
               <p>{{ 'environments.workbench.endpointHint' | t }}</p>
             </div>
-            <a *ngIf="organization.hasPermission('endpoints.view')" class="environment-button secondary"
+            <a data-eh-action="standard" *ngIf="organization.hasPermission('endpoints.view')" class="environment-button secondary"
               routerLink="/workbench/endpoints">
               {{ 'environments.workbench.openEndpoints' | t }}<i class="pi pi-arrow-up-right" aria-hidden="true"></i>
             </a>
@@ -198,7 +198,7 @@
       <h1 class="page-title">{{ 'environments.title' | t }}</h1>
       <p class="page-subtitle">{{ 'environments.subtitle' | t }}</p>
     </div>
-    <button *ngIf="auth.hasPermission('environments.manage')" class="btn-primary" (click)="openForm()">{{
+    <button data-eh-action="standard" *ngIf="auth.hasPermission('environments.manage')" class="btn-primary" (click)="openForm()">{{
       'environments.newBtn' | t }}</button>
   </div>
 
@@ -274,15 +274,15 @@
             </div>
           </div>
           <div class="env-actions">
-            <button *ngIf="env.canImportBuiltInDemo && env.isActive && env.endpointCount === 0 && organization.canMutate() && organization.hasPermission('environments.manage')"
+            <button data-eh-action="compact" *ngIf="env.canImportBuiltInDemo && env.isActive && env.endpointCount === 0 && organization.canMutate() && organization.hasPermission('environments.manage')"
               type="button" class="btn-sm btn-sync" (click)="importBuiltInDemo(env)" [disabled]="syncing()[env.id]">{{ 'environments.demoImport' | t }}</button>
-            <button *ngIf="!env.canImportBuiltInDemo && auth.hasPermission('swaggersync.run')" class="btn-sm btn-sync" (click)="sync(env.id)"
+            <button data-eh-action="compact" *ngIf="!env.canImportBuiltInDemo && auth.hasPermission('swaggersync.run')" class="btn-sm btn-sync" (click)="sync(env.id)"
               [disabled]="syncing()[env.id]">
               {{ syncing()[env.id] ? ('environments.syncing' | t) : ('environments.sync' | t) }}
             </button>
-            <button *ngIf="auth.hasPermission('environments.manage')" class="btn-sm btn-secondary"
+            <button data-eh-action="compact" *ngIf="auth.hasPermission('environments.manage')" class="btn-sm btn-secondary"
               (click)="openForm(env)">{{ 'common.edit' | t }}</button>
-            <button *ngIf="auth.hasPermission('environments.manage')" class="btn-sm btn-danger"
+            <button data-eh-action="compact" *ngIf="auth.hasPermission('environments.manage')" class="btn-sm btn-danger"
               (click)="delete(env.id)">{{ 'common.delete' | t }}</button>
           </div>
           <div class="sync-result" *ngIf="syncResults()[env.id]" [class.sync-ok]="syncResults()[env.id].startsWith('✓')"
@@ -329,8 +329,8 @@
               <section class="wb-form-section" [attr.aria-label]="'environments.form.sectionConnectivity' | t">
               <div class="form-section-title">{{ 'environments.form.sectionConnectivity' | t }}</div>
               <div class="form-tabs">
-                <button type="button" class="tab-btn" [class.active]="activeTab() === 'single'" (click)="activeTab.set('single')">{{ 'environments.form.tabSingle' | t }}</button>
-                <button type="button" class="tab-btn" [class.active]="activeTab() === 'multi'" (click)="activeTab.set('multi')">{{ 'environments.form.tabMulti' | t }}</button>
+                <button data-eh-action="segment" type="button" class="tab-btn" [class.active]="activeTab() === 'single'" (click)="activeTab.set('single')">{{ 'environments.form.tabSingle' | t }}</button>
+                <button data-eh-action="segment" type="button" class="tab-btn" [class.active]="activeTab() === 'multi'" (click)="activeTab.set('multi')">{{ 'environments.form.tabMulti' | t }}</button>
               </div>
               <div class="tab-content" *ngIf="activeTab() === 'single'">
                 <div class="url-info-banner"><span class="url-info-icon">ℹ️</span><span>{{ 'environments.form.swaggerUrlInfo' | t }}</span></div>
@@ -357,7 +357,7 @@
                       <span class="source-card-badge">Version {{ i + 1 }}</span>
                       <div class="source-card-header-right">
                         <label class="source-active-toggle"><input type="checkbox" formControlName="isActive"><span>{{ 'environments.form.sourceActive' | t }}</span></label>
-                        <button type="button" class="source-remove-btn" (click)="removeSource(i)" [attr.aria-label]="'common.remove' | t"><i class="pi pi-times" aria-hidden="true"></i></button>
+                        <button data-eh-action="icon" type="button" class="source-remove-btn" (click)="removeSource(i)" [attr.aria-label]="'common.remove' | t"><i class="pi pi-times" aria-hidden="true"></i></button>
                       </div>
                     </div>
                     <div class="source-fields">
@@ -373,14 +373,14 @@
                     </div>
                   </div>
                 </div>
-                <button type="button" class="add-source-btn" (click)="addSource()">+ {{ 'environments.form.addSource' | t }}</button>
+                <button data-eh-action="standard" type="button" class="add-source-btn" (click)="addSource()">+ {{ 'environments.form.addSource' | t }}</button>
                 <small class="field-hint">{{ 'environments.form.swaggerSourcesHint' | t }}</small>
               </div>
               <div class="form-group checkbox-group"><label><input type="checkbox" formControlName="isActive"> {{ 'environments.form.isActive' | t }}</label></div>
               </section>
               <footer class="wb-form-actions">
-                <button type="button" class="wb-form-action" (click)="closeForm()" [disabled]="saving()">{{ 'common.cancel' | t }}</button>
-                <button type="submit" class="wb-form-action wb-form-action--primary" [disabled]="form.invalid || saving()">
+                <button data-eh-action="standard" type="button" class="wb-form-action" (click)="closeForm()" [disabled]="saving()">{{ 'common.cancel' | t }}</button>
+                <button data-eh-action="standard" type="submit" class="wb-form-action wb-form-action--primary" [disabled]="form.invalid || saving()">
                   {{ saving() ? ('common.saving' | t) : ('common.save' | t) }}
                 </button>
               </footer>
@@ -395,8 +395,8 @@
     <h2>{{ 'environments.delete.confirmTitle' | t }}</h2>
     <p>{{ 'environments.delete.confirmBody' | t }}</p>
     <footer>
-      <button type="button" class="btn-secondary" (click)="cancelDelete()">{{ 'common.cancel' | t }}</button>
-      <button type="button" class="btn-danger" (click)="confirmDelete()">{{ 'common.delete' | t }}</button>
+      <button data-eh-action="standard" type="button" class="btn-secondary" (click)="cancelDelete()">{{ 'common.cancel' | t }}</button>
+      <button data-eh-action="standard" type="button" class="btn-danger" (click)="confirmDelete()">{{ 'common.delete' | t }}</button>
     </footer>
   </section>
 </div>

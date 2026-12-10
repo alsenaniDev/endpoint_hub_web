@@ -6,7 +6,7 @@
         <h1 id="systems-heading">{{ 'systems.title' | t }}</h1>
         <p>{{ 'systems.workbench.subtitle' | t }}</p>
       </div>
-      <button *ngIf="organization.canMutate() && auth.hasPermission('systems.manage')"
+      <button data-eh-action="standard" *ngIf="organization.canMutate() && auth.hasPermission('systems.manage')"
         type="button" data-tour-target="system" class="systems-button primary" (click)="openForm()">
         <i class="pi pi-plus" aria-hidden="true"></i><span>{{ 'systems.newBtn' | t }}</span>
       </button>
@@ -20,7 +20,7 @@
     <div *ngIf="readError() as message" class="systems-state error" role="alert">
       <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       <div><strong>{{ message | t }}</strong><span>{{ 'systems.workbench.loadFailed' | t }}</span></div>
-      <button type="button" class="systems-button secondary" (click)="loadWorkbenchData()">
+      <button data-eh-action="standard" type="button" class="systems-button secondary" (click)="loadWorkbenchData()">
         {{ 'common.retry' | t }}
       </button>
     </div>
@@ -68,7 +68,7 @@
           <span class="empty-mark"><i class="pi pi-server" aria-hidden="true"></i></span>
           <strong>{{ 'systems.workbench.emptyTitle' | t }}</strong>
           <p>{{ 'systems.noSystems' | t }}</p>
-          <button *ngIf="organization.canMutate() && auth.hasPermission('systems.manage')"
+          <button data-eh-action="standard" *ngIf="organization.canMutate() && auth.hasPermission('systems.manage')"
             type="button" class="systems-button primary" (click)="openForm()">
             <i class="pi pi-plus" aria-hidden="true"></i>{{ 'systems.newBtn' | t }}
           </button>
@@ -87,10 +87,10 @@
             </div>
           </div>
           <div class="system-detail-actions" *ngIf="organization.canMutate() && auth.hasPermission('systems.manage')">
-            <button type="button" class="systems-button secondary" (click)="openForm(selectedSystem()!)">
+            <button data-eh-action="standard" type="button" class="systems-button secondary" (click)="openForm(selectedSystem()!)">
               <i class="pi pi-pencil" aria-hidden="true"></i>{{ 'common.edit' | t }}
             </button>
-            <button type="button" class="systems-button danger" (click)="delete(selectedSystem()!.id)">
+            <button data-eh-action="standard" type="button" class="systems-button danger" (click)="delete(selectedSystem()!.id)">
               <i class="pi pi-trash" aria-hidden="true"></i>{{ 'common.delete' | t }}
             </button>
           </div>
@@ -126,7 +126,7 @@
               <h3 id="system-environments-title">{{ 'systems.workbench.environments' | t }}</h3>
               <p>{{ 'systems.workbench.environmentHint' | t }}</p>
             </div>
-            <a class="systems-button secondary" routerLink="/workbench/environments">
+            <a data-eh-action="standard" class="systems-button secondary" routerLink="/workbench/environments">
               {{ 'systems.workbench.openEnvironments' | t }}<i class="pi pi-arrow-up-right" aria-hidden="true"></i>
             </a>
           </header>
@@ -147,7 +147,7 @@
                 <strong>{{ environment.endpointCount }}</strong>
                 <small>{{ 'systems.workbench.endpoints' | t }}</small>
               </span>
-              <a routerLink="/workbench/environments" class="environment-open eh-action-link"
+              <a data-eh-action="icon" routerLink="/workbench/environments" class="environment-open eh-action-link"
                 [attr.aria-label]="'systems.workbench.openEnvironments' | t">
                 <i class="pi pi-arrow-up-right" aria-hidden="true"></i>
               </a>
@@ -199,9 +199,9 @@
               </div>
               </div>
               </section>
-              <footer class="systems-modal-actions wb-form-actions">
-                <button type="button" class="systems-button secondary" (click)="closeForm()">{{ 'common.cancel' | t }}</button>
-                <button type="submit" class="systems-button primary" [disabled]="form.invalid || saving()">
+              <footer class="wb-form-actions">
+                <button data-eh-action="standard" type="button" class="wb-form-action" (click)="closeForm()">{{ 'common.cancel' | t }}</button>
+                <button data-eh-action="standard" type="submit" class="wb-form-action wb-form-action--primary" [disabled]="form.invalid || saving()">
                   {{ saving() ? ('common.saving' | t) : ('common.save' | t) }}
                 </button>
               </footer>
@@ -219,7 +219,7 @@
       <p class="page-subtitle">{{ 'systems.subtitle' | t }}</p>
     </div>
     <div class="header-actions">
-      <button *ngIf="auth.hasPermission('systems.manage')" class="btn-primary" (click)="openForm()">{{ 'systems.newBtn' | t }}</button>
+      <button data-eh-action="standard" *ngIf="auth.hasPermission('systems.manage')" class="btn-primary" (click)="openForm()">{{ 'systems.newBtn' | t }}</button>
     </div>
   </div>
 
@@ -275,8 +275,8 @@
           <input type="url" formControlName="repositoryUrl">
         </div>
         <div class="form-actions">
-          <button type="button" class="btn-secondary" (click)="closeForm()">{{ 'common.cancel' | t }}</button>
-          <button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+          <button data-eh-action="standard" type="button" class="btn-secondary" (click)="closeForm()">{{ 'common.cancel' | t }}</button>
+          <button data-eh-action="standard" type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
             {{ saving() ? ('common.saving' | t) : ('common.save' | t) }}
           </button>
         </div>
@@ -298,9 +298,9 @@
       <div class="system-meta" *ngIf="!organization.structuralOnly() && sys.ownerName"><i class="pi pi-user" aria-hidden="true"></i> {{ sys.ownerName }}</div>
       <div class="system-meta"><i class="pi pi-globe" aria-hidden="true"></i> {{ sys.environmentCount }} env</div>
       <div class="system-actions">
-        <button *ngIf="auth.hasPermission('systems.manage')" class="btn-sm btn-secondary" (click)="openForm(sys)">{{
+        <button data-eh-action="compact" *ngIf="auth.hasPermission('systems.manage')" class="btn-sm btn-secondary" (click)="openForm(sys)">{{
           'common.edit' | t }}</button>
-        <button *ngIf="auth.hasPermission('systems.manage')" class="btn-sm btn-danger" (click)="delete(sys.id)">{{
+        <button data-eh-action="compact" *ngIf="auth.hasPermission('systems.manage')" class="btn-sm btn-danger" (click)="delete(sys.id)">{{
           'common.delete' | t }}</button>
       </div>
     </div>

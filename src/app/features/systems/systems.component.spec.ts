@@ -238,5 +238,8 @@ describe('Workbench systems explorer', () => {
     expect(drawer.querySelectorAll('.wb-form-grid').length).toBe(2);
     expect(drawer.querySelector('label[for="wb-system-name"] .wb-form-required')).not.toBeNull();
     expect(drawer.querySelector('.wb-form-actions')).not.toBeNull();
+    const actions = Array.from(drawer.querySelectorAll<HTMLElement>('.wb-form-actions > button'));
+    expect(actions.map(action => action.getBoundingClientRect().height)).toEqual([44, 44]);
+    expect(drawer.scrollWidth).toBeLessThanOrEqual(drawer.clientWidth);
   });
 });

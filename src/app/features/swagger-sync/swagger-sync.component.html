@@ -4,7 +4,7 @@
       <h1 class="page-title">{{ 'swaggerSync.title' | t }}</h1>
       <p class="page-subtitle">{{ 'swaggerSync.subtitle' | t }}</p>
     </div>
-    <button *ngIf="canRun()" class="btn-run-now" [disabled]="running()" (click)="runNow()">
+    <button data-eh-action="standard" *ngIf="canRun()" class="btn-run-now" [disabled]="running()" (click)="runNow()">
       <span *ngIf="!running()">{{ 'swaggerSync.runAllNow' | t }}</span>
       <span *ngIf="running()">{{ 'swaggerSync.running' | t }}</span>
     </button>
@@ -18,7 +18,7 @@
   <div class="card" *ngIf="canSchedule()">
     <div class="card-header">
       <span class="card-title">{{ 'swaggerSync.schedule' | t }}</span>
-      <button *ngIf="isWorkbench" class="schedule-close" (click)="showSchedule.set(false)" [attr.aria-label]="'common.cancel' | t"><i class="pi pi-times" aria-hidden="true"></i></button>
+      <button data-eh-action="icon" *ngIf="isWorkbench" class="schedule-close" (click)="showSchedule.set(false)" [attr.aria-label]="'common.cancel' | t"><i class="pi pi-times" aria-hidden="true"></i></button>
       <label class="toggle-wrap">
         <input type="checkbox" [(ngModel)]="scheduleEnabled" (change)="onEnabledToggle()" class="toggle-input">
         <span class="toggle-track" [class.on]="scheduleEnabled">
@@ -34,7 +34,7 @@
       <!-- Quick preset buttons -->
       <div class="section-label">{{ 'swaggerSync.quickPresets' | t }}</div>
       <div class="preset-grid">
-        <button *ngFor="let p of presets" class="preset-btn" [class.active]="selectedPreset === p.label"
+        <button data-eh-action="segment" *ngFor="let p of presets" class="preset-btn" [class.active]="selectedPreset === p.label"
           (click)="selectPreset(p)">
           {{ p.label }}
         </button>
@@ -48,15 +48,15 @@
         <div class="builder-row">
           <span class="builder-lbl">{{ 'swaggerSync.run' | t }}</span>
           <div class="seg-group">
-            <button class="seg-btn" [class.active]="frequency === 'hourly'" (click)="setFrequency('hourly')">Every
+            <button data-eh-action="segment" class="seg-btn" [class.active]="frequency === 'hourly'" (click)="setFrequency('hourly')">Every
               hour</button>
-            <button class="seg-btn" [class.active]="frequency === 'every-n-hours'"
+            <button data-eh-action="segment" class="seg-btn" [class.active]="frequency === 'every-n-hours'"
               (click)="setFrequency('every-n-hours')">Every N hours</button>
-            <button class="seg-btn" [class.active]="frequency === 'daily'"
+            <button data-eh-action="segment" class="seg-btn" [class.active]="frequency === 'daily'"
               (click)="setFrequency('daily')">Daily</button>
-            <button class="seg-btn" [class.active]="frequency === 'weekly'"
+            <button data-eh-action="segment" class="seg-btn" [class.active]="frequency === 'weekly'"
               (click)="setFrequency('weekly')">Weekly</button>
-            <button class="seg-btn" [class.active]="frequency === 'monthly'"
+            <button data-eh-action="segment" class="seg-btn" [class.active]="frequency === 'monthly'"
               (click)="setFrequency('monthly')">Monthly</button>
           </div>
         </div>
@@ -65,7 +65,7 @@
         <div *ngIf="frequency === 'every-n-hours'" class="builder-row">
           <span class="builder-lbl">{{ 'swaggerSync.every' | t }}</span>
           <div class="pill-group">
-            <button *ngFor="let n of intervalHours" class="pill-btn" [class.active]="customIntervalH === n"
+            <button data-eh-action="segment" *ngFor="let n of intervalHours" class="pill-btn" [class.active]="customIntervalH === n"
               (click)="customIntervalH = n; buildCron()">
               {{ n }}h
             </button>
@@ -76,7 +76,7 @@
         <div *ngIf="frequency === 'weekly'" class="builder-row">
           <span class="builder-lbl">{{ 'swaggerSync.on' | t }}</span>
           <div class="pill-group">
-            <button *ngFor="let d of weekdays; let i = index" class="pill-btn" [class.active]="customWeekday === i"
+            <button data-eh-action="segment" *ngFor="let d of weekdays; let i = index" class="pill-btn" [class.active]="customWeekday === i"
               (click)="customWeekday = i; buildCron()">
               {{ d.slice(0,3) }}
             </button>
@@ -107,7 +107,7 @@
           </p-dropdown>
           <span class="builder-sep">:</span>
           <div class="pill-group">
-            <button *ngFor="let m of minutes" class="pill-btn" [class.active]="customMinute === m"
+            <button data-eh-action="segment" *ngFor="let m of minutes" class="pill-btn" [class.active]="customMinute === m"
               (click)="customMinute = m; buildCron()">
               :{{ m | number:'2.0' }}
             </button>
@@ -125,7 +125,7 @@
       </div>
 
       <div class="save-row">
-        <button *ngIf="canSchedule()" class="btn-save" [disabled]="savingSchedule()"
+        <button data-eh-action="standard" *ngIf="canSchedule()" class="btn-save" [disabled]="savingSchedule()"
           (click)="saveSchedule()">
           {{ savingSchedule() ? ('swaggerSync.savingSchedule' | t) : ('swaggerSync.saveSchedule' | t) }}
         </button>
@@ -141,7 +141,7 @@
   <div class="card">
     <div class="card-header">
       <span class="card-title">{{ 'swaggerSync.envStatus' | t }}</span>
-      <button class="btn-refresh" (click)="loadStatus()">{{ 'swaggerSync.refresh' | t }}</button>
+      <button data-eh-action="standard" class="btn-refresh" (click)="loadStatus()">{{ 'swaggerSync.refresh' | t }}</button>
     </div>
 
     <!-- Global run-all progress banner -->
@@ -207,7 +207,7 @@
             {{ s.lastSyncedAt ? (s.lastSyncedAt | date:'dd/MM/yy HH:mm') : '—' }}
           </div>
           <div class="col-action">
-            <button *ngIf="canRun()" class="btn-sync-env"
+            <button data-eh-action="standard" *ngIf="canRun()" class="btn-sync-env"
               [disabled]="syncingEnvId() === s.environmentId" (click)="syncEnv(s)">
               {{ syncingEnvId() === s.environmentId ? '…' : '▶' }}
             </button>
@@ -230,10 +230,10 @@
                 <p>{{ 'swaggerWorkspace.subtitle' | t }}</p>
               </div>
               <div class="api-header-actions">
-                <button *ngIf="canConfigureSources()" type="button" class="api-button primary" data-add-openapi (click)="openIntake()"><i class="pi pi-plus" aria-hidden="true"></i>{{ 'swaggerWorkspace.addSource' | t }}</button>
-                <button class="api-button" (click)="loadStatus()" [disabled]="loadingStatus()"><i class="pi pi-refresh" aria-hidden="true"></i>{{ 'swaggerWorkspace.refresh' | t }}</button>
-                <button *ngIf="canSchedule()" class="api-button" (click)="showSchedule.set(true)"><i class="pi pi-clock" aria-hidden="true"></i>{{ 'swaggerSync.schedule' | t }}</button>
-                <button *ngIf="canRun()" class="api-button" [disabled]="running() || loadingStatus() || !!readError() || !hasUrlSources()" (click)="runNow()">
+                <button data-eh-action="standard" *ngIf="canConfigureSources()" type="button" class="api-button primary" data-add-openapi (click)="openIntake()"><i class="pi pi-plus" aria-hidden="true"></i>{{ 'swaggerWorkspace.addSource' | t }}</button>
+                <button data-eh-action="standard" class="api-button" (click)="loadStatus()" [disabled]="loadingStatus()"><i class="pi pi-refresh" aria-hidden="true"></i>{{ 'swaggerWorkspace.refresh' | t }}</button>
+                <button data-eh-action="standard" *ngIf="canSchedule()" class="api-button" (click)="showSchedule.set(true)"><i class="pi pi-clock" aria-hidden="true"></i>{{ 'swaggerSync.schedule' | t }}</button>
+                <button data-eh-action="standard" *ngIf="canRun()" class="api-button" [disabled]="running() || loadingStatus() || !!readError() || !hasUrlSources()" (click)="runNow()">
                   <i [class]="running() ? 'pi pi-spin pi-spinner' : 'pi pi-sync'" aria-hidden="true"></i>{{ (running() ? 'swaggerSync.running' : 'swaggerSync.runAllNow') | t }}
                 </button>
               </div>
@@ -246,7 +246,7 @@
               <div class="swagger-intake-drawer">
                 <p *ngIf="intakeLoading()" role="status">{{ 'common.loading' | t }}</p>
                 <p *ngIf="intakeError()" role="alert">{{ intakeError()! | t }}
-                  <button type="button" class="eh-action-link" (click)="openIntake()">{{ 'common.retry' | t }}</button>
+                  <button data-eh-action="standard" type="button" class="eh-action-link" (click)="openIntake()">{{ 'common.retry' | t }}</button>
                 </p>
                 <ng-container *ngIf="!intakeLoading() && !intakeError()">
                   <div *ngIf="intakeEnvironments().length" class="wb-form-field">
@@ -259,7 +259,7 @@
                       scrollHeight="12rem"></p-dropdown>
                   </div>
                   <p *ngIf="!intakeEnvironments().length" role="status">{{ 'swaggerWorkspace.noActiveEnvironments' | t }}
-                    <a class="eh-action-link" routerLink="/workbench/environments">{{ 'environments.title' | t }}</a>
+                    <a data-eh-action="standard" class="eh-action-link" routerLink="/workbench/environments">{{ 'environments.title' | t }}</a>
                   </p>
                   <app-openapi-intake-panel *ngFor="let targetId of intakeTarget()" [environmentId]="targetId" (sourceChanged)="loadStatus()"></app-openapi-intake-panel>
                 </ng-container>
@@ -309,8 +309,8 @@
                         <span class="api-source-icon"><i class="pi pi-file" aria-hidden="true"></i></span>
                         <h2>{{ organization.structuralOnly() ? (source.swaggerSourceId || source.environmentId) : (sourceMetadata()?.label || source.environmentName) }}</h2>
                         <span class="api-status" [attr.data-status]="source.lastStatus">{{ source.lastStatus || ('swaggerSync.neverSynced' | t) }}</span>
-                        <a *ngIf="canConfigureSources()" class="api-button" routerLink="/workbench/environments">{{ 'swaggerWorkspace.manageSources' | t }}</a>
-                        <button *ngIf="canRun() && isUrlSource(source)" class="api-button" [disabled]="syncingEnvId() === source.environmentId" (click)="syncEnv(source)">
+                        <a data-eh-action="standard" *ngIf="canConfigureSources()" class="api-button" routerLink="/workbench/environments">{{ 'swaggerWorkspace.manageSources' | t }}</a>
+                        <button data-eh-action="standard" *ngIf="canRun() && isUrlSource(source)" class="api-button" [disabled]="syncingEnvId() === source.environmentId" (click)="syncEnv(source)">
                           <i class="pi pi-sync" aria-hidden="true"></i>{{ (syncingEnvId() === source.environmentId ? 'swaggerSync.running' : 'swaggerWorkspace.syncEnvironment') | t }}
                         </button>
                       </div>
@@ -322,7 +322,7 @@
                       <app-openapi-intake-panel *ngIf="canConfigureSources()" [environmentId]="source.environmentId"></app-openapi-intake-panel>
                       <nav class="api-workspace-tabs" [attr.aria-label]="'swaggerWorkspace.sections' | t">
                         <button [class.active]="activeTab() === 'source'" (click)="activeTab.set('source')">{{ 'swaggerWorkspace.sourceDetails' | t }}</button>
-                        <button [class.active]="activeTab() === 'synchronization'" (click)="openSynchronization()">{{ 'swaggerWorkspace.synchronization' | t }}</button>
+                        <button data-eh-action="segment" [class.active]="activeTab() === 'synchronization'" (click)="openSynchronization()">{{ 'swaggerWorkspace.synchronization' | t }}</button>
                       </nav>
                     </header>
                     <section *ngIf="activeTab() === 'source'" class="api-metadata-layout">
@@ -342,7 +342,7 @@
                       </section>
                       <aside class="api-content-panel source-boundary">
                         <h3>{{ 'swaggerWorkspace.sourceConfiguration' | t }}</h3><p>{{ 'swaggerWorkspace.configurationHint' | t }}</p>
-                        <a *ngIf="auth.hasPermission('environments.view')" routerLink="/workbench/environments" class="api-button">{{ 'workspace.environment' | t }}<i class="pi pi-arrow-right" aria-hidden="true"></i></a>
+                        <a data-eh-action="standard" *ngIf="auth.hasPermission('environments.view')" routerLink="/workbench/environments" class="api-button">{{ 'workspace.environment' | t }}<i class="pi pi-arrow-right" aria-hidden="true"></i></a>
                         <p *ngIf="!canReadSources()" role="note">{{ 'swaggerWorkspace.sourceRestricted' | t }}</p>
                         <p *ngIf="!canConfigureSources()" role="note">{{ 'swaggerWorkspace.configurationRestricted' | t }}</p>
                       </aside>

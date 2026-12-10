@@ -4,7 +4,7 @@
             <h1 class="page-title">{{ 'users.title' | t }}</h1>
             <p class="page-subtitle">{{ 'users.subtitle' | t }}</p>
         </div>
-        <button class="btn-primary" (click)="openForm()">{{ 'users.newBtn' | t }}</button>
+        <button data-eh-action="standard" class="btn-primary" (click)="openForm()">{{ 'users.newBtn' | t }}</button>
     </div>
 
     <!-- Create User Modal -->
@@ -61,8 +61,8 @@
                 </div>
 
                 <div class="form-actions">
-                    <button type="button" class="btn-secondary" (click)="closeForm()">{{ 'common.cancel' | t }}</button>
-                    <button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+                    <button data-eh-action="standard" type="button" class="btn-secondary" (click)="closeForm()">{{ 'common.cancel' | t }}</button>
+                    <button data-eh-action="standard" type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
                         {{ saving() ? ('common.saving' | t) : ('common.save' | t) }}
                     </button>
                 </div>
@@ -113,8 +113,8 @@
                 </div>
 
                 <div class="form-actions">
-                    <button type="button" class="btn-secondary" (click)="closeEdit()">{{ 'common.cancel' | t }}</button>
-                    <button type="submit" class="btn-primary" [disabled]="editForm.invalid || saving()">
+                    <button data-eh-action="standard" type="button" class="btn-secondary" (click)="closeEdit()">{{ 'common.cancel' | t }}</button>
+                    <button data-eh-action="standard" type="submit" class="btn-primary" [disabled]="editForm.invalid || saving()">
                         {{ saving() ? ('common.saving' | t) : ('common.save' | t) }}
                     </button>
                 </div>
@@ -185,10 +185,10 @@
                         <td>{{ formatDate(user.lastLoginAt) }}</td>
                         <td class="actions-cell">
                             <div>
-                                <button *ngIf="canManageUsers()" class="btn-sm btn-secondary" (click)="openEdit(user)">
+                                <button data-eh-action="compact" *ngIf="canManageUsers()" class="btn-sm btn-secondary" (click)="openEdit(user)">
                                     {{ 'common.edit' | t }}
                                 </button>
-                                <button *ngIf="canManageUsers() && user.role !== 'SuperAdmin'" class="btn-sm btn-danger" (click)="delete(user.id)">
+                                <button data-eh-action="compact" *ngIf="canManageUsers() && user.role !== 'SuperAdmin'" class="btn-sm btn-danger" (click)="delete(user.id)">
                                     {{ 'common.delete' | t }}
                                 </button>
                             </div>

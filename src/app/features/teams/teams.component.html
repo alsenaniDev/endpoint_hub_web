@@ -6,7 +6,7 @@
         <h1 id="teams-heading">{{ 'teams.title' | t }}</h1>
         <p>{{ 'teams.subtitle' | t }}</p>
       </div>
-      <button *ngIf="canManageTeams()" type="button" data-tour-target="team" class="wb-button wb-button-primary" (click)="openForm()">
+      <button data-eh-action="standard" *ngIf="canManageTeams()" type="button" data-tour-target="team" class="wb-button wb-button-primary" (click)="openForm()">
         <i class="pi pi-plus" aria-hidden="true"></i>
         {{ 'teams.workbench.create' | t }}
       </button>
@@ -38,7 +38,7 @@
         <strong>{{ message | t }}</strong>
         <span>{{ 'teams.workbench.loadFailed' | t }}</span>
       </div>
-      <button type="button" class="wb-button wb-button-secondary" (click)="loadTeams()">
+      <button data-eh-action="standard" type="button" class="wb-button wb-button-secondary" (click)="loadTeams()">
         {{ 'common.retry' | t }}
       </button>
     </div>
@@ -54,7 +54,7 @@
             <i class="pi pi-search" aria-hidden="true"></i>
             <input [formControl]="searchControl" [placeholder]="'teams.workbench.searchPlaceholder' | t"
               [attr.aria-label]="'teams.workbench.searchPlaceholder' | t">
-            <button type="submit" class="search-submit">{{ 'common.search' | t }}</button>
+            <button data-eh-action="compact" type="submit" class="search-submit">{{ 'common.search' | t }}</button>
           </form>
         </div>
 
@@ -104,11 +104,11 @@
                 </td>
                 <td><time class="created-value" [attr.datetime]="team.createdAt">{{ team.createdAt | date:'mediumDate' }}</time></td>
                 <td class="row-actions" *ngIf="canManageTeams()" (click)="$event.stopPropagation()">
-                  <button type="button" class="icon-action" (click)="openForm(team)"
+                  <button data-eh-action="icon" type="button" class="icon-action" (click)="openForm(team)"
                     [attr.aria-label]="'common.edit' | t" [title]="'common.edit' | t">
                     <i class="pi pi-pencil" aria-hidden="true"></i>
                   </button>
-                  <button type="button" class="icon-action danger-action" (click)="delete(team.id)"
+                  <button data-eh-action="icon" type="button" class="icon-action danger-action" (click)="delete(team.id)"
                     [attr.aria-label]="'common.delete' | t" [title]="'common.delete' | t">
                     <i class="pi pi-trash" aria-hidden="true"></i>
                   </button>
@@ -122,7 +122,7 @@
               <span class="empty-mark"><i class="pi pi-users" aria-hidden="true"></i></span>
               <strong>{{ 'teams.workbench.emptyTitle' | t }}</strong>
               <p>{{ 'teams.noTeams' | t }}</p>
-              <button *ngIf="canManageTeams()" type="button" class="wb-button wb-button-primary" (click)="openForm()">
+              <button data-eh-action="standard" *ngIf="canManageTeams()" type="button" class="wb-button wb-button-primary" (click)="openForm()">
                 <i class="pi pi-plus" aria-hidden="true"></i>{{ 'teams.workbench.create' | t }}
               </button>
             </div>
@@ -132,11 +132,11 @@
         <footer *ngIf="!loading() && !readError() && totalPages() > 0" class="table-footer">
           <span>{{ 'teams.workbench.pageSummary' | t }} {{ pageNumber() }} / {{ totalPages() }}</span>
           <div class="pagination-controls">
-            <button type="button" class="wb-button wb-button-secondary wb-button-small"
+            <button data-eh-action="compact" type="button" class="wb-button wb-button-secondary wb-button-small"
               [disabled]="pageNumber() <= 1" (click)="goToPage(pageNumber() - 1)">
               <i class="pi pi-angle-left" aria-hidden="true"></i>{{ 'common.previous' | t }}
             </button>
-            <button type="button" class="wb-button wb-button-secondary wb-button-small"
+            <button data-eh-action="compact" type="button" class="wb-button wb-button-secondary wb-button-small"
               [disabled]="pageNumber() >= totalPages()" (click)="goToPage(pageNumber() + 1)">
               {{ 'common.next' | t }}<i class="pi pi-angle-right" aria-hidden="true"></i>
             </button>
@@ -151,7 +151,7 @@
             <span class="eyebrow">{{ 'teams.workbench.selectedTeam' | t }}</span>
             <h2>{{ organization.structuralOnly() ? ('teams.workbench.structuralRecord' | t) : selectedTeam()!.name }}</h2>
           </div>
-          <button *ngIf="canManageTeams()" type="button" class="wb-button wb-button-secondary wb-button-small"
+          <button data-eh-action="compact" *ngIf="canManageTeams()" type="button" class="wb-button wb-button-secondary wb-button-small"
             (click)="openForm(selectedTeam()!)">
             <i class="pi pi-pencil" aria-hidden="true"></i>{{ 'common.edit' | t }}
           </button>
@@ -183,7 +183,7 @@
         </div>
 
         <div class="context-panel-footer" *ngIf="canManageTeams()">
-          <button type="button" class="wb-button wb-button-danger" (click)="delete(selectedTeam()!.id)">
+          <button data-eh-action="standard" type="button" class="wb-button wb-button-danger" (click)="delete(selectedTeam()!.id)">
             <i class="pi pi-trash" aria-hidden="true"></i>{{ 'common.delete' | t }}
           </button>
         </div>
@@ -234,10 +234,10 @@
           <p *ngIf="mutationError() as message" class="mutation-error" role="alert">{{ message | t }}</p>
 
           <footer class="wb-form-actions">
-            <button type="button" class="wb-form-action" (click)="closeForm()" [disabled]="saving()">
+            <button data-eh-action="standard" type="button" class="wb-form-action" (click)="closeForm()" [disabled]="saving()">
               {{ 'common.cancel' | t }}
             </button>
-            <button type="submit" class="wb-form-action wb-form-action--primary" [disabled]="form.invalid || saving()">
+            <button data-eh-action="standard" type="submit" class="wb-form-action wb-form-action--primary" [disabled]="form.invalid || saving()">
               {{ saving() ? ('common.saving' | t) : ('common.save' | t) }}
             </button>
           </footer>
@@ -251,10 +251,10 @@
         <h2>{{ 'teams.deleteTeam' | t }}</h2>
         <p>{{ 'teams.workbench.deleteConfirmation' | t }}</p>
         <footer>
-          <button type="button" class="wb-button wb-button-secondary" (click)="pendingDeleteId.set(null)" [disabled]="deleting()">
+          <button data-eh-action="standard" type="button" class="wb-button wb-button-secondary" (click)="pendingDeleteId.set(null)" [disabled]="deleting()">
             {{ 'common.cancel' | t }}
           </button>
-          <button type="button" class="wb-button wb-button-danger" (click)="confirmDelete()" [disabled]="deleting()">
+          <button data-eh-action="standard" type="button" class="wb-button wb-button-danger" (click)="confirmDelete()" [disabled]="deleting()">
             <i class="pi pi-trash" aria-hidden="true"></i>{{ 'common.delete' | t }}
           </button>
         </footer>
@@ -270,7 +270,7 @@
         <h1 class="page-title">{{ 'teams.title' | t }}</h1>
         <p class="page-subtitle">{{ 'teams.subtitle' | t }}</p>
       </div>
-      <button *ngIf="auth.hasPermission('teams.manage')" class="btn-primary" (click)="openForm()">{{ 'teams.newBtn' | t
+      <button data-eh-action="standard" *ngIf="auth.hasPermission('teams.manage')" class="btn-primary" (click)="openForm()">{{ 'teams.newBtn' | t
         }}</button>
     </div>
 
@@ -295,8 +295,8 @@
             <input type="text" formControlName="slackChannel" placeholder="#platform-team">
           </div>
           <div class="form-actions">
-            <button type="button" class="btn-secondary" (click)="closeForm()">{{ 'common.cancel' | t }}</button>
-            <button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+            <button data-eh-action="standard" type="button" class="btn-secondary" (click)="closeForm()">{{ 'common.cancel' | t }}</button>
+            <button data-eh-action="standard" type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
               {{ saving() ? ('common.saving' | t) : ('common.save' | t) }}
             </button>
           </div>
@@ -321,8 +321,8 @@
         <div class="team-contact" *ngIf="!organization.structuralOnly() && team.contactEmail"><i class="pi pi-envelope" aria-hidden="true"></i> {{ team.contactEmail }}</div>
         <div class="team-contact" *ngIf="!organization.structuralOnly() && team.slackChannel"><i class="pi pi-comments" aria-hidden="true"></i> {{ team.slackChannel }}</div>
         <div class="team-actions">
-          <button *ngIf="auth.hasPermission('teams.manage')" class="btn-sm btn-secondary" (click)="openForm(team)">{{ 'common.edit' | t }}</button>
-          <button *ngIf="auth.hasPermission('teams.manage')" class="btn-sm btn-danger" (click)="delete(team.id)">{{ 'common.delete' | t }}</button>
+          <button data-eh-action="compact" *ngIf="auth.hasPermission('teams.manage')" class="btn-sm btn-secondary" (click)="openForm(team)">{{ 'common.edit' | t }}</button>
+          <button data-eh-action="compact" *ngIf="auth.hasPermission('teams.manage')" class="btn-sm btn-danger" (click)="delete(team.id)">{{ 'common.delete' | t }}</button>
         </div>
       </div>
       <div *ngIf="!teams().length" class="empty-state">{{ 'teams.noTeams' | t }}</div>

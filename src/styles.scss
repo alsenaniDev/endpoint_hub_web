@@ -1117,3 +1117,86 @@ html.eh-keyboard-navigation .wb-filter-search.wb-filter-search:has(> input:focus
 @media (max-width: 768px) {
   .p-dropdown.wb-toolbar-dropdown .p-dropdown-label { font-size: 16px !important; }
 }
+
+/* Shared action dimensions, independent of primary/secondary/danger appearance.
+   Size rules intentionally win over legacy feature styles during migration. */
+:root {
+  --eh-action-height: 44px;
+  --eh-action-width: 104px;
+  --eh-action-text: 14px;
+  --eh-action-compact-height: 36px;
+  --eh-action-compact-width: 72px;
+  --eh-action-compact-text: 12px;
+  --eh-action-icon-size: 36px;
+  --eh-action-segment-height: 36px;
+}
+
+:is(button, a, input)[data-eh-action] {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  font-size: var(--eh-action-font-size) !important;
+  line-height: 1.25 !important;
+}
+
+:is(button, a, input)[data-eh-action='standard'],
+:is(button, a)[data-eh-action='toolbar'],
+:is(button, a, input)[data-eh-action='compact'],
+:is(button, a)[data-eh-action='segment'] {
+  block-size: auto !important;
+  min-block-size: var(--eh-action-min-block) !important;
+  min-inline-size: var(--eh-action-min-inline) !important;
+  padding-block: .375rem !important;
+  padding-inline: var(--eh-action-padding-inline) !important;
+  overflow-wrap: anywhere;
+  white-space: normal !important;
+}
+
+[data-eh-action='standard'],
+[data-eh-action='toolbar'] {
+  --eh-action-min-block: var(--eh-action-height);
+  --eh-action-min-inline: var(--eh-action-width);
+  --eh-action-font-size: var(--eh-action-text);
+  --eh-action-padding-inline: 1rem;
+}
+
+[data-eh-action='compact'] {
+  --eh-action-min-block: var(--eh-action-compact-height);
+  --eh-action-min-inline: var(--eh-action-compact-width);
+  --eh-action-font-size: var(--eh-action-compact-text);
+  --eh-action-padding-inline: .625rem;
+}
+
+[data-eh-action='segment'] {
+  --eh-action-min-block: var(--eh-action-segment-height);
+  --eh-action-min-inline: 0px;
+  --eh-action-font-size: var(--eh-action-compact-text);
+  --eh-action-padding-inline: .625rem;
+}
+
+:is(button, a)[data-eh-action='icon'] {
+  --eh-action-font-size: var(--eh-action-text);
+  inline-size: var(--eh-action-icon-size) !important;
+  block-size: var(--eh-action-icon-size) !important;
+  min-inline-size: var(--eh-action-icon-size) !important;
+  min-block-size: var(--eh-action-icon-size) !important;
+  flex-shrink: 0;
+  padding: 0 !important;
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  :root {
+    --eh-action-icon-size: 44px;
+    --eh-action-compact-height: 44px;
+    --eh-action-segment-height: 44px;
+  }
+}
+
+/* The existing responsive header hides the label at narrow widths. */
+@media (max-width: 560px) {
+  :is(button, a)[data-eh-action='toolbar'] {
+    --eh-action-min-inline: var(--eh-action-icon-size);
+    inline-size: var(--eh-action-icon-size) !important;
+    padding: 0 !important;
+    justify-content: center;
+  }
+}

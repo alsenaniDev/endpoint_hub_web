@@ -971,3 +971,5 @@
 .overview-count .overview-card-shortcut .pi { font-size:.9rem; }
 .overview-count .overview-card-shortcut:hover { background:var(--bg-hover); text-decoration:none; border-color:var(--wb-accent,var(--accent)); }
 @media (pointer:coarse) { .overview-count .overview-card-shortcut { width:40px; height:40px; } }
+
+.operational-heading > a[data-eh-action] { align-self: center; }

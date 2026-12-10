@@ -484,18 +484,6 @@
   }
 }
 
-.systems-modal-actions {
-  position: sticky;
-  bottom: 0;
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin: auto -20px 0;
-  padding: 12px 20px;
-  border-top: 1px solid var(--wb-border);
-  background: var(--wb-surface);
-}
-
 app-side-drawer form { gap: 1.25rem; }
 
 @media (max-width: 1050px) {
@@ -527,8 +515,6 @@ app-side-drawer form { gap: 1.25rem; }
   .environments-heading .systems-button { width: 100%; }
   .system-fact { flex: 1 1 105px; }
   .repository-link { min-height: 34px; }
-  .systems-modal-actions { flex-direction: column-reverse; }
-  .systems-modal-actions .systems-button { width: 100%; }
 }
 
 /* Keep the spotlight action legible on narrow screens and both themes. */
