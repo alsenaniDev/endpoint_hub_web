@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders, provideHttpClient, withInterceptors } from '@a
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRouteSnapshot, provideRouter, Router, UrlTree } from '@angular/router';
 import { AuthService } from './auth.service';
+import { LangService } from './lang.service';
 import { OrganizationContextService } from './organization-context.service';
 import { NotificationService } from './notification.service';
 import { OrganizationRealtimeService } from './organization-realtime.service';
@@ -45,6 +46,19 @@ describe('Organization context and centralized API boundary', () => {
     });
     return result;
   }
+
+  it('sends the current interface language when inviting a new member', async () => {
+    expect(await load()).toBeTrue();
+    const language = TestBed.inject(LangService);
+    for (const locale of ['ar', 'en'] as const) {
+      language.lang.set(locale);
+      context.createInvitation('test@example.invalid', 'example-role').subscribe();
+      const request = http.expectOne(`${apiBase}/organizations/current/invitations`);
+      expect(request.request.method).toBe('POST');
+      expect(request.request.body).toEqual({ email: 'test@example.invalid', roleId: 'example-role', language: locale });
+      request.flush({ success: true });
+    }
+  });
 
   it('loads live memberships and role, never JWT/legacy role or permission hints', async () => {
     expect(await load()).toBeTrue();

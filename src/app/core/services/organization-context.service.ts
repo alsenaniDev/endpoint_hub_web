@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { LangService } from './lang.service';
 import { firstValueFrom, Subject } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/models';
@@ -13,6 +14,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class OrganizationContextService {
   private readonly http = inject(HttpClient);
+  private readonly language = inject(LangService);
   private readonly base = `${environment.apiUrl}/organizations`;
   private readonly organizationState = signal<readonly Organization[]>([]);
   private readonly selected = signal<Organization | null>(null);
@@ -280,7 +282,7 @@ export class OrganizationContextService {
   }
 
   createInvitation(email: string, roleId: string) {
-    return this.http.post<ApiResponse<OrganizationLifecycleResult>>(`${this.base}/current/invitations`, { email, roleId });
+    return this.http.post<ApiResponse<OrganizationLifecycleResult>>(`${this.base}/current/invitations`, { email, roleId, language: this.language.lang() });
   }
 
   cancelInvitation(id: string) {
