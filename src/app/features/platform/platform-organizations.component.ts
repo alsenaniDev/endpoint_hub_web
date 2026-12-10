@@ -21,6 +21,7 @@ interface OrganizationSummary {
   subscriptionStatus: string | null;
   subscriptionRowVersion: string | null;
   accessEndsAt: string | null;
+  activationSource?: string | null;
 }
 
 interface OrganizationPage {
@@ -62,6 +63,7 @@ interface OrganizationPage {
               <p>{{ label('الباقة الحالية:', 'Current plan:') }} {{ planName(org) }}
                 <span *ngIf="org.planVersion"> · {{ label('الإصدار', 'Revision') }} {{ org.planVersion }}</span>
               </p>
+              <small *ngIf="statusLabel(org.subscriptionStatus) as status">{{ status }}<ng-container *ngIf="org.activationSource === 'ComplimentaryManualGrant'"> · {{ label('منح إداري', 'Complimentary grant') }}</ng-container></small>
               <small *ngIf="org.accessEndsAt">{{ label('نهاية الوصول:', 'Access ends:') }} {{ org.accessEndsAt | date:'mediumDate' }}</small>
             </div>
             <button type="button" [disabled]="saving()" [attr.aria-expanded]="selected()?.organizationId === org.organizationId"
@@ -81,6 +83,8 @@ interface OrganizationPage {
             <textarea id="platform-org-reason" #reason rows="2" required maxlength="200" [disabled]="saving() || !alternatives(org).length"></textarea>
             <p>{{ label('التعيين لا ينشئ دفعة أو تجديدًا تلقائيًا. تُراجع حدود الاستخدام قبل الحفظ.',
               'Assignment does not create a payment or automatic renewal. Usage limits are checked before saving.') }}</p>
+            <p>{{ label('منح باقة غير مجانية لأول مرة مدته شهر. تغيير المنح الساري لا يمدّد مدته.',
+              'A new complimentary paid-tier grant lasts one month. Changing an active grant keeps its end date.') }}</p>
             <p *ngIf="saveError()" role="alert">{{ saveError() }}</p>
             <div class="actions">
               <button class="primary" type="submit" [disabled]="saving() || !alternatives(org).length">
@@ -144,6 +148,16 @@ export class PlatformOrganizationsComponent implements OnInit {
     if (type === 'Personal') return this.label('مساحة شخصية', 'Personal workspace');
     if (type === 'Shared') return this.label('مؤسسة مشتركة', 'Shared organization');
     return '';
+  }
+  protected statusLabel(status: string | null): string {
+    switch (status) {
+      case 'Active': return this.label('نشط', 'Active');
+      case 'Trialing': return this.label('تجربة', 'Trial');
+      case 'PastDue': return this.label('متأخر', 'Past due');
+      case 'Suspended': return this.label('موقوف', 'Suspended');
+      case 'Canceled': return this.label('ملغي', 'Canceled');
+      default: return '';
+    }
   }
   protected planName(org: OrganizationSummary): string {
     return (this.arabic ? org.planNameAr : org.planNameEn) || this.label('غير معيّنة', 'Not assigned');
