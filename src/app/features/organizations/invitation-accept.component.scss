@@ -62,3 +62,5 @@ h1 { margin: 0; color: var(--text); font-size: clamp(24px, 5vw, 34px); overflow-
 .code-fields { display: grid; gap: 8px; }
 .code-action { width: fit-content; cursor: pointer; padding: 7px 12px; border: 1px solid var(--border);
   border-radius: 9px; background: var(--blue-bg); color: var(--accent); font: inherit; font-weight: 650; }
+
+.invitation-preferences { display: flex; justify-content: flex-end; margin-block-end: 12px; }
