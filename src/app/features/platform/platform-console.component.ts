@@ -6,6 +6,8 @@ import { finalize } from 'rxjs';
 import { ApiService, PlatformPlanSummary, PlatformQaGrant } from '../../core/services/api.service';
 import { PlatformPlanCatalogComponent } from './platform-plan-catalog.component';
 import { PlatformOrganizationsComponent } from './platform-organizations.component';
+import { LangService } from '../../core/services/lang.service';
+import { ThemeService } from '../../core/services/theme.service';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
@@ -13,29 +15,41 @@ import { AuthService } from '../../core/services/auth.service';
   imports: [CommonModule, PlatformPlanCatalogComponent, PlatformOrganizationsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <main class="console" [attr.dir]="arabic ? 'rtl' : 'ltr'">
-      <header>
-        <div>
-          <p class="eyebrow">ENDPOINTS HUB</p>
-          <h1>{{ label('إدارة المنصة', 'Platform administration') }}</h1>
+    <main class="console wb-admin-surface wb-admin-stack" [attr.dir]="arabic ? 'rtl' : 'ltr'">
+      <header class="wb-admin-heading">
+        <div class="brand-heading">
+          <img src="assets/brand/endpoints-hub-favicon.svg" width="38" height="38" alt="">
+          <div>
+            <span class="wb-admin-eyebrow">Endpoints Hub</span>
+            <h1>{{ label('إدارة المنصة', 'Platform administration') }}</h1>
+            <p>{{ label('إدارة الباقات والاشتراكات على مستوى المنصة.', 'Manage plans and workspace subscriptions across the platform.') }}</p>
+          </div>
         </div>
         <div class="actions">
-          <button type="button" (click)="arabic = !arabic">{{ arabic ? 'English' : 'العربية' }}</button>
-          <button type="button" (click)="auth.logout()">{{ label('خروج', 'Sign out') }}</button>
+          <button type="button" class="btn-secondary" (click)="lang.toggle()"><i class="pi pi-globe" aria-hidden="true"></i>{{ arabic ? 'English' : 'العربية' }}</button>
+          <button type="button" class="btn-secondary theme-action" (click)="theme.toggle()"
+            [attr.aria-label]="theme.theme() === 'light' ? label('المظهر الداكن', 'Dark mode') : label('المظهر الفاتح', 'Light mode')">
+            <i class="pi" [class.pi-moon]="theme.theme() === 'light'" [class.pi-sun]="theme.theme() === 'dark'" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="btn-secondary" (click)="auth.logout()"><i class="pi pi-sign-out" aria-hidden="true"></i>{{ label('خروج', 'Sign out') }}</button>
         </div>
       </header>
-      <nav *ngIf="state() === 'ready'" class="actions console-nav" [attr.aria-label]="label('إدارة المنصة', 'Platform administration')">
-        <button type="button" [attr.aria-pressed]="page() === 'catalog'" (click)="page.set('catalog')">{{ label('كتالوج الباقات', 'Plan catalog') }}</button>
-        <button type="button" [attr.aria-pressed]="page() === 'organizations'" (click)="page.set('organizations')">{{ label('المساحات والمؤسسات', 'Workspaces and organizations') }}</button>
+      <nav *ngIf="state() === 'ready'" class="actions console-nav wb-admin-card" [attr.aria-label]="label('إدارة المنصة', 'Platform administration')">
+        <button type="button" [class.btn-primary]="page() === 'catalog'" [class.btn-secondary]="page() !== 'catalog'" [attr.aria-pressed]="page() === 'catalog'" (click)="page.set('catalog')">
+          <i class="pi pi-credit-card" aria-hidden="true"></i>{{ label('الباقات', 'Plans') }}
+        </button>
+        <button type="button" [class.btn-primary]="page() === 'organizations'" [class.btn-secondary]="page() !== 'organizations'" [attr.aria-pressed]="page() === 'organizations'" (click)="page.set('organizations')">
+          <i class="pi pi-building" aria-hidden="true"></i>{{ label('المساحات والمؤسسات', 'Workspaces and organizations') }}
+        </button>
       </nav>
-      <section *ngIf="page() === 'catalog'" class="panel" aria-labelledby="plans-heading">
+      <section *ngIf="page() === 'catalog'" class="wb-admin-card panel" aria-labelledby="plans-heading">
         <h2 id="plans-heading">{{ label('كتالوج الباقات', 'Plan catalog') }}</h2>
         
         <p *ngIf="state() === 'loading'" role="status">{{ label('جاري التحقق من صلاحية الوصول…', 'Checking access…') }}</p>
         <p *ngIf="state() === 'denied'" role="alert">{{ label('هذه اللوحة لحساب مسؤول المنصة فقط.', 'This console is for platform administrators only.') }}</p>
         <div *ngIf="state() === 'failed'" role="alert">
           <p>{{ label('تعذر تحميل الباقات.', 'Could not load the plan catalog.') }}</p>
-          <button type="button" (click)="load()">{{ label('حاول مرة أخرى', 'Try again') }}</button>
+          <button type="button" class="btn-secondary" (click)="load()">{{ label('حاول مرة أخرى', 'Try again') }}</button>
         </div>
         <eh-platform-plan-catalog *ngIf="state() === 'ready'" [plans]="plans()" [arabic]="arabic"></eh-platform-plan-catalog>
       </section>
@@ -43,7 +57,7 @@ import { AuthService } from '../../core/services/auth.service';
       <eh-platform-organizations *ngIf="page() === 'organizations' && state() === 'ready'"
         [plans]="plans()" [arabic]="arabic"></eh-platform-organizations>
 
-      <section *ngIf="grant() as qa" class="panel grant" aria-labelledby="qa-heading">
+      <section *ngIf="grant() as qa" class="wb-admin-card panel grant" aria-labelledby="qa-heading">
         <h2 id="qa-heading">{{ label('منح تجربة لمؤسسة QA', 'Grant a QA trial') }}</h2>
         <p>{{ label('المؤسسة المستهدفة:', 'Target workspace:') }} <strong>{{ qa.workspaceName }}</strong></p>
         <p>{{ label('المنح لمدة ٢٤ ساعة وبدون رسوم. لا يستبدل اشتراكًا موجودًا.', 'The grant lasts 24 hours with no charge and never replaces an existing subscription.') }}</p>
@@ -52,7 +66,7 @@ import { AuthService } from '../../core/services/auth.service';
           <input id="qa-confirm" #confirmWorkspace required autocomplete="off">
           <label for="qa-reason">{{ label('سبب المنح (يُحفظ في سجل التدقيق)', 'Reason (saved in the audit history)') }}</label>
           <textarea id="qa-reason" #reason required maxlength="200"></textarea>
-          <button type="submit" [disabled]="submitting()">{{ label('فعّل تجربة الاختبار', 'Activate QA trial') }}</button>
+          <button type="submit" class="btn-primary" [disabled]="submitting()">{{ label('فعّل تجربة الاختبار', 'Activate QA trial') }}</button>
         </form>
         <p *ngIf="!qa.canGrant && !qa.accessEndsAt">{{ label('المساحة لديها اشتراك مسبقًا ولا يمكن استبداله من هنا.', 'This workspace already has a subscription and cannot be replaced here.') }}</p>
         <p *ngIf="!qa.canGrant && qa.accessEndsAt" role="status">{{ label('نهاية الوصول:', 'Access ends:') }} {{ qa.accessEndsAt | date:'medium' }}</p>
@@ -61,29 +75,33 @@ import { AuthService } from '../../core/services/auth.service';
     </main>
   `,
   styles: [`
-    :host { display: block; min-height: 100vh; background: var(--surface-ground, #f5f7fb); color: var(--text-color, #17233d); }
-    .console { max-width: 72rem; padding: clamp(1rem, 5vw, 3rem); margin: auto; }
-    header, .actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
-    header { justify-content: space-between; margin-bottom: 1.5rem; }
-    .eyebrow { font-size: .75rem; letter-spacing: .09em; font-weight: 700; }
-    h1, h2 { margin: 0; }
-    .panel { background: var(--surface-card, #fff); border: 1px solid var(--surface-border, #dce3ef); border-radius: 1rem; padding: clamp(1rem, 3vw, 2rem); }
-    button { color: inherit; background: var(--surface-card, #fff); border: 1px solid var(--surface-border, #dce3ef); border-radius: .65rem; min-height: 2.5rem; padding-inline: .9rem; font: inherit; cursor: pointer; }
-    .console-nav { margin-block-end: 1rem; }
-    .console-nav [aria-pressed="true"] { background: var(--primary-color, #3659d8); color: var(--primary-color-text, #fff); }
-    .catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; padding: 0; list-style: none; }
-    .catalog li { padding: .9rem; border: 1px solid var(--surface-border, #dce3ef); border-radius: .75rem; }
-    .grant { margin-top: 1rem; }
-    form { display: grid; gap: .65rem; max-width: 32rem; }
-    input, textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .65rem; border: 1px solid var(--surface-border, #dce3ef); border-radius: .65rem; background: var(--surface-card, #fff); color: inherit; }
-    .status { display: block; margin-top: .45rem; color: var(--text-color-secondary, #42516a); font-size: .88rem; }
+    :host { display: block; min-block-size: 100dvh; background: var(--bg-base); }
+    .console { max-inline-size: 75rem; padding: clamp(1rem, 4vw, 2.25rem); margin-inline: auto; }
+    .brand-heading, .actions { display: flex; align-items: center; gap: .65rem; }
+    .brand-heading { align-items: flex-start; }
+    .brand-heading img { flex: 0 0 auto; margin-block-start: .2rem; }
+    .actions { flex-wrap: wrap; }
+    .actions button { min-block-size: 40px; }
+    .theme-action { padding-inline: .75rem; }
+    .console-nav { padding: .55rem; }
+    .panel h2 { margin: 0; font-size: 1.1rem; }
+    .panel p { color: var(--wb-readable-muted, var(--text-secondary)); }
+    form { display: grid; gap: .65rem; max-inline-size: 32rem; }
+    form button { justify-self: start; }
+    input, textarea { inline-size: 100%; box-sizing: border-box; font: inherit; padding: .65rem; border: 1px solid var(--wb-border, var(--border)); border-radius: var(--eh-filter-radius); background: var(--bg-base); color: var(--text); }
+    @media (max-width: 500px) {
+      .console-nav button { flex: 1 1 auto; justify-content: center; }
+      .actions button { min-block-size: 44px; }
+    }
   `]
 })
 export class PlatformConsoleComponent {
   protected readonly auth = inject(AuthService);
   private readonly api = inject(ApiService);
   private readonly destroy = inject(DestroyRef);
-  protected arabic = document.documentElement.lang === 'ar';
+  protected readonly lang = inject(LangService);
+  protected readonly theme = inject(ThemeService);
+  protected get arabic(): boolean { return this.lang.lang() === 'ar'; }
   protected readonly state = signal<'loading' | 'ready' | 'denied' | 'failed'>('loading');
   protected readonly page = signal<'catalog' | 'organizations'>('catalog');
   protected readonly plans = signal<PlatformPlanSummary[]>([]);
