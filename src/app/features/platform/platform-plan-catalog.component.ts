@@ -43,9 +43,9 @@ export function groupPlatformPlanRevisions(plans: readonly PlatformPlanSummary[]
 
     <p *ngIf="!groups.length">{{ label('لا توجد باقات.', 'No plans are configured.') }}</p>
     <ul *ngIf="groups.length" class="catalog">
-      <li *ngFor="let group of groups; trackBy: trackGroup" class="card">
+      <li *ngFor="let group of groups; trackBy: trackGroup" class="card wb-admin-card">
         <strong>{{ planName(group.representative) }}</strong>
-        <p *ngIf="group.current as revision; else unavailable" class="current">
+        <p *ngIf="group.current as revision; else unavailable" class="current wb-admin-badge wb-admin-badge-success">
           {{ label('الإصدار الحالي', 'Current revision') }} {{ revision.version }}
         </p>
         <ng-template #unavailable>
@@ -64,10 +64,10 @@ export function groupPlatformPlanRevisions(plans: readonly PlatformPlanSummary[]
   `,
   styles: [`
     .catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; padding: 0; list-style: none; }
-    .card { padding: 1rem; border: 1px solid var(--surface-border, #dce3ef); border-radius: .75rem; }
+    .card { background: var(--bg-base); }
     .current { font-size: .9rem; font-weight: 600; }
-    .status, .history { font-size: .875rem; color: var(--text-color-secondary, #42516a); }
-    details { border-block-start: 1px solid var(--surface-border, #dce3ef); margin-block-start: .75rem; }
+    .status, .history { font-size: .875rem; color: var(--wb-readable-muted, var(--text-secondary)); }
+    details { border-block-start: 1px solid var(--wb-border, var(--border)); margin-block-start: .75rem; }
     summary { padding-block: .7rem .1rem; cursor: pointer; }
     .history { padding-inline-start: 1.3rem; margin-block: .65rem 0; }
     .history li + li { margin-block-start: .4rem; }
