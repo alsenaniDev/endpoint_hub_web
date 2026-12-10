@@ -5,6 +5,7 @@
       <span>{{ 'login.title' | t }}</span>
     </div>
     <div class="account-actions">
+      <eh-display-preferences></eh-display-preferences>
       <span class="account-name">{{ account()?.username }}</span>
       <button type="button" class="avatar" [attr.aria-label]="'access.account' | t">
         {{ (account()?.username || '?').slice(0, 1).toUpperCase() }}
