@@ -25,6 +25,12 @@ describe('workbench navigation', () => {
     expect(workbenchLandingRoute(true, permissions('endpoints.manage', 'teams.view'))).toBe('/workbench/teams');
   });
 
+  it('shows only the four catalog pages for the organization Developer', () => {
+    const developer = ['endpoints.manage', 'teams.view', 'systems.view', 'environments.view', 'endpoints.view'];
+    expect(availableLabels(developer, true)).toEqual(['Teams', 'Systems', 'Environments', 'Endpoints']);
+    expect(workbenchLandingRoute(true, permissions(...developer))).toBe('/workbench/teams');
+  });
+
   it('shows the structural Viewer read destinations and no management destination', () => {
     const viewerPermissions = [
       'teams.view', 'systems.view', 'environments.view',
