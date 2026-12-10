@@ -10,8 +10,8 @@ import { AfterViewInit, Component, ElementRef, EventEmitter, Input, Output, View
       <h2 id="welcome-title">{{ title }}</h2>
       <p id="welcome-message">{{ description }}</p>
       <footer>
-        <button data-eh-action="standard" type="button" class="welcome-primary" autofocus (click)="accepted.emit()">{{ actionLabel }}</button>
-        <button data-eh-action="standard" type="button" (click)="dismissed.emit()">{{ dismissLabel }}</button>
+        <button type="button" class="welcome-primary" autofocus (click)="accepted.emit()">{{ actionLabel }}</button>
+        <button type="button" (click)="dismissed.emit()">{{ dismissLabel }}</button>
       </footer>
     </dialog>
   `,

@@ -1,7 +1,7 @@
 <div class="page" [class.workbench-history]="isWorkbench">
   <div class="page-header">
     <div>
-      <a data-eh-action="standard" [routerLink]="detailRoute" class="back-link eh-action-link">{{ 'endpoints.backToDetails' | t }}</a>
+      <a [routerLink]="detailRoute" class="back-link eh-action-link">{{ 'endpoints.backToDetails' | t }}</a>
       <h1 class="page-title">{{ 'history.title' | t }}</h1>
     </div>
     <div class="history-meta" *ngIf="history().length">
@@ -63,18 +63,18 @@
 
         <!-- ── SECONDARY: Raw JSON (collapsed by default) ── -->
         <div class="raw-toggle-row" *ngIf="ch.previousSnapshot || ch.newSnapshot">
-          <button data-eh-action="segment" class="raw-toggle" (click)="toggleRaw(ch)">
+          <button class="raw-toggle" (click)="toggleRaw(ch)">
             {{ rawOpen(ch) ? ('history.hideRaw' | t) : ('history.showRaw' | t) }}
           </button>
         </div>
 
         <div class="raw-section" *ngIf="rawOpen(ch) && (ch.previousSnapshot || ch.newSnapshot)">
           <div class="diff-tabs">
-            <button data-eh-action="segment" class="diff-tab" [class.active]="activeTab(ch) === 'side'" (click)="setTab(ch, 'side')"
+            <button class="diff-tab" [class.active]="activeTab(ch) === 'side'" (click)="setTab(ch, 'side')"
               *ngIf="ch.previousSnapshot && ch.newSnapshot">{{ 'history.sideBySide' | t }}</button>
-            <button data-eh-action="segment" class="diff-tab" [class.active]="activeTab(ch) === 'prev'" (click)="setTab(ch, 'prev')"
+            <button class="diff-tab" [class.active]="activeTab(ch) === 'prev'" (click)="setTab(ch, 'prev')"
               *ngIf="ch.previousSnapshot">{{ 'history.previous' | t }}</button>
-            <button data-eh-action="segment" class="diff-tab" [class.active]="activeTab(ch) === 'new'" (click)="setTab(ch, 'new')"
+            <button class="diff-tab" [class.active]="activeTab(ch) === 'new'" (click)="setTab(ch, 'new')"
               *ngIf="ch.newSnapshot">{{ 'history.new' | t }}</button>
           </div>
           <div class="diff-view" [class]="'view-' + activeTab(ch)">

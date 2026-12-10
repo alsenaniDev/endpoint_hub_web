@@ -5,7 +5,7 @@
       <h1 id="auth-profiles-title">{{ 'authProfiles.title' | t }}</h1>
       <p>{{ 'authProfiles.workspace.subtitle' | t }}</p>
     </div>
-    <button data-eh-action="standard" *ngIf="canCreateProfiles()" type="button" class="eh-action-link auth-primary" (click)="openForm()">
+    <button *ngIf="canCreateProfiles()" type="button" class="eh-action-link auth-primary" (click)="openForm()">
       <i class="pi pi-plus" aria-hidden="true"></i>{{ 'authProfiles.workspace.new' | t }}
     </button>
   </header>
@@ -134,10 +134,10 @@
                   class="header-row">
                   <input formControlName="key" placeholder="Param name" class="header-key-input">
                   <input formControlName="value" placeholder="Value" class="header-val-input">
-                  <button data-eh-action="compact" type="button" class="btn-remove-header" [attr.aria-label]="'common.remove' | t" (click)="removeLoginQueryParam(i)"><i class="pi pi-times" aria-hidden="true"></i></button>
+                  <button type="button" class="btn-remove-header" [attr.aria-label]="'common.remove' | t" (click)="removeLoginQueryParam(i)"><i class="pi pi-times" aria-hidden="true"></i></button>
                 </div>
               </div>
-              <button data-eh-action="standard" type="button" class="btn-add-header" (click)="addLoginQueryParam()">+ Add Param</button>
+              <button type="button" class="btn-add-header" (click)="addLoginQueryParam()">+ Add Param</button>
             </div>
           </ng-container>
           <div class="form-group wb-form-field wb-form-field--full">
@@ -178,10 +178,10 @@
               <div *ngFor="let row of extraHeadersArray.controls; let i = index" [formGroupName]="i" class="header-row">
                 <input formControlName="key" placeholder="Header name" class="header-key-input">
                 <input formControlName="value" placeholder="Value" class="header-val-input">
-                <button data-eh-action="compact" type="button" class="btn-remove-header" [attr.aria-label]="'common.remove' | t" (click)="removeExtraHeader(i)"><i class="pi pi-times" aria-hidden="true"></i></button>
+                <button type="button" class="btn-remove-header" [attr.aria-label]="'common.remove' | t" (click)="removeExtraHeader(i)"><i class="pi pi-times" aria-hidden="true"></i></button>
               </div>
             </div>
-            <button data-eh-action="standard" type="button" class="btn-add-header" (click)="addExtraHeader()">{{ 'authProfiles.form.addHeader' | t
+            <button type="button" class="btn-add-header" (click)="addExtraHeader()">{{ 'authProfiles.form.addHeader' | t
               }}</button>
           </div>
         </ng-container>
@@ -194,8 +194,8 @@
         </div>
         </div></section>
         <footer class="form-actions wb-form-actions">
-          <button data-eh-action="standard" type="button" class="btn-secondary" (click)="closeForm()">{{ 'common.cancel' | t }}</button>
-          <button data-eh-action="standard" type="submit" class="btn-primary" [disabled]="form.invalid || saving() || !canSaveProfile()">{{ saving() ? ('common.saving'
+          <button type="button" class="btn-secondary" (click)="closeForm()">{{ 'common.cancel' | t }}</button>
+          <button type="submit" class="btn-primary" [disabled]="form.invalid || saving() || !canSaveProfile()">{{ saving() ? ('common.saving'
             | t) : ('common.save' | t) }}</button>
         </footer>
       </form>
@@ -206,7 +206,7 @@
   <div class="auth-state" *ngIf="loadFailed() && !loading()" role="alert">
     <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
     <h2>{{ 'authProfiles.workspace.loadFailed' | t }}</h2>
-    <button data-eh-action="standard" type="button" class="eh-action-link" (click)="loadProfiles()">{{ 'common.retry' | t }}</button>
+    <button type="button" class="eh-action-link" (click)="loadProfiles()">{{ 'common.retry' | t }}</button>
   </div>
   <div *ngIf="!loading() && !loadFailed() && profiles().length" class="profiles-grid">
     <article *ngFor="let p of profiles()" class="profile-card">
@@ -224,13 +224,13 @@
       </dl>
       <p class="profile-desc" *ngIf="p.description"><bdi>{{ p.description }}</bdi></p>
       <footer class="profile-actions" *ngIf="canTestProfiles() || canUpdateProfiles() || canDeleteProfiles()">
-        <button data-eh-action="standard" *ngIf="canTestProfiles()" type="button" class="eh-action-link btn-test" (click)="testAuth(p)" [disabled]="testingId() === p.id">
+        <button *ngIf="canTestProfiles()" type="button" class="eh-action-link btn-test" (click)="testAuth(p)" [disabled]="testingId() === p.id">
           <i class="pi pi-play" aria-hidden="true"></i>{{ (testingId() === p.id ? 'authProfiles.workspace.testing' : 'authProfiles.workspace.test') | t }}
         </button>
-        <button data-eh-action="standard" *ngIf="canUpdateProfiles()" type="button" class="eh-action-link btn-secondary" (click)="openForm(p)">
+        <button *ngIf="canUpdateProfiles()" type="button" class="eh-action-link btn-secondary" (click)="openForm(p)">
           <i class="pi pi-pencil" aria-hidden="true"></i>{{ 'common.edit' | t }}
         </button>
-        <button data-eh-action="standard" *ngIf="canDeleteProfiles()" type="button" class="eh-action-link btn-danger auth-delete" (click)="delete(p.id)">
+        <button *ngIf="canDeleteProfiles()" type="button" class="eh-action-link btn-danger auth-delete" (click)="delete(p.id)">
           <i class="pi pi-trash" aria-hidden="true"></i>{{ 'common.delete' | t }}
         </button>
       </footer>
@@ -240,7 +240,7 @@
     <i class="pi pi-shield" aria-hidden="true"></i>
     <h2>{{ (selectedSystemId ? 'authProfiles.workspace.noFiltered' : 'authProfiles.noProfiles') | t }}</h2>
     <p>{{ (selectedSystemId ? 'authProfiles.workspace.clearHint' : 'authProfiles.workspace.emptyHint') | t }}</p>
-    <button data-eh-action="standard" *ngIf="selectedSystemId" type="button" class="eh-action-link" (click)="onSysFilter(null)">{{ 'common.allSystems' | t }}</button>
+    <button *ngIf="selectedSystemId" type="button" class="eh-action-link" (click)="onSysFilter(null)">{{ 'common.allSystems' | t }}</button>
   </div>
 
   </section>
@@ -250,7 +250,7 @@
     <div class="modal test-modal" (click)="$event.stopPropagation()">
       <div class="test-modal-header">
         <h2 class="modal-title">Test Auth — {{ testingProfileName() }}</h2>
-        <button data-eh-action="icon" class="btn-close" [attr.aria-label]="'common.close' | t" (click)="closeTestModal()"><i class="pi pi-times" aria-hidden="true"></i></button>
+        <button class="btn-close" [attr.aria-label]="'common.close' | t" (click)="closeTestModal()"><i class="pi pi-times" aria-hidden="true"></i></button>
       </div>
 
       <div *ngIf="!testResult() && testingId()" class="test-loading">
@@ -269,7 +269,7 @@
           <div class="test-section-title">Extracted Token</div>
           <div class="token-box">
             <pre class="token-value">{{ result.extractedToken }}</pre>
-            <button data-eh-action="compact" class="btn-copy" (click)="copyToken()">
+            <button class="btn-copy" (click)="copyToken()">
               {{ copiedToken() ? 'Copied' : 'Copy Token' }}
             </button>
           </div>

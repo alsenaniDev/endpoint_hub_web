@@ -34,7 +34,7 @@ import { Dropdown, DropdownModule } from 'primeng/dropdown';
       <i class="pi pi-shield" aria-hidden="true"></i>
       {{ roleName }}
     </span>
-    <a data-eh-action="toolbar" class="settings-link" [routerLink]="settingsRoute" [attr.aria-label]="'org.settings' | t">
+    <a class="settings-link" [routerLink]="settingsRoute" [attr.aria-label]="'org.settings' | t">
       <i class="pi pi-cog" aria-hidden="true"></i><span>{{ 'org.settings' | t }}</span>
     </a>
   `,

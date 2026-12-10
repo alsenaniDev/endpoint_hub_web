@@ -43,7 +43,7 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
       <p>{{ 'org.creationUnsupported' | t }}</p>
 
       <ng-container *ngIf="context.ready()">
-        <a data-eh-action="standard" class="eh-action-link" [routerLink]="context.landingPath()">{{ 'org.openWorkspace' | t }}</a>
+        <a class="eh-action-link" [routerLink]="context.landingPath()">{{ 'org.openWorkspace' | t }}</a>
         <p *ngIf="context.structuralOnly()" role="note">{{ 'org.structuralOnly' | t }}</p>
         <h2>{{ 'org.information' | t }}</h2>
         <dl>
@@ -88,22 +88,22 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
             <p class="settings-scope-note" role="note">{{ 'workbench.organizationAdministrationScope' | t }}</p>
           </div>
           <div class="members-actions settings-header-actions">
-            <a data-eh-action="standard" class="members-button" routerLink="/workbench/profile">{{ 'workbench.accountPreferences' | t }}</a>
-            <button data-eh-action="standard" class="members-button" (click)="reload()" [disabled]="context.loading()">{{ 'org.reload' | t }}</button>
+            <a class="members-button" routerLink="/workbench/profile">{{ 'workbench.accountPreferences' | t }}</a>
+            <button class="members-button" (click)="reload()" [disabled]="context.loading()">{{ 'org.reload' | t }}</button>
           </div>
         </header>
         <nav class="settings-tabs" [attr.aria-label]="'members.settings' | t">
-          <button data-eh-action="segment" type="button" data-settings-tab="organization" [class.active]="activeTab === 'organization'" [attr.aria-pressed]="activeTab === 'organization'" (click)="activeTab = 'organization'">{{ 'members.organization' | t }}</button>
-          <button data-eh-action="segment" type="button" data-settings-tab="members" [class.active]="activeTab === 'members'" [attr.aria-pressed]="activeTab === 'members'" (click)="activeTab = 'members'">{{ 'org.members' | t }}</button>
-          <button data-eh-action="segment" type="button" data-settings-tab="roles" [class.active]="activeTab === 'roles'" [attr.aria-pressed]="activeTab === 'roles'" (click)="activeTab = 'roles'">{{ 'org.roles' | t }}</button>
-          <button data-eh-action="segment" type="button" data-settings-tab="invitations" [class.active]="activeTab === 'invitations'" [attr.aria-pressed]="activeTab === 'invitations'" (click)="activeTab = 'invitations'">{{ 'org.invitations' | t }}</button>
-          <a data-eh-action="segment" class="eh-action-link" *ngIf="canUseManagementCommands()" data-settings-tab="management" routerLink="/workbench/settings/management">{{ 'management.title' | t }}</a>
+          <button type="button" data-settings-tab="organization" [class.active]="activeTab === 'organization'" [attr.aria-pressed]="activeTab === 'organization'" (click)="activeTab = 'organization'">{{ 'members.organization' | t }}</button>
+          <button type="button" data-settings-tab="members" [class.active]="activeTab === 'members'" [attr.aria-pressed]="activeTab === 'members'" (click)="activeTab = 'members'">{{ 'org.members' | t }}</button>
+          <button type="button" data-settings-tab="roles" [class.active]="activeTab === 'roles'" [attr.aria-pressed]="activeTab === 'roles'" (click)="activeTab = 'roles'">{{ 'org.roles' | t }}</button>
+          <button type="button" data-settings-tab="invitations" [class.active]="activeTab === 'invitations'" [attr.aria-pressed]="activeTab === 'invitations'" (click)="activeTab = 'invitations'">{{ 'org.invitations' | t }}</button>
+          <a class="eh-action-link" *ngIf="canUseManagementCommands()" data-settings-tab="management" routerLink="/workbench/settings/management">{{ 'management.title' | t }}</a>
         </nav>
         <p class="members-message" *ngIf="context.structuralOnly()" role="note">{{ 'org.structuralOnly' | t }}</p>
         <div class="members-message error" *ngIf="context.error()" role="alert">{{ context.error()! | t }}</div>
         <div class="members-message error" *ngIf="directoryError()" role="alert">
           <div><strong>{{ directoryErrorKey() | t }}</strong><p>{{ 'org.directoryFailed' | t }}</p></div>
-          <button data-eh-action="standard" class="members-button" (click)="reload()" [disabled]="context.loading()">{{ 'org.reload' | t }}</button>
+          <button class="members-button" (click)="reload()" [disabled]="context.loading()">{{ 'org.reload' | t }}</button>
         </div>
         <div class="members-state" *ngIf="loading() || context.loading()" role="status"><span class="pi pi-spin pi-spinner" aria-hidden="true"></span>{{ 'members.loading' | t }}</div>
         <p class="members-message" *ngIf="!context.ready() && !context.loading()">{{ 'org.noMembership' | t }}</p>
@@ -158,7 +158,7 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
                 </tr></tbody>
               </table>
             </div>
-            <footer class="directory-pagination" *ngIf="filteredMembers().length"><span>{{ (page() - 1) * pageSize + 1 }}–{{ page() * pageSize > filteredMembers().length ? filteredMembers().length : page() * pageSize }} {{ 'members.of' | t }} {{ filteredMembers().length }}</span><div><button data-eh-action="standard" class="members-button" (click)="changePage(-1)" [disabled]="page() === 1">{{ 'members.previous' | t }}</button><span>{{ page() }} / {{ totalPages() }}</span><button data-eh-action="standard" class="members-button" (click)="changePage(1)" [disabled]="page() >= totalPages()">{{ 'members.next' | t }}</button></div></footer>
+            <footer class="directory-pagination" *ngIf="filteredMembers().length"><span>{{ (page() - 1) * pageSize + 1 }}–{{ page() * pageSize > filteredMembers().length ? filteredMembers().length : page() * pageSize }} {{ 'members.of' | t }} {{ filteredMembers().length }}</span><div><button class="members-button" (click)="changePage(-1)" [disabled]="page() === 1">{{ 'members.previous' | t }}</button><span>{{ page() }} / {{ totalPages() }}</span><button class="members-button" (click)="changePage(1)" [disabled]="page() >= totalPages()">{{ 'members.next' | t }}</button></div></footer>
           </section>
           </ng-container>
           <section class="roles-directory" *ngIf="activeTab === 'roles'">

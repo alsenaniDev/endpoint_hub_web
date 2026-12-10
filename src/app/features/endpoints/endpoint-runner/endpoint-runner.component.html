@@ -1,7 +1,7 @@
 <div class="page runner-page" [class.workbench-runner]="isWorkbench" [class.embedded-runner]="embedded">
   <ng-container *ngIf="!isWorkbench">
     <div class="back-link">
-      <a data-eh-action="standard" class="eh-action-link" [routerLink]="detailRoute">{{ 'endpoints.backToDetails' | t }}</a>
+      <a class="eh-action-link" [routerLink]="detailRoute">{{ 'endpoints.backToDetails' | t }}</a>
     </div>
   </ng-container>
 
@@ -32,11 +32,11 @@
       <span class="environment-chip"><i class="pi pi-globe" aria-hidden="true"></i>
         {{ organization.structuralOnly() ? workbenchEndpoint.environmentId : workbenchEndpoint.environmentName }}
       </span>
-      <button data-eh-action="segment" type="button" class="mock-toggle" [class.active]="mockMode()" (click)="toggleMockMode()">
+      <button type="button" class="mock-toggle" [class.active]="mockMode()" (click)="toggleMockMode()">
         <span class="mock-icon"><i class="pi pi-code" aria-hidden="true"></i></span>
         {{ mockMode() ? ('runner.mockOn' | t) : ('runner.mockOff' | t) }}
       </button>
-      <button data-eh-action="standard" class="wb-send-button" [class.mock-send]="mockMode()" (click)="run()" [disabled]="running()">
+      <button class="wb-send-button" [class.mock-send]="mockMode()" (click)="run()" [disabled]="running()">
         <i [class]="running() ? 'pi pi-spin pi-spinner' : (mockMode() ? 'pi pi-bolt' : 'pi pi-send')" aria-hidden="true"></i>
         {{ running() ? ('runner.running' | t) : (mockMode() ? ('runner.runMock' | t) : ('runner.sendRequest' | t)) }}
       </button>
@@ -48,14 +48,14 @@
     <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
     <strong>{{ errorKey()! | t }}</strong>
     <span>{{ 'runner.endpointLoadFailed' | t }}</span>
-    <a data-eh-action="standard" class="eh-action-link" [routerLink]="backToList()">{{ 'endpoints.backToList' | t }}</a>
+    <a class="eh-action-link" [routerLink]="backToList()">{{ 'endpoints.backToList' | t }}</a>
   </div>
 
   <ng-container *ngIf="!loading() && endpoint() as currentEndpoint">
     <div *ngIf="!isWorkbench" class="runner-header">
       <app-method-badge [method]="currentEndpoint.method"></app-method-badge>
       <span class="ep-path">{{ currentEndpoint.path }}</span>
-      <button data-eh-action="segment" class="mock-toggle" [class.active]="mockMode()" (click)="toggleMockMode()">
+      <button class="mock-toggle" [class.active]="mockMode()" (click)="toggleMockMode()">
         <span class="mock-icon"><i class="pi pi-code" aria-hidden="true"></i></span>
         {{ mockMode() ? ('runner.mockOn' | t) : ('runner.mockOff' | t) }}
       </button>
@@ -162,16 +162,16 @@
           <div *ngFor="let h of customHeaders; let i = index" class="kv-row">
             <input type="text" [(ngModel)]="h.key" [placeholder]="'runner.headerName' | t">
             <input type="text" [(ngModel)]="h.value" placeholder="Value">
-            <button data-eh-action="icon" class="btn-icon" [attr.aria-label]="'common.remove' | t" (click)="removeHeader(i)"><i class="pi pi-times" aria-hidden="true"></i></button>
+            <button class="btn-icon" [attr.aria-label]="'common.remove' | t" (click)="removeHeader(i)"><i class="pi pi-times" aria-hidden="true"></i></button>
           </div>
-          <button data-eh-action="compact" class="btn-sm-outline" (click)="addHeader()">{{ 'runner.addHeader' | t }}</button>
+          <button class="btn-sm-outline" (click)="addHeader()">{{ 'runner.addHeader' | t }}</button>
         </div>
 
         <!-- Request Body -->
         <div class="form-section" *ngIf="hasBody()">
           <div class="body-label-row">
             <label>{{ 'runner.requestBody' | t }}</label>
-            <button data-eh-action="standard" class="btn-reset-body" (click)="requestBody = buildBodyShape(currentEndpoint.requestBodies[0])"
+            <button class="btn-reset-body" (click)="requestBody = buildBodyShape(currentEndpoint.requestBodies[0])"
               [title]="'runner.resetBody' | t"><i class="pi pi-refresh" aria-hidden="true"></i> {{ 'runner.resetBody' | t }}</button>
           </div>
           <textarea [(ngModel)]="requestBody" rows="10" class="code-area" placeholder="{}"></textarea>
@@ -190,13 +190,13 @@
                 optionValue="value"
                 styleClass="mock-status-dropdown">
               </p-dropdown>
-              <button data-eh-action="compact" class="btn-sm-outline" (click)="regenerateMock()">{{ 'runner.regenerate' | t }}</button>
+              <button class="btn-sm-outline" (click)="regenerateMock()">{{ 'runner.regenerate' | t }}</button>
             </div>
           </div>
           <textarea [(ngModel)]="mockResponseBody" rows="12" class="code-area mock-body-area"></textarea>
         </div>
 
-        <button data-eh-action="standard" *ngIf="!isWorkbench" class="btn-run" [class.btn-mock]="mockMode()" (click)="run()" [disabled]="running()">
+        <button *ngIf="!isWorkbench" class="btn-run" [class.btn-mock]="mockMode()" (click)="run()" [disabled]="running()">
           {{ running() ? ('runner.running' | t) : (mockMode() ? ('runner.runMock' | t) : ('runner.sendRequest' | t)) }}
         </button>
       </div>
@@ -231,7 +231,7 @@
           <div class="response-body" *ngIf="result()!.responseBody != null">
             <div class="section-label-row">
               <span class="section-label">{{ 'runner.body' | t }}</span>
-              <button data-eh-action="compact" class="btn-copy" (click)="copyResponse()" [class.copied]="copied()">{{ copied() ? ('runner.copied'
+              <button class="btn-copy" (click)="copyResponse()" [class.copied]="copied()">{{ copied() ? ('runner.copied'
                 | t) : ('runner.copy' | t) }}</button>
             </div>
             <app-json-viewer [content]="result()!.responseBody ?? null"></app-json-viewer>
@@ -248,7 +248,7 @@
               <span class="eyebrow">{{ 'runner.runHistory' | t }}</span>
               <h3>{{ 'runner.recentRuns' | t }}</h3>
             </div>
-            <button data-eh-action="standard" *ngIf="canViewHistory()" type="button" class="history-refresh" (click)="loadHistory()"
+            <button *ngIf="canViewHistory()" type="button" class="history-refresh" (click)="loadHistory()"
               [disabled]="historyLoading()" [attr.aria-label]="'common.refresh' | t">
               <i [class]="historyLoading() ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'" aria-hidden="true"></i>
             </button>

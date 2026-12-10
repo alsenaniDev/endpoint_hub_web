@@ -6,7 +6,7 @@
 
 <ng-template #applicationShell>
   <div class="shell">
-    <button data-eh-action="icon" class="hamburger" (click)="sidebarOpen.set(!sidebarOpen())" [class.hidden-when-open]="sidebarOpen()"
+    <button class="hamburger" (click)="sidebarOpen.set(!sidebarOpen())" [class.hidden-when-open]="sidebarOpen()"
       aria-label="Toggle menu">
       <span></span>
       <span></span>
@@ -14,11 +14,11 @@
     </button>
 
     <div class="mobile-fab-group" [class.hidden-when-open]="sidebarOpen()">
-      <button data-eh-action="icon" class="fab-btn lang-fab" (click)="langService.toggle()"
+      <button class="fab-btn lang-fab" (click)="langService.toggle()"
         [title]="langService.lang() === 'en' ? ('header.switchToAr' | t) : ('header.switchToEn' | t)">
         {{ langService.lang() === 'en' ? 'AR' : 'EN' }}
       </button>
-      <button data-eh-action="icon" class="fab-btn theme-fab" (click)="themeService.toggle()"
+      <button class="fab-btn theme-fab" (click)="themeService.toggle()"
         [title]="themeService.theme() === 'light' ? ('header.switchToDark' | t) : ('header.switchToLight' | t)"
         [innerHTML]="themeIcon()">
       </button>
@@ -41,7 +41,7 @@
       <section *ngIf="!identityRoute() && !organization.ready()" style="padding:1.5rem">
         <p role="status" *ngIf="organization.loading()">{{ 'common.loading' | t }}</p>
         <p role="alert" *ngIf="organization.error()">{{ organization.error()! | t }}</p>
-        <a data-eh-action="standard" class="eh-action-link" routerLink="/organizations">{{ 'org.settings' | t }}</a>
+        <a class="eh-action-link" routerLink="/organizations">{{ 'org.settings' | t }}</a>
       </section>
     </main>
   </div>

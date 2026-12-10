@@ -1,5 +1,5 @@
 <div class="page" [class.workbench-code-generator]="isWorkbench">
-  <div class="back-link"><a data-eh-action="standard" class="eh-action-link" [routerLink]="detailRoute">{{ 'endpoints.backToDetails' | t }}</a></div>
+  <div class="back-link"><a class="eh-action-link" [routerLink]="detailRoute">{{ 'endpoints.backToDetails' | t }}</a></div>
   <h1 class="page-title">{{ 'codeGen.title' | t }}</h1>
   <app-loading [loading]="loading()"></app-loading>
   <p *ngIf="errorKey()" role="alert">{{ errorKey()! | t }}</p>
@@ -8,7 +8,7 @@
       <div class="code-header">
         <span class="code-lang">{{ block.language }}</span>
         <span class="code-label">{{ block.label }}</span>
-        <button data-eh-action="compact" class="btn-copy" (click)="copy(block.code)" *ngIf="block.code">{{ 'codeGen.copy' | t }}</button>
+        <button class="btn-copy" (click)="copy(block.code)" *ngIf="block.code">{{ 'codeGen.copy' | t }}</button>
       </div>
       <div *ngIf="block.code; else emptyBlock" class="code-block-wrapper">
         <pre class="code-block">{{ block.code }}</pre>

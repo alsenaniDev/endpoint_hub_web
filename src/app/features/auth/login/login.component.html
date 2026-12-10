@@ -45,7 +45,7 @@
             </small>
           </div>
           <div class="form-error" *ngIf="error()" role="alert">{{ error() }}</div>
-          <button data-eh-action="standard" type="submit" class="primary-action" [disabled]="loading()">
+          <button type="submit" class="primary-action" [disabled]="loading()">
             <span *ngIf="loading()" class="pi pi-spin pi-spinner" aria-hidden="true"></span>
             {{ loading() ? ('login.loggingIn' | t) : ('access.signInAction' | t) }}
           </button>
@@ -111,7 +111,7 @@
             </small>
           </div>
           <p class="password-hint">{{ 'access.passwordMinimum' | t }}</p>
-          <button data-eh-action="standard" type="submit" class="primary-action" [disabled]="loading()">
+          <button type="submit" class="primary-action" [disabled]="loading()">
             <span *ngIf="loading()" class="pi pi-spin pi-spinner" aria-hidden="true"></span>
             {{ loading() ? ('login.creatingAccount' | t) : ('login.createAccount' | t) }}
           </button>

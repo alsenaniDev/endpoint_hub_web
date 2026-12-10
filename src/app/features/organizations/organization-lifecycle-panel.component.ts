@@ -25,18 +25,18 @@ type LifecyclePanelMode = 'organization' | 'members' | 'invitations';
           <label>{{ 'common.name' | t }}
             <input name="organizationName" [(ngModel)]="organizationName" maxlength="200" required autocomplete="off">
           </label>
-          <button data-eh-action="standard" type="submit" [disabled]="busy() || !organizationName.trim()">{{ 'org.saveName' | t }}</button>
+          <button type="submit" [disabled]="busy() || !organizationName.trim()">{{ 'org.saveName' | t }}</button>
         </form>
         <ng-template #organizationReadOnly>
           <p>{{ 'org.organizationNameReadOnly' | t }}</p>
         </ng-template>
-        <button data-eh-action="standard" type="button" class="danger" (click)="leave()" [disabled]="busy()">{{ 'org.leaveOrganization' | t }}</button>
+        <button type="button" class="danger" (click)="leave()" [disabled]="busy()">{{ 'org.leaveOrganization' | t }}</button>
         <section *ngIf="isOwnerActor()" class="danger-zone" aria-labelledby="organization-danger-zone-title">
           <div>
             <h3 id="organization-danger-zone-title">{{ 'org.dangerZone' | t }}</h3>
             <p>{{ 'org.deleteOrganizationHint' | t }}</p>
           </div>
-          <button data-eh-action="standard" *ngIf="!deletingOrganization()" type="button" class="danger" (click)="openDeleteOrganization()" [disabled]="busy()">
+          <button *ngIf="!deletingOrganization()" type="button" class="danger" (click)="openDeleteOrganization()" [disabled]="busy()">
             {{ 'org.deleteOrganization' | t }}
           </button>
           <form *ngIf="deletingOrganization()" (ngSubmit)="deleteOrganization()" class="delete-confirmation">
@@ -44,8 +44,8 @@ type LifecyclePanelMode = 'organization' | 'members' | 'invitations';
               <input name="deleteOrganizationName" [(ngModel)]="deleteOrganizationName" required autocomplete="off">
             </label>
             <div class="delete-actions">
-              <button data-eh-action="standard" type="button" (click)="closeDeleteOrganization()" [disabled]="busy()">{{ 'common.cancel' | t }}</button>
-              <button data-eh-action="standard" type="submit" class="danger-solid" [disabled]="busy() || deleteOrganizationName !== activeOrganizationName()">
+              <button type="button" (click)="closeDeleteOrganization()" [disabled]="busy()">{{ 'common.cancel' | t }}</button>
+              <button type="submit" class="danger-solid" [disabled]="busy() || deleteOrganizationName !== activeOrganizationName()">
                 {{ busy() ? ('common.loading' | t) : ('org.deleteOrganization' | t) }}
               </button>
             </div>
@@ -66,10 +66,10 @@ type LifecyclePanelMode = 'organization' | 'members' | 'invitations';
                 <option *ngFor="let role of assignableRoles()" [value]="role.id">{{ role.name }}</option>
               </select>
             </label>
-            <button data-eh-action="standard" type="button" (click)="changeRole(member)" [disabled]="busy() || !assignableRoles().length || (roleSelections()[member.id] || member.role.id) === member.role.id">
+            <button type="button" (click)="changeRole(member)" [disabled]="busy() || !assignableRoles().length || (roleSelections()[member.id] || member.role.id) === member.role.id">
               {{ 'org.changeRole' | t }}
             </button>
-            <button data-eh-action="standard" *ngIf="member.userId !== currentUserId()" type="button" class="danger" (click)="remove(member)"
+            <button *ngIf="member.userId !== currentUserId()" type="button" class="danger" (click)="remove(member)"
               [disabled]="busy() || (member.role.name === 'Owner' && !isOwnerActor())">
               {{ 'org.removeMember' | t }}
             </button>
@@ -89,7 +89,7 @@ type LifecyclePanelMode = 'organization' | 'members' | 'invitations';
                 <option *ngFor="let role of invitableRoles()" [value]="role.id">{{ role.name }}</option>
               </select>
             </label>
-            <button data-eh-action="standard" type="submit" class="eh-action-link invitation-primary" [disabled]="busy() || !inviteEmail.trim() || !inviteRoleId">{{ 'org.invite' | t }}</button>
+            <button type="submit" class="eh-action-link invitation-primary" [disabled]="busy() || !inviteEmail.trim() || !inviteRoleId">{{ 'org.invite' | t }}</button>
           </form>
           <p *ngIf="!invitableRoles().length" role="note">{{ 'org.assignableRolesUnavailable' | t }}</p>
 
@@ -119,7 +119,7 @@ type LifecyclePanelMode = 'organization' | 'members' | 'invitations';
               <span class="wb-admin-badge" [class.wb-admin-badge-success]="invitation.status === 'Accepted'">
                 {{ invitationStatusKey(invitation.status) | t }}
               </span>
-              <button data-eh-action="standard" *ngIf="invitation.status === 'Pending'" type="button" class="eh-action-link" (click)="cancelInvitation(invitation)" [disabled]="busy()">
+              <button *ngIf="invitation.status === 'Pending'" type="button" class="eh-action-link" (click)="cancelInvitation(invitation)" [disabled]="busy()">
                 {{ 'org.cancelInvitation' | t }}
               </button>
             </div>

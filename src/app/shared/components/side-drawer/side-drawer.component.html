@@ -6,7 +6,7 @@
         <h2>{{ title }}</h2>
         <ng-content select="[drawer-description]"></ng-content>
       </div>
-      <button data-eh-action="icon" #closeButton type="button" class="wb-drawer-close" (click)="close()" [disabled]="busy" [attr.aria-label]="closeLabel">
+      <button #closeButton type="button" class="wb-drawer-close" (click)="close()" [disabled]="busy" [attr.aria-label]="closeLabel">
         <i class="pi pi-times" aria-hidden="true"></i>
       </button>
     </header>

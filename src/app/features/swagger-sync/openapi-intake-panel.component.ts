@@ -18,7 +18,7 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
       <header><div><span class="eyebrow">{{ 'openApiImport.eyebrow' | t }}</span><h3>{{ 'openApiImport.title' | t }}</h3>
         <p>{{ 'openApiImport.description' | t }}</p></div></header>
       <div class="intake-methods" role="group" [attr.aria-label]="'openApiImport.title' | t">
-        <button data-eh-action="segment" type="button" *ngFor="let option of methods" class="eh-action-link" [class.selected]="method() === option"
+        <button type="button" *ngFor="let option of methods" class="eh-action-link" [class.selected]="method() === option"
           [attr.aria-pressed]="method() === option" (click)="method.set(option)">{{ ('openApiImport.' + option + '.title') | t }}</button>
       </div>
       <div class="intake-options">
@@ -32,7 +32,7 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
               <span class="wb-form-label">{{ 'openApiImport.file' | t }}</span>
               <div class="upload-picker">
                 <input #fileInput hidden type="file" accept="application/json,.json" [disabled]="uploadBusy()" (change)="selectFile($event)">
-                <button data-eh-action="standard" type="button" class="eh-action-link" [disabled]="uploadBusy()" aria-describedby="openapi-file-hint" (click)="fileInput.click()">
+                <button type="button" class="eh-action-link" [disabled]="uploadBusy()" aria-describedby="openapi-file-hint" (click)="fileInput.click()">
                   <i class="pi pi-upload" aria-hidden="true"></i>{{ 'openApiImport.chooseFile' | t }}
                 </button>
                 <span class="upload-filename" [attr.dir]="selectedFile() ? 'auto' : null" [title]="selectedFile()?.name">{{ selectedFile()?.name || ('openApiImport.noFile' | t) }}</span>
@@ -41,8 +41,8 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
             </div>
             <p *ngIf="error()" class="wb-form-error" role="alert">{{ error()! | t }}</p>
             <div class="intake-actions">
-              <button data-eh-action="standard" type="button" class="eh-action-link" [disabled]="!selectedFile() || uploadBusy()" (click)="preview()">{{ (previewing() ? 'openApiImport.checking' : 'openApiImport.preview') | t }}</button>
-              <button data-eh-action="standard" type="button" class="eh-action-link intake-primary" [disabled]="!canImport()" (click)="import()">{{ (importing() ? 'openApiImport.importing' : 'openApiImport.import') | t }}</button>
+              <button type="button" class="eh-action-link" [disabled]="!selectedFile() || uploadBusy()" (click)="preview()">{{ (previewing() ? 'openApiImport.checking' : 'openApiImport.preview') | t }}</button>
+              <button type="button" class="eh-action-link intake-primary" [disabled]="!canImport()" (click)="import()">{{ (importing() ? 'openApiImport.importing' : 'openApiImport.import') | t }}</button>
             </div>
           </div>
           <p *ngIf="imported()" class="intake-note" role="status">{{ 'openApiImport.saved' | t }}</p>
@@ -59,10 +59,10 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
             <li>{{ 'openApiImport.url.afterApproval' | t }}</li>
           </ol>
           <p class="intake-note">{{ 'openApiImport.url.privateAlternative' | t }}</p>
-          <a data-eh-action="standard" class="eh-action-link" routerLink="/workbench/environments" [queryParams]="{configureSwagger: environmentId}">{{ 'openApiImport.url.openEnvironment' | t }}</a></section>
+          <a class="eh-action-link" routerLink="/workbench/environments" [queryParams]="{configureSwagger: environmentId}">{{ 'openApiImport.url.openEnvironment' | t }}</a></section>
         <section class="intake-option" [hidden]="method() !== 'ci'"><h4>{{ 'openApiImport.ci.title' | t }}</h4><p>{{ 'openApiImport.ci.description' | t }}</p>
           <label>{{ 'openApiImport.sourceLabel' | t }}<input [(ngModel)]="credentialLabel" maxlength="100" [placeholder]="'openApiImport.ci.labelPlaceholder' | t"></label>
-          <button data-eh-action="standard" type="button" class="api-button" [disabled]="!credentialLabel.trim() || credentialBusy()" (click)="createCredential()">{{ 'openApiImport.ci.create' | t }}</button>
+          <button type="button" class="api-button" [disabled]="!credentialLabel.trim() || credentialBusy()" (click)="createCredential()">{{ 'openApiImport.ci.create' | t }}</button>
           <p *ngIf="secret()" class="secret-once" role="alert"><strong>{{ 'openApiImport.ci.copyNow' | t }}</strong><code>{{ secret() }}</code></p>
           <p class="intake-note">{{ 'openApiImport.ci.scope' | t }}</p>
           <pre><code>curl --fail --request POST "$ENDPOINTS_HUB_OPENAPI_INGEST_URL" \
@@ -81,8 +81,8 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
     ENDPOINTS_HUB_OPENAPI_INGEST_KEY: $(EndpointsHub.OpenApiIngestKey)</code></pre>
           <ul class="credential-list"><li *ngFor="let credential of credentials()"><span>{{ credential.label }}</span><small>{{ 'openApiImport.ci.sendOnly' | t }}</small>
             <code class="credential-url" dir="ltr">{{ ingestUrl(credential.id) }}</code>
-            <button data-eh-action="standard" type="button" class="eh-action-link" [disabled]="credentialBusy()" (click)="rotate(credential)">{{ 'openApiImport.ci.rotate' | t }}</button>
-            <button data-eh-action="standard" type="button" class="eh-action-link intake-danger" [disabled]="credentialBusy()" (click)="revoke(credential)">{{ 'openApiImport.ci.revoke' | t }}</button></li></ul>
+            <button type="button" class="eh-action-link" [disabled]="credentialBusy()" (click)="rotate(credential)">{{ 'openApiImport.ci.rotate' | t }}</button>
+            <button type="button" class="eh-action-link intake-danger" [disabled]="credentialBusy()" (click)="revoke(credential)">{{ 'openApiImport.ci.revoke' | t }}</button></li></ul>
         </section>
       </div>
     </section>`,

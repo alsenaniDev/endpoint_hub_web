@@ -5,7 +5,7 @@
       <h1 id="action-center-title">{{ 'notifications.title' | t }}</h1>
       <p>{{ 'notifications.subtitle' | t }}</p>
     </div>
-    <button data-eh-action="standard" class="mark-all-button" type="button" (click)="markAllRead()"
+    <button class="mark-all-button" type="button" (click)="markAllRead()"
       [disabled]="!canMutate() || unreadCount() === 0"
       [attr.title]="!canMutate() ? ('notifications.readOnlyTitle' | t) : null">
       <i class="pi pi-check" aria-hidden="true"></i><span>{{ 'notifications.markAllRead' | t }}</span>
@@ -16,15 +16,15 @@
     <section class="notification-browser" [attr.aria-label]="'notifications.list' | t">
       <div class="list-tools">
         <div class="filter-tabs" role="tablist" [attr.aria-label]="'notifications.filter' | t">
-          <button data-eh-action="segment" type="button" role="tab" [attr.aria-selected]="filter().kind === 'all'"
+          <button type="button" role="tab" [attr.aria-selected]="filter().kind === 'all'"
             [class.active]="filter().kind === 'all'" (click)="setFilter({kind: 'all'})">
             {{ 'notifications.all' | t }} <span>{{ notifications().length }}</span>
           </button>
-          <button data-eh-action="segment" type="button" role="tab" [attr.aria-selected]="filter().kind === 'unread'"
+          <button type="button" role="tab" [attr.aria-selected]="filter().kind === 'unread'"
             [class.active]="filter().kind === 'unread'" (click)="setFilter({kind: 'unread'})">
             {{ 'notifications.unread' | t }} <span>{{ unreadCount() }}</span>
           </button>
-          <button data-eh-action="segment" *ngFor="let type of types()" type="button" role="tab"
+          <button *ngFor="let type of types()" type="button" role="tab"
             [attr.aria-selected]="isTypeFilter(type)"
             [class.active]="isTypeFilter(type)"
             (click)="setFilter({kind: 'type', value: type})">
@@ -122,10 +122,10 @@
           </div>
         </dl>
         <div class="context-actions">
-          <button data-eh-action="standard" *ngIf="notification.type === 'share'" type="button" class="primary-action" (click)="openSelected()">
+          <button *ngIf="notification.type === 'share'" type="button" class="primary-action" (click)="openSelected()">
             <i class="pi pi-external-link" aria-hidden="true"></i>{{ 'notifications.openShared' | t }}
           </button>
-          <button data-eh-action="standard" *ngIf="!notification.isRead && canMutate()" type="button" class="secondary-action" (click)="markSelectedRead()">
+          <button *ngIf="!notification.isRead && canMutate()" type="button" class="secondary-action" (click)="markSelectedRead()">
             <i class="pi pi-check" aria-hidden="true"></i>{{ 'notifications.markRead' | t }}
           </button>
           <p *ngIf="!canMutate()" class="permission-note">

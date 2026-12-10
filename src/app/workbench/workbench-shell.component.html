@@ -10,7 +10,7 @@
         <span class="brand-mark" aria-hidden="true"><img src="assets/brand/endpoints-hub-monogram.svg" width="24" height="24" alt=""></span>
         <span class="brand-name">Endpoints Hub</span>
       </a>
-      <button data-eh-action="icon" class="drawer-close-button" type="button" (click)="closeMobileNav()"
+      <button class="drawer-close-button" type="button" (click)="closeMobileNav()"
         [attr.aria-label]="'workbench.closeNavigation' | t" [attr.title]="'workbench.closeNavigation' | t">
         <i class="pi pi-times" aria-hidden="true"></i>
       </button>
@@ -48,14 +48,14 @@
         <i class="pi pi-question-circle" aria-hidden="true"></i><span>{{ 'setupTour.help' | t }}</span>
       </button>
       <div class="shell-preference-controls" role="group" [attr.aria-label]="'workbench.displayPreferences' | t">
-        <button data-eh-action="segment" class="shell-preference-button" type="button" (click)="theme.toggle()"
+        <button class="shell-preference-button" type="button" (click)="theme.toggle()"
           [attr.aria-label]="(theme.theme() === 'light' ? 'header.switchToDark' : 'header.switchToLight') | t"
           [attr.title]="(theme.theme() === 'light' ? 'header.switchToDark' : 'header.switchToLight') | t">
           <i class="pi" [class.pi-moon]="theme.theme() === 'light'" [class.pi-sun]="theme.theme() === 'dark'"
             aria-hidden="true"></i>
           <span>{{ (theme.theme() === 'light' ? 'workbench.theme.light' : 'workbench.theme.dark') | t }}</span>
         </button>
-        <button data-eh-action="segment" class="shell-preference-button" type="button" (click)="lang.toggle()"
+        <button class="shell-preference-button" type="button" (click)="lang.toggle()"
           [attr.aria-label]="(lang.lang() === 'en' ? 'header.switchToAr' : 'header.switchToEn') | t"
           [attr.title]="(lang.lang() === 'en' ? 'header.switchToAr' : 'header.switchToEn') | t">
           <i class="pi pi-language" aria-hidden="true"></i>
@@ -75,7 +75,7 @@
         <span class="member-name">{{ auth.currentUser()?.username }}</span>
         <span class="member-role">{{ organization.membership()?.role?.name || 'Organization member' }}</span>
       </div>
-      <button data-eh-action="icon" class="logout-button" type="button" (click)="auth.logout()"
+      <button class="logout-button" type="button" (click)="auth.logout()"
         [attr.aria-label]="'sidebar.logOut' | t" [attr.title]="'sidebar.logOut' | t">
         <i class="pi pi-sign-out" aria-hidden="true"></i>
       </button>
@@ -92,7 +92,7 @@
 
   <div class="workbench-main">
     <header class="context-bar">
-      <button data-eh-action="icon" class="menu-button" type="button" (click)="mobileNavOpen.set(!mobileNavOpen())"
+      <button class="menu-button" type="button" (click)="mobileNavOpen.set(!mobileNavOpen())"
         [attr.aria-expanded]="mobileNavOpen()" [attr.aria-label]="'workbench.toggleNavigation' | t">
         <i class="pi pi-bars" aria-hidden="true"></i>
       </button>
@@ -117,7 +117,7 @@
       <section class="workbench-context-state" *ngIf="!organization.ready() && !isOrganizationOptionalRoute()">
         <p role="status" *ngIf="organization.loading()">{{ 'common.loading' | t }}</p>
         <p role="alert" *ngIf="!organization.loading() && organization.error()">{{ organization.error()! | t }}</p>
-        <a data-eh-action="standard" class="eh-action-link" *ngIf="!organization.loading()" routerLink="/organizations">{{ 'org.select' | t }}</a>
+        <a class="eh-action-link" *ngIf="!organization.loading()" routerLink="/organizations">{{ 'org.select' | t }}</a>
       </section>
     </main>
   </div>

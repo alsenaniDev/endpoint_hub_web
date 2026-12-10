@@ -1,6 +1,6 @@
 <div class="page" [class.governance-workspace]="workbench">
 <div class="back-nav">
-  <a data-eh-action="standard" [routerLink]="baseRoute" class="back-link eh-action-link"><i class="pi pi-arrow-left eh-icon-directional" aria-hidden="true"></i> Back to Standards</a>
+  <a [routerLink]="baseRoute" class="back-link eh-action-link"><i class="pi pi-arrow-left eh-icon-directional" aria-hidden="true"></i> Back to Standards</a>
 </div>
 
 <app-loading *ngIf="loading()"></app-loading>
@@ -110,7 +110,7 @@
   </div>
   </ng-container>
   <ng-template #findingsWorkspace>
-    <header class="gov-header"><div><nav class="gov-breadcrumb">{{ structuralOnly() ? organization.activeOrganizationId() : organization.activeOrganization()?.name }} / {{ 'gov.title' | t }} / {{ 'gov.results' | t }}</nav><h1>{{ 'gov.findings' | t }}</h1><p>{{ structuralOnly() ? report()!.standardId : report()!.standardName }} · {{ report()!.runDate | date:'short' }}</p></div><a data-eh-action="standard" class="btn-secondary" [routerLink]="[baseRoute, 'standards', report()!.standardId]">{{ 'gov.viewStandard' | t }}</a></header>
+    <header class="gov-header"><div><nav class="gov-breadcrumb">{{ structuralOnly() ? organization.activeOrganizationId() : organization.activeOrganization()?.name }} / {{ 'gov.title' | t }} / {{ 'gov.results' | t }}</nav><h1>{{ 'gov.findings' | t }}</h1><p>{{ structuralOnly() ? report()!.standardId : report()!.standardName }} · {{ report()!.runDate | date:'short' }}</p></div><a class="btn-secondary" [routerLink]="[baseRoute, 'standards', report()!.standardId]">{{ 'gov.viewStandard' | t }}</a></header>
     <div class="gov-result-line"><span>{{ 'gov.score' | t }} <strong>{{ hasEvaluatedRules ? ((report()!.overallScore | number:'1.0-1') + '%') : ('gov.notEvaluated' | t) }}</strong></span><span>{{ report()!.totalEndpoints }} {{ 'gov.endpoints' | t }}</span><span>{{ report()!.passedEndpoints }} {{ 'gov.passed' | t }}</span><span>{{ report()!.failedEndpoints }} {{ 'gov.failed' | t }}</span><span *ngIf="report()!.totalEndpoints > report()!.passedEndpoints + report()!.failedEndpoints">{{ report()!.totalEndpoints - report()!.passedEndpoints - report()!.failedEndpoints }} {{ 'gov.unverifiedEndpoints' | t }}</span><span *ngFor="let severity of report()!.severityBreakdown">{{ severity.severity }}: {{ severity.failedCount }}</span></div>
     <p class="gov-notice" role="note" *ngIf="hasSkippedRules">{{ 'gov.skippedWarning' | t }}</p>
     <div class="gov-findings-filter">

@@ -8,11 +8,11 @@
         <p>{{ 'setupTour.completeBody' | t }}</p>
         <bdi dir="ltr" class="tour-complete-path">{{ endpoint.method }} {{ endpoint.path }}</bdi>
       </div>
-      <button data-eh-action="standard" type="button" class="tour-response-button" (click)="openDocumentedResponse()">
+      <button type="button" class="tour-response-button" (click)="openDocumentedResponse()">
         <i class="pi pi-code" aria-hidden="true"></i>{{ 'setupTour.viewResponse' | t }}
       </button>
     </div>
-    <button data-eh-action="icon" type="button" class="icon-button tour-complete-close" (click)="tourCompletedEndpointId.set(null)"
+    <button type="button" class="icon-button tour-complete-close" (click)="tourCompletedEndpointId.set(null)"
       [attr.aria-label]="'setupTour.closeCompletion' | t">
       <i class="pi pi-times" aria-hidden="true"></i>
     </button>
@@ -28,30 +28,30 @@
       </p>
     </div>
     <div class="header-actions">
-      <button data-eh-action="compact" class="btn-sm-outline" (click)="expandAll()">{{ 'endpoints.expandAll' | t }}</button>
-      <button data-eh-action="compact" class="btn-sm-outline" (click)="collapseAll()">{{ 'endpoints.collapseAll' | t }}</button>
-      <button data-eh-action="segment" class="btn-fav-filter" [class.active]="favoritesOnly()" (click)="toggleFavoritesFilter()"
+      <button class="btn-sm-outline" (click)="expandAll()">{{ 'endpoints.expandAll' | t }}</button>
+      <button class="btn-sm-outline" (click)="collapseAll()">{{ 'endpoints.collapseAll' | t }}</button>
+      <button class="btn-fav-filter" [class.active]="favoritesOnly()" (click)="toggleFavoritesFilter()"
         title="Show only my favorited endpoints">
         <i class="pi" [ngClass]="favoritesOnly() ? 'pi-star-fill' : 'pi-star'" aria-hidden="true"></i>
         {{ favoritesOnly() ? ' ' + ('endpoints.favoritesOnly' | t) : ('endpoints.favorites' | t) }}
 
 
       </button>
-      <button data-eh-action="segment" class="btn-shared-filter" [class.active]="sharedWithMeOnly()" (click)="toggleSharedFilter()"
+      <button class="btn-shared-filter" [class.active]="sharedWithMeOnly()" (click)="toggleSharedFilter()"
         title="Show endpoints shared with you by others">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
         {{ 'endpoints.sharedWithMe' | t }}
       </button>
-      <button data-eh-action="segment" class="btn-new-sharing-filter" [class.active]="newSharingOnly()" (click)="toggleNewSharingFilter()"
+      <button class="btn-new-sharing-filter" [class.active]="newSharingOnly()" (click)="toggleNewSharingFilter()"
         *ngIf="sharedWithMeOnly()"
         title="Show only newly shared endpoints">
         <i class="pi pi-bolt" aria-hidden="true"></i> New Sharing Only
       </button>
-      <button data-eh-action="standard" *ngIf="canMutate()" class="btn-share" (click)="showSharePanel() ? showSharePanel.set(false) : openSharePanel()"
+      <button *ngIf="canMutate()" class="btn-share" (click)="showSharePanel() ? showSharePanel.set(false) : openSharePanel()"
         title="Share endpoints with another user or team">
         {{ 'endpoints.shareFavorites' | t }}
       </button>
-      <button data-eh-action="standard" *ngIf="canMutate()" class="btn-select-mode" [class.active]="selectionMode()" (click)="toggleSelectionMode()"
+      <button *ngIf="canMutate()" class="btn-select-mode" [class.active]="selectionMode()" (click)="toggleSelectionMode()"
         title="Select endpoints to share">
         <svg class="select-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline *ngIf="selectionMode()" points="20,6 9,17 4,12"/>
@@ -60,12 +60,12 @@
         {{ selectionMode() ? 'Selecting' : 'Select' }}
         <span class="select-count-badge" *ngIf="selectionMode() && selectedCount() > 0">{{ selectedCount() }}</span>
       </button>
-      <button data-eh-action="standard" class="btn-share-selected" *ngIf="canMutate() && selectionMode() && selectedCount() > 0"
+      <button class="btn-share-selected" *ngIf="canMutate() && selectionMode() && selectedCount() > 0"
         (click)="openSharePanelForSelected()" title="Share selected endpoints">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
         Share {{ selectedCount() }} endpoint{{ selectedCount() !== 1 ? 's' : '' }}
       </button>
-      <button data-eh-action="standard" *appPermission="'export.view'" [disabled]="structuralOnly()" class="btn-export" (click)="exportAll()" [title]="'endpoints.export' | t">{{ 'endpoints.export' | t
+      <button *appPermission="'export.view'" [disabled]="structuralOnly()" class="btn-export" (click)="exportAll()" [title]="'endpoints.export' | t">{{ 'endpoints.export' | t
         }}</button>
     </div>
   </div>
@@ -77,20 +77,20 @@
         <span class="share-panel-title">{{ 'endpoints.shareTitle' | t }}</span>
         <span class="share-panel-ep-label" *ngIf="shareEndpointLabel()"> — {{ shareEndpointLabel() }}</span>
       </div>
-      <button data-eh-action="icon" class="share-close" [attr.aria-label]="'common.close' | t" (click)="showSharePanel.set(false)"><i class="pi pi-times" aria-hidden="true"></i></button>
+      <button class="share-close" [attr.aria-label]="'common.close' | t" (click)="showSharePanel.set(false)"><i class="pi pi-times" aria-hidden="true"></i></button>
     </div>
 
     <!-- Mode tabs -->
     <div class="share-modes">
-      <button data-eh-action="segment" class="share-mode-btn" [class.active]="shareMode() === 'user'"
+      <button class="share-mode-btn" [class.active]="shareMode() === 'user'"
         (click)="shareMode.set('user'); shareResult.set(null)">
         {{ 'endpoints.share.modeUser' | t }}
       </button>
-      <button data-eh-action="segment" class="share-mode-btn" [class.active]="shareMode() === 'my-team'" *ngIf="hasMembershipTeam()"
+      <button class="share-mode-btn" [class.active]="shareMode() === 'my-team'" *ngIf="hasMembershipTeam()"
         (click)="shareMode.set('my-team'); shareResult.set(null)">
         {{ 'endpoints.share.modeMyTeam' | t }}
       </button>
-      <button data-eh-action="segment" class="share-mode-btn" [class.active]="shareMode() === 'teams'" *ngIf="canSelectTeams()"
+      <button class="share-mode-btn" [class.active]="shareMode() === 'teams'" *ngIf="canSelectTeams()"
         (click)="shareMode.set('teams'); shareResult.set(null)">
         {{ 'endpoints.share.modeTeams' | t }}
       </button>
@@ -102,7 +102,7 @@
       <div class="share-row">
         <input class="share-input" type="text" [placeholder]="'endpoints.share.userPlaceholder' | t"
           [(ngModel)]="shareTarget" (keydown.enter)="doShare()">
-        <button data-eh-action="standard" class="btn-do-share" [disabled]="sharing() || !shareTarget.trim()" (click)="doShare()">
+        <button class="btn-do-share" [disabled]="sharing() || !shareTarget.trim()" (click)="doShare()">
           <span *ngIf="!sharing()">{{ 'endpoints.shareBtn' | t }}</span>
           <span *ngIf="sharing()">{{ 'endpoints.sharing' | t }}</span>
         </button>
@@ -113,7 +113,7 @@
     <ng-container *ngIf="shareMode() === 'my-team'">
       <p class="share-hint">{{ 'endpoints.share.hintMyTeam' | t }}</p>
       <div class="share-row">
-        <button data-eh-action="standard" class="btn-do-share" [disabled]="sharing()" (click)="doShare()">
+        <button class="btn-do-share" [disabled]="sharing()" (click)="doShare()">
           <span *ngIf="!sharing()">{{ 'endpoints.share.shareWithMyTeam' | t }}</span>
           <span *ngIf="sharing()">{{ 'endpoints.sharing' | t }}</span>
         </button>
@@ -128,7 +128,7 @@
           optionValue="id" [placeholder]="'endpoints.share.selectTeams' | t" [filter]="true"
           filterPlaceHolder="Search teams…">
         </p-multiSelect>
-        <button data-eh-action="standard" class="btn-do-share" [disabled]="sharing() || !shareTeamIds.length" (click)="doShare()">
+        <button class="btn-do-share" [disabled]="sharing() || !shareTeamIds.length" (click)="doShare()">
           <span *ngIf="!sharing()">{{ 'endpoints.shareBtn' | t }}</span>
           <span *ngIf="sharing()">{{ 'endpoints.sharing' | t }}</span>
         </button>
@@ -242,11 +242,11 @@
             <details appDismissibleDetails class="context-menu">
               <summary [attr.aria-label]="'workspace.explorerActions' | t"><i class="pi pi-ellipsis-h" aria-hidden="true"></i></summary>
               <div class="menu-items">
-                <button data-eh-action="standard" (click)="expandAll()">{{ 'endpoints.expandAll' | t }}</button>
-                <button data-eh-action="standard" (click)="collapseAll()">{{ 'endpoints.collapseAll' | t }}</button>
-                <button data-eh-action="standard" *ngIf="canMutate()" (click)="toggleSelectionMode()">{{ 'workspace.selectEndpoints' | t }}</button>
-                <button data-eh-action="standard" *ngIf="canMutate()" (click)="openSharePanel()">{{ 'endpoints.shareFavorites' | t }}</button>
-                <button data-eh-action="standard" *ngIf="canExport()" (click)="exportAll()">{{ 'endpoints.export' | t }}</button>
+                <button (click)="expandAll()">{{ 'endpoints.expandAll' | t }}</button>
+                <button (click)="collapseAll()">{{ 'endpoints.collapseAll' | t }}</button>
+                <button *ngIf="canMutate()" (click)="toggleSelectionMode()">{{ 'workspace.selectEndpoints' | t }}</button>
+                <button *ngIf="canMutate()" (click)="openSharePanel()">{{ 'endpoints.shareFavorites' | t }}</button>
+                <button *ngIf="canExport()" (click)="exportAll()">{{ 'endpoints.export' | t }}</button>
               </div>
             </details>
           </header>
@@ -308,10 +308,10 @@
           <nav class="explorer-views" [attr.aria-label]="'workspace.collections' | t">
             <button [class.is-active]="!favoritesOnly() && !sharedWithMeOnly()"
               (click)="favoritesOnly() ? toggleFavoritesFilter() : (sharedWithMeOnly() ? toggleSharedFilter() : null)">{{ 'workspace.allResources' | t }}</button>
-            <button data-eh-action="segment" [class.is-active]="favoritesOnly()" (click)="toggleFavoritesFilter()">{{ 'endpoints.favorites' | t }}</button>
-            <button data-eh-action="segment" [class.is-active]="sharedWithMeOnly()" (click)="toggleSharedFilter()">{{ 'endpoints.sharedWithMe' | t }}</button>
+            <button [class.is-active]="favoritesOnly()" (click)="toggleFavoritesFilter()">{{ 'endpoints.favorites' | t }}</button>
+            <button [class.is-active]="sharedWithMeOnly()" (click)="toggleSharedFilter()">{{ 'endpoints.sharedWithMe' | t }}</button>
           </nav>
-          <button data-eh-action="segment" *ngIf="sharedWithMeOnly()" class="sharing-filter" [class.is-active]="newSharingOnly()"
+          <button *ngIf="sharedWithMeOnly()" class="sharing-filter" [class.is-active]="newSharingOnly()"
             (click)="toggleNewSharingFilter()">{{ 'workspace.newSharing' | t }}</button>
 
           <div class="explorer-context">
@@ -320,8 +320,8 @@
           </div>
           <div *ngIf="selectionMode() && canMutate()" class="selection-context">
             <span>{{ selectedCount() }} {{ 'workspace.selected' | t }}</span>
-            <button data-eh-action="standard" [disabled]="!selectedCount()" (click)="openSharePanelForSelected()">{{ 'endpoints.share' | t }}</button>
-            <button data-eh-action="standard" (click)="toggleSelectionMode()" [attr.aria-label]="'common.cancel' | t"><i class="pi pi-times" aria-hidden="true"></i></button>
+            <button [disabled]="!selectedCount()" (click)="openSharePanelForSelected()">{{ 'endpoints.share' | t }}</button>
+            <button (click)="toggleSelectionMode()" [attr.aria-label]="'common.cancel' | t"><i class="pi pi-times" aria-hidden="true"></i></button>
           </div>
 
           <div class="resource-scroll" [attr.aria-busy]="loading()">
@@ -334,7 +334,7 @@
                     <i class="pi pi-box" aria-hidden="true"></i>
                     <span>{{ structuralOnly() ? group.systemId : group.systemName }}</span><small>{{ group.totalEndpoints }}</small>
                   </button>
-                  <button data-eh-action="icon" *ngIf="canExport()" class="icon-button"
+                  <button *ngIf="canExport()" class="icon-button"
                     [attr.aria-label]="'endpoints.export' | t" (click)="exportSystem(group)"><i class="pi pi-download" aria-hidden="true"></i></button>
                 </div>
                 <ng-container *ngIf="isExpanded(group.systemId)">
@@ -349,7 +349,7 @@
                           <i [class]="isTagExpanded(group.systemId, env.envId, controller.tag) ? 'pi pi-angle-down' : 'pi pi-angle-right'" aria-hidden="true"></i>
                           <span>{{ structuralOnly() ? ('workspace.controller' | t) : controller.tag }}</span><small>{{ controller.endpoints.length }}</small>
                         </button>
-                        <button data-eh-action="icon" *ngIf="canExport()" class="icon-button"
+                        <button *ngIf="canExport()" class="icon-button"
                           [attr.aria-label]="'endpoints.export' | t" (click)="exportTag(group, env, controller)"><i class="pi pi-download" aria-hidden="true"></i></button>
                       </div>
                       <div *ngIf="isTagExpanded(group.systemId, env.envId, controller.tag)">
@@ -398,31 +398,31 @@
                   <app-method-badge [method]="ep.method"></app-method-badge><h2><bdi dir="ltr">{{ structuralOnly() ? ep.id : ep.path }}</bdi></h2>
                   <span *ngIf="ep.isDeprecated" class="resource-status">{{ 'endpoints.deprecated' | t }}</span>
                   <span *ngIf="ep.changeStatus !== 'Unchanged'" class="resource-status" [style.color]="getChangeColor(ep.changeStatus)">{{ ep.changeStatus }}</span>
-                  <a data-eh-action="standard" class="open-resource eh-action-link" [routerLink]="detailRoute(ep.id)"><i class="pi pi-external-link" aria-hidden="true"></i>{{ 'workspace.openEndpoint' | t }}</a>
+                  <a class="open-resource eh-action-link" [routerLink]="detailRoute(ep.id)"><i class="pi pi-external-link" aria-hidden="true"></i>{{ 'workspace.openEndpoint' | t }}</a>
                 </div>
                 <p *ngIf="!structuralOnly() && ep.summary" class="resource-description">{{ ep.summary }}</p>
                 <div class="workspace-navigation">
                   <div class="workspace-tabs" role="tablist" [attr.aria-label]="'workspace.endpointWorkspace' | t">
-                    <button data-eh-action="segment" role="tab" [attr.aria-selected]="visibleWorkspaceTab() === 'details'" [class.is-active]="visibleWorkspaceTab() === 'details'"
+                    <button role="tab" [attr.aria-selected]="visibleWorkspaceTab() === 'details'" [class.is-active]="visibleWorkspaceTab() === 'details'"
                       (click)="workspaceTab.set('details')">{{ 'workspace.documentation' | t }}</button>
-                    <button data-eh-action="segment" *ngIf="!documentationOnly && !structuralOnly()" role="tab"
+                    <button *ngIf="!documentationOnly && !structuralOnly()" role="tab"
                       [attr.aria-selected]="visibleWorkspaceTab() === 'request'" [class.is-active]="visibleWorkspaceTab() === 'request'"
                       (click)="workspaceTab.set('request')">
                       <i *ngIf="!canRun()" class="pi pi-lock" aria-hidden="true"></i> {{ 'runner.testingWorkspace' | t }}
                     </button>
                   </div>
                   <div class="resource-actions">
-                    <button data-eh-action="icon" *ngIf="canMutate() && !sharedWithMeOnly()" [class.is-active]="ep.isFavorite" (click)="onToggleFavorite(ep)"
+                    <button *ngIf="canMutate() && !sharedWithMeOnly()" [class.is-active]="ep.isFavorite" (click)="onToggleFavorite(ep)"
                       [attr.aria-label]="'endpoints.favorites' | t"><i [class]="ep.isFavorite ? 'pi pi-star-fill' : 'pi pi-star'" aria-hidden="true"></i></button>
                     <details appDismissibleDetails class="context-menu">
                       <summary [attr.aria-label]="'workspace.endpointActions' | t"><i class="pi pi-ellipsis-h" aria-hidden="true"></i></summary>
                       <div class="menu-items">
-                        <button data-eh-action="icon" *ngIf="!structuralOnly()" (click)="copyEndpoint(ep)">{{ (copiedId() === ep.id ? 'endpoints.copied' : 'endpoints.copy') | t }}</button>
-                        <button data-eh-action="icon" *ngIf="canMutate()" (click)="openSharePanelForEndpoint(ep)">{{ 'endpoints.share' | t }}</button>
-                        <button data-eh-action="icon" *ngIf="canMutate() && sharedWithMeOnly()" (click)="removeShared(ep)">{{ 'endpoints.removeShared' | t }}</button>
-                        <button data-eh-action="icon" *ngIf="canExport()" (click)="exportEndpoint(ep)">{{ 'common.export' | t }}</button>
-                        <a data-eh-action="standard" class="eh-action-link" [routerLink]="detailRoute(ep.id)">{{ 'workspace.openEndpoint' | t }}</a>
-                        <a data-eh-action="standard" class="eh-action-link" *ngIf="canRun()" [routerLink]="runRoute(ep.id)">{{ 'endpoints.detail.runRequest' | t }}</a>
+                        <button *ngIf="!structuralOnly()" (click)="copyEndpoint(ep)">{{ (copiedId() === ep.id ? 'endpoints.copied' : 'endpoints.copy') | t }}</button>
+                        <button *ngIf="canMutate()" (click)="openSharePanelForEndpoint(ep)">{{ 'endpoints.share' | t }}</button>
+                        <button *ngIf="canMutate() && sharedWithMeOnly()" (click)="removeShared(ep)">{{ 'endpoints.removeShared' | t }}</button>
+                        <button *ngIf="canExport()" (click)="exportEndpoint(ep)">{{ 'common.export' | t }}</button>
+                        <a class="eh-action-link" [routerLink]="detailRoute(ep.id)">{{ 'workspace.openEndpoint' | t }}</a>
+                        <a class="eh-action-link" *ngIf="canRun()" [routerLink]="runRoute(ep.id)">{{ 'endpoints.detail.runRequest' | t }}</a>
                       </div>
                     </details>
                   </div>
@@ -444,12 +444,12 @@
                   <div class="request-preview-line">
                     <app-method-badge [method]="ep.method"></app-method-badge>
                     <code><bdi dir="ltr">{{ ep.path }}</bdi></code>
-                    <button data-eh-action="standard" type="button" class="btn-secondary" disabled aria-describedby="request-preview-heading">
+                    <button type="button" class="btn-secondary" disabled aria-describedby="request-preview-heading">
                       {{ 'workspace.requestPreviewSend' | t }}
                     </button>
                   </div>
                   <p>{{ 'workspace.requestPreviewNoResponse' | t }}</p>
-                  <button data-eh-action="standard" type="button" class="btn-secondary" (click)="workspaceTab.set('details')">
+                  <button type="button" class="btn-secondary" (click)="workspaceTab.set('details')">
                     {{ 'workspace.requestPreviewBack' | t }}
                   </button>
                 </section>
@@ -465,7 +465,7 @@
                   <div class="request-preview-line">
                     <app-method-badge [method]="ep.method"></app-method-badge>
                     <code><bdi dir="ltr">{{ ep.path }}</bdi></code>
-                    <button data-eh-action="standard" class="btn-secondary" type="button" (click)="sendApproved()"
+                    <button class="btn-secondary" type="button" (click)="sendApproved()"
                       [disabled]="approvedSending() || approvedChecking() || allowance.remaining === 0">
                       {{ 'workspace.requestPreviewSend' | t }}
                     </button>
@@ -485,7 +485,7 @@
                     <ng-template #approvedError>{{ (result.outcome === 'quota_exhausted' ?
                       'workspace.approvedRequestExhausted' : 'workspace.approvedRequestUnavailable') | t }}</ng-template>
                   </p>
-                  <button data-eh-action="standard" type="button" class="btn-secondary" (click)="workspaceTab.set('details')">
+                  <button type="button" class="btn-secondary" (click)="workspaceTab.set('details')">
                     {{ 'workspace.requestPreviewBack' | t }}
                   </button>
                 </section>
@@ -522,7 +522,7 @@
         <span class="change-badge modified" *ngIf="group.modifiedCount > 0">~{{ group.modifiedCount }} modified</span>
         <span class="change-badge deleted" *ngIf="group.deletedCount > 0">-{{ group.deletedCount }} deleted</span>
         <span class="change-badge new-sharing" *ngIf="sharedWithMeOnly() && group.newSharingCount > 0"><i class="pi pi-bolt" aria-hidden="true"></i> {{ group.newSharingCount }} new sharing</span>
-        <button data-eh-action="icon" *appPermission="'export.view'" [disabled]="structuralOnly()" class="btn-export-icon" (click)="$event.stopPropagation(); exportSystem(group)"
+        <button *appPermission="'export.view'" [disabled]="structuralOnly()" class="btn-export-icon" (click)="$event.stopPropagation(); exportSystem(group)"
           title="Export {{ group.systemName }} documentation">Export Docs</button>
       </button>
       <div class="accordion-body" *ngIf="isExpanded(group.systemId)">
@@ -549,7 +549,7 @@
               <span class="change-badge modified" *ngIf="tg.modifiedCount > 0">~{{ tg.modifiedCount }} modified</span>
               <span class="change-badge deleted" *ngIf="tg.deletedCount > 0">-{{ tg.deletedCount }} deleted</span>
               <span class="change-badge new-sharing" *ngIf="sharedWithMeOnly() && tg.newSharingCount > 0"><i class="pi pi-bolt" aria-hidden="true"></i> {{ tg.newSharingCount }} new sharing</span>
-              <button data-eh-action="icon" *appPermission="'export.view'" [disabled]="structuralOnly()" class="btn-export-icon" (click)="$event.stopPropagation(); exportTag(group, eg, tg)"
+              <button *appPermission="'export.view'" [disabled]="structuralOnly()" class="btn-export-icon" (click)="$event.stopPropagation(); exportTag(group, eg, tg)"
                 title="Export {{ tg.tag }} controller documentation">Export Docs</button>
             </button>
             <div class="sub-accordion-body" *ngIf="isTagExpanded(group.systemId, eg.envId, tg.tag)">
@@ -559,7 +559,7 @@
                 (click)="canMutate() && selectionMode() ? toggleSelection(ep, $event) : null">
                 <span class="ep-checkbox" *ngIf="canMutate() && selectionMode()"><i class="pi" [ngClass]="isSelected(ep.id) ? 'pi-check-square' : 'pi-stop'" aria-hidden="true"></i></span>
                 <!-- Star / favorite toggle (hidden in shared-with-me view) -->
-                <button data-eh-action="icon" class="btn-star" [class.starred]="ep.isFavorite"
+                <button class="btn-star" [class.starred]="ep.isFavorite"
                   *ngIf="canMutate() && !sharedWithMeOnly()"
                   (click)="$event.preventDefault(); $event.stopPropagation(); onToggleFavorite(ep)"
                   [title]="ep.isFavorite ? 'Remove from favorites' : 'Add to favorites'">
@@ -575,18 +575,18 @@
                   {{ ep.changeStatus }}
                 </div>
                 <div class="ep-deprecated" *ngIf="ep.isDeprecated">{{ 'endpoints.deprecated' | t }}</div>
-                <button data-eh-action="compact" *ngIf="!structuralOnly()" class="btn-ep-action"
+                <button *ngIf="!structuralOnly()" class="btn-ep-action"
                   (click)="$event.preventDefault(); $event.stopPropagation(); copyEndpoint(ep)"
                   [class.copied]="copiedId() === ep.id">{{ copiedId() === ep.id ? ('endpoints.copied' | t) :
                   ('endpoints.copy' | t) }}</button>
-                <button data-eh-action="compact" *ngIf="canMutate()" class="btn-ep-action btn-ep-share"
+                <button *ngIf="canMutate()" class="btn-ep-action btn-ep-share"
                   (click)="$event.preventDefault(); $event.stopPropagation(); openSharePanelForEndpoint(ep)"
                   title="Share this endpoint">{{ 'endpoints.share' | t }}</button>
-                <button data-eh-action="compact" *appPermission="'export.view'" [disabled]="structuralOnly()" class="btn-ep-action btn-ep-export"
+                <button *appPermission="'export.view'" [disabled]="structuralOnly()" class="btn-ep-action btn-ep-export"
                   (click)="$event.preventDefault(); $event.stopPropagation(); exportEndpoint(ep)">{{ 'common.export' | t
                   }}</button>
                 <!-- Remove button only in Shared with Me view -->
-                <button data-eh-action="compact" class="btn-ep-action btn-ep-remove"
+                <button class="btn-ep-action btn-ep-remove"
                   *ngIf="canMutate() && sharedWithMeOnly()"
                   (click)="$event.preventDefault(); $event.stopPropagation(); removeShared(ep)"
                   title="Remove from Shared with Me">{{ 'endpoints.removeShared' | t }}</button>
@@ -605,7 +605,7 @@
     <div *ngIf="hasMore()" class="load-more-bar">
       <span class="load-more-hint">Showing first {{ endpoints().length }} endpoints — refine your filters or load
         more</span>
-      <button data-eh-action="standard" class="btn-load-more" [disabled]="loading()" (click)="loadMore()">{{ 'endpoints.loadMore' | t }}</button>
+      <button class="btn-load-more" [disabled]="loading()" (click)="loadMore()">{{ 'endpoints.loadMore' | t }}</button>
     </div>
   </div>
   </ng-container>
