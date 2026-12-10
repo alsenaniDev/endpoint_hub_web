@@ -1,0 +1,218 @@
+import { Component, DestroyRef, Input, OnInit, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { ApiResponse } from '../../core/models/models';
+import { PlatformPlanSummary } from '../../core/services/api.service';
+import { groupPlatformPlanRevisions } from './platform-plan-catalog.component';
+
+interface OrganizationSummary {
+  organizationId: string;
+  name: string;
+  slug: string;
+  organizationType: string;
+  planRevisionId: string | null;
+  planKey: string | null;
+  planNameAr: string | null;
+  planNameEn: string | null;
+  planVersion: number | null;
+  subscriptionStatus: string | null;
+  subscriptionRowVersion: string | null;
+  accessEndsAt: string | null;
+}
+
+interface OrganizationPage {
+  items: OrganizationSummary[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+}
+
+@Component({
+  selector: 'eh-platform-organizations',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <section class="panel" aria-labelledby="platform-org-heading">
+      <h2 id="platform-org-heading">{{ label('مساحات العمل والمؤسسات', 'Workspaces and organizations') }}</h2>
+      <p>{{ label('اعرض الاشتراكات وغيّر باقة مؤسسة إداريًا دون تحصيل أو إنشاء دفعة.',
+        'Review subscriptions and assign a plan administratively without collecting payment.') }}</p>
+      <form class="search" (submit)="search($event, searchBox.value)">
+        <label for="platform-org-search">{{ label('اسم المؤسسة أو معرّفها', 'Organization name or slug') }}</label>
+        <div class="actions">
+          <input id="platform-org-search" #searchBox type="search" maxlength="100" [disabled]="saving()">
+          <button type="submit" [disabled]="loading() || saving()">{{ label('بحث', 'Search') }}</button>
+        </div>
+      </form>
+      <p *ngIf="loading()" role="status">{{ label('جاري تحميل المؤسسات…', 'Loading organizations…') }}</p>
+      <div *ngIf="listError()" role="alert">
+        <p>{{ label('تعذر تحميل المؤسسات.', 'Could not load organizations.') }}</p>
+        <button type="button" [disabled]="loading() || saving()" (click)="load(page())">{{ label('حاول مرة أخرى', 'Try again') }}</button>
+      </div>
+      <p *ngIf="!loading() && !listError() && !rows().length">{{ label('لا توجد مؤسسات مطابقة.', 'No matching organizations.') }}</p>
+      <p *ngIf="success()" role="status">{{ success() }}</p>
+      <ul *ngIf="rows().length" class="organizations">
+        <li *ngFor="let org of rows(); trackBy: trackOrganization">
+          <div class="organization-row">
+            <div>
+              <strong>{{ org.name }}</strong>
+              <small>{{ org.slug }}<ng-container *ngIf="typeLabel(org.organizationType) as type"> · {{ type }}</ng-container></small>
+              <p>{{ label('الباقة الحالية:', 'Current plan:') }} {{ planName(org) }}
+                <span *ngIf="org.planVersion"> · {{ label('الإصدار', 'Revision') }} {{ org.planVersion }}</span>
+              </p>
+              <small *ngIf="org.accessEndsAt">{{ label('نهاية الوصول:', 'Access ends:') }} {{ org.accessEndsAt | date:'mediumDate' }}</small>
+            </div>
+            <button type="button" [disabled]="saving()" [attr.aria-expanded]="selected()?.organizationId === org.organizationId"
+              (click)="open(org)">{{ label('تغيير الباقة', 'Change plan') }}</button>
+          </div>
+          <form *ngIf="selected()?.organizationId === org.organizationId" class="edit"
+            (submit)="assign($event, org, target.value, reason.value)">
+            <label for="platform-org-plan">{{ label('الباقة الجديدة', 'New plan') }}</label>
+            <select id="platform-org-plan" #target required [disabled]="saving() || !alternatives(org).length">
+              <option value="">{{ label('اختر باقة', 'Select a plan') }}</option>
+              <option *ngFor="let plan of alternatives(org)" [value]="plan.id">
+                {{ arabic ? plan.nameAr : plan.nameEn }} · {{ label('الإصدار', 'Revision') }} {{ plan.version }}
+              </option>
+            </select>
+            <p *ngIf="!alternatives(org).length">{{ label('لا توجد باقة أخرى جاهزة للتعيين.', 'No other plan is available for assignment.') }}</p>
+            <label for="platform-org-reason">{{ label('السبب (يُحفظ في سجل التدقيق)', 'Reason (saved in the audit log)') }}</label>
+            <textarea id="platform-org-reason" #reason rows="2" required maxlength="200" [disabled]="saving() || !alternatives(org).length"></textarea>
+            <p>{{ label('التعيين لا ينشئ دفعة أو تجديدًا تلقائيًا. تُراجع حدود الاستخدام قبل الحفظ.',
+              'Assignment does not create a payment or automatic renewal. Usage limits are checked before saving.') }}</p>
+            <p *ngIf="saveError()" role="alert">{{ saveError() }}</p>
+            <div class="actions">
+              <button class="primary" type="submit" [disabled]="saving() || !alternatives(org).length">
+                {{ saving() ? label('جاري الحفظ…', 'Saving…') : label('تأكيد التغيير', 'Confirm change') }}
+              </button>
+              <button type="button" [disabled]="saving()" (click)="selected.set(null)">{{ label('إلغاء', 'Cancel') }}</button>
+            </div>
+          </form>
+        </li>
+      </ul>
+      <nav class="actions paging" *ngIf="total() > pageSize" [attr.aria-label]="label('صفحات المؤسسات', 'Organization pages')">
+        <button type="button" [disabled]="page() === 1 || loading() || saving()" (click)="load(page() - 1)">{{ label('السابق', 'Previous') }}</button>
+        <span>{{ label('صفحة', 'Page') }} {{ page() }}</span>
+        <button type="button" [disabled]="page() * pageSize >= total() || loading() || saving()" (click)="load(page() + 1)">{{ label('التالي', 'Next') }}</button>
+      </nav>
+    </section>
+  `,
+  styles: [`
+    .panel { margin-block-start: 1rem; background: var(--surface-card, #fff); border: 1px solid var(--surface-border, #dce3ef); border-radius: 1rem; padding: clamp(1rem, 3vw, 2rem); }
+    h2, .organization-row p { margin: 0; }
+    .search, .edit { display: grid; gap: .55rem; }
+    .actions, .organization-row { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+    .organization-row { justify-content: space-between; }
+    small { display: block; color: var(--text-color-secondary, #42516a); margin-block: .2rem .4rem; }
+    input, select, textarea, button { box-sizing: border-box; min-height: 2.5rem; border: 1px solid var(--surface-border, #dce3ef); border-radius: .65rem; background: var(--surface-card, #fff); color: inherit; font: inherit; padding: .45rem .75rem; }
+    input { flex: 1; min-width: min(14rem, 100%); }
+    select, textarea { width: 100%; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .65; }
+    .primary { background: var(--primary-color, #3659d8); color: var(--primary-color-text, #fff); }
+    .organizations { list-style: none; display: grid; gap: .65rem; padding: 0; }
+    .organizations > li { min-width: 0; overflow-wrap: anywhere; padding: .85rem; border: 1px solid var(--surface-border, #dce3ef); border-radius: .75rem; }
+    .edit { margin-block-start: 1rem; border-block-start: 1px solid var(--surface-border, #dce3ef); padding-block-start: .85rem; }
+    .edit p { margin: .2rem 0; }
+  `]
+})
+export class PlatformOrganizationsComponent implements OnInit {
+  @Input({ required: true }) arabic = false;
+  @Input({ required: true }) plans: readonly PlatformPlanSummary[] = [];
+
+  private readonly http = inject(HttpClient);
+  private readonly destroy = inject(DestroyRef);
+  private readonly url = environment.apiUrl + '/platform/organizations';
+  private query = '';
+  protected readonly pageSize = 25;
+  protected readonly page = signal(1);
+  protected readonly total = signal(0);
+  protected readonly rows = signal<OrganizationSummary[]>([]);
+  protected readonly loading = signal(false);
+  protected readonly listError = signal(false);
+  protected readonly saving = signal(false);
+  protected readonly selected = signal<OrganizationSummary | null>(null);
+  protected readonly success = signal('');
+  protected readonly saveError = signal('');
+
+  ngOnInit(): void { this.load(1); }
+
+  protected label(ar: string, en: string): string { return this.arabic ? ar : en; }
+  protected trackOrganization(_: number, org: OrganizationSummary): string { return org.organizationId; }
+  protected typeLabel(type: string): string {
+    if (type === 'Personal') return this.label('مساحة شخصية', 'Personal workspace');
+    if (type === 'Shared') return this.label('مؤسسة مشتركة', 'Shared organization');
+    return '';
+  }
+  protected planName(org: OrganizationSummary): string {
+    return (this.arabic ? org.planNameAr : org.planNameEn) || this.label('غير معيّنة', 'Not assigned');
+  }
+  protected alternatives(org: OrganizationSummary): PlatformPlanSummary[] {
+    return groupPlatformPlanRevisions(this.plans)
+      .flatMap(group => group.current && group.current.code !== 'private-beta' && group.current.id !== org.planRevisionId ? [group.current] : []);
+  }
+
+  protected search(event: Event, value: string): void {
+    event.preventDefault();
+    if (this.loading() || this.saving()) return;
+    this.query = value.trim();
+    this.load(1);
+  }
+
+  protected load(page: number): void {
+    if (this.loading() || this.saving()) return;
+    this.selected.set(null);
+    this.success.set('');
+    this.loading.set(true);
+    this.listError.set(false);
+    const params = new HttpParams().set('search', this.query).set('page', page).set('pageSize', this.pageSize);
+    this.http.get<ApiResponse<OrganizationPage>>(this.url, { params })
+      .pipe(takeUntilDestroyed(this.destroy), finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: result => {
+          if (!result.success || !Array.isArray(result.data?.items)) {
+            this.listError.set(true); this.rows.set([]); this.total.set(0); return;
+          }
+          this.rows.set(result.data.items); this.total.set(result.data.totalCount); this.page.set(result.data.page);
+        },
+        error: () => { this.listError.set(true); this.rows.set([]); this.total.set(0); }
+      });
+  }
+
+  protected open(org: OrganizationSummary): void {
+    this.success.set(''); this.saveError.set('');
+    this.selected.set(this.selected()?.organizationId === org.organizationId ? null : org);
+  }
+
+  protected assign(event: Event, org: OrganizationSummary, planRevisionId: string, value: string): void {
+    event.preventDefault();
+    if (this.saving() || this.selected()?.organizationId !== org.organizationId) return;
+    const reason = value.trim();
+    if (!reason || reason.length > 200 || !this.alternatives(org).some(plan => plan.id === planRevisionId)) {
+      this.saveError.set(this.label('اختر باقة وأدخل سببًا صحيحًا.', 'Select a plan and enter a valid reason.'));
+      return;
+    }
+    this.saveError.set(''); this.saving.set(true);
+    this.http.post<ApiResponse<OrganizationSummary>>(this.url + '/' + encodeURIComponent(org.organizationId) + '/subscription-plan',
+      { planRevisionId, reason, expectedSubscriptionRowVersion: org.subscriptionRowVersion })
+      .pipe(takeUntilDestroyed(this.destroy), finalize(() => this.saving.set(false)))
+      .subscribe({
+        next: result => {
+          if (!result.success || !result.data) {
+            this.saveError.set(this.label('لم يُحفظ التغيير.', 'The change was not saved.'));
+            return;
+          }
+          const updated = result.data;
+          this.rows.update(rows => rows.map(row => row.organizationId === org.organizationId ? updated : row));
+          this.selected.set(null);
+          this.success.set(this.label('تم تغيير الباقة دون تحصيل.', 'Plan changed without collecting payment.'));
+        },
+        error: (error: HttpErrorResponse) => {
+          this.saveError.set(error.status === 409
+            ? this.label('لم يتم التغيير. حدّث القائمة وراجع حدود الباقة وحالة الاشتراك.', 'No change was made. Refresh the list and review plan limits and subscription status.')
+            : this.label('تعذّر تأكيد حفظ التغيير. حدّث القائمة قبل إعادة المحاولة.', 'Could not confirm the change. Refresh the list before retrying.'));
+        }
+      });
+  }
+}
