@@ -1,5 +1,7 @@
 import { Component, DestroyRef, Input, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { DropdownModule } from 'primeng/dropdown';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
@@ -34,28 +36,31 @@ interface OrganizationPage {
 @Component({
   selector: 'eh-platform-organizations',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule, DropdownModule],
   template: `
-    <section class="panel" aria-labelledby="platform-org-heading">
+    <section class="wb-admin-card panel" aria-labelledby="platform-org-heading">
       <h2 id="platform-org-heading">{{ label('مساحات العمل والمؤسسات', 'Workspaces and organizations') }}</h2>
       <p>{{ label('اعرض الاشتراكات وغيّر باقة مؤسسة إداريًا دون تحصيل أو إنشاء دفعة.',
         'Review subscriptions and assign a plan administratively without collecting payment.') }}</p>
       <form class="search" (submit)="search($event, searchBox.value)">
         <label for="platform-org-search">{{ label('اسم المؤسسة أو معرّفها', 'Organization name or slug') }}</label>
         <div class="actions">
-          <input id="platform-org-search" #searchBox type="search" maxlength="100" [disabled]="saving()">
-          <button type="submit" [disabled]="loading() || saving()">{{ label('بحث', 'Search') }}</button>
+          <div class="wb-filter-search search-field">
+            <i class="pi pi-search" aria-hidden="true"></i>
+            <input id="platform-org-search" #searchBox type="search" maxlength="100" [disabled]="saving()">
+          </div>
+          <button type="submit" class="btn-secondary" [disabled]="loading() || saving()">{{ label('بحث', 'Search') }}</button>
         </div>
       </form>
       <p *ngIf="loading()" role="status">{{ label('جاري تحميل المؤسسات…', 'Loading organizations…') }}</p>
       <div *ngIf="listError()" role="alert">
         <p>{{ label('تعذر تحميل المؤسسات.', 'Could not load organizations.') }}</p>
-        <button type="button" [disabled]="loading() || saving()" (click)="load(page())">{{ label('حاول مرة أخرى', 'Try again') }}</button>
+        <button type="button" class="btn-secondary" [disabled]="loading() || saving()" (click)="load(page())">{{ label('حاول مرة أخرى', 'Try again') }}</button>
       </div>
       <p *ngIf="!loading() && !listError() && !rows().length">{{ label('لا توجد مؤسسات مطابقة.', 'No matching organizations.') }}</p>
       <p *ngIf="success()" role="status">{{ success() }}</p>
       <ul *ngIf="rows().length" class="organizations">
-        <li *ngFor="let org of rows(); trackBy: trackOrganization">
+        <li *ngFor="let org of rows(); trackBy: trackOrganization" class="wb-admin-card">
           <div class="organization-row">
             <div>
               <strong>{{ org.name }}</strong>
@@ -63,21 +68,21 @@ interface OrganizationPage {
               <p>{{ label('الباقة الحالية:', 'Current plan:') }} {{ planName(org) }}
                 <span *ngIf="org.planVersion"> · {{ label('الإصدار', 'Revision') }} {{ org.planVersion }}</span>
               </p>
-              <small *ngIf="statusLabel(org.subscriptionStatus) as status">{{ status }}<ng-container *ngIf="org.activationSource === 'ComplimentaryManualGrant'"> · {{ label('منح إداري', 'Complimentary grant') }}</ng-container></small>
+              <small *ngIf="statusLabel(org.subscriptionStatus) as status" class="wb-admin-badge" [class.wb-admin-badge-success]="org.subscriptionStatus === 'Active'">{{ status }}<ng-container *ngIf="org.activationSource === 'ComplimentaryManualGrant'"> · {{ label('منح إداري', 'Complimentary grant') }}</ng-container></small>
               <small *ngIf="org.accessEndsAt">{{ label('نهاية الوصول:', 'Access ends:') }} {{ org.accessEndsAt | date:'mediumDate' }}</small>
             </div>
-            <button type="button" [disabled]="saving()" [attr.aria-expanded]="selected()?.organizationId === org.organizationId"
+            <button type="button" class="btn-secondary" [disabled]="saving()" [attr.aria-expanded]="selected()?.organizationId === org.organizationId"
               (click)="open(org)">{{ label('تغيير الباقة', 'Change plan') }}</button>
           </div>
           <form *ngIf="selected()?.organizationId === org.organizationId" class="edit"
-            (submit)="assign($event, org, target.value, reason.value)">
+            (submit)="assign($event, org, selectedPlanId(), reason.value)">
             <label for="platform-org-plan">{{ label('الباقة الجديدة', 'New plan') }}</label>
-            <select id="platform-org-plan" #target required [disabled]="saving() || !alternatives(org).length">
-              <option value="">{{ label('اختر باقة', 'Select a plan') }}</option>
-              <option *ngFor="let plan of alternatives(org)" [value]="plan.id">
-                {{ arabic ? plan.nameAr : plan.nameEn }} · {{ label('الإصدار', 'Revision') }} {{ plan.version }}
-              </option>
-            </select>
+            <p-dropdown inputId="platform-org-plan" styleClass="wb-toolbar-dropdown plan-dropdown"
+              appendTo="body" [options]="planOptions(org)" optionLabel="label" optionValue="id"
+              [ngModel]="selectedPlanId()" (ngModelChange)="selectedPlanId.set($event || '')"
+              [ngModelOptions]="{ standalone: true }" [placeholder]="label('اختر باقة', 'Select a plan')"
+              [disabled]="saving() || !alternatives(org).length">
+            </p-dropdown>
             <p *ngIf="!alternatives(org).length">{{ label('لا توجد باقة أخرى جاهزة للتعيين.', 'No other plan is available for assignment.') }}</p>
             <label for="platform-org-reason">{{ label('السبب (يُحفظ في سجل التدقيق)', 'Reason (saved in the audit log)') }}</label>
             <textarea id="platform-org-reason" #reason rows="2" required maxlength="200" [disabled]="saving() || !alternatives(org).length"></textarea>
@@ -87,38 +92,37 @@ interface OrganizationPage {
               'A new complimentary paid-tier grant lasts one month. Changing an active grant keeps its end date.') }}</p>
             <p *ngIf="saveError()" role="alert">{{ saveError() }}</p>
             <div class="actions">
-              <button class="primary" type="submit" [disabled]="saving() || !alternatives(org).length">
+              <button class="btn-primary" type="submit" [disabled]="saving() || !alternatives(org).length">
                 {{ saving() ? label('جاري الحفظ…', 'Saving…') : label('تأكيد التغيير', 'Confirm change') }}
               </button>
-              <button type="button" [disabled]="saving()" (click)="selected.set(null)">{{ label('إلغاء', 'Cancel') }}</button>
+              <button type="button" class="btn-secondary" [disabled]="saving()" (click)="selected.set(null)">{{ label('إلغاء', 'Cancel') }}</button>
             </div>
           </form>
         </li>
       </ul>
       <nav class="actions paging" *ngIf="total() > pageSize" [attr.aria-label]="label('صفحات المؤسسات', 'Organization pages')">
-        <button type="button" [disabled]="page() === 1 || loading() || saving()" (click)="load(page() - 1)">{{ label('السابق', 'Previous') }}</button>
+        <button type="button" class="btn-secondary" [disabled]="page() === 1 || loading() || saving()" (click)="load(page() - 1)">{{ label('السابق', 'Previous') }}</button>
         <span>{{ label('صفحة', 'Page') }} {{ page() }}</span>
-        <button type="button" [disabled]="page() * pageSize >= total() || loading() || saving()" (click)="load(page() + 1)">{{ label('التالي', 'Next') }}</button>
+        <button type="button" class="btn-secondary" [disabled]="page() * pageSize >= total() || loading() || saving()" (click)="load(page() + 1)">{{ label('التالي', 'Next') }}</button>
       </nav>
     </section>
   `,
   styles: [`
-    .panel { margin-block-start: 1rem; background: var(--surface-card, #fff); border: 1px solid var(--surface-border, #dce3ef); border-radius: 1rem; padding: clamp(1rem, 3vw, 2rem); }
     h2, .organization-row p { margin: 0; }
+    h2 { font-size: 1.1rem; }
+    .panel > p, small, .edit p { color: var(--wb-readable-muted, var(--text-secondary)); }
     .search, .edit { display: grid; gap: .55rem; }
     .actions, .organization-row { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
     .organization-row { justify-content: space-between; }
-    small { display: block; color: var(--text-color-secondary, #42516a); margin-block: .2rem .4rem; }
-    input, select, textarea, button { box-sizing: border-box; min-height: 2.5rem; border: 1px solid var(--surface-border, #dce3ef); border-radius: .65rem; background: var(--surface-card, #fff); color: inherit; font: inherit; padding: .45rem .75rem; }
-    input { flex: 1; min-width: min(14rem, 100%); }
-    select, textarea { width: 100%; }
-    button { cursor: pointer; }
-    button:disabled { cursor: not-allowed; opacity: .65; }
-    .primary { background: var(--primary-color, #3659d8); color: var(--primary-color-text, #fff); }
+    small { display: block; margin-block: .25rem .45rem; }
+    .search-field { flex: 1; min-inline-size: min(16rem, 100%); }
+    textarea { box-sizing: border-box; inline-size: 100%; min-block-size: 4.5rem; border: 1px solid var(--wb-border); border-radius: var(--eh-filter-radius); background: var(--bg-base); color: inherit; font: inherit; padding: .55rem .75rem; }
+    :host ::ng-deep .plan-dropdown { inline-size: 100%; }
     .organizations { list-style: none; display: grid; gap: .65rem; padding: 0; }
-    .organizations > li { min-width: 0; overflow-wrap: anywhere; padding: .85rem; border: 1px solid var(--surface-border, #dce3ef); border-radius: .75rem; }
-    .edit { margin-block-start: 1rem; border-block-start: 1px solid var(--surface-border, #dce3ef); padding-block-start: .85rem; }
+    .organizations > li { overflow-wrap: anywhere; background: var(--bg-base); }
+    .edit { margin-block-start: 1rem; border-block-start: 1px solid var(--wb-border); padding-block-start: .85rem; }
     .edit p { margin: .2rem 0; }
+    @media (pointer: coarse) { button { min-block-size: 44px; } }
   `]
 })
 export class PlatformOrganizationsComponent implements OnInit {
@@ -136,6 +140,7 @@ export class PlatformOrganizationsComponent implements OnInit {
   protected readonly loading = signal(false);
   protected readonly listError = signal(false);
   protected readonly saving = signal(false);
+  protected readonly selectedPlanId = signal('');
   protected readonly selected = signal<OrganizationSummary | null>(null);
   protected readonly success = signal('');
   protected readonly saveError = signal('');
@@ -167,6 +172,12 @@ export class PlatformOrganizationsComponent implements OnInit {
       .flatMap(group => group.current && group.current.code !== 'private-beta' && group.current.id !== org.planRevisionId ? [group.current] : []);
   }
 
+  protected planOptions(org: OrganizationSummary): { id: string; label: string }[] {
+    return this.alternatives(org).map(plan => ({
+      id: plan.id, label: (this.arabic ? plan.nameAr : plan.nameEn) + ' · ' + this.label('الإصدار', 'Revision') + ' ' + plan.version
+    }));
+  }
+
   protected search(event: Event, value: string): void {
     event.preventDefault();
     if (this.loading() || this.saving()) return;
@@ -196,7 +207,7 @@ export class PlatformOrganizationsComponent implements OnInit {
   }
 
   protected open(org: OrganizationSummary): void {
-    this.success.set(''); this.saveError.set('');
+    this.success.set(''); this.saveError.set(''); this.selectedPlanId.set('');
     this.selected.set(this.selected()?.organizationId === org.organizationId ? null : org);
   }
 
