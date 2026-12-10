@@ -4,13 +4,14 @@ import { CommonModule } from '@angular/common';
 import { AbstractControl, ReactiveFormsModule, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { DisplayPreferencesComponent } from '../../../shared/components/display-preferences/display-preferences.component';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslateService } from '../../../core/services/translate.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslatePipe],
+  imports: [CommonModule, ReactiveFormsModule, TranslatePipe, DisplayPreferencesComponent],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
