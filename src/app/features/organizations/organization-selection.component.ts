@@ -5,12 +5,13 @@ import { Router } from '@angular/router';
 import { OnboardingTourService } from '../../core/services/onboarding-tour.service';
 import { AuthService } from '../../core/services/auth.service';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
+import { DisplayPreferencesComponent } from '../../shared/components/display-preferences/display-preferences.component';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-organization-selection',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, TranslatePipe, DisplayPreferencesComponent],
   templateUrl: './organization-selection.component.html',
   styleUrls: ['./organization-selection.component.scss']
 })
