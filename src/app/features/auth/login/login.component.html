@@ -19,6 +19,7 @@
 
   <section class="access-content">
     <div class="access-form" [class.registration]="mode === 'register'">
+      <div class="access-preferences"><eh-display-preferences></eh-display-preferences></div>
       <ng-container *ngIf="mode === 'login'; else registration">
         <header class="form-heading">
           <h1>{{ 'access.signInTitle' | t }}</h1>
