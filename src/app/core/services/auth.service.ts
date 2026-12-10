@@ -33,6 +33,13 @@ export class AuthService {
     );
   }
 
+  registerFromInvitation(payload: { token: string; code: string; fullName: string; password: string }) {
+    return this.http.post<ApiResponse<{ organizationId: string; session: AuthResult }>>(
+      `${environment.apiUrl}/organization-invitations/onboarding/register`, payload).pipe(
+        tap(res => { if (res.success && res.data?.session) this.storeUser(res.data.session); })
+      );
+  }
+
   deleteOwnAccount(currentPassword: string, confirmation: string): Observable<ApiResponse<boolean>> {
     return this.http.delete<ApiResponse<boolean>>(`${this.apiUrl}/account`, {
       body: { currentPassword, confirmation }

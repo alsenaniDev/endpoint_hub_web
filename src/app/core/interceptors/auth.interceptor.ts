@@ -15,7 +15,7 @@ export function apiRequestPath(url: string): string | null {
 
 export function requiresOrganization(path: string): boolean {
   return !path.startsWith('auth/') && path !== 'organizations' &&
-    path !== 'organization-invitations/accept' && path !== 'organization-invitations/inspect' &&
+    !path.startsWith('organization-invitations/') &&
     path !== 'teams/public' && path !== 'users' && !path.startsWith('users/');
 }
 
@@ -24,7 +24,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   if (path === null) return next(req.clone({ headers: req.headers.delete('X-Organization-Id') }));
   const auth = inject(AuthService);
   const organization = inject(OrganizationContextService);
-  const isPublicEntry = path === 'auth/login' || path === 'auth/register';
+  const isPublicEntry = path === 'auth/login' || path === 'auth/register' || path.startsWith('organization-invitations/onboarding/');
   const token = isPublicEntry ? null : auth.getToken();
   const tenant = requiresOrganization(path);
   const id = tenant ? organization.activeOrganizationId() : null;

@@ -23,7 +23,7 @@ describe('InvitationAcceptComponent', () => {
         { provide: Router, useValue: { url: '/invitations/accept?token=one-time-secret' } },
         { provide: Location, useValue: { replaceState } },
         { provide: TranslateService, useValue: { t: (key: string) => key, translations$: of({}) } },
-        { provide: AuthService, useValue: { getToken: () => 'test-jwt', logout: jasmine.createSpy('logout') } }
+        { provide: AuthService, useValue: { getToken: () => 'test-jwt', isAuthenticated: () => true, currentUser: () => null, logout: jasmine.createSpy('logout') } }
       ]
     }).compileComponents();
 
@@ -66,6 +66,68 @@ describe('InvitationAcceptComponent', () => {
     await pending;
     expect(fixture.componentInstance.token()).toBeNull();
     expect(fixture.componentInstance.outcome()).toBe('org.invitationJoined');
+    http.verify();
+  });
+
+  it('opens a new employee invitation without a session and submits only after explicit code delivery', async () => {
+    const location = { replaceState: jasmine.createSpy('replaceState') };
+    const router = { url: '/invitations/accept?token=synthetic-invite', navigateByUrl: jasmine.createSpy('navigateByUrl') };
+    const auth = {
+      isAuthenticated: () => false, getToken: () => null, currentUser: () => null,
+      registerFromInvitation: jasmine.createSpy('registerFromInvitation').and.returnValue(
+        of({ success: true, data: { organizationId: 'invited-organization' } }))
+    };
+    await TestBed.configureTestingModule({
+      imports: [InvitationAcceptComponent],
+      providers: [
+        provideHttpClient(withInterceptors([authInterceptor])),
+        provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ token: 'synthetic-invite' }) } } },
+        { provide: Router, useValue: router },
+        { provide: Location, useValue: location },
+        { provide: TranslateService, useValue: { t: (key: string) => key, translations$: of({}) } },
+        { provide: AuthService, useValue: auth }
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(InvitationAcceptComponent);
+    fixture.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    const base = `${apiBase}/organization-invitations/onboarding`;
+    const preview = http.expectOne(`${base}/preview`);
+    expect(preview.request.body).toEqual({token: 'synthetic-invite'});
+    expect(preview.request.headers.has('X-Organization-Id')).toBeFalse();
+    expect(preview.request.headers.has('Authorization')).toBeFalse();
+    preview.flush({ success: true, data: {
+      organizationName: 'Synthetic team', roleName: 'Viewer', maskedEmail: 'g•••@example.invalid',
+      requiresExistingAccountSignIn: false
+    } });
+    await settleAsync();
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    expect(fixture.nativeElement.querySelector('.invitation-details').textContent).toContain('Synthetic team');
+    expect(fixture.nativeElement.querySelector('#invite-code')).toBeNull();
+    await component.registerAndAccept();
+    expect(auth.registerFromInvitation).not.toHaveBeenCalled();
+    http.expectNone(`${base}/request-code`);
+    const send = component.requestCode();
+    const delivery = http.expectOne(`${base}/request-code`);
+    expect(delivery.request.body.token).toBe('synthetic-invite');
+    expect(delivery.request.headers.has('X-Organization-Id')).toBeFalse();
+    delivery.flush(null, { status: 204, statusText: 'No Content' });
+    await send;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#invite-code')).not.toBeNull();
+    component.fullName = 'Synthetic employee';
+    component.newPassword = 'test-only-password';
+    component.code = '12345678';
+    await component.registerAndAccept();
+    expect(auth.registerFromInvitation).toHaveBeenCalledOnceWith({
+      token: 'synthetic-invite', code: '12345678', fullName: 'Synthetic employee', password: 'test-only-password'
+    });
+    expect(component.token()).toBeNull();
+    expect(component.code).toBe('');
+    expect(component.newPassword).toBe('');
+    expect(component.outcome()).toBe('org.invitationJoined');
     http.verify();
   });
 });

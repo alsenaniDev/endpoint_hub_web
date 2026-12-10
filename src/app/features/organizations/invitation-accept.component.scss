@@ -52,3 +52,13 @@ h1 { margin: 0; color: var(--text); font-size: clamp(24px, 5vw, 34px); overflow-
 .secondary-action { display: inline-block; margin-top: 20px; color: var(--accent); font-size: 14px; font-weight: 650; text-decoration: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 420px) { .invitation-page { padding: 14px; } .invitation-accept { padding: 28px 22px; border-radius: 16px; } }
+
+.guided-form { display: grid; gap: 8px; text-align: start; }
+.guided-form label { font-size: 13px; font-weight: 650; color: var(--text); }
+.guided-form input { width: 100%; box-sizing: border-box; min-height: 43px; padding: 8px 12px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--bg-surface); color: var(--text); font: inherit; }
+.guided-form p { margin: 0; color: var(--text-secondary); font-size: 13px; }
+.guided-form .accept-action { margin-block-start: 5px; }
+.code-fields { display: grid; gap: 8px; }
+.code-action { width: fit-content; cursor: pointer; padding: 7px 12px; border: 1px solid var(--border);
+  border-radius: 9px; background: var(--blue-bg); color: var(--accent); font: inherit; font-weight: 650; }
