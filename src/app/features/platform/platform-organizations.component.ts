@@ -185,10 +185,11 @@ export class PlatformOrganizationsComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroy), finalize(() => this.loading.set(false)))
       .subscribe({
         next: result => {
-          if (!result.success || !Array.isArray(result.data?.items)) {
+          const data = result.data;
+          if (!result.success || !data || !Array.isArray(data.items)) {
             this.listError.set(true); this.rows.set([]); this.total.set(0); return;
           }
-          this.rows.set(result.data.items); this.total.set(result.data.totalCount); this.page.set(result.data.page);
+          this.rows.set(data.items); this.total.set(data.totalCount); this.page.set(data.page);
         },
         error: () => { this.listError.set(true); this.rows.set([]); this.total.set(0); }
       });
