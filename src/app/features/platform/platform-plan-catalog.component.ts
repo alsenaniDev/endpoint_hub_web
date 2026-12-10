@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import type { PlatformPlanSummary } from '../../core/services/api.service';
 
 export interface PlatformPlanGroup {
@@ -35,36 +36,31 @@ export function groupPlatformPlanRevisions(plans: readonly PlatformPlanSummary[]
 @Component({
   selector: 'eh-platform-plan-catalog',
   standalone: true,
+  imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p>{{ label('تظهر كل باقة مرة واحدة، ويمكنك فتح سجل إصداراتها.', 'Each plan appears once with its revision history available below.') }}</p>
 
-    @if (!groups().length) {
-      <p>{{ label('لا توجد باقات.', 'No plans are configured.') }}</p>
-    } @else {
-      <ul class="catalog">
-        @for (group of groups(); track group.code) {
-          <li class="card">
-            <strong>{{ planName(group.representative) }}</strong>
-            @if (group.current; as revision) {
-              <p class="current">{{ label('الإصدار الحالي', 'Current revision') }} {{ revision.version }}</p>
-            } @else {
-              <p class="status">{{ label('لا يوجد إصدار متاح حاليًا', 'No current revision available') }}</p>
-            }
-            @if (group.history.length) {
-              <details>
-                <summary>{{ label('سجل الإصدارات', 'Revision history') }} ({{ group.history.length }})</summary>
-                <ul class="history">
-                  @for (revision of group.history; track revision.id) {
-                    <li>{{ label('الإصدار', 'Revision') }} {{ revision.version }} · {{ revisionStatus(revision) }}</li>
-                  }
-                </ul>
-              </details>
-            }
-          </li>
-        }
-      </ul>
-    }
+    <p *ngIf="!groups.length">{{ label('لا توجد باقات.', 'No plans are configured.') }}</p>
+    <ul *ngIf="groups.length" class="catalog">
+      <li *ngFor="let group of groups; trackBy: trackGroup" class="card">
+        <strong>{{ planName(group.representative) }}</strong>
+        <p *ngIf="group.current as revision; else unavailable" class="current">
+          {{ label('الإصدار الحالي', 'Current revision') }} {{ revision.version }}
+        </p>
+        <ng-template #unavailable>
+          <p class="status">{{ label('لا يوجد إصدار متاح حاليًا', 'No current revision available') }}</p>
+        </ng-template>
+        <details *ngIf="group.history.length">
+          <summary>{{ label('سجل الإصدارات', 'Revision history') }} ({{ group.history.length }})</summary>
+          <ul class="history">
+            <li *ngFor="let revision of group.history; trackBy: trackRevision">
+              {{ label('الإصدار', 'Revision') }} {{ revision.version }} · {{ revisionStatus(revision) }}
+            </li>
+          </ul>
+        </details>
+      </li>
+    </ul>
   `,
   styles: [`
     .catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; padding: 0; list-style: none; }
@@ -78,14 +74,21 @@ export function groupPlatformPlanRevisions(plans: readonly PlatformPlanSummary[]
   `]
 })
 export class PlatformPlanCatalogComponent {
-  readonly plans = input.required<readonly PlatformPlanSummary[]>();
-  readonly arabic = input.required<boolean>();
-  protected readonly groups = computed(() => groupPlatformPlanRevisions(this.plans()));
+  protected groups: PlatformPlanGroup[] = [];
 
-  protected label(ar: string, en: string): string { return this.arabic() ? ar : en; }
+  @Input({ required: true }) set plans(plans: readonly PlatformPlanSummary[]) {
+    this.groups = groupPlatformPlanRevisions(plans);
+  }
+
+  @Input({ required: true }) arabic = false;
+
+  protected trackGroup(_: number, group: PlatformPlanGroup): string { return group.code; }
+  protected trackRevision(_: number, revision: PlatformPlanSummary): string { return revision.id; }
+
+  protected label(ar: string, en: string): string { return this.arabic ? ar : en; }
 
   protected planName(plan: PlatformPlanSummary): string {
-    return this.arabic() ? plan.nameAr : plan.nameEn;
+    return this.arabic ? plan.nameAr : plan.nameEn;
   }
 
   protected revisionStatus(revision: PlatformPlanSummary): string {
