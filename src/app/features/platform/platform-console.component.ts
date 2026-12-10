@@ -7,12 +7,12 @@ import { ApiService, PlatformPlanSummary, PlatformQaGrant } from '../../core/ser
 import { PlatformPlanCatalogComponent } from './platform-plan-catalog.component';
 import { PlatformOrganizationsComponent } from './platform-organizations.component';
 import { LangService } from '../../core/services/lang.service';
-import { ThemeService } from '../../core/services/theme.service';
+import { DisplayPreferencesComponent } from '../../shared/components/display-preferences/display-preferences.component';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   standalone: true,
-  imports: [CommonModule, PlatformPlanCatalogComponent, PlatformOrganizationsComponent],
+  imports: [CommonModule, PlatformPlanCatalogComponent, PlatformOrganizationsComponent, DisplayPreferencesComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="console wb-admin-surface wb-admin-stack" [attr.dir]="arabic ? 'rtl' : 'ltr'">
@@ -26,11 +26,7 @@ import { AuthService } from '../../core/services/auth.service';
           </div>
         </div>
         <div class="actions">
-          <button type="button" class="btn-secondary" (click)="lang.toggle()"><i class="pi pi-globe" aria-hidden="true"></i>{{ arabic ? 'English' : 'العربية' }}</button>
-          <button type="button" class="btn-secondary theme-action" (click)="theme.toggle()"
-            [attr.aria-label]="theme.theme() === 'light' ? label('المظهر الداكن', 'Dark mode') : label('المظهر الفاتح', 'Light mode')">
-            <i class="pi" [class.pi-moon]="theme.theme() === 'light'" [class.pi-sun]="theme.theme() === 'dark'" aria-hidden="true"></i>
-          </button>
+          <eh-display-preferences></eh-display-preferences>
           <button type="button" class="btn-secondary" (click)="auth.logout()"><i class="pi pi-sign-out" aria-hidden="true"></i>{{ label('خروج', 'Sign out') }}</button>
         </div>
       </header>
@@ -82,7 +78,6 @@ import { AuthService } from '../../core/services/auth.service';
     .brand-heading img { flex: 0 0 auto; margin-block-start: .2rem; }
     .actions { flex-wrap: wrap; }
     .actions button { min-block-size: 40px; }
-    .theme-action { padding-inline: .75rem; }
     .console-nav { padding: .55rem; }
     .panel h2 { margin: 0; font-size: 1.1rem; }
     .panel p { color: var(--wb-readable-muted, var(--text-secondary)); }
@@ -100,7 +95,6 @@ export class PlatformConsoleComponent {
   private readonly api = inject(ApiService);
   private readonly destroy = inject(DestroyRef);
   protected readonly lang = inject(LangService);
-  protected readonly theme = inject(ThemeService);
   protected get arabic(): boolean { return this.lang.lang() === 'ar'; }
   protected readonly state = signal<'loading' | 'ready' | 'denied' | 'failed'>('loading');
   protected readonly page = signal<'catalog' | 'organizations'>('catalog');
