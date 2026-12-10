@@ -10,6 +10,7 @@ import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../core/models/models';
 import { AuthService } from '../../core/services/auth.service';
 import { LangService } from '../../core/services/lang.service';
+import { DisplayPreferencesComponent } from '../../shared/components/display-preferences/display-preferences.component';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 interface InvitePreview {
@@ -22,11 +23,12 @@ interface InvitePreview {
 @Component({
   selector: 'app-invitation-accept',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, TranslatePipe, DisplayPreferencesComponent],
   styleUrls: ['./invitation-accept.component.scss'],
   template: `
     <main class="invitation-page">
       <section class="invitation-accept" aria-labelledby="invitation-title">
+        <div class="invitation-preferences"><eh-display-preferences></eh-display-preferences></div>
         <a class="brand" href="/" aria-label="Endpoints Hub">
           <img src="assets/brand/endpoints-hub-favicon.svg" width="32" height="32" alt="">
           <span dir="ltr">Endpoints <b>Hub</b></span>
