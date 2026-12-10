@@ -4,11 +4,13 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { ApiService, PlatformPlanSummary, PlatformQaGrant } from '../../core/services/api.service';
+import { PlatformPlanCatalogComponent } from './platform-plan-catalog.component';
+import { PlatformOrganizationsComponent } from './platform-organizations.component';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, PlatformPlanCatalogComponent, PlatformOrganizationsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="console" [attr.dir]="arabic ? 'rtl' : 'ltr'">
@@ -22,7 +24,11 @@ import { AuthService } from '../../core/services/auth.service';
           <button type="button" (click)="auth.logout()">{{ label('خروج', 'Sign out') }}</button>
         </div>
       </header>
-      <section class="panel" aria-labelledby="plans-heading">
+      <nav *ngIf="state() === 'ready'" class="actions console-nav" [attr.aria-label]="label('إدارة المنصة', 'Platform administration')">
+        <button type="button" [attr.aria-pressed]="page() === 'catalog'" (click)="page.set('catalog')">{{ label('كتالوج الباقات', 'Plan catalog') }}</button>
+        <button type="button" [attr.aria-pressed]="page() === 'organizations'" (click)="page.set('organizations')">{{ label('المساحات والمؤسسات', 'Workspaces and organizations') }}</button>
+      </nav>
+      <section *ngIf="page() === 'catalog'" class="panel" aria-labelledby="plans-heading">
         <h2 id="plans-heading">{{ label('كتالوج الباقات', 'Plan catalog') }}</h2>
         
         <p *ngIf="state() === 'loading'" role="status">{{ label('جاري التحقق من صلاحية الوصول…', 'Checking access…') }}</p>
@@ -31,18 +37,11 @@ import { AuthService } from '../../core/services/auth.service';
           <p>{{ label('تعذر تحميل الباقات.', 'Could not load the plan catalog.') }}</p>
           <button type="button" (click)="load()">{{ label('حاول مرة أخرى', 'Try again') }}</button>
         </div>
-        <ng-container *ngIf="state() === 'ready'">
-          <p>{{ label('عرض الباقات فقط. لا تظهر هنا موارد المؤسسات أو مفاتيحها.', 'Catalog preview only. No organization resources or secrets are shown here.') }}</p>
-          <p *ngIf="!plans().length">{{ label('لا توجد باقات.', 'No plans are configured.') }}</p>
-          <ul class="catalog">
-            <li *ngFor="let plan of plans()">
-              <strong>{{ arabic ? plan.nameAr : plan.nameEn }}</strong>
-              <span class="status">{{ label('الإصدار', 'Revision') }} {{ plan.version }} ·
-                {{ plan.isArchived ? label('مؤرشفة', 'Archived') : plan.isPublished ? label('منشورة', 'Published') : label('مسودة', 'Draft') }}</span>
-            </li>
-          </ul>
-        </ng-container>
+        <eh-platform-plan-catalog *ngIf="state() === 'ready'" [plans]="plans()" [arabic]="arabic"></eh-platform-plan-catalog>
       </section>
+
+      <eh-platform-organizations *ngIf="page() === 'organizations' && state() === 'ready'"
+        [plans]="plans()" [arabic]="arabic"></eh-platform-organizations>
 
       <section *ngIf="grant() as qa" class="panel grant" aria-labelledby="qa-heading">
         <h2 id="qa-heading">{{ label('منح تجربة لمؤسسة QA', 'Grant a QA trial') }}</h2>
@@ -70,6 +69,8 @@ import { AuthService } from '../../core/services/auth.service';
     h1, h2 { margin: 0; }
     .panel { background: var(--surface-card, #fff); border: 1px solid var(--surface-border, #dce3ef); border-radius: 1rem; padding: clamp(1rem, 3vw, 2rem); }
     button { color: inherit; background: var(--surface-card, #fff); border: 1px solid var(--surface-border, #dce3ef); border-radius: .65rem; min-height: 2.5rem; padding-inline: .9rem; font: inherit; cursor: pointer; }
+    .console-nav { margin-block-end: 1rem; }
+    .console-nav [aria-pressed="true"] { background: var(--primary-color, #3659d8); color: var(--primary-color-text, #fff); }
     .catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; padding: 0; list-style: none; }
     .catalog li { padding: .9rem; border: 1px solid var(--surface-border, #dce3ef); border-radius: .75rem; }
     .grant { margin-top: 1rem; }
@@ -84,6 +85,7 @@ export class PlatformConsoleComponent {
   private readonly destroy = inject(DestroyRef);
   protected arabic = document.documentElement.lang === 'ar';
   protected readonly state = signal<'loading' | 'ready' | 'denied' | 'failed'>('loading');
+  protected readonly page = signal<'catalog' | 'organizations'>('catalog');
   protected readonly plans = signal<PlatformPlanSummary[]>([]);
   protected readonly grant = signal<PlatformQaGrant | null>(null);
   protected readonly grantError = signal<string | null>(null);
