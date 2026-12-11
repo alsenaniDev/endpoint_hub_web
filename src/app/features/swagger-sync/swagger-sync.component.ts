@@ -18,12 +18,12 @@ import { OpenApiIntakePanelComponent } from './openapi-intake-panel.component';
 
 // ── Quick presets ─────────────────────────────────────────────────────────────
 const PRESETS = [
-  { label: 'Every hour', cron: '0 * * * *', desc: 'Runs at the start of every hour' },
-  { label: 'Every 6 hours', cron: '0 */6 * * *', desc: 'Runs every 6 hours' },
-  { label: 'Daily at 2 AM', cron: '0 2 * * *', desc: 'Every day at 02:00 AM' },
-  { label: 'Daily at 6 AM', cron: '0 6 * * *', desc: 'Every day at 06:00 AM' },
-  { label: 'Weekly (Monday)', cron: '0 2 * * 1', desc: 'Every Monday at 02:00 AM' },
-  { label: 'Custom', cron: '', desc: 'Build your own schedule' },
+  { key: 'swaggerSync.presetHourly', label: 'Every hour', cron: '0 * * * *', desc: 'Runs at the start of every hour' },
+  { key: 'swaggerSync.presetSixHours', label: 'Every 6 hours', cron: '0 */6 * * *', desc: 'Runs every 6 hours' },
+  { key: 'swaggerSync.presetDailyTwo', label: 'Daily at 2 AM', cron: '0 2 * * *', desc: 'Every day at 02:00 AM' },
+  { key: 'swaggerSync.presetDailySix', label: 'Daily at 6 AM', cron: '0 6 * * *', desc: 'Every day at 06:00 AM' },
+  { key: 'swaggerSync.presetWeekly', label: 'Weekly (Monday)', cron: '0 2 * * 1', desc: 'Every Monday at 02:00 AM' },
+  { key: 'swaggerSync.presetCustom', label: 'Custom', cron: '', desc: 'Build your own schedule' },
 ];
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -232,7 +232,7 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
 
   loadSchedule(): void {
     this.api.getSyncSchedule().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: res => {
-      if (!res.success || !res.data) { this.scheduleError.set('org.requestFailed'); return; }
+      if (!res.success || !res.data) { this.scheduleError.set(this.scheduleErrorKey(res.message)); return; }
       this.scheduleEnabled = res.data.isEnabled;
       this.cronExpression = res.data.cronExpression;
       this.cronLabel = res.data.label;
@@ -264,7 +264,23 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
     });
   }
 
-  onEnabledToggle(): void { this.saveSchedule(); }
+  onEnabledToggle(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const enabled = input.checked;
+    input.checked = this.scheduleEnabled;
+    if (this.savingSchedule() || enabled === this.scheduleEnabled) return;
+    this.saveSchedule(enabled);
+  }
+
+  selectedPresetKey(): string | undefined {
+    return PRESETS.find(p => p.cron && p.label === this.selectedPreset)?.key;
+  }
+
+  private scheduleErrorKey(message?: string): string {
+    if (/entitlement\.(not_included|disabled)/.test(message ?? ""))
+      return "swaggerSync.schedulePlanUnavailable";
+    return subscriptionRestrictionKey(message);
+  }
 
   selectPreset(p: typeof PRESETS[0]): void {
     this.selectedPreset = p.label;
@@ -327,14 +343,14 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
     else { this.frequency = 'daily'; this.customHour = parseInt(hour) || 0; this.customMinute = parseInt(min) || 0; }
   }
 
-  saveSchedule(): void {
-    if (!this.organization.requireMutation('swaggersync.manageschedule')) return;
+  saveSchedule(enabled = this.scheduleEnabled): void {
+    if (this.savingSchedule() || !this.organization.requireMutation('swaggersync.manageschedule')) return;
     this.savingSchedule.set(true);
     this.scheduleSaved.set(false);
     this.scheduleError.set(null);
 
     const payload: SyncSchedule = {
-      isEnabled: this.scheduleEnabled,
+      isEnabled: enabled,
       cronExpression: this.cronExpression,
       label: this.cronLabel
     };
@@ -343,13 +359,19 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
       next: res => {
         this.savingSchedule.set(false);
         if (res.success) {
+          this.scheduleEnabled = res.data?.isEnabled ?? enabled;
           this.scheduleSaved.set(true);
           setTimeout(() => this.scheduleSaved.set(false), 3000);
         } else {
-          this.scheduleError.set(res.message ?? 'Failed to save schedule.');
+          this.scheduleError.set(this.scheduleErrorKey(res.message));
         }
       },
-      error: (error: HttpErrorResponse) => { this.savingSchedule.set(false); this.scheduleError.set(apiErrorKey(error.status)); }
+      error: (error: HttpErrorResponse) => {
+        this.savingSchedule.set(false);
+        const message = error.error?.message;
+        this.scheduleError.set(typeof message === "string" && message.includes("entitlement.")
+          ? this.scheduleErrorKey(message) : apiErrorKey(error.status));
+      }
     });
   }
 

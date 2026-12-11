@@ -16,21 +16,23 @@ type LifecyclePanelMode = 'organization' | 'members' | 'invitations';
   standalone: true,
   imports: [CommonModule, FormsModule, TranslatePipe],
   template: `
-    <section class="lifecycle-panel" [class.invitation-workspace]="mode === 'invitations'">
+    <section class="lifecycle-panel" [class.invitation-workspace]="mode === 'invitations'" [class.organization-lifecycle]="mode === 'organization'">
       <div *ngIf="error()" class="lifecycle-message error" role="alert">{{ error()! | t }}</div>
       <div *ngIf="message()" class="lifecycle-message" role="status">{{ message()! | t }}</div>
 
       <ng-container *ngIf="mode === 'organization'">
-        <form *ngIf="canManageOrganization(); else organizationReadOnly" (ngSubmit)="saveOrganization()">
+        <form *ngIf="canManageOrganization(); else organizationReadOnly" class="organization-name-form" (ngSubmit)="saveOrganization()">
           <label>{{ 'common.name' | t }}
             <input name="organizationName" [(ngModel)]="organizationName" maxlength="200" required autocomplete="off">
           </label>
-          <button type="submit" [disabled]="busy() || !organizationName.trim()">{{ 'org.saveName' | t }}</button>
+          <button type="submit" class="organization-save" [disabled]="busy() || !organizationName.trim()">{{ 'org.saveName' | t }}</button>
         </form>
         <ng-template #organizationReadOnly>
           <p>{{ 'org.organizationNameReadOnly' | t }}</p>
         </ng-template>
-        <button type="button" class="danger" (click)="leave()" [disabled]="busy()">{{ 'org.leaveOrganization' | t }}</button>
+        <div class="organization-leave-row">
+          <button type="button" class="danger" (click)="leave()" [disabled]="busy()">{{ 'org.leaveOrganization' | t }}</button>
+        </div>
         <section *ngIf="isOwnerActor()" class="danger-zone" aria-labelledby="organization-danger-zone-title">
           <div>
             <h3 id="organization-danger-zone-title">{{ 'org.dangerZone' | t }}</h3>
@@ -146,6 +148,30 @@ type LifecyclePanelMode = 'organization' | 'members' | 'invitations';
     .delete-confirmation { align-items:end; }
     .delete-actions { display:flex; gap:.5rem; flex-wrap:wrap; }
     .danger-solid { background:var(--wb-danger, #b42318); color:#fff; border:0; border-radius:.35rem; }
+
+    .organization-lifecycle { margin: 0; display: grid; gap: 12px; min-inline-size: 0; }
+    .organization-lifecycle button, .organization-lifecycle input { font: inherit; margin: 0; }
+    .organization-lifecycle button { min-block-size: 44px; padding: 8px 14px; border: 1px solid var(--wb-border); border-radius: 8px; color: var(--wb-ink); background: var(--wb-surface); cursor: pointer; }
+    .organization-lifecycle button:disabled { opacity: .55; cursor: not-allowed; }
+    .organization-lifecycle :is(button, input):focus-visible { outline: 2px solid var(--wb-accent); outline-offset: 2px; }
+    .organization-lifecycle .organization-name-form, .organization-leave-row { padding: 14px; border: 1px solid var(--wb-border); border-radius: var(--eh-card-radius); background: var(--wb-surface); }
+    .organization-lifecycle .organization-name-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+    .organization-lifecycle label { min-inline-size: 0; gap: 6px; }
+    .organization-lifecycle input { min-inline-size: 0; inline-size: 100%; min-block-size: 44px; box-sizing: border-box; border: 1px solid var(--wb-border); border-radius: 8px; padding: 8px 12px; color: var(--wb-ink); background: var(--wb-surface); }
+    .organization-lifecycle .organization-save { background: var(--wb-accent); color: var(--accent-fg); border-color: var(--wb-accent); font-weight: 600; }
+    .organization-lifecycle .danger { color: var(--wb-danger, #b42318); border-color: color-mix(in srgb, var(--wb-danger, #b42318) 45%, var(--wb-border)); }
+    .organization-lifecycle .danger-solid { background: var(--wb-danger, #b42318); border-color: var(--wb-danger, #b42318); color: #fff; }
+    .organization-lifecycle .danger-zone { border-radius: var(--eh-card-radius); padding: 14px; gap: 12px; background: var(--wb-surface); border-color: color-mix(in srgb, var(--wb-danger, #b42318) 35%, var(--wb-border)); }
+    .organization-lifecycle .danger-zone h3 { font-size: 14px; color: var(--wb-danger, #b42318); }
+    .organization-lifecycle .danger-zone p { margin-block-start: 5px; color: var(--wb-readable-muted); line-height: 1.5; }
+    .organization-lifecycle .danger-zone > button { justify-self: start; }
+    .organization-lifecycle .delete-confirmation { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+    .organization-lifecycle .delete-actions { justify-content: flex-end; }
+    @media (max-width: 560px) {
+      .organization-lifecycle .organization-name-form { grid-template-columns: minmax(0, 1fr); }
+      .organization-lifecycle .organization-save, .organization-leave-row button, .organization-lifecycle .danger-zone > button { inline-size: 100%; }
+      .organization-lifecycle .delete-actions > button { flex: 1 1 120px; }
+    }
 
     .invitation-workspace { padding: 14px; margin: 0; gap: 14px; min-inline-size: 0; }
     .invitation-workspace .invitation-form { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 10px; }

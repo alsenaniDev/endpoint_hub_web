@@ -103,11 +103,30 @@
   .sync-timeline strong, .sync-timeline small { display: block; font-size: 9px; font-weight: 400; }
   .sync-timeline small { margin-top: 4px; color: var(--wb-readable-muted); }
   > .card { position: fixed; z-index: 60; inset-block: 56px 0; inset-inline-end: 0; width: min(440px, 100vw); margin: 0; border: 1px solid var(--wb-border); border-radius: 0; box-shadow: -8px 0 30px rgb(15 23 42 / 12%); background: var(--wb-surface); overflow: auto; }
-  .schedule-close { display: grid; place-items: center; height: 26px; width: 26px; border: 0; background: transparent; color: var(--wb-readable-muted); }
+  .schedule-close { display: grid; place-items: center; height: 44px; width: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--wb-readable-muted); cursor: pointer; }
   .card-header { gap: 10px; flex-wrap: wrap; }
   .card-title { font-size: 14px; color: var(--wb-ink); }
-  .preset-btn, .seg-btn, .pill-btn, .btn-save { border-radius: 4px; font-size: 11px; }
+  .preset-btn, .seg-btn, .pill-btn, .btn-save { border-radius: 8px; font-size: 13px; }
   .btn-save { background: var(--wb-accent); }
+}
+@media (max-width: 600px) {
+  .swagger-workspace.page > .schedule-card {
+    inset-block: auto 0;
+    inset-inline: 0;
+    width: 100%;
+    max-height: calc(100vh - 56px);
+    max-height: calc(100dvh - 56px);
+    border-start-start-radius: var(--eh-card-radius);
+    border-start-end-radius: var(--eh-card-radius);
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+    box-shadow: 0 -10px 32px rgb(15 23 42 / 18%);
+  }
+  .swagger-workspace.page .schedule-heading {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--wb-surface);
+  }
 }
 @media (max-width: 1200px) {
   .swagger-workspace.page .api-metadata-layout { grid-template-columns: minmax(0, 1fr); }

@@ -8,7 +8,6 @@ import { AuthService } from '../../core/services/auth.service';
 import { OrganizationMember, OrganizationRole, organizationOwnerRoleId } from '../../core/models/organization';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { apiErrorKey } from '../../core/models/organization';
-import { managementPermissions } from '../../core/authorization/organization-navigation';
 import { OrganizationLifecyclePanelComponent } from './organization-lifecycle-panel.component';
 import { OrganizationCustomRolesComponent } from './organization-custom-roles.component';
 import { SideDrawerComponent } from '../../shared/components/side-drawer/side-drawer.component';
@@ -97,7 +96,6 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
           <button type="button" data-settings-tab="members" [class.active]="activeTab === 'members'" [attr.aria-pressed]="activeTab === 'members'" (click)="activeTab = 'members'">{{ 'org.members' | t }}</button>
           <button type="button" data-settings-tab="roles" [class.active]="activeTab === 'roles'" [attr.aria-pressed]="activeTab === 'roles'" (click)="activeTab = 'roles'">{{ 'org.roles' | t }}</button>
           <button type="button" data-settings-tab="invitations" [class.active]="activeTab === 'invitations'" [attr.aria-pressed]="activeTab === 'invitations'" (click)="activeTab = 'invitations'">{{ 'org.invitations' | t }}</button>
-          <a class="eh-action-link" *ngIf="canUseManagementCommands()" data-settings-tab="management" routerLink="/workbench/settings/management">{{ 'management.title' | t }}</a>
         </nav>
         <p class="members-message" *ngIf="context.structuralOnly()" role="note">{{ 'org.structuralOnly' | t }}</p>
         <div class="members-message error" *ngIf="context.error()" role="alert">{{ context.error()! | t }}</div>
@@ -110,8 +108,8 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
         <ng-container *ngIf="context.ready() && !loading() && !directoryError()">
           <section class="settings-information" *ngIf="activeTab === 'organization'" aria-labelledby="organization-information-title">
             <header class="settings-panel-heading">
-              <div><h2 id="organization-information-title">{{ 'org.information' | t }}</h2><p>{{ 'members.readOnly' | t }}</p></div>
-              <span class="read-only-badge">{{ 'members.readOnly' | t }}</span>
+              <h2 id="organization-information-title">{{ 'org.information' | t }}</h2>
+              <span *ngIf="!canEditOrganization()" class="read-only-badge">{{ 'members.readOnly' | t }}</span>
             </header>
             <dl class="organization-fields">
               <div><dt>{{ 'common.name' | t }}</dt><dd>{{ context.structuralOnly() ? context.activeOrganizationId() : context.activeOrganization()?.name }}</dd></div>
@@ -120,12 +118,12 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
               <div><dt>{{ 'org.myRole' | t }}</dt><dd data-testid="organization-membership-role">{{ context.structuralOnly() ? context.membership()?.role?.id : context.membership()?.role?.name }}</dd></div>
               <div><dt>{{ 'common.status' | t }}</dt><dd>{{ context.membership()?.state }}</dd></div>
             </dl>
-            <div class="members-access-note settings-unavailable-note" role="note">
+            <div *ngIf="!canEditOrganization()" class="members-access-note settings-unavailable-note" role="note">
               <span class="pi pi-info-circle" aria-hidden="true"></span>
               <div><strong>{{ 'members.readOnly' | t }}</strong><p>{{ 'org.creationUnsupported' | t }}</p></div>
             </div>
           </section>
-          <app-organization-lifecycle-panel *ngIf="activeTab === 'organization'" mode="organization"
+          <app-organization-lifecycle-panel class="organization-actions-panel" *ngIf="activeTab === 'organization'" mode="organization"
             (changed)="reload()"></app-organization-lifecycle-panel>
           <section class="invitations-panel" *ngIf="activeTab === 'invitations'" aria-labelledby="invitations-title">
             <header class="settings-panel-heading"><div><h2 id="invitations-title">{{ 'org.invitations' | t }}</h2></div></header>
@@ -199,8 +197,7 @@ export class OrganizationsComponent implements OnInit, OnDestroy {
   readonly context = inject(OrganizationContextService);
   private readonly auth = inject(AuthService);
   readonly workbench = inject(Router).url.startsWith('/workbench');
-  readonly canUseManagementCommands = computed(() => this.context.ready() && this.context.canMutate() &&
-    managementPermissions.some(permission => this.context.hasPermission(permission)));
+  readonly canEditOrganization = computed(() => this.context.canMutate() && this.context.hasPermission('organizations.manage'));
   readonly canManageCustomRoles = computed(() => this.context.canMutate() &&
     this.context.hasPermission('organizations.members.manage') &&
     this.context.membership()?.role.id === organizationOwnerRoleId);

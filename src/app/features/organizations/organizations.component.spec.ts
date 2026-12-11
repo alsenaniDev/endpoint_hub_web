@@ -82,12 +82,13 @@ describe('Organization member/invitation/role UI', () => {
     expect(fixture.componentInstance.roles()[0].description).toBeNull();
   });
 
-  it('offers Management commands in organization settings only with a usable live management grant', async () => {
+  it('keeps organization settings to four tabs even for an authorized manager', async () => {
     await TestBed.inject(Router).navigateByUrl('/workbench/settings/members');
     const fixture = directory();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('a[data-settings-tab="management"]')?.getAttribute('href'))
-      .toBe('/workbench/settings/management');
+    expect(fixture.nativeElement.querySelector('a[data-settings-tab="management"]')).toBeNull();
+    expect(Array.from(fixture.nativeElement.querySelectorAll('[data-settings-tab]'), (tab: any) =>
+      tab.getAttribute('data-settings-tab'))).toEqual(['organization', 'members', 'roles', 'invitations']);
 
     const switched = context.selectOrganization(organizationB.id);
     http.expectOne(`${apiBase}/organizations/current`).flush({

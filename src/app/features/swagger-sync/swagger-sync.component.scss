@@ -19,7 +19,10 @@
 
     /* Toggle */
     .toggle-wrap { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
-    .toggle-input { display: none; }
+    .toggle-input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
+    .toggle-input:focus-visible + .toggle-track { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .toggle-input:disabled + .toggle-track { opacity: .55; }
+    .schedule-card .toggle-wrap { position: relative; min-height: 44px; }
     .toggle-track { width: 40px; height: 22px; background: var(--bg-hover); border-radius: 11px; position: relative; transition: background 0.2s; }
     .toggle-track.on { background: var(--accent); }
     .toggle-thumb { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg-surface); transition: left 0.2s; }
@@ -28,7 +31,22 @@
 
     /* Schedule body */
     .schedule-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
-    .schedule-body.disabled { opacity: 0.45; pointer-events: none; }
+    .schedule-heading .card-title { margin: 0; font-size: 1rem; }
+    .schedule-controls { display: grid; gap: 14px; min-width: 0; }
+    .schedule-state { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+    .schedule-state p { flex: 1 1 180px; margin: 0; color: var(--text-secondary); font-size: 13px; }
+    .schedule-notice { display: flex; gap: 10px; align-items: baseline; padding: 12px; border-radius: 10px;
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--bg-hover)); color: var(--text);
+      background: color-mix(in srgb, var(--accent) 8%, var(--bg-surface)); font-size: 13px; overflow-wrap: anywhere; }
+    .schedule-notice i { flex: none; }
+    .schedule-body .save-feedback { margin: 0; }
+    .schedule-card .preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .schedule-card .preset-btn { min-height: 44px; padding: 8px; overflow-wrap: anywhere; }
+    .schedule-card .btn-save { min-height: 44px; }
+    .schedule-card .preview-cron { direction: ltr; unicode-bidi: isolate; align-self: start; }
+    @media (max-width: 600px) {
+      .schedule-card .btn-save { width: 100%; }
+    }
     .section-label { font-size: 11px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.06em; }
 
     /* Quick presets */

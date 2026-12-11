@@ -387,6 +387,36 @@ describe('Swagger source documentation workspace', () => {
     expect(api.updateSyncSchedule).toHaveBeenCalledWith(jasmine.objectContaining({ cronExpression: '0 */6 * * *' }));
   });
 
+  it('keeps a denied schedule off and explains the plan restriction outside the disabled controls', async () => {
+    permissions.add('swaggersync.manageschedule');
+    api.updateSyncSchedule.and.returnValue(of({
+      success: false, message: 'Subscription restriction: entitlement.not_included.'
+    }));
+    const { harness, component, element } = await render();
+    component.showSchedule.set(true);
+    harness.detectChanges();
+    const toggle = element.querySelector<HTMLInputElement>('.schedule-card input[role="switch"]')!;
+    expect(element.querySelector('.schedule-controls')).toBeNull();
+    toggle.click();
+    harness.detectChanges();
+    expect(api.updateSyncSchedule).toHaveBeenCalledWith(jasmine.objectContaining({ isEnabled: true }));
+    expect(toggle.checked).toBeFalse();
+    expect(element.querySelector('.schedule-notice')?.textContent).toContain('swaggerSync.schedulePlanUnavailable');
+    expect(element.textContent).not.toContain('entitlement.not_included');
+  });
+
+  it('reveals preset editing after the server enables scheduling', async () => {
+    permissions.add('swaggersync.manageschedule');
+    const { harness, component, element } = await render();
+    component.showSchedule.set(true);
+    harness.detectChanges();
+    element.querySelector<HTMLInputElement>('.schedule-card input[role="switch"]')!.click();
+    harness.detectChanges();
+    expect(component.scheduleEnabled).toBeTrue();
+    expect(element.querySelectorAll('.schedule-card .preset-btn').length).toBe(6);
+    expect(element.querySelector('.schedule-card [role="status"]')?.textContent).toContain('swaggerSync.saved');
+  });
+
   it('keeps the existing custom cron builder behavior', async () => {
     const { component } = await render();
     component.customHour = 6;

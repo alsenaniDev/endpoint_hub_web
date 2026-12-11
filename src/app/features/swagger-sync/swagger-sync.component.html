@@ -15,28 +15,37 @@
   </ng-container>
   <ng-template #scheduleEditor>
   <!-- ── Schedule Card ─────────────────────────────────────────────── -->
-  <div class="card" *ngIf="canSchedule()">
-    <div class="card-header">
-      <span class="card-title">{{ 'swaggerSync.schedule' | t }}</span>
-      <button *ngIf="isWorkbench" class="schedule-close" (click)="showSchedule.set(false)" [attr.aria-label]="'common.cancel' | t"><i class="pi pi-times" aria-hidden="true"></i></button>
+  <section class="card schedule-card" *ngIf="canSchedule()" aria-labelledby="schedule-editor-title">
+    <div class="card-header schedule-heading">
+      <h2 id="schedule-editor-title" class="card-title">{{ 'swaggerSync.schedule' | t }}</h2>
+      <button *ngIf="isWorkbench" type="button" class="schedule-close" (click)="showSchedule.set(false)" [attr.aria-label]="'common.cancel' | t"><i class="pi pi-times" aria-hidden="true"></i></button>
+    </div>
+    <div class="schedule-body">
+      <div class="schedule-state">
+      <p>{{ (scheduleEnabled ? 'swaggerSync.scheduleOnHint' : 'swaggerSync.scheduleOffHint') | t }}</p>
       <label class="toggle-wrap">
-        <input type="checkbox" [(ngModel)]="scheduleEnabled" (change)="onEnabledToggle()" class="toggle-input">
+        <input type="checkbox" role="switch" [checked]="scheduleEnabled" (change)="onEnabledToggle($event)"
+          [disabled]="savingSchedule()" [attr.aria-label]="'swaggerSync.schedule' | t" class="toggle-input">
         <span class="toggle-track" [class.on]="scheduleEnabled">
           <span class="toggle-thumb"></span>
         </span>
         <span class="toggle-label">{{ scheduleEnabled ? ('swaggerSync.enabled' | t) : ('swaggerSync.disabled' | t)
           }}</span>
       </label>
-    </div>
+      </div>
 
-    <div class="schedule-body" [class.disabled]="!scheduleEnabled">
+      <div *ngIf="scheduleError() as message" class="schedule-notice" role="alert">
+        <i class="pi pi-info-circle" aria-hidden="true"></i><span>{{ message | t }}</span>
+      </div>
+      <p *ngIf="scheduleSaved()" class="save-feedback" role="status">{{ 'swaggerSync.saved' | t }}</p>
+      <div class="schedule-controls" *ngIf="scheduleEnabled">
 
       <!-- Quick preset buttons -->
       <div class="section-label">{{ 'swaggerSync.quickPresets' | t }}</div>
       <div class="preset-grid">
-        <button *ngFor="let p of presets" class="preset-btn" [class.active]="selectedPreset === p.label"
+        <button *ngFor="let p of presets" type="button" class="preset-btn" [class.active]="selectedPreset === p.label" [attr.aria-pressed]="selectedPreset === p.label"
           (click)="selectPreset(p)">
-          {{ p.label }}
+          {{ p.key | t }}
         </button>
       </div>
 
@@ -119,7 +128,7 @@
       <div class="schedule-preview" *ngIf="cronExpression">
         <span class="preview-icon"><i class="pi pi-calendar" aria-hidden="true"></i></span>
         <div class="preview-content">
-          <span class="preview-desc">{{ cronLabel }}</span>
+          <span class="preview-desc">{{ (selectedPresetKey() || cronLabel) | t }}</span>
           <code class="preview-cron">{{ cronExpression }}</code>
         </div>
       </div>
@@ -129,11 +138,10 @@
           (click)="saveSchedule()">
           {{ savingSchedule() ? ('swaggerSync.savingSchedule' | t) : ('swaggerSync.saveSchedule' | t) }}
         </button>
-        <span *ngIf="scheduleSaved()" class="save-feedback">{{ 'swaggerSync.saved' | t }}</span>
-        <span *ngIf="scheduleError()" class="save-error" role="alert"><i class="pi pi-times-circle" aria-hidden="true"></i> {{ scheduleError()! | t }}</span>
+      </div>
       </div>
     </div>
-  </div>
+  </section>
   </ng-template>
 
   <ng-container *ngIf="!isWorkbench">

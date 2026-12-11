@@ -18,10 +18,11 @@
   .settings-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 14px 14px; padding: 6px; background: var(--wb-surface); border: 1px solid var(--wb-border); border-radius: var(--eh-card-radius); }
   .settings-header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .settings-header-actions a { text-decoration: none; }
-  .settings-tabs a, .settings-tabs button { display: flex; justify-content: center; align-items: center; padding: 7px 12px; min-block-size: 36px; text-align: center; color: var(--wb-readable-muted); text-decoration: none; border: 1px solid transparent; border-radius: 7px; background: transparent; font-size: 12px; }
+  .settings-tabs button { display: flex; justify-content: center; align-items: center; padding: 7px 12px; min-block-size: 44px; min-inline-size: 0; overflow-wrap: anywhere; text-align: center; color: var(--wb-readable-muted); text-decoration: none; border: 1px solid transparent; border-radius: 7px; background: transparent; font-size: 12px; }
   .settings-tabs .active { color: var(--wb-accent); background: var(--wb-accent-soft); border-color: var(--wb-border); font-weight: 650; }
-  .settings-tabs :is(a, button):hover { background: var(--wb-canvas); }
-  @media (max-width: 560px) { .settings-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .settings-tabs a { grid-column: 1 / -1; } }
+  .settings-tabs button:not(.active):hover { background: var(--wb-canvas); }
+  .organization-actions-panel { display: block; margin: 14px; min-inline-size: 0; }
+  @media (max-width: 560px) { .settings-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .settings-information, .invitations-panel { margin: 14px; border: 1px solid var(--wb-border); border-radius: var(--eh-card-radius); background: var(--wb-surface); min-width: 0; }
   .settings-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px; border-bottom: 1px solid var(--wb-border); }
   .settings-panel-heading p { color: var(--wb-readable-muted); margin-top: 5px; font-size: 10px; }
@@ -88,7 +89,7 @@
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
   @media (max-width: 768px) {
     .members-header { padding: 16px; flex-direction: column; align-items: flex-start; }
-    .settings-tabs { padding: 0 16px; }
+    .settings-tabs { padding: 8px; gap: 6px; }
     .membership-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .organization-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .directory-toolbar { flex-wrap: wrap; }
