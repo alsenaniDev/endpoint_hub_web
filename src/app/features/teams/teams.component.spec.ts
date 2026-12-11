@@ -242,7 +242,7 @@ describe('TeamsComponent Workbench presentation', () => {
     const component = harness.routeDebugElement!.componentInstance as TeamsComponent;
     const text = harness.routeNativeElement!.textContent ?? '';
 
-    expect(text).toContain(team.id);
+    expect(text).not.toContain(team.id);
     expect(text).not.toContain('SENSITIVE TEAM NAME');
     expect(text).not.toContain('SENSITIVE TEAM DESCRIPTION');
     expect(text).not.toContain('secret@example.test');

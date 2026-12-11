@@ -189,6 +189,8 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
 
   // Schedule state
   scheduleEnabled = false;
+  readonly scheduleLoading = signal(true);
+  readonly scheduleUnavailable = signal<string | null>(null);
   selectedPreset = 'Daily at 2 AM';
   cronExpression = '0 2 * * *';
   cronLabel = 'Every day at 02:00';
@@ -231,15 +233,21 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
   }
 
   loadSchedule(): void {
+    this.scheduleLoading.set(true);
     this.api.getSyncSchedule().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: res => {
+      this.scheduleLoading.set(false);
       if (!res.success || !res.data) { this.scheduleError.set(this.scheduleErrorKey(res.message)); return; }
+      this.scheduleUnavailable.set(res.data.unavailableReason ? this.scheduleErrorKey(res.data.unavailableReason) : null);
       this.scheduleEnabled = res.data.isEnabled;
       this.cronExpression = res.data.cronExpression;
       this.cronLabel = res.data.label;
       const preset = PRESETS.find(p => p.cron === res.data!.cronExpression);
       this.selectedPreset = preset?.label ?? 'Custom';
       if (!preset) this.parseCronIntoBuilder(res.data.cronExpression);
-    }, error: (error: HttpErrorResponse) => this.scheduleError.set(apiErrorKey(error.status)) });
+    }, error: (error: HttpErrorResponse) => {
+      this.scheduleLoading.set(false);
+      this.scheduleError.set(apiErrorKey(error.status));
+    } });
   }
 
   loadStatus(): void {
@@ -268,8 +276,15 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
     const input = event.target as HTMLInputElement;
     const enabled = input.checked;
     input.checked = this.scheduleEnabled;
-    if (this.savingSchedule() || enabled === this.scheduleEnabled) return;
+    if (this.scheduleLoading() || this.savingSchedule() || enabled === this.scheduleEnabled ||
+      (enabled && this.scheduleUnavailable())) return;
     this.saveSchedule(enabled);
+  }
+
+  private reportScheduleSaveError(message?: string): void {
+    const key = this.scheduleErrorKey(message);
+    if (message && /entitlement\.|subscription\./.test(message)) this.scheduleUnavailable.set(key);
+    else this.scheduleError.set(key);
   }
 
   selectedPresetKey(): string | undefined {
@@ -344,7 +359,8 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
   }
 
   saveSchedule(enabled = this.scheduleEnabled): void {
-    if (this.savingSchedule() || !this.organization.requireMutation('swaggersync.manageschedule')) return;
+    if (!this.organization.requireMutation('swaggersync.manageschedule') || this.scheduleLoading() ||
+      this.savingSchedule() || (enabled && this.scheduleUnavailable())) return;
     this.savingSchedule.set(true);
     this.scheduleSaved.set(false);
     this.scheduleError.set(null);
@@ -363,14 +379,14 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
           this.scheduleSaved.set(true);
           setTimeout(() => this.scheduleSaved.set(false), 3000);
         } else {
-          this.scheduleError.set(this.scheduleErrorKey(res.message));
+          this.reportScheduleSaveError(res.message);
         }
       },
       error: (error: HttpErrorResponse) => {
         this.savingSchedule.set(false);
         const message = error.error?.message;
-        this.scheduleError.set(typeof message === "string" && message.includes("entitlement.")
-          ? this.scheduleErrorKey(message) : apiErrorKey(error.status));
+        if (typeof message === 'string' && /entitlement\.|subscription\./.test(message)) this.reportScheduleSaveError(message);
+        else this.scheduleError.set(apiErrorKey(error.status));
       }
     });
   }

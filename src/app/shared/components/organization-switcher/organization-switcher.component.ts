@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { OrganizationContextService } from '../../../core/services/organization-context.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { TranslateService } from '../../../core/services/translate.service';
 import { workbenchLandingRoute } from '../../../core/authorization/workbench-navigation';
 import { Dropdown, DropdownModule } from 'primeng/dropdown';
 
@@ -20,11 +21,11 @@ import { Dropdown, DropdownModule } from 'primeng/dropdown';
         [attr.title]="selectedOrganizationName" [placeholder]="'org.select' | t"
         [panelStyle]="{ maxWidth: 'calc(100vw - 24px)' }" panelStyleClass="organization-switcher-panel" appendTo="body">
         <ng-template pTemplate="selectedItem" let-option>
-          <bdi class="organization-selected-name" dir="auto">{{ option?.label || selectedOrganizationName || ('org.select' | t) }}</bdi>
+          <bdi class="organization-selected-name" dir="auto">{{ selectedOrganizationName || ('org.select' | t) }}</bdi>
         </ng-template>
         <ng-template pTemplate="item" let-option>
           <span class="organization-option">
-            <bdi class="organization-option-name" dir="auto">{{ option.label }}</bdi>
+            <bdi class="organization-option-name" dir="auto">{{ option.label ?? (('access.restrictedOrganization' | t) + ' ' + option.restrictedIndex) }}</bdi>
             <small *ngIf="option.typeKey" class="organization-option-type">{{ option.typeKey | t }}</small>
           </span>
         </ng-template>
@@ -63,11 +64,13 @@ import { Dropdown, DropdownModule } from 'primeng/dropdown';
 export class OrganizationSwitcherComponent {
   readonly context = inject(OrganizationContextService);
   private readonly router = inject(Router);
+  private readonly translate = inject(TranslateService);
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
   @ViewChild(Dropdown) private dropdown?: Dropdown;
-  readonly organizationOptions = computed(() => this.context.organizations().map(organization => ({
+  readonly organizationOptions = computed(() => this.context.organizations().map((organization, index) => ({
     id: organization.id,
-    label: organization.membership.isReadOnly ? organization.id : organization.name,
+    label: organization.membership.isReadOnly ? null : organization.name,
+    restrictedIndex: index + 1,
     typeKey: organization.membership.isReadOnly ? null
       : organization.type === 'Personal' ? 'org.typePersonal'
       : organization.type === 'Shared' ? 'org.typeShared' : null
@@ -75,8 +78,10 @@ export class OrganizationSwitcherComponent {
   get selectedOrganizationName(): string {
     const organization = this.context.activeOrganization();
     return organization
-      ? organization.membership.isReadOnly ? organization.id : organization.name
-      : this.context.activeOrganizationId() ?? '';
+      ? organization.membership.isReadOnly
+        ? this.translate.t('access.restrictedOrganization')
+        : organization.name
+      : '';
   }
 
   get settingsRoute(): string {

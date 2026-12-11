@@ -6,7 +6,7 @@
     </a>
     <span class="header-context" *ngIf="organization.ready()">
       {{ 'accessDenied.organization' | t }}:
-      {{ organization.structuralOnly() ? organization.activeOrganizationId() : organization.activeOrganization()?.name }}
+      {{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : organization.activeOrganization()?.name }}
     </span>
   </header>
 

@@ -263,7 +263,8 @@ describe('Swagger source documentation workspace', () => {
   it('keeps Viewer structural-only even when test DTOs contain arbitrary text and secrets', async () => {
     structural.set(true);
     const { harness, component, element } = await render();
-    expect(element.querySelector('.api-source-row')?.textContent).toContain('source-a');
+    expect(element.querySelector('.api-source-row')?.textContent).toContain('common.restrictedLabel');
+    expect(element.querySelector('.api-source-row')?.textContent).not.toContain('source-a');
     expect(element.textContent).not.toContain('Identity API');
     expect(element.textContent).not.toContain('Sensitive summary');
     expect(element.textContent).not.toContain('Sensitive description');
@@ -401,8 +402,29 @@ describe('Swagger source documentation workspace', () => {
     harness.detectChanges();
     expect(api.updateSyncSchedule).toHaveBeenCalledWith(jasmine.objectContaining({ isEnabled: true }));
     expect(toggle.checked).toBeFalse();
+    expect(toggle.disabled).toBeTrue();
+    toggle.click();
+    harness.detectChanges();
+    expect(api.updateSyncSchedule).toHaveBeenCalledTimes(1);
     expect(element.querySelector('.schedule-notice')?.textContent).toContain('swaggerSync.schedulePlanUnavailable');
     expect(element.textContent).not.toContain('entitlement.not_included');
+  });
+
+  it('shows a plan restriction before any activation attempt', async () => {
+    permissions.add('swaggersync.manageschedule');
+    api.getSyncSchedule.and.returnValue(of({ success: true, data: {
+      isEnabled: false, cronExpression: '0 2 * * *', label: 'Daily', unavailableReason: 'entitlement.not_included'
+    } }));
+    const { harness, component, element } = await render();
+    component.showSchedule.set(true);
+    harness.detectChanges();
+    const toggle = element.querySelector<HTMLInputElement>('.schedule-card input[role="switch"]')!;
+    expect(toggle.disabled).toBeTrue();
+    expect(element.querySelector('#schedule-plan-notice')?.textContent).toContain('swaggerSync.schedulePlanUnavailable');
+    toggle.click();
+    harness.detectChanges();
+    expect(api.updateSyncSchedule).not.toHaveBeenCalled();
+    expect(element.querySelector('#schedule-plan-notice')).not.toBeNull();
   });
 
   it('reveals preset editing after the server enables scheduling', async () => {

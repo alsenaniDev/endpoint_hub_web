@@ -117,9 +117,7 @@
           <div>
             <dt>{{ 'notifications.received' | t }}</dt><dd><time [attr.datetime]="notification.createdAt">{{ notification.createdAt | date:'medium' }}</time></dd>
           </div>
-          <div *ngIf="notification.relatedEntityId">
-            <dt>{{ 'notifications.relatedRecord' | t }}</dt><dd><code>{{ notification.relatedEntityId }}</code></dd>
-          </div>
+
         </dl>
         <div class="context-actions">
           <button *ngIf="notification.type === 'share'" type="button" class="primary-action" (click)="openSelected()">

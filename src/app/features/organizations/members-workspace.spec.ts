@@ -93,7 +93,7 @@ describe('Workbench settings members and access', () => {
     harness.detectChanges();
     expect(element.querySelector('.settings-information')?.textContent).toContain(organizationA.name);
     expect(element.querySelector('.settings-information')?.textContent).toContain(organizationA.type);
-    expect(element.querySelector('.settings-information')?.textContent).toContain(organizationA.slug);
+    expect(element.querySelector('[data-testid="organization-slug"]')).toBeNull();
     expect(element.querySelector('.settings-information')?.textContent).toContain('org.creationUnsupported');
     expect(element.querySelector('.settings-information')?.querySelector('button')).toBeNull();
     expect(TestBed.inject(Router).url).toBe('/workbench/settings/members');
@@ -116,7 +116,7 @@ describe('Workbench settings members and access', () => {
     (element.querySelector('[data-settings-tab="organization"]') as HTMLButtonElement).click();
     harness.detectChanges();
     const information = element.querySelector('.settings-information')!;
-    expect(information.textContent).toContain(viewer.id);
+    expect(information.textContent).not.toContain(viewer.id);
     expect(information.textContent).toContain('org.structuralOnly');
     expect(information.textContent).not.toContain(viewer.name);
     expect(information.querySelector('[data-testid="organization-slug"]')).toBeNull();
@@ -236,6 +236,8 @@ describe('Workbench settings members and access', () => {
     await initialize();
     const { harness, element, component } = await render();
     flushDirectory(); component.activeTab = 'roles'; harness.detectChanges();
+    expect(element.querySelectorAll('.role-table th').length).toBe(2);
+    expect(element.querySelector('.role-table')?.textContent).not.toContain(memberRole.id);
     expect(element.querySelector('.roles-directory')?.textContent).toContain(ownerRole.description!);
     expect(element.querySelector('.roles-directory')?.textContent).toContain('members.notProvided');
     expect(element.querySelector('.member-detail-layout')).toBeNull();
@@ -277,8 +279,8 @@ describe('Workbench settings members and access', () => {
     const { harness, element, component } = await render();
     flushDirectory(); harness.detectChanges();
     expect(element.querySelector('input[type="search"]')).toBeNull();
-    expect(element.textContent).toContain(alice.userId);
-    expect(element.textContent).toContain(ownerRole.id);
+    expect(element.textContent).not.toContain(alice.userId);
+    expect(element.textContent).not.toContain(ownerRole.id);
     for (const text of [alice.fullName!, alice.username, bob.username, ownerRole.name, ownerRole.description!, memberRole.name]) {
       expect(element.textContent).not.toContain(text);
     }

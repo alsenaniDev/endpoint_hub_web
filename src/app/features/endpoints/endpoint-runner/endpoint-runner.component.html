@@ -9,9 +9,9 @@
     <nav class="runner-breadcrumb" aria-label="Breadcrumb">
       <a routerLink="/workbench/endpoints">{{ 'endpoints.title' | t }}</a>
       <i class="pi pi-angle-right" aria-hidden="true"></i>
-      <span>{{ organization.structuralOnly() ? workbenchEndpoint.systemId : workbenchEndpoint.systemName }}</span>
+      <span>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : workbenchEndpoint.systemName }}</span>
       <i class="pi pi-angle-right" aria-hidden="true"></i>
-      <span>{{ organization.structuralOnly() ? workbenchEndpoint.environmentId : workbenchEndpoint.environmentName }}</span>
+      <span>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : workbenchEndpoint.environmentName }}</span>
       <i class="pi pi-angle-right" aria-hidden="true"></i>
       <strong>{{ 'runner.testingWorkspace' | t }}</strong>
     </nav>
@@ -30,7 +30,7 @@
     </div>
     <div class="endpoint-heading-actions">
       <span class="environment-chip"><i class="pi pi-globe" aria-hidden="true"></i>
-        {{ organization.structuralOnly() ? workbenchEndpoint.environmentId : workbenchEndpoint.environmentName }}
+        {{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : workbenchEndpoint.environmentName }}
       </span>
       <button type="button" class="mock-toggle" [class.active]="mockMode()" (click)="toggleMockMode()">
         <span class="mock-icon"><i class="pi pi-code" aria-hidden="true"></i></span>
@@ -75,15 +75,15 @@
         <div class="resource-tree">
           <div class="resource-level organization-level">
             <i class="pi pi-building" aria-hidden="true"></i>
-            <span>{{ organization.structuralOnly() ? organization.activeOrganization()?.id : organization.activeOrganization()?.name }}</span>
+            <span>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : organization.activeOrganization()?.name }}</span>
           </div>
           <div class="resource-level">
             <i class="pi pi-sitemap" aria-hidden="true"></i>
-            <span>{{ organization.structuralOnly() ? currentEndpoint.systemId : currentEndpoint.systemName }}</span>
+            <span>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : currentEndpoint.systemName }}</span>
           </div>
           <div class="resource-level">
             <i class="pi pi-globe" aria-hidden="true"></i>
-            <span>{{ organization.structuralOnly() ? currentEndpoint.environmentId : currentEndpoint.environmentName }}</span>
+            <span>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : currentEndpoint.environmentName }}</span>
           </div>
           <div class="resource-level active-resource">
             <i class="pi pi-share-alt" aria-hidden="true"></i>

@@ -217,8 +217,9 @@ describe('Workbench environments workspace', () => {
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.textContent).toContain('environment-b');
-    expect(element.textContent).toContain('system-b');
+    expect(element.textContent).not.toContain('environment-b');
+    expect(element.textContent).toContain('common.restrictedLabel');
+    expect(element.textContent).not.toContain('system-b');
     expect(element.textContent).not.toContain('Private environment label');
     expect(element.textContent).not.toContain('Private system label');
     expect(element.textContent).not.toContain('Private owner');

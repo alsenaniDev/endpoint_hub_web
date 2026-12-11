@@ -22,10 +22,12 @@
     </div>
     <div class="schedule-body">
       <div class="schedule-state">
-      <p>{{ (scheduleEnabled ? 'swaggerSync.scheduleOnHint' : 'swaggerSync.scheduleOffHint') | t }}</p>
+      <p *ngIf="!scheduleUnavailable()">{{ (scheduleLoading() ? 'common.loading' : scheduleEnabled ? 'swaggerSync.scheduleOnHint' : 'swaggerSync.scheduleOffHint') | t }}</p>
       <label class="toggle-wrap">
         <input type="checkbox" role="switch" [checked]="scheduleEnabled" (change)="onEnabledToggle($event)"
-          [disabled]="savingSchedule()" [attr.aria-label]="'swaggerSync.schedule' | t" class="toggle-input">
+          [disabled]="scheduleLoading() || savingSchedule() || (!!scheduleUnavailable() && !scheduleEnabled)"
+          [attr.aria-describedby]="scheduleUnavailable() ? 'schedule-plan-notice' : null"
+          [attr.aria-label]="'swaggerSync.schedule' | t" class="toggle-input">
         <span class="toggle-track" [class.on]="scheduleEnabled">
           <span class="toggle-thumb"></span>
         </span>
@@ -34,11 +36,14 @@
       </label>
       </div>
 
+      <div *ngIf="scheduleUnavailable() as message" id="schedule-plan-notice" class="schedule-notice" role="status">
+        <i class="pi pi-lock" aria-hidden="true"></i><span>{{ message | t }}</span>
+      </div>
       <div *ngIf="scheduleError() as message" class="schedule-notice" role="alert">
         <i class="pi pi-info-circle" aria-hidden="true"></i><span>{{ message | t }}</span>
       </div>
       <p *ngIf="scheduleSaved()" class="save-feedback" role="status">{{ 'swaggerSync.saved' | t }}</p>
-      <div class="schedule-controls" *ngIf="scheduleEnabled">
+      <div class="schedule-controls" *ngIf="scheduleEnabled && !scheduleUnavailable()">
 
       <!-- Quick preset buttons -->
       <div class="section-label">{{ 'swaggerSync.quickPresets' | t }}</div>
@@ -180,7 +185,7 @@
 
         <div *ngFor="let s of statusList()" class="status-row" [class.is-syncing]="syncingEnvId() === s.environmentId">
           <div class="col-env">
-            <span class="env-name">{{ organization.structuralOnly() ? s.environmentId : s.environmentName }}</span>
+            <span class="env-name">{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : s.environmentName }}</span>
           </div>
           <div class="col-system text-subtle">{{ organization.structuralOnly() ? ('org.structuralOnly' | t) : s.systemName }}</div>
           <div class="col-status">
@@ -231,7 +236,7 @@
             <header class="api-workspace-header">
               <div>
                 <nav class="api-breadcrumb" [attr.aria-label]="'swaggerWorkspace.context' | t">
-                  <span>{{ organization.structuralOnly() ? organization.activeOrganization()?.id : organization.activeOrganization()?.name }}</span>
+                  <span>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : organization.activeOrganization()?.name }}</span>
                   <i class="pi pi-angle-right" aria-hidden="true"></i><span>Swagger</span>
                 </nav>
                 <h1>{{ 'swaggerWorkspace.title' | t }}</h1>
@@ -311,8 +316,8 @@
                     (click)="selectSource(source)">
                     <i class="pi pi-file" aria-hidden="true"></i>
                     <span class="source-row-copy">
-                      <strong>{{ organization.structuralOnly() ? (source.swaggerSourceId || source.environmentId) : source.environmentName }}</strong>
-                      <small>{{ organization.structuralOnly() ? source.environmentId : source.systemName }}</small>
+                      <strong>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : source.environmentName }}</strong>
+                      <small>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : source.systemName }}</small>
                     </span>
                     <span class="source-sync-dot" [attr.data-status]="source.lastStatus" [title]="source.lastStatus || ('swaggerSync.neverSynced' | t)"></span>
                   </button>
@@ -329,13 +334,13 @@
                   <ng-container *ngFor="let source of sourceScopes(); trackBy: trackSource">
                     <header class="api-source-context">
                       <div class="api-breadcrumb">
-                        <span>{{ organization.structuralOnly() ? source.environmentId : source.systemName }}</span>
+                        <span>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : source.systemName }}</span>
                         <i class="pi pi-angle-right" aria-hidden="true"></i>
-                        <span>{{ organization.structuralOnly() ? (source.swaggerSourceId || source.environmentId) : source.environmentName }}</span>
+                        <span>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : source.environmentName }}</span>
                       </div>
                       <div class="api-source-title">
                         <span class="api-source-icon"><i class="pi pi-file" aria-hidden="true"></i></span>
-                        <h2>{{ organization.structuralOnly() ? (source.swaggerSourceId || source.environmentId) : (sourceMetadata()?.label || source.environmentName) }}</h2>
+                        <h2>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : (sourceMetadata()?.label || source.environmentName) }}</h2>
                         <span class="api-status" [attr.data-status]="source.lastStatus">{{ source.lastStatus || ('swaggerSync.neverSynced' | t) }}</span>
                         <a *ngIf="canConfigureSources()" class="api-button" routerLink="/workbench/environments" [queryParams]="{configureSwagger: source.environmentId}">{{ 'swaggerWorkspace.manageSources' | t }}</a>
                         <button *ngIf="canRun() && isUrlSource(source)" class="api-button" [disabled]="urlActionBusy() || syncingEnvId() === source.environmentId" (click)="openUrlAction(source, 'sync')">
@@ -363,8 +368,8 @@
                         <app-loading [loading]="sourceLoading()"></app-loading>
                         <p *ngIf="sourceError()" role="alert">{{ sourceError()! | t }}</p>
                         <dl>
-                          <div><dt>{{ 'workspace.environment' | t }}</dt><dd><code>{{ source.environmentId }}</code></dd></div>
-                          <div *ngIf="source.swaggerSourceId"><dt>{{ 'swaggerWorkspace.sourceId' | t }}</dt><dd><code>{{ source.swaggerSourceId }}</code></dd></div>
+
+
                           <ng-container *ngIf="!organization.structuralOnly()">
                             <div *ngIf="sourceMetadata()?.url || (!source.swaggerSourceId && source.swaggerUrl)"><dt>{{ 'swaggerWorkspace.documentUrl' | t }}</dt><dd><code>{{ sourceMetadata()?.url || source.swaggerUrl }}</code></dd></div>
                             <div *ngIf="sourceMetadata()?.baseUrl"><dt>{{ 'runner.target' | t }}</dt><dd><code>{{ sourceMetadata()!.baseUrl }}</code></dd></div>
@@ -403,7 +408,7 @@
                               <span class="api-status" [attr.data-status]="log.status">{{ log.status }}</span>
                               <time>{{ log.syncedAt | date:'short' }}</time>
                               <span>{{ log.totalEndpoints }} {{ 'endpoints.title' | t }}</span>
-                              <code *ngIf="organization.structuralOnly()">{{ log.id }}</code>
+                              <code *ngIf="organization.structuralOnly()">{{ 'common.restrictedLabel' | t }}</code>
                               <p *ngIf="!organization.structuralOnly() && log.errorMessage" role="alert">{{ log.errorMessage }}</p>
                             </div>
                             <p *ngIf="!syncLogs().length">{{ 'swaggerWorkspace.noHistory' | t }}</p>

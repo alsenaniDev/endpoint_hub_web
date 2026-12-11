@@ -144,7 +144,7 @@ describe('Governance policy presentation migration', () => {
     expect(element.querySelectorAll('.gov-policy-table tbody tr').length).toBe(1);
     (element.querySelector('.gov-policy-select') as HTMLButtonElement).click();
     harness.detectChanges();
-    expect(element.querySelector('.gov-policy-detail')?.textContent).toContain('rule-b');
+    expect(element.querySelector('.gov-policy-detail')?.textContent).not.toContain('rule-b');
     expect(api.runValidation).not.toHaveBeenCalled();
   });
 
@@ -205,14 +205,14 @@ describe('Governance policy presentation migration', () => {
   it('redacts arbitrary policy text and configuration for a structural-only Viewer', async () => {
     structural.set(true);
     const { harness, element } = await render();
-    expect(element.textContent).toContain(standard.id);
-    expect(element.textContent).toContain(rule.id);
+    expect(element.textContent).not.toContain(standard.id);
+    expect(element.textContent).not.toContain(rule.id);
     for (const text of [standard.name, standard.description!, rule.ruleName, rule.ruleDescription!,
       rule.expression!, rule.errorMessage, rule.suggestedFix!]) expect(element.textContent).not.toContain(text);
     expect(element.querySelector('input[type="search"], .gov-resource-actions, .gov-code')).toBeNull();
     (element.querySelectorAll('.gov-tabs button')[1] as HTMLButtonElement).click();
     harness.detectChanges();
-    expect(element.textContent).toContain('team-a');
+    expect(element.textContent).not.toContain('team-a');
     expect(element.textContent).not.toContain('Private platform team');
     expect(api.getTeams).not.toHaveBeenCalled();
   });
@@ -403,8 +403,8 @@ describe('Governance policy presentation migration', () => {
     const component = harness.routeDebugElement!.componentInstance as ComplianceReportComponent;
     component.toggleEndpoint('endpoint-a');
     harness.detectChanges();
-    expect(element.textContent).toContain('endpoint-a');
-    expect(element.textContent).toContain(rule.id);
+    expect(element.textContent).not.toContain('endpoint-a');
+    expect(element.textContent).not.toContain(rule.id);
     for (const text of ['/private/path', standard.name, rule.ruleName, rule.errorMessage, rule.suggestedFix!]) {
       expect(element.textContent).not.toContain(text);
     }

@@ -133,7 +133,8 @@ describe('Workbench systems explorer', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.selectedSystem()?.name).toBe('Workspace B API');
     const view = fixture.nativeElement as HTMLElement;
-    expect(view.textContent).toContain('system-b');
+    expect(view.textContent).toContain('common.restrictedLabel');
+    expect(view.textContent).not.toContain('system-b');
     expect(view.textContent).not.toContain('Workspace B API');
     expect(view.textContent).not.toContain('Avery');
     expect(view.querySelector('.system-detail-actions')).toBeNull();

@@ -12,7 +12,7 @@
   <div class="page-header">
     <div>
       <h1 class="page-title">Compliance Report</h1>
-      <p class="page-subtitle">{{ structuralOnly() ? report()!.standardId : report()!.standardName }} &mdash; {{ report()!.runDate | date:'MMM d, y HH:mm' }}</p>
+      <p class="page-subtitle">{{ structuralOnly() ? ('common.restrictedLabel' | t) : report()!.standardName }} &mdash; {{ report()!.runDate | date:'MMM d, y HH:mm' }}</p>
     </div>
   </div>
 
@@ -74,7 +74,7 @@
         <div class="endpoint-left">
           <span class="method-badge method-{{ep.method.toLowerCase()}}">{{ ep.method }}</span>
           <span class="path" *ngIf="!structuralOnly()">{{ ep.path }}</span>
-          <code *ngIf="structuralOnly()">{{ ep.endpointId }}</code>
+          <code *ngIf="structuralOnly()">{{ 'common.restrictedLabel' | t }}</code>
           <span class="tag" *ngIf="!structuralOnly() && ep.tag">{{ ep.tag }}</span>
         </div>
         <div class="endpoint-right">
@@ -97,7 +97,7 @@
         <div class="violation-item" *ngFor="let v of ep.violations">
           <div class="violation-header">
             <span class="badge" [ngClass]="severityClass(v.severity)">{{ v.severity }}</span>
-            <span class="rule-name">{{ structuralOnly() ? v.ruleId : v.ruleName }}</span>
+            <span class="rule-name">{{ structuralOnly() ? ('common.restrictedLabel' | t) : v.ruleName }}</span>
             <span class="rule-type badge badge-type">{{ v.ruleType }}</span>
           </div>
           <div class="violation-message" *ngIf="!structuralOnly() && v.message">{{ v.message }}</div>
@@ -110,7 +110,7 @@
   </div>
   </ng-container>
   <ng-template #findingsWorkspace>
-    <header class="gov-header"><div><nav class="gov-breadcrumb">{{ structuralOnly() ? organization.activeOrganizationId() : organization.activeOrganization()?.name }} / {{ 'gov.title' | t }} / {{ 'gov.results' | t }}</nav><h1>{{ 'gov.findings' | t }}</h1><p>{{ structuralOnly() ? report()!.standardId : report()!.standardName }} · {{ report()!.runDate | date:'short' }}</p></div><a class="btn-secondary" [routerLink]="[baseRoute, 'standards', report()!.standardId]">{{ 'gov.viewStandard' | t }}</a></header>
+    <header class="gov-header"><div><nav class="gov-breadcrumb">{{ structuralOnly() ? ('common.restrictedLabel' | t) : organization.activeOrganization()?.name }} / {{ 'gov.title' | t }} / {{ 'gov.results' | t }}</nav><h1>{{ 'gov.findings' | t }}</h1><p>{{ structuralOnly() ? ('common.restrictedLabel' | t) : report()!.standardName }} · {{ report()!.runDate | date:'short' }}</p></div><a class="btn-secondary" [routerLink]="[baseRoute, 'standards', report()!.standardId]">{{ 'gov.viewStandard' | t }}</a></header>
     <div class="gov-result-line"><span>{{ 'gov.score' | t }} <strong>{{ hasEvaluatedRules ? ((report()!.overallScore | number:'1.0-1') + '%') : ('gov.notEvaluated' | t) }}</strong></span><span>{{ report()!.totalEndpoints }} {{ 'gov.endpoints' | t }}</span><span>{{ report()!.passedEndpoints }} {{ 'gov.passed' | t }}</span><span>{{ report()!.failedEndpoints }} {{ 'gov.failed' | t }}</span><span *ngIf="report()!.totalEndpoints > report()!.passedEndpoints + report()!.failedEndpoints">{{ report()!.totalEndpoints - report()!.passedEndpoints - report()!.failedEndpoints }} {{ 'gov.unverifiedEndpoints' | t }}</span><span *ngFor="let severity of report()!.severityBreakdown">{{ severity.severity }}: {{ severity.failedCount }}</span></div>
     <p class="gov-notice" role="note" *ngIf="hasSkippedRules">{{ 'gov.skippedWarning' | t }}</p>
     <div class="gov-findings-filter">
@@ -122,14 +122,14 @@
       <div class="gov-state" *ngIf="!filteredSummaries.length">{{ 'gov.noMatches' | t }}</div>
       <article class="gov-finding" *ngFor="let ep of filteredSummaries">
         <button (click)="toggleEndpoint(ep.endpointId)" [attr.aria-expanded]="isExpanded(ep.endpointId)">
-          <span><span class="method-badge method-{{ep.method.toLowerCase()}}">{{ ep.method }}</span> <code>{{ structuralOnly() ? ep.endpointId : ep.path }}</code></span>
+          <span><span class="method-badge method-{{ep.method.toLowerCase()}}">{{ ep.method }}</span> <code>{{ structuralOnly() ? ('common.restrictedLabel' | t) : ep.path }}</code></span>
           <span>{{ ep.failedRules }} {{ 'gov.failed' | t }} · {{ ep.complianceScore != null && ep.passedRules + ep.failedRules > 0 ? ((ep.complianceScore | number:'1.0-1') + '%') : ('gov.notEvaluated' | t) }}</span>
         </button>
         <div *ngIf="isExpanded(ep.endpointId)">
           <p class="gov-description" *ngIf="ep.passedRules > 0 && ep.failedRules === 0 && ep.skippedRules === 0">{{ 'gov.allRulesPassed' | t }}</p>
           <p class="gov-action-note" *ngIf="ep.skippedRules > 0">{{ 'gov.skippedWarning' | t }}</p>
           <div class="gov-finding" *ngFor="let v of ep.violations">
-            <div class="gov-actions"><span class="badge" [ngClass]="severityClass(v.severity)">{{ v.severity }}</span><strong>{{ structuralOnly() ? v.ruleId : v.ruleName }}</strong><small>{{ v.ruleType }} · {{ v.status }}</small></div>
+            <div class="gov-actions"><span class="badge" [ngClass]="severityClass(v.severity)">{{ v.severity }}</span><strong>{{ structuralOnly() ? ('common.restrictedLabel' | t) : v.ruleName }}</strong><small>{{ v.ruleType }} · {{ v.status }}</small></div>
             <p class="gov-description" *ngIf="!structuralOnly() && v.message">{{ v.message }}</p>
             <p class="gov-description" *ngIf="!structuralOnly() && v.suggestedFix">{{ 'gov.suggestedFix' | t }}: {{ v.suggestedFix }}</p>
           </div>

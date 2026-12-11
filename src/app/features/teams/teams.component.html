@@ -28,7 +28,7 @@
       </div>
       <div class="summary-item summary-context">
         <span class="summary-label">{{ 'teams.workbench.organizationScope' | t }}</span>
-        <strong>{{ organization.structuralOnly() ? organization.activeOrganization()?.id : organization.activeOrganization()?.name }}</strong>
+        <strong>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : organization.activeOrganization()?.name }}</strong>
       </div>
     </section>
 
@@ -88,11 +88,11 @@
                       <i class="pi pi-users"></i>
                     </span>
                     <span class="team-cell-copy">
-                      <strong>{{ organization.structuralOnly() ? team.id : team.name }}</strong>
+                      <strong>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : team.name }}</strong>
                       <small *ngIf="!organization.structuralOnly()">
                         {{ team.description || ('common.noDescription' | t) }}
                       </small>
-                      <small *ngIf="organization.structuralOnly()">{{ team.id }}</small>
+                      <small *ngIf="organization.structuralOnly()">{{ 'common.restrictedLabel' | t }}</small>
                     </span>
                   </div>
                 </td>
@@ -313,7 +313,7 @@
         <div class="team-card-header">
           <div class="team-avatar">{{ organization.structuralOnly() ? '#' : team.name[0] }}</div>
           <div class="team-info">
-            <div class="team-name">{{ organization.structuralOnly() ? team.id : team.name }}</div>
+            <div class="team-name">{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : team.name }}</div>
             <div class="team-meta">{{ team.systemCount }} system(s)</div>
           </div>
         </div>

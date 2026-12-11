@@ -252,9 +252,9 @@ describe('EndpointListComponent resource workspace', () => {
   it('keeps Viewer structural-only, without reconstructing catalogue text or mutation/execution actions', async () => {
     structuralOnly.set(true);
     const { element, component } = await render();
-    expect(element.querySelector('.resource-endpoint-row')?.textContent).toContain(first.id);
+    expect(element.querySelector('.resource-endpoint-row')?.textContent).not.toContain(first.id);
     expect(element.querySelector('.resource-endpoint-row')?.textContent).not.toContain(first.path);
-    expect(element.querySelector('.selected-resource-title')?.textContent).toContain(first.id);
+    expect(element.querySelector('.selected-resource-title')?.textContent).not.toContain(first.id);
     expect(element.querySelector('input[type="search"], app-endpoint-runner')).toBeNull();
     expect(element.textContent).not.toContain(first.summary!);
     expect(element.textContent).not.toContain('Order resource documentation');

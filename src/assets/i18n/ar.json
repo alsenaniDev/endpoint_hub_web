@@ -514,6 +514,7 @@
   "common.edit": "تعديل",
   "common.add": "إضافة",
   "common.search": "بحث",
+  "common.restrictedLabel": "محجوب",
   "common.loading": "جارٍ التحميل...",
   "common.noData": "لا توجد بيانات",
   "common.confirm": "تأكيد",

@@ -91,7 +91,7 @@ describe('Viewer usability on real feature components', () => {
     const c = fixture.componentInstance;
     c.expandAll(); fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.textContent).toContain('endpoint-a');
+    expect(el.textContent).not.toContain('endpoint-a');
     expect(el.textContent).toContain('org.structuralOnly');
     expect(el.textContent).toContain('1 endpoints.visibleRecords');
     expect(el.textContent).not.toContain('endpoints.uniqueEndpoints');
@@ -316,7 +316,7 @@ describe('Viewer usability on real feature components', () => {
     c.searchPath = 'not-a-real-path'; fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.filter-search')).toBeNull();
     expect(c.filteredSummaries.length).toBe(1);
-    expect(fixture.nativeElement.textContent).toContain(ep.id);
+    expect(fixture.nativeElement.textContent).not.toContain(ep.id);
     expect(fixture.nativeElement.textContent).toContain('org.structuralOnly');
     viewer.set(false); fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.filter-search')).not.toBeNull();

@@ -11,7 +11,7 @@
   <ng-container *ngIf="!workbench; else policyWorkspace">
   <div class="page-header">
     <div>
-      <h1 class="page-title">{{ structuralOnly() ? standard()!.id : standard()!.name }}</h1>
+      <h1 class="page-title">{{ structuralOnly() ? ('common.restrictedLabel' | t) : standard()!.name }}</h1>
       <p class="page-subtitle" *ngIf="!structuralOnly()">{{ standard()!.description || 'No description' }}</p>
     </div>
     <a *appPermission="'governance.run'" [routerLink]="['/governance/validate']" [queryParams]="{ standardId: standardId }" class="btn-primary">▶ Run Validation</a>
@@ -57,7 +57,7 @@
       <tbody>
         <tr *ngFor="let rule of rules()">
           <td>
-            <div class="rule-name">{{ structuralOnly() ? rule.id : rule.ruleName }}</div>
+            <div class="rule-name">{{ structuralOnly() ? ('common.restrictedLabel' | t) : rule.ruleName }}</div>
             <div class="rule-desc" *ngIf="!structuralOnly() && rule.ruleDescription">{{ rule.ruleDescription }}</div>
           </td>
           <td><span class="badge badge-type">{{ rule.ruleType }}</span></td>
@@ -88,7 +88,7 @@
       <tbody>
         <tr *ngFor="let a of assignments()">
           <td><span class="badge badge-type">{{ a.scope }}</span></td>
-          <td>{{ structuralOnly() ? a.scopeId : a.scopeName }}</td>
+          <td>{{ structuralOnly() ? ('common.restrictedLabel' | t) : a.scopeName }}</td>
           <td><button *appPermission="'governance.manage'" [disabled]="!canManage()" class="btn-danger btn-sm" (click)="removeAssignment(a.id)">Remove</button></td>
         </tr>
       </tbody>
@@ -139,10 +139,10 @@
 
   <ng-template #policyWorkspace>
     <header class="gov-context">
-      <div class="gov-breadcrumb">{{ 'gov.standards' | t }} / {{ structuralOnly() ? standard()!.id : standard()!.name }}</div>
+      <div class="gov-breadcrumb">{{ 'gov.standards' | t }} / {{ structuralOnly() ? ('common.restrictedLabel' | t) : standard()!.name }}</div>
       <div class="gov-context-title">
         <span class="gov-resource-icon pi pi-shield" aria-hidden="true"></span>
-        <h2>{{ structuralOnly() ? standard()!.id : standard()!.name }}</h2>
+        <h2>{{ structuralOnly() ? ('common.restrictedLabel' | t) : standard()!.name }}</h2>
         <span class="gov-badge" [class.muted]="!standard()!.isActive">{{ (standard()!.isActive ? 'gov.active' : 'gov.inactive') | t }}</span>
         <a *ngIf="canRun()" class="btn-primary" [routerLink]="[baseRoute, 'validate']" [queryParams]="{standardId: standardId}">{{ 'gov.evaluate' | t }}</a>
       </div>
@@ -166,7 +166,7 @@
         <table class="gov-policy-table" *ngIf="filteredRules.length; else noRules">
           <thead><tr><th>{{ 'gov.policy' | t }}</th><th>{{ 'gov.target' | t }}</th><th>{{ 'gov.severity' | t }}</th><th>{{ 'gov.status' | t }}</th><th>{{ 'gov.created' | t }}</th></tr></thead>
           <tbody><tr *ngFor="let rule of filteredRules" [class.selected]="selectedRuleId() === rule.id">
-            <td><button class="gov-policy-select" (click)="selectedRuleId.set(rule.id)" [attr.aria-pressed]="selectedRuleId() === rule.id"><strong>{{ structuralOnly() ? rule.id : rule.ruleName }}</strong><small>{{ rule.ruleType }}</small></button></td>
+            <td><button class="gov-policy-select" (click)="selectedRuleId.set(rule.id)" [attr.aria-pressed]="selectedRuleId() === rule.id"><strong>{{ structuralOnly() ? ('common.restrictedLabel' | t) : rule.ruleName }}</strong><small>{{ rule.ruleType }}</small></button></td>
             <td>{{ rule.target }}</td><td><span class="badge" [ngClass]="severityClass(rule.severity)">{{ rule.severity }}</span></td>
             <td><span class="gov-badge" [class.muted]="!rule.isActive">{{ (rule.isActive ? 'gov.active' : 'gov.inactive') | t }}</span></td><td>{{ rule.createdAt | date:'mediumDate' }}</td>
           </tr></tbody>
@@ -176,10 +176,10 @@
     </section>
     <div class="gov-detail-layout" *ngIf="activeTab === 'rules'">
       <section class="gov-panel gov-policy-detail" *ngIf="selectedRule() as rule; else policyPlaceholder">
-        <div class="gov-section-heading"><div><h3>{{ 'gov.selectedPolicy' | t }}</h3><p>{{ structuralOnly() ? rule.id : rule.ruleName }}</p></div>
+        <div class="gov-section-heading"><div><h3>{{ 'gov.selectedPolicy' | t }}</h3><p>{{ structuralOnly() ? ('common.restrictedLabel' | t) : rule.ruleName }}</p></div>
           <div class="gov-actions" *ngIf="canManage()"><button class="btn-secondary" (click)="openRuleForm(rule)">{{ 'gov.editRule' | t }}</button><button class="btn-ghost" (click)="deleteRule(rule.id)">{{ 'gov.delete' | t }}</button></div>
         </div>
-        <dl class="gov-definition-grid"><div><dt>{{ 'gov.type' | t }}</dt><dd>{{ rule.ruleType }}</dd></div><div><dt>{{ 'gov.target' | t }}</dt><dd>{{ rule.target }}</dd></div><div><dt>{{ 'gov.severity' | t }}</dt><dd>{{ rule.severity }}</dd></div><div><dt>{{ 'gov.policyId' | t }}</dt><dd><code>{{ rule.id }}</code></dd></div></dl>
+        <dl class="gov-definition-grid"><div><dt>{{ 'gov.type' | t }}</dt><dd>{{ rule.ruleType }}</dd></div><div><dt>{{ 'gov.target' | t }}</dt><dd>{{ rule.target }}</dd></div><div><dt>{{ 'gov.severity' | t }}</dt><dd>{{ rule.severity }}</dd></div></dl>
         <ng-container *ngIf="!structuralOnly()">
           <p class="gov-description">{{ rule.ruleDescription || ('gov.noDescription' | t) }}</p>
           <h4>{{ 'gov.configuration' | t }}</h4><pre class="gov-code">{{ rule.expression || ('gov.noExpression' | t) }}</pre>
@@ -206,7 +206,7 @@
     <section class="gov-panel" *ngIf="activeTab === 'assignments'">
       <div class="gov-section-heading"><div><h3>{{ 'gov.scope' | t }}</h3><p>{{ 'gov.scopeHint' | t }}</p></div><button *ngIf="canManage()" class="btn-primary" (click)="openAssignmentForm()">{{ 'gov.assignScope' | t }}</button></div>
       <div class="gov-state" *ngIf="!assignments().length">{{ 'gov.scopeDefaultNotice' | t }}</div>
-      <div class="gov-table-scroll" *ngIf="assignments().length"><table class="gov-policy-table"><thead><tr><th>{{ 'gov.type' | t }}</th><th>{{ 'gov.resource' | t }}</th><th>{{ 'gov.actions' | t }}</th></tr></thead><tbody><tr *ngFor="let a of assignments()"><td>{{ a.scope }}</td><td>{{ structuralOnly() ? a.scopeId : a.scopeName }}<small>{{ a.scopeId }}</small></td><td><button *ngIf="canManage()" class="btn-ghost" (click)="removeAssignment(a.id)">{{ 'gov.remove' | t }}</button></td></tr></tbody></table></div>
+      <div class="gov-table-scroll" *ngIf="assignments().length"><table class="gov-policy-table"><thead><tr><th>{{ 'gov.type' | t }}</th><th>{{ 'gov.resource' | t }}</th><th>{{ 'gov.actions' | t }}</th></tr></thead><tbody><tr *ngFor="let a of assignments()"><td>{{ a.scope }}</td><td>{{ structuralOnly() ? ('common.restrictedLabel' | t) : a.scopeName }}</td><td><button *ngIf="canManage()" class="btn-ghost" (click)="removeAssignment(a.id)">{{ 'gov.remove' | t }}</button></td></tr></tbody></table></div>
       <p class="gov-action-note" *ngIf="!canManage()">{{ 'gov.configurationUnavailable' | t }}</p>
     </section>
     <section class="gov-panel" *ngIf="activeTab === 'runs'">

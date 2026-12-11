@@ -29,9 +29,9 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
       <p *ngIf="!context.loading() && !context.organizations().length">{{ 'org.noMembership' | t }}</p>
       <ul>
         <li *ngFor="let org of context.organizations()">
-          {{ org.membership.isReadOnly ? org.id : org.name }} -
+          {{ org.membership.isReadOnly ? ('common.restrictedLabel' | t) : org.name }} -
           {{ org.membership.isReadOnly ? ('org.structuralOnly' | t) : org.type }} -
-          {{ org.membership.isReadOnly ? org.membership.role.id : org.membership.role.name }}
+          {{ org.membership.isReadOnly ? ('common.restrictedLabel' | t) : org.membership.role.name }}
           <button type="button" (click)="context.selectOrganization(org.id)"
             [disabled]="context.loading() || (context.ready() && context.activeOrganizationId() === org.id)">
             {{ (context.activeOrganizationId() === org.id ? 'org.current' : 'org.switch') | t }}
@@ -46,9 +46,9 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
         <p *ngIf="context.structuralOnly()" role="note">{{ 'org.structuralOnly' | t }}</p>
         <h2>{{ 'org.information' | t }}</h2>
         <dl>
-          <dt>{{ 'common.name' | t }}</dt><dd>{{ context.structuralOnly() ? context.activeOrganizationId() : context.activeOrganization()?.name }}</dd>
+          <dt>{{ 'common.name' | t }}</dt><dd>{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : context.activeOrganization()?.name }}</dd>
           <dt>{{ 'org.type' | t }}</dt><dd>{{ context.structuralOnly() ? ('org.structuralOnly' | t) : context.activeOrganization()?.type }}</dd>
-          <dt>{{ 'org.myRole' | t }}</dt><dd data-testid="membership-role">{{ context.structuralOnly() ? context.membership()?.role?.id : context.membership()?.role?.name }}</dd>
+          <dt>{{ 'org.myRole' | t }}</dt><dd data-testid="membership-role">{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : context.membership()?.role?.name }}</dd>
         </dl>
         <p *ngIf="loading()" role="status">{{ 'common.loading' | t }}</p>
         <p *ngIf="directoryError()" role="alert">{{ 'org.directoryFailed' | t }}</p>
@@ -56,19 +56,19 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
         <table *ngIf="!directoryError()">
           <thead><tr><th>{{ 'org.member' | t }}</th><th>{{ 'org.role' | t }}</th><th>{{ 'common.status' | t }}</th></tr></thead>
           <tbody><tr *ngFor="let member of members()">
-            <td>{{ context.structuralOnly() ? member.userId : (member.fullName || member.username) }}</td>
-            <td>{{ context.structuralOnly() ? member.role.id : member.role.name }}</td><td>{{ member.state }}</td>
+            <td>{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : (member.fullName || member.username) }}</td>
+            <td>{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : member.role.name }}</td><td>{{ member.state }}</td>
           </tr></tbody>
         </table>
         <p>{{ 'org.memberActionsUnsupported' | t }}</p>
         <h2>{{ 'org.roles' | t }}</h2>
-        <ul><li *ngFor="let role of roles()">{{ context.structuralOnly() ? role.id : role.name }}<span *ngIf="!context.structuralOnly() && role.description"> - {{ role.description }}</span></li></ul>
+        <ul><li *ngFor="let role of roles()">{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : role.name }}<span *ngIf="!context.structuralOnly() && role.description"> - {{ role.description }}</span></li></ul>
 
         <h2>{{ 'org.invitations' | t }}</h2>
         <p role="status">{{ 'org.invitationsUnsupported' | t }}</p>
         <label>{{ 'org.inviteEmail' | t }} <input type="email" disabled autocomplete="off"></label>
         <label>{{ 'org.role' | t }}
-          <select disabled><option *ngFor="let role of roles()" [value]="role.id">{{ context.structuralOnly() ? role.id : role.name }}</option></select>
+          <select disabled><option *ngFor="let role of roles()" [value]="role.id">{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : role.name }}</option></select>
         </label>
         <button type="button" disabled>{{ 'org.invite' | t }}</button>
         <h3>{{ 'org.pendingInvitations' | t }}</h3>
@@ -80,7 +80,7 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
         <header class="members-header wb-admin-heading">
           <div>
             <nav class="members-breadcrumb" [attr.aria-label]="'members.context' | t">
-              <span>{{ context.structuralOnly() ? context.activeOrganizationId() : context.activeOrganization()?.name }}</span>
+              <span>{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : context.activeOrganization()?.name }}</span>
               <span aria-hidden="true">/</span><span>{{ 'members.settings' | t }}</span>
             </nav>
             <h1>{{ 'workbench.organizationAdministration' | t }}</h1>
@@ -112,10 +112,10 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
               <span *ngIf="!canEditOrganization()" class="read-only-badge">{{ 'members.readOnly' | t }}</span>
             </header>
             <dl class="organization-fields">
-              <div><dt>{{ 'common.name' | t }}</dt><dd>{{ context.structuralOnly() ? context.activeOrganizationId() : context.activeOrganization()?.name }}</dd></div>
+              <div><dt>{{ 'common.name' | t }}</dt><dd>{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : context.activeOrganization()?.name }}</dd></div>
               <div><dt>{{ 'org.type' | t }}</dt><dd>{{ context.structuralOnly() ? ('org.structuralOnly' | t) : context.activeOrganization()?.type }}</dd></div>
-              <div *ngIf="!context.structuralOnly()"><dt>{{ 'org.slug' | t }}</dt><dd data-testid="organization-slug"><code>{{ context.activeOrganization()?.slug }}</code></dd></div>
-              <div><dt>{{ 'org.myRole' | t }}</dt><dd data-testid="organization-membership-role">{{ context.structuralOnly() ? context.membership()?.role?.id : context.membership()?.role?.name }}</dd></div>
+
+              <div><dt>{{ 'org.myRole' | t }}</dt><dd data-testid="organization-membership-role">{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : context.membership()?.role?.name }}</dd></div>
               <div><dt>{{ 'common.status' | t }}</dt><dd>{{ context.membership()?.state }}</dd></div>
             </dl>
             <div *ngIf="!canEditOrganization()" class="members-access-note settings-unavailable-note" role="note">
@@ -134,13 +134,13 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
             <div><span>{{ 'members.directoryCount' | t }}</span><strong>{{ members().length }}</strong></div>
             <div><span>{{ 'members.activeCount' | t }}</span><strong>{{ activeMemberCount() }}</strong></div>
             <div><span>{{ 'members.availableRoles' | t }}</span><strong>{{ roles().length }}</strong></div>
-            <div><span>{{ 'org.myRole' | t }}</span><strong data-testid="membership-role">{{ context.structuralOnly() ? context.membership()?.role?.id : context.membership()?.role?.name }}</strong></div>
+            <div><span>{{ 'org.myRole' | t }}</span><strong data-testid="membership-role">{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : context.membership()?.role?.name }}</strong></div>
           </div>
           <div class="members-access-note" *ngIf="!context.hasPermission('organizations.members.manage')"><span class="pi pi-info-circle" aria-hidden="true"></span><div><strong>{{ 'members.readOnlyDirectory' | t }}</strong><p>{{ 'org.memberActionsUnsupported' | t }}</p></div></div>
           <section class="member-directory" *ngIf="activeTab === 'members'">
             <div class="directory-toolbar">
               <label class="member-search wb-filter-search" *ngIf="!context.structuralOnly()"><span class="pi pi-search" aria-hidden="true"></span><input type="search" [ngModel]="search()" (ngModelChange)="setSearch($event)" [placeholder]="'members.search' | t" [attr.aria-label]="'members.search' | t"></label>
-              <label class="member-filter"><span>{{ 'org.role' | t }}</span><select class="wb-filter-select" [ngModel]="roleFilter()" (ngModelChange)="setRoleFilter($event)"><option value="">{{ 'members.allRoles' | t }}</option><option *ngFor="let role of roles()" [value]="role.id">{{ context.structuralOnly() ? role.id : role.name }}</option></select></label>
+              <label class="member-filter"><span>{{ 'org.role' | t }}</span><select class="wb-filter-select" [ngModel]="roleFilter()" (ngModelChange)="setRoleFilter($event)"><option value="">{{ 'members.allRoles' | t }}</option><option *ngFor="let role of roles()" [value]="role.id">{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : role.name }}</option></select></label>
               <span class="directory-count">{{ filteredMembers().length }} / {{ members().length }}</span>
             </div>
             <div class="members-state" *ngIf="!filteredMembers().length"><span class="pi pi-users" aria-hidden="true"></span><h2>{{ (members().length ? 'members.noMatches' : 'members.empty') | t }}</h2><p>{{ (members().length ? 'members.adjustFilters' : 'members.emptyHint') | t }}</p></div>
@@ -148,9 +148,9 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
               <table class="member-table">
                 <thead><tr><th>{{ 'org.member' | t }}</th><th>{{ 'members.username' | t }}</th><th>{{ 'org.role' | t }}</th><th>{{ 'common.status' | t }}</th><th><span class="sr-only">{{ 'members.actions' | t }}</span></th></tr></thead>
                 <tbody><tr *ngFor="let member of pagedMembers(); trackBy: trackMember" [class.selected]="selectedId() === member.id">
-                  <td><button class="member-select" (click)="selectMember(member.id)" [attr.aria-pressed]="selectedId() === member.id"><span class="member-avatar" aria-hidden="true">{{ context.structuralOnly() ? '#' : (member.fullName || member.username).slice(0, 1).toUpperCase() }}</span><span><strong>{{ context.structuralOnly() ? member.userId : (member.fullName || member.username) }}</strong><small *ngIf="member.userId === context.membership()?.userId">{{ 'members.you' | t }}</small></span></button></td>
-                  <td>{{ context.structuralOnly() ? member.userId : member.username }}</td>
-                  <td><span class="member-role-badge">{{ context.structuralOnly() ? member.role.id : member.role.name }}</span></td>
+                  <td><button class="member-select" (click)="selectMember(member.id)" [attr.aria-pressed]="selectedId() === member.id"><span class="member-avatar" aria-hidden="true">{{ context.structuralOnly() ? '#' : (member.fullName || member.username).slice(0, 1).toUpperCase() }}</span><span><strong>{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : (member.fullName || member.username) }}</strong><small *ngIf="member.userId === context.membership()?.userId">{{ 'members.you' | t }}</small></span></button></td>
+                  <td>{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : member.username }}</td>
+                  <td><span class="member-role-badge">{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : member.role.name }}</span></td>
                   <td><span class="membership-status">{{ member.state }}</span></td>
                   <td><details appDismissibleDetails class="member-menu"><summary [attr.aria-label]="'members.actions' | t"><span class="pi pi-ellipsis-h" aria-hidden="true"></span></summary><div><button (click)="selectMember(member.id)">{{ 'members.inspect' | t }}</button></div></details></td>
                 </tr></tbody>
@@ -161,7 +161,7 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
           </ng-container>
           <section class="roles-directory" *ngIf="activeTab === 'roles'">
             <div class="members-section-heading"><h2>{{ 'org.roles' | t }}</h2><span>{{ roles().length }}</span></div><p>{{ 'members.rolesHint' | t }}</p>
-            <div class="member-table-scroll"><table class="member-table"><thead><tr><th>{{ 'org.role' | t }}</th><th>{{ 'members.description' | t }}</th><th>{{ 'members.roleId' | t }}</th></tr></thead><tbody><tr *ngFor="let role of roles()"><td>{{ context.structuralOnly() ? role.id : role.name }}</td><td>{{ context.structuralOnly() ? ('org.structuralOnly' | t) : (role.description || ('members.notProvided' | t)) }}</td><td><code>{{ role.id }}</code></td></tr></tbody></table></div><div class="members-state" *ngIf="!roles().length">{{ 'members.noRoles' | t }}</div>
+            <div class="member-table-scroll"><table class="member-table role-table"><thead><tr><th>{{ 'org.role' | t }}</th><th>{{ 'members.description' | t }}</th></tr></thead><tbody><tr *ngFor="let role of roles()"><td>{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : role.name }}</td><td>{{ context.structuralOnly() ? ('org.structuralOnly' | t) : (role.description || ('members.notProvided' | t)) }}</td></tr></tbody></table></div><div class="members-state" *ngIf="!roles().length">{{ 'members.noRoles' | t }}</div>
             <app-organization-custom-roles *ngIf="canManageCustomRoles()" (changed)="reloadRoles()" />
           </section>
           <ng-container *ngIf="activeTab === 'members'">
@@ -169,8 +169,8 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
             [closeLabel]="'common.close' | t" (dismissed)="memberDrawerOpen.set(false)">
             <section class="member-detail-panel">
               <ng-container *ngIf="!context.hasPermission('organizations.members.manage'); else memberManagement">
-                <div class="selected-member-heading"><strong>{{ context.structuralOnly() ? member.userId : (member.fullName || member.username) }}</strong></div>
-                <dl><div><dt>{{ 'org.role' | t }}</dt><dd>{{ context.structuralOnly() ? member.role.id : member.role.name }}</dd></div>
+                <div class="selected-member-heading"><strong>{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : (member.fullName || member.username) }}</strong></div>
+                <dl><div><dt>{{ 'org.role' | t }}</dt><dd>{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : member.role.name }}</dd></div>
                 <div><dt>{{ 'common.status' | t }}</dt><dd>{{ member.state }}</dd></div></dl>
               </ng-container>
               <ng-template #memberManagement>

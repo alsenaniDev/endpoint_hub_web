@@ -64,7 +64,7 @@ interface OrganizationPage {
           <div class="organization-row">
             <div>
               <strong>{{ org.name }}</strong>
-              <small>{{ org.slug }}<ng-container *ngIf="typeLabel(org.organizationType) as type"> · {{ type }}</ng-container></small>
+              <small *ngIf="typeLabel(org.organizationType) as type">{{ type }}</small>
               <p>{{ label('الباقة الحالية:', 'Current plan:') }} {{ planName(org) }}
                 <span *ngIf="org.planVersion"> · {{ label('الإصدار', 'Revision') }} {{ org.planVersion }}</span>
               </p>

@@ -199,7 +199,7 @@ describe('Management-only commands without catalogue reads', () => {
       id: resourceId, name: 'SECRET_RETURNED_CONTENT', description: 'SECRET_RETURNED_CONTENT'
     } });
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain(resourceId);
+    expect(fixture.nativeElement.textContent).not.toContain(resourceId);
     expect(fixture.nativeElement.textContent).not.toContain('SECRET_RETURNED_CONTENT');
   });
 

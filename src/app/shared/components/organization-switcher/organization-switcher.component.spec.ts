@@ -93,7 +93,7 @@ describe('OrganizationSwitcherComponent mobile accessibility', () => {
     contextStub.activeOrganization.set(restricted);
     fixture.detectChanges();
     const label = fixture.nativeElement.querySelector('.organization-selected-name') as HTMLElement;
-    expect(label.textContent?.trim()).toBe(organization.id);
+    expect(label.textContent?.trim()).not.toContain(organization.id);
     expect(fixture.componentInstance.organizationOptions()[0].typeKey).toBeNull();
     expect(fixture.nativeElement.textContent).not.toContain(organization.name);
   });

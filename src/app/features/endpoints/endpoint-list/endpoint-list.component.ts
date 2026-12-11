@@ -210,7 +210,7 @@ export class EndpointListComponent implements OnInit {
       if (!seen.has(env.systemId)) seen.set(env.systemId, env.systemName);
     }
     return [...seen.entries()]
-      .map(([value, label]) => ({ label: this.structuralOnly() ? `${label} · ${value}` : label, value }))
+      .map(([value, label]) => ({ label: label, value }))
       .sort((a, b) => a.label.localeCompare(b.label));
   });
 
@@ -220,15 +220,15 @@ export class EndpointListComponent implements OnInit {
       // Flat list — only this system’s environments, no grouping needed
       return this.environments()
         .filter(e => e.systemId === sysId)
-        .map(e => ({ label: this.structuralOnly() ? `${e.name} · ${e.id}` : e.name, value: e.id }));
+        .map(e => ({ label: e.name, value: e.id }));
     }
     // Grouped by system (shown in search-across-all mode)
     const systemMap = new Map<string, { label: string; items: { label: string; value: string; searchText: string }[] }>();
     for (const env of this.environments()) {
       if (!systemMap.has(env.systemId))
-        systemMap.set(env.systemId, { label: this.structuralOnly() ? `${env.systemName} · ${env.systemId}` : env.systemName, items: [] });
+        systemMap.set(env.systemId, { label: env.systemName, items: [] });
       systemMap.get(env.systemId)!.items.push({
-        label: this.structuralOnly() ? `${env.name} · ${env.id}` : env.name,
+        label: env.name,
         value: env.id,
         searchText: `${env.systemName} ${env.name}`
       });
@@ -236,7 +236,7 @@ export class EndpointListComponent implements OnInit {
     return [...systemMap.values()];
   });
 
-  sourceOptions = computed(() => this.swaggerSources().map(s => ({ label: this.structuralOnly() ? `${s.label} · ${s.id}` : s.label, value: s.id })));
+  sourceOptions = computed(() => this.swaggerSources().map(s => ({ label: s.label, value: s.id })));
   tagOptions = computed(() => this.tags().map(t => ({ label: t, value: t })));
   methodOptions = this.methods.map(m => ({ label: m, value: m }));
   changeOptions: { label: string; value: string }[] = [];

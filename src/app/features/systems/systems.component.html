@@ -57,8 +57,8 @@
             (click)="selectSystem(system.id)">
             <span class="system-mark"><i class="pi pi-server" aria-hidden="true"></i></span>
             <span class="system-row-copy">
-              <strong>{{ organization.structuralOnly() ? system.id : system.name }}</strong>
-              <small>{{ organization.structuralOnly() ? system.teamId : system.teamName }}</small>
+              <strong>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : system.name }}</strong>
+              <small>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : system.teamName }}</small>
             </span>
             <span class="system-env-count">{{ system.environmentCount }} {{ 'systems.workbench.environments' | t }}</span>
             <i class="pi pi-angle-right system-row-chevron" aria-hidden="true"></i>
@@ -82,8 +82,8 @@
             <span class="system-detail-mark"><i class="pi pi-server" aria-hidden="true"></i></span>
             <div>
               <div class="systems-eyebrow">{{ 'systems.workbench.selectedSystem' | t }}</div>
-              <h2>{{ organization.structuralOnly() ? selectedSystem()!.id : selectedSystem()!.name }}</h2>
-              <p>{{ organization.structuralOnly() ? selectedSystem()!.teamId : selectedSystem()!.teamName }}</p>
+              <h2>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : selectedSystem()!.name }}</h2>
+              <p>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : selectedSystem()!.teamName }}</p>
             </div>
           </div>
           <div class="system-detail-actions" *ngIf="organization.canMutate() && auth.hasPermission('systems.manage')">
@@ -140,7 +140,7 @@
             <article *ngFor="let environment of relatedEnvironments()" class="environment-row">
               <span class="environment-mark"><i class="pi pi-globe" aria-hidden="true"></i></span>
               <div class="environment-copy">
-                <strong>{{ organization.structuralOnly() ? environment.id : environment.name }}</strong>
+                <strong>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : environment.name }}</strong>
                 <span>{{ environment.environmentType }}</span>
               </div>
               <span class="environment-endpoints">
@@ -291,8 +291,8 @@
   <div *ngIf="!loading()" class="systems-grid">
     <div *ngFor="let sys of systems()" class="system-card">
       <div class="system-header">
-        <div class="system-name">{{ organization.structuralOnly() ? sys.id : sys.name }}</div>
-        <span class="team-badge">{{ organization.structuralOnly() ? sys.teamId : sys.teamName }}</span>
+        <div class="system-name">{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : sys.name }}</div>
+        <span class="team-badge">{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : sys.teamName }}</span>
       </div>
       <p class="system-desc" *ngIf="!organization.structuralOnly()">{{ sys.description || ('common.noDescription' | t) }}</p>
       <div class="system-meta" *ngIf="!organization.structuralOnly() && sys.ownerName"><i class="pi pi-user" aria-hidden="true"></i> {{ sys.ownerName }}</div>

@@ -78,7 +78,7 @@ export interface OpenApiIngestCredential { id: string; environmentId: string; sy
 // ── Swagger Sync ──────────────────────────────────────────────────────────────
 export interface SyncResult { syncLogId: string; status: SyncStatus; totalEndpoints: number; newEndpoints: number; modifiedEndpoints: number; deletedEndpoints: number; error?: string; syncedAt: string; }
 export interface SyncLog { id: string; environmentId: string; environmentName: string; status: SyncStatus; totalEndpoints: number; newEndpoints: number; modifiedEndpoints: number; deletedEndpoints: number; errorMessage?: string; swaggerVersion?: string; syncedAt: string; }
-export interface SyncSchedule { isEnabled: boolean; cronExpression: string; label: string; }
+export interface SyncSchedule { isEnabled: boolean; cronExpression: string; label: string; unavailableReason?: string | null; }
 export interface EnvironmentSyncStatus { environmentId: string; environmentName: string; systemName: string; swaggerUrl?: string; swaggerSourceId?: string; lastStatus?: SyncStatus; newEndpoints?: number; modifiedEndpoints?: number; deletedEndpoints?: number; totalEndpoints?: number; lastSyncedAt?: string; errorMessage?: string; }
 
 // ── Favorites ────────────────────────────────────────────────────────────────

@@ -332,7 +332,7 @@
                   <button class="resource-system-button" (click)="toggleSystem(group.systemId)" [attr.aria-expanded]="isExpanded(group.systemId)">
                     <i [class]="isExpanded(group.systemId) ? 'pi pi-angle-down' : 'pi pi-angle-right'" aria-hidden="true"></i>
                     <i class="pi pi-box" aria-hidden="true"></i>
-                    <span>{{ structuralOnly() ? group.systemId : group.systemName }}</span><small>{{ group.totalEndpoints }}</small>
+                    <span>{{ structuralOnly() ? ('common.restrictedLabel' | t) : group.systemName }}</span><small>{{ group.totalEndpoints }}</small>
                   </button>
                   <button *ngIf="canExport()" class="icon-button"
                     [attr.aria-label]="'endpoints.export' | t" (click)="exportSystem(group)"><i class="pi pi-download" aria-hidden="true"></i></button>
@@ -340,7 +340,7 @@
                 <ng-container *ngIf="isExpanded(group.systemId)">
                   <section *ngFor="let env of group.envGroups" class="resource-environment">
                     <div class="resource-environment-heading"><i class="pi pi-globe" aria-hidden="true"></i>
-                      <span>{{ structuralOnly() ? env.envId : env.envName }}</span><small>{{ env.totalEndpoints }}</small>
+                      <span>{{ structuralOnly() ? ('common.restrictedLabel' | t) : env.envName }}</span><small>{{ env.totalEndpoints }}</small>
                     </div>
                     <section *ngFor="let controller of env.tagGroups" class="resource-controller">
                       <div class="resource-group-heading">
@@ -359,7 +359,7 @@
                             [attr.aria-label]="('workspace.selectEndpoint' | t) + ' ' + ep.id" (change)="toggleSelection(ep, $event)">
                           <button class="resource-endpoint-button" (click)="selectEndpoint(ep)" [attr.aria-current]="activeEndpoint()?.id === ep.id ? 'true' : null">
                             <span class="resource-method" [attr.data-method]="ep.method">{{ ep.method }}</span>
-                            <code dir="ltr">{{ structuralOnly() ? ep.id : ep.path }}</code>
+                            <code dir="ltr">{{ structuralOnly() ? ('common.restrictedLabel' | t) : ep.path }}</code>
                             <i *ngIf="ep.isFavorite && !structuralOnly()" class="pi pi-star-fill" aria-hidden="true"></i>
                             <span *ngIf="ep.isNew && !structuralOnly()" class="new-dot" [title]="'workspace.newSharing' | t"></span>
                           </button>
@@ -390,12 +390,12 @@
             <ng-container *ngFor="let ep of workspaceEndpoints(); trackBy: trackEndpoint">
               <header class="selected-resource-header">
                 <div class="resource-breadcrumb">
-                  <span>{{ structuralOnly() ? ep.systemId : ep.systemName }}</span><i class="pi pi-angle-right" aria-hidden="true"></i>
-                  <span>{{ structuralOnly() ? ep.environmentId : ep.environmentName }}</span>
+                  <span>{{ structuralOnly() ? ('common.restrictedLabel' | t) : ep.systemName }}</span><i class="pi pi-angle-right" aria-hidden="true"></i>
+                  <span>{{ structuralOnly() ? ('common.restrictedLabel' | t) : ep.environmentName }}</span>
                   <ng-container *ngIf="!structuralOnly() && ep.tag"><i class="pi pi-angle-right" aria-hidden="true"></i><span>{{ ep.tag }}</span></ng-container>
                 </div>
                 <div class="selected-resource-title">
-                  <app-method-badge [method]="ep.method"></app-method-badge><h2><bdi dir="ltr">{{ structuralOnly() ? ep.id : ep.path }}</bdi></h2>
+                  <app-method-badge [method]="ep.method"></app-method-badge><h2><bdi dir="ltr">{{ structuralOnly() ? ('common.restrictedLabel' | t) : ep.path }}</bdi></h2>
                   <span *ngIf="ep.isDeprecated" class="resource-status">{{ 'endpoints.deprecated' | t }}</span>
                   <span *ngIf="ep.changeStatus !== 'Unchanged'" class="resource-status" [style.color]="getChangeColor(ep.changeStatus)">{{ ep.changeStatus }}</span>
                   <a class="open-resource eh-action-link" [routerLink]="detailRoute(ep.id)"><i class="pi pi-external-link" aria-hidden="true"></i>{{ 'workspace.openEndpoint' | t }}</a>
@@ -513,7 +513,7 @@
       <button class="accordion-header" (click)="toggleSystem(group.systemId)">
         <span class="accordion-arrow">{{ isExpanded(group.systemId) ? '▼' : '▶' }}</span>
         <span class="system-name">{{ group.systemName }}</span>
-        <code *ngIf="structuralOnly()">{{ group.systemId }}</code>
+        <code *ngIf="structuralOnly()">{{ 'common.restrictedLabel' | t }}</code>
         <span class="system-count">{{ group.totalEndpoints }} endpoint{{ group.totalEndpoints !== 1 ? 's' : '' }}</span>
         <span class="tag-count" *ngIf="group.envCount === 1">{{ group.envGroups[0].tagGroups.length }} controller{{
           group.envGroups[0].tagGroups.length !== 1 ? 's' : '' }}</span>
@@ -531,7 +531,7 @@
           <div class="env-divider" *ngIf="group.envCount > 1">
             <span class="env-dot">◈</span>
             <span class="env-divider-name">{{ eg.envName }}</span>
-            <code *ngIf="structuralOnly()">{{ eg.envId }}</code>
+            <code *ngIf="structuralOnly()">{{ 'common.restrictedLabel' | t }}</code>
             <span class="env-ep-count">{{ eg.totalEndpoints }} endpoint{{ eg.totalEndpoints !== 1 ? 's' : '' }}</span>
             <span class="change-badge new" *ngIf="eg.newCount > 0">+{{ eg.newCount }} new</span>
             <span class="change-badge modified" *ngIf="eg.modifiedCount > 0">~{{ eg.modifiedCount }} modified</span>
@@ -568,7 +568,7 @@
                 <app-method-badge [method]="ep.method"></app-method-badge>
                 <span class="ep-new-badge" *ngIf="ep.isNew">New Sharing</span>
                 <div class="ep-path" dir="ltr">{{ ep.path }}</div>
-                <code *ngIf="structuralOnly()">{{ ep.id }}</code>
+                <code *ngIf="structuralOnly()">{{ 'common.restrictedLabel' | t }}</code>
                 <div class="ep-summary">{{ ep.summary }}</div>
                 <div class="ep-change" *ngIf="ep.changeStatus !== 'Unchanged'"
                   [style.color]="getChangeColor(ep.changeStatus)">

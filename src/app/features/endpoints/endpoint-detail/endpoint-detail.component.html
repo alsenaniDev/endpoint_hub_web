@@ -10,13 +10,13 @@
       <div class="endpoint-title-row">
         <app-method-badge [method]="endpoint()!.method"></app-method-badge>
         <h1 class="endpoint-path"><bdi dir="ltr">{{ endpoint()!.path }}</bdi></h1>
-        <code *ngIf="structuralOnly()">{{ endpoint()!.id }}</code>
+        <code *ngIf="structuralOnly()">{{ 'common.restrictedLabel' | t }}</code>
         <span *ngIf="endpoint()!.isDeprecated" class="deprecated-badge">{{ 'endpoints.detail.deprecated' | t }}</span>
       </div>
       <p *ngIf="!structuralOnly()" class="endpoint-summary">{{ endpoint()!.summary }}</p>
       <p *ngIf="!structuralOnly() && endpoint()!.description" class="endpoint-desc">{{ endpoint()!.description }}</p>
       <div class="endpoint-meta">
-        <span>{{ structuralOnly() ? endpoint()!.environmentId : endpoint()!.environmentName }}</span>
+        <span>{{ structuralOnly() ? ('common.restrictedLabel' | t) : endpoint()!.environmentName }}</span>
         <span *ngIf="!structuralOnly()">{{ endpoint()!.tag }}</span>
         <span><i class="pi pi-clock" aria-hidden="true"></i> {{ 'endpoints.detail.synced' | t }} {{ endpoint()!.lastSyncedAt | date:'short' }}</span>
       </div>
@@ -32,7 +32,7 @@
     <ng-container *ngIf="isWorkbench">
       <header *ngIf="!embedded" class="detail-resource-heading">
         <app-method-badge [method]="endpoint()!.method"></app-method-badge>
-        <h1><bdi dir="ltr">{{ structuralOnly() ? endpoint()!.id : endpoint()!.path }}</bdi></h1>
+        <h1><bdi dir="ltr">{{ structuralOnly() ? ('common.restrictedLabel' | t) : endpoint()!.path }}</bdi></h1>
       </header>
       <div class="documentation-overview" *ngIf="!compactDocumentation">
         <section class="purpose-panel">
@@ -40,8 +40,8 @@
           <p *ngIf="!structuralOnly()">{{ endpoint()!.description || endpoint()!.summary || ('workspace.noDescription' | t) }}</p>
           <p *ngIf="structuralOnly()">{{ 'org.structuralOnly' | t }}</p>
           <dl>
-            <div><dt>{{ 'workspace.system' | t }}</dt><dd>{{ structuralOnly() ? endpoint()!.systemId : endpoint()!.systemName }}</dd></div>
-            <div><dt>{{ 'workspace.environment' | t }}</dt><dd>{{ structuralOnly() ? endpoint()!.environmentId : endpoint()!.environmentName }}</dd></div>
+            <div><dt>{{ 'workspace.system' | t }}</dt><dd>{{ structuralOnly() ? ('common.restrictedLabel' | t) : endpoint()!.systemName }}</dd></div>
+            <div><dt>{{ 'workspace.environment' | t }}</dt><dd>{{ structuralOnly() ? ('common.restrictedLabel' | t) : endpoint()!.environmentName }}</dd></div>
             <div *ngIf="endpoint()!.lastSyncedAt"><dt>{{ 'endpoints.detail.synced' | t }}</dt><dd>{{ endpoint()!.lastSyncedAt | date:'short' }}</dd></div>
           </dl>
         </section>

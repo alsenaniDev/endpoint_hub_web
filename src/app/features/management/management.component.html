@@ -21,7 +21,7 @@
       <div class="scope-details">
         <div class="scope-organization">
           <span>{{ 'org.active' | t }}</span>
-          <code>{{ context.activeOrganizationId() }}</code>
+          <strong>{{ context.activeOrganization()?.name || ('common.restrictedLabel' | t) }}</strong>
         </div>
         <p>{{ 'management.knownIds' | t }}</p>
       </div>
@@ -41,10 +41,7 @@
     <i class="pi pi-check-circle" aria-hidden="true"></i>
     <p>{{ message | t }}</p>
   </div>
-  <p *ngIf="resultId() as id" class="result-id">
-    <span>{{ 'management.resultId' | t }}</span>
-    <code>{{ id }}</code>
-  </p>
+
 
   <div class="management-layout" *ngIf="available().length">
     <section class="command-card" aria-labelledby="command-heading">

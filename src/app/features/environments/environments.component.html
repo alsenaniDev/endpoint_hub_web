@@ -62,7 +62,7 @@
           <section *ngFor="let group of systemGroups()" class="environment-system-group">
             <header>
               <i class="pi pi-server" aria-hidden="true"></i>
-              <span>{{ organization.structuralOnly() ? group.envs[0].systemId : group.systemName }}</span>
+              <span>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : group.systemName }}</span>
               <small>{{ group.envs.length }}</small>
             </header>
             <button *ngFor="let environment of group.envs" type="button" class="environment-option"
@@ -71,7 +71,7 @@
               (click)="selectEnvironment(environment.id)">
               <span class="environment-option-icon"><i class="pi pi-globe" aria-hidden="true"></i></span>
               <span class="environment-option-copy">
-                <strong>{{ organization.structuralOnly() ? environment.id : environment.name }}</strong>
+                <strong>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : environment.name }}</strong>
                 <small>{{ environment.environmentType }}</small>
               </span>
               <span class="environment-active-dot" [class.inactive]="!environment.isActive"
@@ -99,14 +99,14 @@
             <div>
               <div class="environment-breadcrumb">
                 <a *ngIf="!organization.structuralOnly() && selectedSystem()" routerLink="/workbench/systems">{{ selectedSystem()!.name }}</a>
-                <span *ngIf="organization.structuralOnly()">{{ selectedEnvironment()!.systemId }}</span>
+                <span *ngIf="organization.structuralOnly()">{{ 'common.restrictedLabel' | t }}</span>
                 <i class="pi pi-angle-right" aria-hidden="true"></i>
-                <span>{{ organization.structuralOnly() ? selectedEnvironment()!.id : selectedEnvironment()!.name }}</span>
+                <span>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : selectedEnvironment()!.name }}</span>
               </div>
-              <h2>{{ organization.structuralOnly() ? selectedEnvironment()!.id : selectedEnvironment()!.name }}</h2>
+              <h2>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : selectedEnvironment()!.name }}</h2>
               <p>{{ 'environments.workbench.belongsTo' | t }}
                 <a *ngIf="!organization.structuralOnly() && selectedSystem()" routerLink="/workbench/systems">{{ selectedSystem()!.name }}</a>
-                <span *ngIf="organization.structuralOnly()">{{ selectedEnvironment()!.systemId }}</span>
+                <span *ngIf="organization.structuralOnly()">{{ 'common.restrictedLabel' | t }}</span>
               </p>
             </div>
           </div>
@@ -142,7 +142,7 @@
         <section class="environment-resource-summary" aria-label="Environment summary">
           <div class="environment-summary-item">
             <span>{{ 'environments.workbench.system' | t }}</span>
-            <strong>{{ organization.structuralOnly() ? selectedEnvironment()!.systemId : selectedEnvironment()!.systemName }}</strong>
+            <strong>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : selectedEnvironment()!.systemName }}</strong>
           </div>
           <div class="environment-summary-item">
             <span>{{ 'environments.form.type' | t }}</span>
@@ -252,7 +252,7 @@
     <div *ngFor="let group of systemGroups()" class="system-section">
       <div class="system-section-header">
         <span class="system-section-icon"><i class="pi pi-desktop" aria-hidden="true"></i></span>
-        <span class="system-section-name">{{ organization.structuralOnly() ? group.envs[0].systemId : group.systemName }}</span>
+        <span class="system-section-name">{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : group.systemName }}</span>
         <span class="system-section-count">{{ group.envs.length }} environment{{ group.envs.length !== 1 ? 's' : ''
           }}</span>
       </div>
@@ -260,7 +260,7 @@
         <div *ngFor="let env of group.envs" class="env-card">
           <div class="env-card-top">
             <div class="env-name-row">
-              <span class="env-name">{{ organization.structuralOnly() ? env.id : env.name }}</span>
+              <span class="env-name">{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : env.name }}</span>
               <span class="active-badge" *ngIf="env.isActive">{{ 'environments.active' | t }}</span>
             </div>
             <span class="env-type-badge" [class]="'env-type-' + env.environmentType.toLowerCase()">{{

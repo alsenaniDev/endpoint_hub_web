@@ -49,7 +49,7 @@ describe('Viewer structural directories and explicit read failures', () => {
   afterEach(() => { http.verify({ ignoreCancelled: true }); localStorage.clear(); });
 
   for (const surface of cases) {
-    it(`${surface.name} displays stable structural IDs and refuses mutation callbacks`, () => {
+    it(`${surface.name} hides structural identifiers and refuses mutation callbacks`, () => {
       const fixture = surface.create();
       fixture.detectChanges();
       for (const request of http.match(req => req.url.startsWith(apiBase))) {
@@ -65,7 +65,7 @@ describe('Viewer structural directories and explicit read failures', () => {
       }
       fixture.detectChanges();
       const element: HTMLElement = fixture.nativeElement;
-      expect(element.textContent).toContain(resourceId);
+      expect(element.textContent).not.toContain(resourceId);
       expect(element.textContent).toContain('org.structuralOnly');
       expect(element.querySelector('.filter-search, input[placeholder="Search systems..."]')).toBeNull();
       const instance = fixture.componentInstance;
@@ -101,7 +101,7 @@ describe('Viewer structural directories and explicit read failures', () => {
     });
   }
 
-  it('renders structural organization/member/role identities without recovering names', () => {
+  it('hides structural organization and member identifiers without recovering names', () => {
     const fixture = TestBed.createComponent(OrganizationsComponent);
     fixture.detectChanges();
     http.expectOne(`${apiBase}/organizations/current/members`).flush({ success: true, data: [{
@@ -111,8 +111,8 @@ describe('Viewer structural directories and explicit read failures', () => {
     http.expectOne(`${apiBase}/organizations/current/roles`).flush({ success: true, data: [organization.membership.role] });
     fixture.detectChanges();
     const element: HTMLElement = fixture.nativeElement;
-    expect(element.textContent).toContain(organizationA.id);
-    expect(element.querySelector('tbody')?.textContent).toContain(resourceId);
+    expect(element.textContent).not.toContain(organizationA.id);
+    expect(element.querySelector('tbody')?.textContent).not.toContain(resourceId);
     expect(element.querySelector('tbody')?.textContent).toContain('Active');
     expect(element.textContent).not.toContain('[restricted]');
   });

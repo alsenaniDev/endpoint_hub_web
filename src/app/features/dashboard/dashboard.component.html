@@ -294,7 +294,7 @@
                   <td colspan="3">
                     <span class="expand-icon">{{ isSystemExpanded(group.systemId) ? '▼' : '▶' }}</span>
                     <strong>{{ group.systemName }}</strong>
-                    <code *ngIf="structuralOnly()">{{ group.systemId }}</code>
+                    <code *ngIf="structuralOnly()">{{ 'common.restrictedLabel' | t }}</code>
                   </td>
                   <td class="text-right">
                     <span class="endpoint-count">{{ group.totalEndpoints }}</span>

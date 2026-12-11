@@ -55,6 +55,8 @@
   .member-table th { color: var(--wb-readable-muted); text-transform: uppercase; font-weight: 550; font-size: 9px; background: var(--wb-canvas); }
   .member-table th, .member-table td { padding: 9px 12px; text-align: start; border-bottom: 1px solid var(--wb-border); overflow-wrap: anywhere; }
   .member-table th:first-child { width: 28%; }
+  .member-table.role-table { min-width: 0; table-layout: fixed; }
+  .role-table th:first-child { width: 34%; }
   .member-table tbody tr:hover { background: var(--wb-canvas); }
   .member-table tr.selected { background: var(--wb-accent-soft); }
   .member-select { display: flex; align-items: center; gap: 8px; text-align: start; padding: 0; color: var(--wb-ink); background: transparent; border: 0; }

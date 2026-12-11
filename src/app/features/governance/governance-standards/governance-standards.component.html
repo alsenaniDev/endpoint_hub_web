@@ -24,7 +24,7 @@
     <div class="standard-card" *ngFor="let std of standards()">
       <div class="card-header">
         <div class="card-name">
-          {{ structuralOnly() ? std.id : std.name }}
+          {{ structuralOnly() ? ('common.restrictedLabel' | t) : std.name }}
           <span class="badge" [class.badge-active]="std.isActive" [class.badge-inactive]="!std.isActive">
             {{ std.isActive ? 'Active' : 'Inactive' }}
           </span>
@@ -55,7 +55,7 @@
     <header class="gov-header">
       <div>
         <nav class="gov-breadcrumb" aria-label="Governance context">
-          <span>{{ structuralOnly() ? organization.activeOrganizationId() : organization.activeOrganization()?.name }}</span>
+          <span>{{ structuralOnly() ? ('common.restrictedLabel' | t) : organization.activeOrganization()?.name }}</span>
           <span aria-hidden="true">/</span><span>{{ 'gov.title' | t }}</span>
         </nav>
         <h1>{{ 'gov.title' | t }}</h1>
@@ -100,7 +100,7 @@
             [class.selected]="selectedId() === std.id" [attr.aria-current]="selectedId() === std.id ? 'true' : null"
             (click)="selectedId.set(std.id)">
             <span class="pi pi-shield" aria-hidden="true"></span>
-            <span><strong>{{ structuralOnly() ? std.id : std.name }}</strong><small>{{ std.ruleCount }} {{ 'gov.rules' | t }} · {{ std.assignmentCount }} {{ 'gov.assignments' | t }}</small></span>
+            <span><strong>{{ structuralOnly() ? ('common.restrictedLabel' | t) : std.name }}</strong><small>{{ std.ruleCount }} {{ 'gov.rules' | t }} · {{ std.assignmentCount }} {{ 'gov.assignments' | t }}</small></span>
             <i class="gov-status-dot" [class.off]="!std.isActive" [attr.title]="(std.isActive ? 'gov.active' : 'gov.inactive') | t"></i>
           </button>
         </nav>

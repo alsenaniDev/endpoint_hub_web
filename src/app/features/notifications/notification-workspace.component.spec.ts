@@ -77,7 +77,7 @@ describe('NotificationWorkspaceComponent', () => {
     expect(root.textContent).toContain(share.message);
     expect(root.textContent).toContain('Share');
     expect(root.textContent).toContain('Unread');
-    expect(root.textContent).toContain('endpoint-a');
+    expect(root.textContent).not.toContain('endpoint-a');
     expect(root.textContent).not.toContain('Notification preferences');
     expect(root.textContent).not.toContain('severity');
   });

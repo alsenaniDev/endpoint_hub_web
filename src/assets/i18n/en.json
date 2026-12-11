@@ -514,6 +514,7 @@
   "common.edit": "Edit",
   "common.add": "Add",
   "common.search": "Search",
+  "common.restrictedLabel": "Restricted",
   "common.loading": "Loading...",
   "common.noData": "No data found",
   "common.confirm": "Confirm",
