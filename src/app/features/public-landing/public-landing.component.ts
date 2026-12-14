@@ -15,7 +15,7 @@ export class PublicLandingComponent {
   readonly language = inject(LangService);
   readonly features = [
     { icon: 'pi pi-sitemap', en: 'One API workspace', ar: 'مساحة موحدة لواجهات API', enText: 'Bring services, endpoints and environments together in one organized workspace.', arText: 'اجمع الخدمات ونقاط النهاية والبيئات في مساحة عمل واحدة ومنظمة.' },
-    { icon: 'pi pi-play-circle', en: 'Environment-aware testing', ar: 'اختبار حسب البيئة', enText: 'Run and inspect requests across development, testing and production environments.', arText: 'نفّذ الطلبات وافحصها عبر بيئات التطوير والاختبار والإنتاج.' },
+    { icon: 'pi pi-play', en: 'Environment-aware testing', ar: 'اختبار حسب البيئة', enText: 'Run and inspect requests across development, testing and production environments.', arText: 'نفّذ الطلبات وافحصها عبر بيئات التطوير والاختبار والإنتاج.' },
     { icon: 'pi pi-key', en: 'Authentication profiles', ar: 'ملفات المصادقة', enText: 'Manage reusable authentication profiles with permission-aware access.', arText: 'أدر ملفات مصادقة قابلة لإعادة الاستخدام مع تحكم دقيق بالصلاحيات.' },
     { icon: 'pi pi-sync', en: 'Swagger synchronization', ar: 'مزامنة Swagger', enText: 'Keep API definitions aligned and automate recurring synchronization.', arText: 'حافظ على توافق تعريفات API وأتمت عمليات المزامنة الدورية.' },
     { icon: 'pi pi-shield', en: 'Governance & visibility', ar: 'الحوكمة والوضوح', enText: 'Understand API changes, execution history and governance standards.', arText: 'تابع تغييرات API وسجل التنفيذ ومعايير الحوكمة.' },

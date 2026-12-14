@@ -34,6 +34,24 @@ describe('PublicLandingComponent plans', () => {
     expect(section.textContent).toContain('aren’t available to buy or renew automatically');
   });
 
+  it('renders a real PrimeIcons glyph on the environment testing card in both languages', async () => {
+    const fixture = TestBed.createComponent(PublicLandingComponent);
+    const page: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+    await document.fonts.ready;
+    for (const locale of ['en', 'ar'] as const) {
+      lang.set(locale);
+      fixture.detectChanges();
+      const icon = page.querySelector<HTMLElement>('#features .feature-card .pi-play');
+      expect(icon).not.toBeNull();
+      const glyph = getComputedStyle(icon!, '::before');
+      expect(glyph.content).not.toBe('none');
+      expect(glyph.content).not.toBe('normal');
+      expect(glyph.content).not.toBe('""');
+      expect(glyph.fontFamily.toLowerCase()).toContain('primeicons');
+    }
+  });
+
   it('switches the plan descriptions and availability to Arabic and RTL', () => {
     const fixture = TestBed.createComponent(PublicLandingComponent);
     fixture.detectChanges();
