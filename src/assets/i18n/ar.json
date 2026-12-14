@@ -1179,6 +1179,8 @@
   "subscriptionWorkspace.systems": "الأنظمة",
   "subscriptionWorkspace.environments": "البيئات",
   "subscriptionWorkspace.endpoints": "نقاط النهاية",
+  "subscriptionWorkspace.testRequests": "طلبات الاختبار المستخدمة شهريًا",
+  "subscriptionWorkspace.testRequestsReset": "يتجدد الحد في",
   "subscriptionWorkspace.scheduledJobs": "الجداول النشطة",
   "setupTour.welcomeTitle": "أهلًا بك في مساحة عملك",
   "setupTour.welcomeDescription": "أنشئ فريقك، واربط أول نظام وبيئة، وأضف نقطة نهاية تجريبية. بنمشي معك خطوة بخطوة.",

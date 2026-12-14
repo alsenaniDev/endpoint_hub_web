@@ -22,6 +22,11 @@
           <span>{{ ('subscriptionWorkspace.' + metric) | t }}</span>
           <b><bdi>{{ value[metric] }}<ng-container *ngIf="$any(value.limits)?.[metric] != null"> / {{ $any(value.limits)?.[metric] }}</ng-container></bdi></b>
         </article>
+        <article *ngIf="value.testRequests as requests">
+          <span>{{ 'subscriptionWorkspace.testRequests' | t }}</span>
+          <b><bdi>{{ requests.limit - requests.remaining }} / {{ requests.limit }}</bdi></b>
+          <span>{{ 'subscriptionWorkspace.testRequestsReset' | t }} <bdi>{{ requests.resetsAtUtc | date:'medium':'UTC' }} UTC</bdi></span>
+        </article>
       </div>
     </section>
   </ng-container>
