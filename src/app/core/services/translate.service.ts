@@ -17,7 +17,7 @@ export class TranslateService {
         effect(() => {
             const l = this.lang.lang();
             this.http
-                .get<Record<string, string>>(`assets/i18n/${l}.json?v=request-history-1`)
+                .get<Record<string, string>>(`assets/i18n/${l}.json?v=qa-auth-fixture-1`)
                 .subscribe(data => this.subject.next(data));
         });
     }
@@ -27,7 +27,7 @@ export class TranslateService {
         // effect() only runs after bootstrap, so we trigger the HTTP load directly here
         const l = this.lang.lang();
         this.http
-            .get<Record<string, string>>(`assets/i18n/${l}.json?v=request-history-1`)
+            .get<Record<string, string>>(`assets/i18n/${l}.json?v=qa-auth-fixture-1`)
             .subscribe(data => this.subject.next(data));
 
         return firstValueFrom(

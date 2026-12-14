@@ -51,8 +51,8 @@ export interface PlatformPlanSummary {
   isArchived: boolean;
 }
 
-export interface ApprovedRequestAllowance { limit: number; remaining: number; resetsAtUtc: string; }
-export interface ApprovedRequestOutcome { outcome: string; statusCode?: number; elapsedMilliseconds?: number; responseJson?: unknown; }
+export interface ApprovedRequestAllowance { limit: number; remaining: number; resetsAtUtc: string; supportsQaApiKey?: boolean; }
+export interface ApprovedRequestOutcome { outcome: string; statusCode?: number; elapsedMilliseconds?: number; responseJson?: unknown; maskedRequestHeader?: string; }
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -303,9 +303,9 @@ export class ApiService {
     return this.http.get<ApprovedRequestAllowance | null>(
       `${this.base}/requestrunner/approved-free/${encodeURIComponent(endpointId)}/availability`);
   }
-  sendApprovedRequest(endpointId: string): Observable<ApprovedRequestOutcome> {
+  sendApprovedRequest(endpointId: string, qaAuthProfileId?: string): Observable<ApprovedRequestOutcome> {
     return this.http.post<ApprovedRequestOutcome>(
-      `${this.base}/requestrunner/approved-free/${encodeURIComponent(endpointId)}`, null);
+      `${this.base}/requestrunner/approved-free/${encodeURIComponent(endpointId)}`, qaAuthProfileId ? { qaAuthProfileId } : null);
   }
 
   runRequest(payload: RunRequestPayload): Observable<ApiResponse<RunRequestResult>> {

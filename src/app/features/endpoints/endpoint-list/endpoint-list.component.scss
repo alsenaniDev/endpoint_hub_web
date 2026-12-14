@@ -1008,6 +1008,10 @@
 }
 .qa-target code { font: .80rem/1.45 ui-monospace, Consolas, monospace; }
 .qa-target app-method-badge { flex: 0 0 auto; }
+.qa-api-key-picker { display: grid; gap: .4rem; margin-block-end: .75rem; min-inline-size: 0; }
+.qa-api-key-picker label { font-weight: 650; }
+.qa-api-key-picker small { color: var(--wb-readable-muted); }
+.qa-auth-result { margin-inline: .85rem; }
 .qa-send { min-block-size: 42px; padding-inline: .85rem; font-weight: 650; white-space: nowrap; }
 .qa-composer-foot {
   display: flex; align-items: baseline; justify-content: space-between; gap: .35rem .65rem; flex-wrap: wrap;

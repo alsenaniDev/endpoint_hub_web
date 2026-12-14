@@ -11,7 +11,7 @@ import { OnboardingTourService } from '../../../core/services/onboarding-tour.se
 import { AuthService } from '../../../core/services/auth.service';
 import { ExportDocService } from '../../../core/services/export-doc.service';
 import { TranslateService } from '../../../core/services/translate.service';
-import { EndpointListItem, EnvironmentDto, HttpMethodType, ChangeStatus, Team, SwaggerSourceDto } from '../../../core/models/models';
+import { EndpointListItem, EnvironmentDto, HttpMethodType, ChangeStatus, Team, SwaggerSourceDto, AuthProfile } from '../../../core/models/models';
 import { LoadingComponent } from '../../../shared/components/loading/loading.component';
 import { MethodBadgeComponent } from '../../../shared/components/method-badge/method-badge.component';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
@@ -144,6 +144,21 @@ export class EndpointListComponent implements OnInit {
     this.approvedOutcome.set(null);
   }, { allowSignalWrites: true });
 
+  readonly qaAuthProfile = signal<string | null>(null);
+  readonly qaAuthProfiles = signal<AuthProfile[]>([]);
+  private readonly qaApiKeyAvailable = computed(() => !!this.approvedAllowance()?.supportsQaApiKey);
+  private readonly loadQaProfiles = effect(onCleanup => {
+    this.approvedScope();
+    this.qaAuthProfile.set(null);
+    this.qaAuthProfiles.set([]);
+    if (!this.qaApiKeyAvailable()) return;
+    const subscription = this.api.getAuthProfiles().subscribe({
+      next: response => this.qaAuthProfiles.set((response.data ?? []).filter(p => p.type === 'ApiKey')),
+      error: () => this.qaAuthProfiles.set([])
+    });
+    onCleanup(() => subscription.unsubscribe());
+  }, { allowSignalWrites: true });
+
   sendApproved(): void {
     const scope = this.approvedScope();
     const allowance = this.approvedAllowance();
@@ -160,7 +175,9 @@ export class EndpointListComponent implements OnInit {
         this.approvedRefresh.update(value => value + 1);
       }
     };
-    this.api.sendApprovedRequest(scope.endpointId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    const profileId = allowance.supportsQaApiKey ? this.qaAuthProfile() : null;
+    const request = profileId ? this.api.sendApprovedRequest(scope.endpointId, profileId) : this.api.sendApprovedRequest(scope.endpointId);
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: finish,
       error: error => finish({ outcome: error.status === 429 ? 'quota_exhausted' : 'request_failed' })
     });

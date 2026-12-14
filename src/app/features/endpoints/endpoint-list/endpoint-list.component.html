@@ -484,6 +484,14 @@
                       <h2 id="approved-request-heading">{{ 'workspace.requestConsoleRequest' | t }}</h2>
                       <span class="qa-mode"><i class="pi pi-shield" aria-hidden="true"></i>{{ 'workspace.requestConsoleReadOnly' | t }}</span>
                     </header>
+                    <div *ngIf="allowance.supportsQaApiKey" class="qa-api-key-picker">
+                      <label for="qa-api-key-profile">{{ 'workspace.qaApiKeyProfile' | t }}</label>
+                      <p-dropdown inputId="qa-api-key-profile" appendTo="body" [options]="qaAuthProfiles()"
+                        optionLabel="name" optionValue="id" [showClear]="true"
+                        [ngModel]="qaAuthProfile()" (ngModelChange)="qaAuthProfile.set($event)"
+                        [disabled]="approvedSending()" [placeholder]="'workspace.qaApiKeyNone' | t"></p-dropdown>
+                      <small>{{ 'workspace.qaApiKeyHint' | t }}</small>
+                    </div>
                     <div class="qa-request-bar">
                       <div class="qa-target" dir="ltr" [title]="ep.path">
                         <span class="qa-verb" [attr.data-method]="ep.method">{{ ep.method }}</span>
@@ -522,6 +530,7 @@
                     </header>
                     <ng-container *ngIf="approvedOutcome() as result; else idleResponse">
                       <ng-container *ngIf="result.outcome === 'response'; else approvedError">
+                        <p *ngIf="result.maskedRequestHeader" class="qa-inline-message qa-auth-result"><bdi>{{ result.maskedRequestHeader }}</bdi>: {{ 'runner.historyMaskedValue' | t }}</p>
                         <div *ngIf="result.responseJson != null; else withoutJson" class="qa-response-body">
                           <eh-json-response-tree [data]="result.responseJson"></eh-json-response-tree>
                         </div>

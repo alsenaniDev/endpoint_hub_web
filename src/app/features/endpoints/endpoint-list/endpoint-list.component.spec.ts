@@ -147,6 +147,30 @@ describe('EndpointListComponent resource workspace', () => {
     expect(element.querySelector('app-endpoint-detail')).not.toBeNull();
   });
 
+  it('offers a saved API key only on the synthetic QA endpoint and displays a masked header', async () => {
+    api.getApprovedRequestAllowance.and.returnValue(of({
+      limit: 10, remaining: 10, resetsAtUtc: '2027-01-01T00:00:00Z', supportsQaApiKey: true
+    }));
+    api.getAuthProfiles.and.returnValue(of({ success: true, data: [
+      { id: 'qa-key', name: 'QA key', type: 'ApiKey', isDefault: false, createdAt: '2026-12-14T00:00:00Z' }
+    ] }));
+    api.sendApprovedRequest.and.returnValue(of({
+      outcome: 'response', statusCode: 200, elapsedMilliseconds: 11, maskedRequestHeader: 'X-EH-QA-Api-Key'
+    }));
+    const { harness, element } = await render();
+    element.querySelectorAll<HTMLButtonElement>('.workspace-tabs [role=tab]')[1].click();
+    harness.detectChanges();
+    expect(element.querySelector('.qa-api-key-picker')).not.toBeNull();
+    const component = harness.routeDebugElement!.componentInstance as EndpointListComponent;
+    expect(component.qaAuthProfiles().map(p => p.id)).toEqual(['qa-key']);
+    component.qaAuthProfile.set('qa-key');
+    element.querySelector<HTMLButtonElement>('.approved-request .qa-send')!.click();
+    harness.detectChanges();
+    expect(api.sendApprovedRequest).toHaveBeenCalledOnceWith(first.id, 'qa-key');
+    expect(api.runRequest).not.toHaveBeenCalled();
+    expect(element.querySelector('.qa-auth-result')?.textContent).toContain('X-EH-QA-Api-Key');
+  });
+
   it('keeps an approved owner request unlocked across tabs and searches keys and values in its JSON', async () => {
     api.getApprovedRequestAllowance.and.returnValue(of({ limit: 10, remaining: 10, resetsAtUtc: '2027-01-01T00:00:00Z' }));
     api.sendApprovedRequest.and.returnValue(of({ outcome: 'response', statusCode: 200, elapsedMilliseconds: 116,
