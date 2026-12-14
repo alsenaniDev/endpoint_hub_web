@@ -468,3 +468,16 @@
 }
 
 .tour-help { width: 100%; border: none; background: transparent; cursor: pointer; text-align: start; font: inherit; }
+
+.workbench-help-guide { display: grid; gap: .85rem; }
+.workbench-help-guide > p { margin: 0; color: var(--wb-readable-muted); font-size: .9rem; line-height: 1.55; }
+.workbench-help-links { display: grid; gap: .55rem; }
+.workbench-help-links a { display: flex; justify-content: space-between; align-items: center; gap: .6rem;
+  border: 1px solid var(--wb-border); border-radius: var(--eh-card-radius); min-height: 44px;
+  padding: .65rem .75rem; color: var(--wb-ink); text-decoration: none; }
+.workbench-help-links a:hover { background: var(--wb-canvas); }
+.workbench-help-links small { display: block; margin-block-start: .2rem; color: var(--wb-readable-muted); }
+.workbench-help-action { display: inline-flex; justify-content: center; align-items: center; min-height: 44px;
+  border: 1px solid var(--wb-border); border-radius: .55rem; color: var(--wb-accent); background: var(--wb-surface);
+  padding: .5rem .75rem; cursor: pointer; font: inherit; font-weight: 700; }
+.workbench-help-note, .workbench-help-guide > .workbench-help-notice { padding: .65rem; background: var(--wb-canvas); border-radius: .5rem; }

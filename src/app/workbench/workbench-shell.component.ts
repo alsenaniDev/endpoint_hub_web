@@ -13,6 +13,7 @@ import { NotificationService } from '../core/services/notification.service';
 import { OnboardingTourService } from '../core/services/onboarding-tour.service';
 import { WelcomeDialogComponent } from './welcome-dialog.component';
 import { OnboardingTourComponent } from './onboarding-tour/onboarding-tour.component';
+import { SideDrawerComponent } from '../shared/components/side-drawer/side-drawer.component';
 
 @Component({
   selector: 'app-workbench-shell',
@@ -25,6 +26,7 @@ import { OnboardingTourComponent } from './onboarding-tour/onboarding-tour.compo
     NotificationBellComponent,
     OnboardingTourComponent,
     WelcomeDialogComponent,
+    SideDrawerComponent,
     OrganizationSwitcherComponent,
     TranslatePipe
   ],
@@ -41,6 +43,16 @@ export class WorkbenchShellComponent implements OnInit {
   readonly navigation = workbenchNavigation;
   readonly tour = inject(OnboardingTourService);
   readonly mobileNavOpen = signal(false);
+  readonly helpOpen = signal(false);
+  readonly helpBusy = signal(false);
+  readonly helpNotice = signal(false);
+  private helpAttempt = 0;
+  readonly helpSteps = [
+    { permission: 'teams.view', route: '/workbench/teams', label: 'workbench.nav.teams', hint: 'setupTour.helpTeams' },
+    { permission: 'systems.view', route: '/workbench/systems', label: 'workbench.nav.systems', hint: 'setupTour.helpSystems' },
+    { permission: 'environments.view', route: '/workbench/environments', label: 'workbench.nav.environments', hint: 'setupTour.helpEnvironments' },
+    { permission: 'endpoints.view', route: '/workbench/endpoints', label: 'workbench.nav.endpoints', hint: 'setupTour.helpEndpoints' }
+  ];
   readonly trackRevision = (_index: number, revision: number): number => revision;
 
   ngOnInit(): void {
@@ -56,10 +68,30 @@ export class WorkbenchShellComponent implements OnInit {
     return this.router.url.split('?')[0] === '/workbench/profile';
   }
 
-  openTourWelcome(): void {
+  openHelp(): void {
     this.closeMobileNav();
+    this.helpNotice.set(false);
+    this.helpOpen.set(true);
+  }
+
+  closeHelp(): void {
+    this.helpAttempt++;
+    if (this.helpBusy()) this.tour.cancelPendingWelcome();
+    this.helpBusy.set(false);
+    this.helpOpen.set(false);
+  }
+
+  async startHelpTour(): Promise<void> {
     const active = this.organization.activeOrganizationId();
-    if (active) void this.tour.offerWelcome(active, true);
+    if (!active || !this.helpOpen() || this.helpBusy()) return;
+    this.helpNotice.set(false);
+    this.helpBusy.set(true);
+    const attempt = ++this.helpAttempt;
+    await this.tour.offerWelcome(active, true);
+    if (attempt !== this.helpAttempt || !this.helpOpen()) return;
+    this.helpBusy.set(false);
+    if (this.tour.welcomePrompt()) this.closeHelp();
+    else this.helpNotice.set(true);
   }
 
   closeMobileNav(): void {

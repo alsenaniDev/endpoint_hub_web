@@ -175,6 +175,37 @@ describe('WorkbenchShellComponent localization', () => {
     document.documentElement.lang = originalLang;
   });
 
+  it('opens the help guide from the mobile menu even without a guided tour', () => {
+    const shell = fixture.componentInstance;
+    const host = fixture.nativeElement as HTMLElement;
+    shell.mobileNavOpen.set(true);
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('[data-tour-help]')!.click();
+    fixture.detectChanges();
+    expect(shell.mobileNavOpen()).toBeFalse();
+    expect(host.querySelector('.workbench-help-guide')).not.toBeNull();
+    expect(host.querySelectorAll('.workbench-help-links a').length).toBe(4);
+    expect(host.querySelector('.workbench-help-action')).toBeNull();
+    host.querySelector<HTMLButtonElement>('.wb-drawer-close')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('.workbench-help-guide')).toBeNull();
+  });
+
+  it('keeps the guide open and explains when the guided tour cannot start', async () => {
+    const shell = fixture.componentInstance;
+    const host = fixture.nativeElement as HTMLElement;
+    spyOn(shell.tour, 'canOfferWelcome').and.returnValue(true);
+    const offer = spyOn(shell.tour, 'offerWelcome').and.resolveTo();
+    host.querySelector<HTMLButtonElement>('[data-tour-help]')!.click();
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('.workbench-help-action')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(offer).toHaveBeenCalledWith('org-a', true);
+    expect(host.querySelector('.workbench-help-notice')).not.toBeNull();
+    expect(host.querySelector('.workbench-help-guide')).not.toBeNull();
+  });
+
   it('keeps shared navigation labels unchanged in English', () => {
     const links = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.primary-nav .nav-link')]
       .map(link => link.textContent?.trim().replace(/\s+/g, ' '));

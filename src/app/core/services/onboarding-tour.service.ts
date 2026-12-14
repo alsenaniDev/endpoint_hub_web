@@ -79,6 +79,8 @@ export class OnboardingTourService {
     } catch { /* Optional onboarding must not block entry to the workspace. */ }
   }
 
+  cancelPendingWelcome(): void { this.welcomeRequest++; }
+
   dismissWelcome(): void {
     const prompt = this.welcomePrompt();
     if (prompt) this.markSeen(prompt.organizationId);
