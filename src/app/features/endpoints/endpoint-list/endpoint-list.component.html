@@ -339,9 +339,13 @@
                 </div>
                 <ng-container *ngIf="isExpanded(group.systemId)">
                   <section *ngFor="let env of group.envGroups" class="resource-environment">
-                    <div class="resource-environment-heading"><i class="pi pi-globe" aria-hidden="true"></i>
+                    <button type="button" class="resource-environment-heading" (click)="toggleEnvironment(group.systemId, env.envId)"
+                      [attr.aria-expanded]="isEnvironmentExpanded(group.systemId, env.envId)">
+                      <i [class]="isEnvironmentExpanded(group.systemId, env.envId) ? 'pi pi-angle-down' : 'pi pi-angle-right'" aria-hidden="true"></i>
+                      <i class="pi pi-globe" aria-hidden="true"></i>
                       <span>{{ structuralOnly() ? ('common.restrictedLabel' | t) : env.envName }}</span><small>{{ env.totalEndpoints }}</small>
-                    </div>
+                    </button>
+                    <ng-container *ngIf="isEnvironmentExpanded(group.systemId, env.envId)">
                     <section *ngFor="let controller of env.tagGroups" class="resource-controller">
                       <div class="resource-group-heading">
                         <button (click)="toggleTag(group.systemId, env.envId, controller.tag)"
@@ -366,6 +370,7 @@
                         </div>
                       </div>
                     </section>
+                    </ng-container>
                   </section>
                 </ng-container>
               </section>
@@ -408,7 +413,7 @@
                     <button *ngIf="!documentationOnly && !structuralOnly()" role="tab"
                       [attr.aria-selected]="visibleWorkspaceTab() === 'request'" [class.is-active]="visibleWorkspaceTab() === 'request'"
                       (click)="workspaceTab.set('request')">
-                      <i *ngIf="!canRun() && !approvedAllowance()" class="pi pi-lock" aria-hidden="true"></i> {{ 'runner.testingWorkspace' | t }}
+                      <i *ngIf="approvedUnavailable()" class="pi pi-lock" aria-hidden="true"></i> {{ 'runner.testingWorkspace' | t }}
                     </button>
                   </div>
                   <div class="resource-actions">
@@ -453,7 +458,7 @@
                     {{ 'workspace.requestPreviewBack' | t }}
                   </button>
                 </section>
-                <section *ngIf="approvedAllowance() as allowance" class="request-preview approved-request"
+                <section *ngIf="(visibleWorkspaceTab() === 'request' ? approvedAllowance() : null) as allowance" class="request-preview approved-request"
                   aria-labelledby="approved-request-heading">
                   <div class="request-preview-notice">
                     <i class="pi pi-shield" aria-hidden="true"></i>
@@ -477,19 +482,24 @@
                     </span>
                   </p>
                   <p *ngIf="allowance.remaining === 0">{{ 'workspace.approvedRequestExhausted' | t }}</p>
-                  <p *ngIf="approvedOutcome() as result" role="status">
+                  <article *ngIf="approvedOutcome() as result" class="wb-admin-card approved-response" aria-labelledby="qa-response-heading">
+                    <h3 id="qa-response-heading">{{ 'runner.response' | t }}</h3>
                     <ng-container *ngIf="result.outcome === 'response'; else approvedError">
-                      {{ 'workspace.approvedRequestStatus' | t }} <strong>{{ result.statusCode }}</strong>
-                      · {{ result.elapsedMilliseconds }} {{ 'workspace.approvedRequestMilliseconds' | t }}
+                      <p role="status">
+                        <span class="wb-admin-badge" [class.wb-admin-badge-success]="result.statusCode != null && result.statusCode >= 200 && result.statusCode < 300">HTTP {{ result.statusCode }}</span>
+                        <span> · {{ result.elapsedMilliseconds }} {{ 'workspace.approvedRequestMilliseconds' | t }}</span>
+                      </p>
+                      <eh-json-response-tree *ngIf="result.responseJson != null; else withoutJson" [data]="result.responseJson"></eh-json-response-tree>
+                      <ng-template #withoutJson><p>{{ 'workspace.responseJsonUnavailable' | t }}</p></ng-template>
                     </ng-container>
-                    <ng-template #approvedError>{{ (result.outcome === 'quota_exhausted' ?
-                      'workspace.approvedRequestExhausted' : 'workspace.approvedRequestUnavailable') | t }}</ng-template>
-                  </p>
+                    <ng-template #approvedError><p role="status">{{ (result.outcome === 'quota_exhausted' ?
+                      'workspace.approvedRequestExhausted' : 'workspace.approvedRequestUnavailable') | t }}</p></ng-template>
+                  </article>
                   <button type="button" class="btn-secondary" (click)="workspaceTab.set('details')">
                     {{ 'workspace.requestPreviewBack' | t }}
                   </button>
                 </section>
-                <div *ngIf="approvedChecking()" class="workspace-state" role="status">{{ 'workspace.loading' | t }}</div>
+                <div *ngIf="visibleWorkspaceTab() === 'request' && approvedChecking()" class="workspace-state" role="status">{{ 'workspace.loading' | t }}</div>
                 <app-endpoint-runner *ngIf="canRun() && !approvedAllowance() && !approvedChecking()" [hidden]="visibleWorkspaceTab() !== 'request'" [resourceId]="ep.id" [embedded]="true" [isWorkbench]="true"></app-endpoint-runner>
               </div>
             </ng-container>

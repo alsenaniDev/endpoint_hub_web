@@ -67,7 +67,8 @@
   .resource-system { margin-bottom: 7px; }
   .resource-system-button { font-weight: 600; }
   .resource-environment { margin-inline-start: 12px; border-inline-start: 1px solid var(--wb-border); padding-inline-start: 7px; }
-  .resource-environment-heading { display: flex; gap: 6px; align-items: center; padding: 7px 6px; color: var(--wb-readable-muted); font-size: 10px; }
+  .resource-environment-heading { display: flex; width: 100%; gap: 6px; align-items: center; padding: 7px 6px; min-block-size: 36px; text-align: start; border: 0; background: transparent; color: var(--wb-readable-muted); font-size: 10px; }
+  .resource-environment-heading:hover { background: var(--wb-canvas); }
   .resource-controller { margin-inline-start: 3px; }
   .resource-controller .resource-group-heading > button:first-child { font-size: 10px; color: var(--wb-readable-muted); }
   .resource-endpoint-row { display: flex; align-items: center; border-radius: 3px; margin-bottom: 2px; }

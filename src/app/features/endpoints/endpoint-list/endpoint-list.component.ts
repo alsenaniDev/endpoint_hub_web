@@ -20,6 +20,7 @@ import { PermissionDirective } from '../../../core/directives/permission.directi
 import { apiErrorKey } from '../../../core/models/organization';
 import { EndpointDetailComponent } from '../endpoint-detail/endpoint-detail.component';
 import { EndpointRunnerComponent } from '../endpoint-runner/endpoint-runner.component';
+import { JsonResponseTreeComponent } from '../../../shared/components/json-viewer/json-response-tree.component';
 import { DismissibleDetailsDirective } from '../../../shared/directives/dismissible-details.directive';
 
 const CHANGE_STATUS_COLORS: Record<string, string> = {
@@ -33,7 +34,7 @@ interface SystemGroup { systemId: string; systemName: string; envGroups: EnvGrou
 @Component({
   selector: 'app-endpoint-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, MultiSelectModule, DropdownModule, LoadingComponent, MethodBadgeComponent, TranslatePipe, PermissionDirective, EndpointDetailComponent, EndpointRunnerComponent, DismissibleDetailsDirective],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, MultiSelectModule, DropdownModule, LoadingComponent, MethodBadgeComponent, TranslatePipe, PermissionDirective, EndpointDetailComponent, EndpointRunnerComponent, DismissibleDetailsDirective, JsonResponseTreeComponent],
   templateUrl: './endpoint-list.component.html',
   styleUrls: ['./endpoint-list.component.scss', './endpoint-workspace.scss']
 })
@@ -103,7 +104,7 @@ export class EndpointListComponent implements OnInit {
   readonly approvedOutcome = signal<ApprovedRequestOutcome | null>(null);
   private readonly approvedRefresh = signal(0);
   private readonly approvedScope = computed(() => {
-    if (this.visibleWorkspaceTab() !== 'request' || !this.auth.hasPermission('endpoints.view')) return null;
+    if (this.documentationOnly || this.structuralOnly() || !this.auth.hasPermission('endpoints.view')) return null;
     const endpoint = this.activeEndpoint();
     const organization = this.organization.activeOrganization();
     return endpoint && organization ? { endpointId: endpoint.id, organizationId: organization.id } : null;
@@ -113,6 +114,12 @@ export class EndpointListComponent implements OnInit {
     const snapshot = this.approvedSnapshot();
     return snapshot && scope?.endpointId === snapshot.endpointId && scope.organizationId === snapshot.organizationId
       ? snapshot.allowance : null;
+  });
+  readonly approvedUnavailable = computed(() => {
+    const scope = this.approvedScope();
+    const snapshot = this.approvedSnapshot();
+    return !this.canRun() && !!scope && !!snapshot && snapshot.endpointId === scope.endpointId &&
+      snapshot.organizationId === scope.organizationId && !snapshot.allowance && !this.approvedChecking();
   });
   private readonly refreshApprovedAllowance = effect(onCleanup => {
     const scope = this.approvedScope();
@@ -136,7 +143,7 @@ export class EndpointListComponent implements OnInit {
   sendApproved(): void {
     const scope = this.approvedScope();
     const allowance = this.approvedAllowance();
-    if (!scope || !allowance || allowance.remaining <= 0 || this.approvedChecking() || this.approvedSending()) return;
+    if (this.visibleWorkspaceTab() !== 'request' || !scope || !allowance || allowance.remaining <= 0 || this.approvedChecking() || this.approvedSending()) return;
 
     this.approvedSending.set(true);
     this.approvedOutcome.set(null);
@@ -194,6 +201,7 @@ export class EndpointListComponent implements OnInit {
   private filters: Record<string, any> = {};
   private expandedSystems = new Set<string>();
   private expandedTags = new Set<string>();
+  private collapsedEnvironments = new Set<string>();
 
   // Dropdown selected values
   selectedSystemId = signal<string | null>(null);
@@ -391,6 +399,14 @@ export class EndpointListComponent implements OnInit {
     if (this.expandedSystems.has(systemId)) this.expandedSystems.delete(systemId);
     else this.expandedSystems.add(systemId);
   }
+  isEnvironmentExpanded(systemId: string, envId: string): boolean {
+    return !this.collapsedEnvironments.has(JSON.stringify([systemId, envId]));
+  }
+  toggleEnvironment(systemId: string, envId: string): void {
+    const key = JSON.stringify([systemId, envId]);
+    if (this.collapsedEnvironments.has(key)) this.collapsedEnvironments.delete(key);
+    else this.collapsedEnvironments.add(key);
+  }
   isTagExpanded(systemId: string, envId: string, tag: string): boolean { return this.expandedTags.has(this.tagKey(systemId, envId, tag)); }
   toggleTag(systemId: string, envId: string, tag: string): void {
     const k = this.tagKey(systemId, envId, tag);
@@ -398,6 +414,7 @@ export class EndpointListComponent implements OnInit {
     else this.expandedTags.add(k);
   }
   expandAll(): void {
+    this.collapsedEnvironments.clear();
     this.systemGroups().forEach(g => {
       this.expandedSystems.add(g.systemId);
       g.envGroups.forEach(eg => eg.tagGroups.forEach(t => this.expandedTags.add(this.tagKey(g.systemId, eg.envId, t.tag))));

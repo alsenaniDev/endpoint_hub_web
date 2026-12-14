@@ -52,7 +52,7 @@ export interface PlatformPlanSummary {
 }
 
 export interface ApprovedRequestAllowance { limit: number; remaining: number; resetsAtUtc: string; }
-export interface ApprovedRequestOutcome { outcome: string; statusCode?: number; elapsedMilliseconds?: number; }
+export interface ApprovedRequestOutcome { outcome: string; statusCode?: number; elapsedMilliseconds?: number; responseJson?: unknown; }
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {

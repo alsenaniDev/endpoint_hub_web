@@ -147,15 +147,54 @@ describe('EndpointListComponent resource workspace', () => {
     expect(element.querySelector('app-endpoint-detail')).not.toBeNull();
   });
 
-  it('lets a workspace owner use a server-approved allowance without the general runner', async () => {
+  it('keeps an approved owner request unlocked across tabs and searches keys and values in its JSON', async () => {
     api.getApprovedRequestAllowance.and.returnValue(of({ limit: 10, remaining: 10, resetsAtUtc: '2027-01-01T00:00:00Z' }));
+    api.sendApprovedRequest.and.returnValue(of({ outcome: 'response', statusCode: 200, elapsedMilliseconds: 116,
+      responseJson: { items: [{ name: 'search-me' }], unrelated: 'hide-me' } }));
     const { harness, element } = await render();
-    element.querySelector<HTMLElement>('.workspace-tabs [role=tab]:has(.pi-lock)')!.click();
+    expect(element.querySelector('.workspace-tabs .pi-lock')).toBeNull();
+    expect(element.querySelector('.approved-response')).toBeNull();
+    const tabs = element.querySelectorAll<HTMLElement>('.workspace-tabs [role=tab]');
+    tabs[1].click();
     harness.detectChanges();
     expect(api.getApprovedRequestAllowance).toHaveBeenCalledOnceWith(first.id);
     expect(element.querySelector('.approved-count')?.textContent).toContain('10 / 10');
-    expect(element.querySelector<HTMLButtonElement>('.approved-request .request-preview-line button')?.disabled).toBeFalse();
+    element.querySelector<HTMLButtonElement>('.approved-request .request-preview-line button')!.click();
+    harness.detectChanges();
+    expect(element.querySelector('.approved-response')?.textContent).toContain('HTTP 200');
+    const tree = element.querySelector('eh-json-response-tree')!;
+    expect(tree.querySelector('details')).not.toBeNull();
+    const search = tree.querySelector<HTMLInputElement>('input')!;
+    search.value = 'search-me';
+    search.dispatchEvent(new Event('input'));
+    harness.detectChanges();
+    expect(tree.textContent).toContain('search-me');
+    expect(tree.textContent).not.toContain('hide-me');
+    tabs[0].click();
+    harness.detectChanges();
+    expect(element.querySelector('.workspace-tabs .pi-lock')).toBeNull();
+    expect(element.querySelector('.approved-response')).toBeNull();
     expect(element.querySelector('app-endpoint-runner')).toBeNull();
+  });
+  it('folds an environment without collapsing its sibling or changing the selected endpoint', async () => {
+    api.getEndpoints.and.returnValue(of({ success: true, data: page([first, {
+      ...second, environmentId: 'env-b', environmentName: 'Staging'
+    }]) }));
+    const { harness, element } = await render();
+    const findEnv = (name: string) => Array.from(element.querySelectorAll<HTMLElement>('.resource-environment'))
+      .find(env => env.querySelector('.resource-environment-heading')?.textContent?.includes(name))!;
+    const production = findEnv('Production'), staging = findEnv('Staging');
+    const heading = production.querySelector<HTMLButtonElement>('.resource-environment-heading')!;
+    heading.click();
+    harness.detectChanges();
+    expect(heading.getAttribute('aria-expanded')).toBe('false');
+    expect(production.querySelector('.resource-controller')).toBeNull();
+    expect(staging.querySelector('.resource-controller')).not.toBeNull();
+    expect(element.querySelector('.selected-workspace')?.textContent).toContain(first.path);
+    heading.click();
+    harness.detectChanges();
+    expect(heading.getAttribute('aria-expanded')).toBe('true');
+    expect(production.querySelector('.resource-controller')).not.toBeNull();
   });
   it('opens the documented response example from the completion banner without running or reloading an endpoint', async () => {
     api.getEndpoint.and.returnValue(of({
