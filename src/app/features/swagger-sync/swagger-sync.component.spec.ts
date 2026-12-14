@@ -157,7 +157,8 @@ describe('Swagger source documentation workspace', () => {
     intake.querySelector<HTMLButtonElement>('.intake-methods button:nth-child(2)')!.click();
     harness.detectChanges();
     const urlPanel = intake.querySelector('.intake-option:not([hidden])')!;
-    expect(urlPanel.textContent).toContain('openApiImport.url.approval');
+    expect(urlPanel.textContent).toContain('openApiImport.url.configureSource');
+    expect(urlPanel.querySelector('app-swagger-domain-proof')).toBeNull();
     expect(urlPanel.textContent).toContain('openApiImport.url.privateAlternative');
     expect(urlPanel.querySelector('a')?.getAttribute('href')).toContain('configureSwagger=new-env');
   });
