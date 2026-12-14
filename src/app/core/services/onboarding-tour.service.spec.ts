@@ -95,11 +95,27 @@ describe('Onboarding tour', () => {
     expect(service.active()?.step).toBe('system');
   });
 
-  it('reports completed setup from Help without starting a tour', async () => {
+  it('replays all sections on explicit request after completed setup without submitting resources', async () => {
     usage.and.returnValue(of({ success: true, data: { teams: 1, systems: 1, environments: 1, endpoints: 1 } }));
-    expect(await service.offerWelcome(org(), true)).toBe('complete');
-    expect(service.welcomePrompt()).toBeNull();
+    service.markSeen(org());
+    await service.offerWelcome(org(), true);
+    expect(service.welcomePrompt()?.replay).toBeTrue();
+    expect(service.welcomePrompt()?.index).toBe(0);
     expect(sub).not.toHaveBeenCalled();
+    service.startWelcome();
+    expect(service.active()?.replay).toBeTrue();
+    expect(service.capture('team')).toBeNull();
+    for (const [current, next] of [
+      ['teams', 'systems'], ['systems', 'environments'], ['environments', 'endpoints']
+    ]) {
+      router.url = '/workbench/' + current;
+      service.nextReplayStep();
+      expect(router.navigate).toHaveBeenCalledWith(['/workbench/' + next], { queryParams: { from: 'tour' } });
+    }
+    router.url = '/workbench/endpoints';
+    service.nextReplayStep();
+    expect(service.active()).toBeNull();
+    expect(service.canAutoStart(org())).toBeFalse();
   });
 
   it('never carries an asynchronous welcome into another organization context', async () => {

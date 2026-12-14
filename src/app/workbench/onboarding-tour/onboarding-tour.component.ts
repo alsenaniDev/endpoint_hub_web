@@ -34,6 +34,11 @@ export function positionTour(anchor: Box, viewportWidth: number, viewportHeight:
     maxHeight, side: below ? 'below' : 'above', arrow: clamp(centerX - left, 18, width - 18) };
 }
 
+const REPLAY_ANCHORS: Record<TourStep, string> = {
+  team: '#teams-heading', system: '#systems-heading', environment: '#environments-heading',
+  demo: '.unified-endpoint-workspace .console-heading'
+};
+
 const TEXT: Record<TourStep, { title: string; body: string }> = {
   team: { title: 'setupTour.teamTitle', body: 'setupTour.teamBody' },
   system: { title: 'setupTour.systemTitle', body: 'setupTour.systemBody' },
@@ -50,6 +55,7 @@ const TEXT: Record<TourStep, { title: string; body: string }> = {
 })
 export class OnboardingTourComponent implements AfterViewInit, OnDestroy {
   @Input() set step(value: TourStep) { this.current = value; this.queue(); }
+  @Input() replay = false;
   current: TourStep = 'team';
   readonly steps = TOUR_STEPS;
   readonly text = TEXT;
@@ -106,8 +112,8 @@ export class OnboardingTourComponent implements AfterViewInit, OnDestroy {
   private measure(win: Window): void {
     const page = this.tour.isStepPage(this.current);
     const drawer = this.doc.querySelector('.wb-drawer-backdrop, .workbench-sidebar.mobile-open');
-    const candidate = page && !drawer
-      ? this.doc.querySelector<HTMLElement>('[data-tour-target="' + this.current + '"]') : null;
+    const selector = this.replay ? REPLAY_ANCHORS[this.current] : '[data-tour-target="' + this.current + '"]';
+    const candidate = page && !drawer ? this.doc.querySelector<HTMLElement>(selector) : null;
     const rect = candidate?.getBoundingClientRect();
     const vw = this.doc.documentElement.clientWidth, vh = win.innerHeight;
     if (candidate !== this.anchor) {
@@ -115,7 +121,7 @@ export class OnboardingTourComponent implements AfterViewInit, OnDestroy {
       if (candidate) {
         this.sizeObserver?.observe(candidate);
         if (rect && (rect.top < 14 || rect.bottom > vh - 14)) candidate.scrollIntoView({ block: 'center', behavior: 'auto' });
-        if (!candidate.matches(':disabled')) candidate.focus({ preventScroll: true });
+        if (!this.replay && !candidate.matches(':disabled')) candidate.focus({ preventScroll: true });
       }
       this.anchor = candidate;
     }
@@ -155,7 +161,7 @@ export class OnboardingTourComponent implements AfterViewInit, OnDestroy {
       const skip = this.host.nativeElement.querySelector<HTMLButtonElement>('.tour-skip');
       event.preventDefault();
       const action = this.host.nativeElement.querySelector<HTMLButtonElement>('.tour-primary');
-      const items = [this.anchor?.matches(':disabled') ? null : this.anchor, action, skip]
+      const items = [this.replay || this.anchor?.matches(':disabled') ? null : this.anchor, action, skip]
         .filter((item): item is HTMLElement => !!item);
       if (items.length) {
         const current = items.indexOf(this.doc.activeElement as HTMLElement);
@@ -167,12 +173,12 @@ export class OnboardingTourComponent implements AfterViewInit, OnDestroy {
   }
 
   activateSystemAction(): void {
-    if (this.current === 'system' && this.tour.isStepPage('system') &&
+    if (!this.replay && this.current === 'system' && this.tour.isStepPage('system') &&
         this.anchor?.isConnected && !this.anchor.matches(':disabled')) this.anchor.click();
   }
 
   skip(): void {
-    if (this.anchor && !this.anchor.matches(':disabled')) this.anchor.focus({ preventScroll: true });
+    if (!this.replay && this.anchor && !this.anchor.matches(':disabled')) this.anchor.focus({ preventScroll: true });
     this.tour.stop();
   }
 

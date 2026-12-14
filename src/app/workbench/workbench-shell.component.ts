@@ -45,7 +45,7 @@ export class WorkbenchShellComponent implements OnInit {
   readonly mobileNavOpen = signal(false);
   readonly helpOpen = signal(false);
   readonly helpBusy = signal(false);
-  readonly helpNotice = signal<'setupTour.helpTourUnavailable' | 'setupTour.helpTourComplete' | null>(null);
+  readonly helpNotice = signal(false);
   private helpAttempt = 0;
   readonly helpSteps = [
     { permission: 'teams.view', route: '/workbench/teams', label: 'workbench.nav.teams', hint: 'setupTour.helpTeams' },
@@ -70,7 +70,7 @@ export class WorkbenchShellComponent implements OnInit {
 
   openHelp(): void {
     this.closeMobileNav();
-    this.helpNotice.set(null);
+    this.helpNotice.set(false);
     this.helpOpen.set(true);
   }
 
@@ -84,14 +84,14 @@ export class WorkbenchShellComponent implements OnInit {
   async startHelpTour(): Promise<void> {
     const active = this.organization.activeOrganizationId();
     if (!active || !this.helpOpen() || this.helpBusy()) return;
-    this.helpNotice.set(null);
+    this.helpNotice.set(false);
     this.helpBusy.set(true);
     const attempt = ++this.helpAttempt;
-    const result = await this.tour.offerWelcome(active, true);
+    await this.tour.offerWelcome(active, true);
     if (attempt !== this.helpAttempt || !this.helpOpen()) return;
     this.helpBusy.set(false);
     if (this.tour.welcomePrompt()) this.closeHelp();
-    else this.helpNotice.set(result === 'complete' ? 'setupTour.helpTourComplete' : 'setupTour.helpTourUnavailable');
+    else this.helpNotice.set(true);
   }
 
   closeMobileNav(): void {

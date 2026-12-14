@@ -13,11 +13,14 @@
         <span>{{ 'setupTour.step' | t }} {{ number(stepNumber) }} {{ 'setupTour.of' | t }} {{ number(steps.length) }}</span>
       </div>
       <div aria-live="polite">
-        <h2 id="onboarding-tour-heading">{{ text[current].title | t }}</h2>
-        <p>{{ text[current].body | t }}</p>
+        <h2 id="onboarding-tour-heading">{{ (replay ? ('setupTour.replay.' + current + '.title') : text[current].title) | t }}</h2>
+        <p>{{ (replay ? ('setupTour.replay.' + current + '.body') : text[current].body) | t }}</p>
         <p *ngIf="tour.feedback() as issue" class="tour-error" role="alert">{{ issue }}</p>
       </div>
-      <button *ngIf="current === 'system'" type="button" class="tour-primary" (click)="activateSystemAction()">
+      <button *ngIf="replay" type="button" class="tour-primary" (click)="tour.nextReplayStep()">
+        {{ (stepNumber === steps.length ? 'setupTour.replay.finish' : 'setupTour.replay.next') | t }}
+      </button>
+      <button *ngIf="!replay && current === 'system'" type="button" class="tour-primary" (click)="activateSystemAction()">
         <i class="pi pi-plus" aria-hidden="true"></i> {{ 'systems.newBtn' | t }}
       </button>
       <footer>

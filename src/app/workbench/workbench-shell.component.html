@@ -99,7 +99,7 @@
         (click)="startHelpTour()" [disabled]="helpBusy()">
         {{ (helpBusy() ? 'common.loading' : 'setupTour.welcomeStart') | t }}
       </button>
-      <p class="workbench-help-notice" *ngIf="helpNotice()" role="status">{{ (helpNotice() ?? '') | t }}</p>
+      <p class="workbench-help-notice" *ngIf="helpNotice()" role="status">{{ 'setupTour.helpTourUnavailable' | t }}</p>
     </div>
   </app-side-drawer>
 
@@ -108,7 +108,7 @@
     [eyebrow]="organization.activeOrganization()?.name ?? ''" [actionLabel]="'setupTour.welcomeStart' | t"
     [dismissLabel]="'setupTour.welcomeSkip' | t" (accepted)="tour.startWelcome()" (dismissed)="tour.dismissWelcome()"></app-welcome-dialog>
 
-  <app-onboarding-tour *ngIf="tour.active() as session" [step]="session.step"></app-onboarding-tour>
+  <app-onboarding-tour *ngIf="tour.active() as session" [step]="session.step" [replay]="session.replay"></app-onboarding-tour>
 
   <div class="workbench-main">
     <header class="context-bar">

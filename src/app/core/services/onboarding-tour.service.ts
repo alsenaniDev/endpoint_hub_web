@@ -19,6 +19,7 @@ interface TourSession {
   readonly userId: string;
   readonly organizationId: string;
   readonly revision: number;
+  readonly replay: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -31,7 +32,7 @@ export class OnboardingTourService {
   readonly feedback = signal<string | null>(null);
   private readonly seenInSession = new Set<string>();
   private readonly injector = inject(Injector);
-  private readonly welcome = signal<{ userId: string; organizationId: string; revision: number; index: number } | null>(null);
+  private readonly welcome = signal<{ userId: string; organizationId: string; revision: number; index: number; replay: boolean } | null>(null);
   private welcomeRequest = 0;
   readonly welcomePrompt = computed(() => {
     const pending = this.welcome();
@@ -52,7 +53,7 @@ export class OnboardingTourService {
         'environments.manage', 'endpoints.view'].every(permission => this.context.hasPermission(permission));
   }
 
-  async offerWelcome(organizationId: string, requested = false): Promise<'complete' | void> {
+  async offerWelcome(organizationId: string, requested = false): Promise<void> {
     const userId = this.auth.currentUser()?.userId;
     if (!userId || this.active() || (this.welcomePrompt() && this.welcomePrompt()?.organizationId === organizationId) ||
         !this.canOfferWelcome(organizationId) || (!requested && !this.canAutoStart(organizationId))) return;
@@ -78,8 +79,8 @@ export class OnboardingTourService {
       const counts = [usage.teams, usage.systems, usage.environments, usage.endpoints];
       if (!counts.every(count => Number.isSafeInteger(count) && count >= 0)) return;
       const index = counts.findIndex(count => count === 0);
-      if (index < 0) { if (!requested) this.markSeen(organizationId); return 'complete'; }
-      this.welcome.set({ ...scope, index });
+      if (index < 0 && !requested) { this.markSeen(organizationId); return; }
+      this.welcome.set({ ...scope, index: Math.max(0, index), replay: index < 0 });
     } catch { /* Optional onboarding must not block entry to the workspace. */ }
   }
 
@@ -95,7 +96,7 @@ export class OnboardingTourService {
     const prompt = this.welcomePrompt();
     if (!prompt) return;
     this.dismissWelcome();
-    this.start(prompt.index);
+    this.start(prompt.index, prompt.replay);
   }
 
   private sameWelcomeContext(scope: { userId: string; organizationId: string; revision: number }): boolean {
@@ -112,15 +113,15 @@ export class OnboardingTourService {
     catch { return true; }
   }
 
-  start(index: number): boolean {
+  start(index: number, replay = false): boolean {
     const step = TOUR_STEPS[index];
     const userId = this.auth.currentUser()?.userId;
     const organizationId = this.context.activeOrganizationId();
     if (!step || !userId || !organizationId || !this.context.canMutate()) return false;
     this.markSeen(organizationId);
     this.feedback.set(null);
-    this.state.set({ step: step.key, organizationId, userId, revision: this.context.revision() });
-    this.openStep(step.route);
+    this.state.set({ step: step.key, organizationId, userId, revision: this.context.revision(), replay });
+    this.openStep(this.stepRoute(step.key));
     return true;
   }
 
@@ -132,17 +133,31 @@ export class OnboardingTourService {
     try { localStorage.setItem(key, 'seen'); } catch { /* Retain the in-memory marker. */ }
   }
 
+  private stepRoute(step: TourStep): string {
+    return this.active()?.replay && step === 'demo' ? '/workbench/endpoints' : TOUR_STEPS.find(item => item.key === step)!.route;
+  }
+
   isStepPage(step: TourStep): boolean {
-    return TOUR_STEPS.find(item => item.key === step)?.route === this.router.url.split(/[?#]/)[0];
+    return this.stepRoute(step) === this.router.url.split(/[?#]/)[0];
+  }
+
+  nextReplayStep(): void {
+    const session = this.active();
+    if (!session?.replay || !this.isStepPage(session.step)) return;
+    const index = TOUR_STEPS.findIndex(item => item.key === session.step);
+    const next = TOUR_STEPS[index + 1];
+    if (!next) { this.stop(); return; }
+    this.state.set({ ...session, step: next.key });
+    this.openStep(this.stepRoute(next.key));
   }
 
   capture(step: TourStep): TourSession | null {
     const session = this.active();
-    return session?.step === step && this.isStepPage(step) ? session : null;
+    return session?.step === step && !session.replay && this.isStepPage(step) ? session : null;
   }
 
   advance(submitted: TourSession | null, demoEndpoint?: string): void {
-    if (!submitted || this.active() !== submitted || !this.isStepPage(submitted.step)) return;
+    if (!submitted || submitted.replay || this.active() !== submitted || !this.isStepPage(submitted.step)) return;
     const index = TOUR_STEPS.findIndex(item => item.key === submitted.step);
     const next = TOUR_STEPS[index + 1];
     if (next) {
