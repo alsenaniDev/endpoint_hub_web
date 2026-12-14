@@ -68,7 +68,7 @@ interface OrganizationPage {
               <p>{{ label('الباقة الحالية:', 'Current plan:') }} {{ planName(org) }}
                 <span *ngIf="org.planVersion"> · {{ label('الإصدار', 'Revision') }} {{ org.planVersion }}</span>
               </p>
-              <small *ngIf="statusLabel(org.subscriptionStatus) as status" class="wb-admin-badge" [class.wb-admin-badge-success]="org.subscriptionStatus === 'Active'">{{ status }}<ng-container *ngIf="org.activationSource === 'ComplimentaryManualGrant'"> · {{ label('منح إداري', 'Complimentary grant') }}</ng-container></small>
+              <small *ngIf="statusLabel(effectiveStatus(org)) as status" class="wb-admin-badge" [class.wb-admin-badge-success]="effectiveStatus(org) === 'Active'">{{ status }}<ng-container *ngIf="org.activationSource === 'ComplimentaryManualGrant'"> · {{ label('منح إداري', 'Complimentary grant') }}</ng-container></small>
               <small *ngIf="org.accessEndsAt">{{ label('نهاية الوصول:', 'Access ends:') }} {{ org.accessEndsAt | date:'mediumDate' }}</small>
             </div>
             <button type="button" class="btn-secondary" [disabled]="saving()" [attr.aria-expanded]="selected()?.organizationId === org.organizationId"
@@ -154,8 +154,17 @@ export class PlatformOrganizationsComponent implements OnInit {
     if (type === 'Shared') return this.label('مؤسسة مشتركة', 'Shared organization');
     return '';
   }
+  refresh(): void { this.load(this.page()); }
+
+  protected effectiveStatus(org: OrganizationSummary): string | null {
+    if ((org.subscriptionStatus === 'Active' || org.subscriptionStatus === 'Trialing') &&
+        org.accessEndsAt && Date.parse(org.accessEndsAt) <= Date.now()) return 'Expired';
+    return org.subscriptionStatus;
+  }
+
   protected statusLabel(status: string | null): string {
     switch (status) {
+      case 'Expired': return this.label('منتهية', 'Expired');
       case 'Active': return this.label('نشط', 'Active');
       case 'Trialing': return this.label('تجربة', 'Trial');
       case 'PastDue': return this.label('متأخر', 'Past due');

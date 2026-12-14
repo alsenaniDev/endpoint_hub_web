@@ -33,6 +33,8 @@ export interface PlatformQaGrant {
   workspaceName: string;
   workspaceSlug: string;
   canGrant: boolean;
+  canRenew?: boolean;
+  isExpired?: boolean;
   accessEndsAt?: string | null;
 }
 
@@ -68,6 +70,10 @@ export class ApiService {
   }
   activatePlatformQaGrant(input: { confirmWorkspace: string; reason: string }): Observable<ApiResponse<PlatformQaGrant>> {
     return this.http.post<ApiResponse<PlatformQaGrant>>(`${this.base}/platform/qa-grant`, input);
+  }
+
+  renewPlatformQaGrant(input: { confirmWorkspace: string; reason: string }): Observable<ApiResponse<PlatformQaGrant>> {
+    return this.http.post<ApiResponse<PlatformQaGrant>>(`${this.base}/platform/qa-grant/renew`, { ...input, prepareIfMissing: true });
   }
 
   getPlatformPlans(): Observable<ApiResponse<PlatformPlanSummary[]>> {

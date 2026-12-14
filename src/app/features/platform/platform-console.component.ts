@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -54,18 +54,18 @@ import { AuthService } from '../../core/services/auth.service';
         [plans]="plans()" [arabic]="arabic"></eh-platform-organizations>
 
       <section *ngIf="grant() as qa" class="wb-admin-card panel grant" aria-labelledby="qa-heading">
-        <h2 id="qa-heading">{{ label('منح تجربة لمؤسسة QA', 'Grant a QA trial') }}</h2>
-        <p>{{ label('المؤسسة المستهدفة:', 'Target workspace:') }} <strong>{{ qa.workspaceName }}</strong></p>
-        <p>{{ label('المنح لمدة ٢٤ ساعة وبدون رسوم. لا يستبدل اشتراكًا موجودًا.', 'The grant lasts 24 hours with no charge and never replaces an existing subscription.') }}</p>
-        <form *ngIf="qa.canGrant" (submit)="submitGrant($event, confirmWorkspace.value, reason.value)">
+        <h2 id="qa-heading">{{ label('مساحة الاختبار', 'QA workspace') }}</h2>
+        <p>{{ label('المساحة:', 'Target workspace:') }} <strong>{{ qa.workspaceName }}</strong></p>
+        <p *ngIf="qa.isExpired" role="status">{{ label('انتهت منحة الاختبار. التجديد يمنحك ٢٤ ساعة على نفس المساحة، بدون رسوم أو حذف بيانات.', 'The QA grant expired. Renew for 24 hours on the same workspace without charges or data loss.') }}</p>
+        <p *ngIf="qa.accessEndsAt">{{ (qa.isExpired ? label('انتهت في:', 'Expired on:') : label('ينتهي الوصول:', 'Access ends:')) }} {{ qa.accessEndsAt | date:'medium' }}</p>
+        <form *ngIf="qa.canGrant || qa.canRenew" (submit)="submitGrant($event, confirmWorkspace.value, reason.value)">
           <label for="qa-confirm">{{ label('اكتب معرّف المساحة للتأكيد:', 'Enter the workspace slug to confirm:') }} <code>{{ qa.workspaceSlug }}</code></label>
           <input id="qa-confirm" #confirmWorkspace required autocomplete="off">
-          <label for="qa-reason">{{ label('سبب المنح (يُحفظ في سجل التدقيق)', 'Reason (saved in the audit history)') }}</label>
+          <label for="qa-reason">{{ label('السبب (يُحفظ في سجل التدقيق)', 'Reason (saved in the audit history)') }}</label>
           <textarea id="qa-reason" #reason required maxlength="200"></textarea>
-          <button type="submit" class="btn-primary" [disabled]="submitting()">{{ label('فعّل تجربة الاختبار', 'Activate QA trial') }}</button>
+          <button type="submit" class="btn-primary" [disabled]="submitting()">{{ qa.canRenew ? label('جدّد مساحة الاختبار', 'Renew QA workspace') : label('فعّل مساحة الاختبار', 'Activate QA trial') }}</button>
         </form>
-        <p *ngIf="!qa.canGrant && !qa.accessEndsAt">{{ label('المساحة لديها اشتراك مسبقًا ولا يمكن استبداله من هنا.', 'This workspace already has a subscription and cannot be replaced here.') }}</p>
-        <p *ngIf="!qa.canGrant && qa.accessEndsAt" role="status">{{ label('نهاية الوصول:', 'Access ends:') }} {{ qa.accessEndsAt | date:'medium' }}</p>
+        <p *ngIf="grantMessage()" role="status">{{ grantMessage() }}</p>
         <p *ngIf="grantError()" role="alert">{{ grantError() }}</p>
       </section>
     </main>
@@ -102,6 +102,8 @@ export class PlatformConsoleComponent {
   protected readonly grant = signal<PlatformQaGrant | null>(null);
   protected readonly grantError = signal<string | null>(null);
   protected readonly submitting = signal(false);
+  protected readonly grantMessage = signal('');
+  @ViewChild(PlatformOrganizationsComponent) private organizations?: PlatformOrganizationsComponent;
   constructor() { this.load(); }
 
   private loadGrant(): void {
@@ -114,18 +116,25 @@ export class PlatformConsoleComponent {
   protected submitGrant(event: Event, workspace: string, input: string): void {
     event.preventDefault();
     const target = this.grant();
-    if (!target?.canGrant || this.submitting()) return;
+    if (!target || (!target.canGrant && !target.canRenew) || this.submitting()) return;
     this.grantError.set(null);
+    this.grantMessage.set('');
     const reason = input.trim();
     if (workspace.trim() !== target.workspaceSlug || !reason || reason.length > 200) {
       this.grantError.set(this.label('أكد معرّف المساحة واكتب سببًا من ١ إلى ٢٠٠ حرف.', 'Confirm the workspace slug and enter a reason of 1–200 characters.'));
       return;
     }
     this.submitting.set(true);
-    this.api.activatePlatformQaGrant({ confirmWorkspace: workspace.trim(), reason })
+    const body = { confirmWorkspace: workspace.trim(), reason };
+    const save = target.canRenew ? this.api.renewPlatformQaGrant(body) : this.api.activatePlatformQaGrant(body);
+    save
       .pipe(takeUntilDestroyed(this.destroy), finalize(() => this.submitting.set(false))).subscribe({
         next: result => {
-          if (result.success && result.data) this.grant.set(result.data);
+          if (result.success && result.data) {
+            this.grant.set(result.data);
+            if (target.canRenew) this.grantMessage.set(this.label('تم التجديد لمدة ٢٤ ساعة.', 'Renewed for 24 hours.'));
+            this.organizations?.refresh();
+          }
           else this.grantError.set(this.label('تعذر تفعيل التجربة.', 'The trial could not be activated.'));
         },
         error: (error: HttpErrorResponse) => {

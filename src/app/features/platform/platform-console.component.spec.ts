@@ -9,7 +9,9 @@ describe('PlatformConsoleComponent', () => {
   const getPlatformPlans = jasmine.createSpy('getPlatformPlans');
   const getPlatformQaGrant = jasmine.createSpy('getPlatformQaGrant');
   const activatePlatformQaGrant = jasmine.createSpy('activatePlatformQaGrant');
+  const renewPlatformQaGrant = jasmine.createSpy('renewPlatformQaGrant');
   beforeEach(() => {
+    renewPlatformQaGrant.calls.reset();
     getPlatformQaGrant.calls.reset();
     getPlatformQaGrant.and.returnValue(throwError(() => new HttpErrorResponse({ status: 404 })));
     activatePlatformQaGrant.calls.reset();
@@ -17,7 +19,7 @@ describe('PlatformConsoleComponent', () => {
     TestBed.configureTestingModule({
       imports: [PlatformConsoleComponent],
       providers: [
-        { provide: ApiService, useValue: { getPlatformPlans, getPlatformQaGrant, activatePlatformQaGrant } },
+        { provide: ApiService, useValue: { getPlatformPlans, getPlatformQaGrant, activatePlatformQaGrant, renewPlatformQaGrant } },
         { provide: AuthService, useValue: { logout: jasmine.createSpy() } }
       ]
     });
@@ -61,4 +63,22 @@ describe('PlatformConsoleComponent', () => {
     expect(host.querySelector('form')).toBeNull();
   });
 
+  it('shows expiry and renews only the confirmed QA workspace', () => {
+    const qa = { workspaceName: 'QA Workspace', workspaceSlug: 'qa-workspace', canGrant: false, canRenew: true, isExpired: true, accessEndsAt: '2026-12-11T12:00:00Z' };
+    getPlatformPlans.and.returnValue(of({ success: true, data: [] }));
+    getPlatformQaGrant.and.returnValue(of({ success: true, data: qa }));
+    renewPlatformQaGrant.and.returnValue(of({ success: true, data: { ...qa, canRenew: false, isExpired: false } }));
+    const fixture = TestBed.createComponent(PlatformConsoleComponent);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const form = host.querySelector('form')!;
+    expect(form.querySelector('button')?.textContent).toContain('Renew QA workspace');
+    host.querySelector<HTMLInputElement>('#qa-confirm')!.value = qa.workspaceSlug;
+    host.querySelector<HTMLTextAreaElement>('#qa-reason')!.value = 'Resume QA';
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+    fixture.detectChanges();
+    expect(renewPlatformQaGrant).toHaveBeenCalledOnceWith({ confirmWorkspace: qa.workspaceSlug, reason: 'Resume QA' });
+    expect(activatePlatformQaGrant).not.toHaveBeenCalled();
+    expect(host.querySelector('form')).toBeNull();
+  });
 });
