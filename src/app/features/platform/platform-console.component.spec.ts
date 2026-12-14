@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { of, throwError } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -17,7 +18,7 @@ describe('PlatformConsoleComponent', () => {
     activatePlatformQaGrant.calls.reset();
     getPlatformPlans.calls.reset();
     TestBed.configureTestingModule({
-      imports: [PlatformConsoleComponent],
+      imports: [PlatformConsoleComponent, HttpClientTestingModule],
       providers: [
         { provide: ApiService, useValue: { getPlatformPlans, getPlatformQaGrant, activatePlatformQaGrant, renewPlatformQaGrant } },
         { provide: AuthService, useValue: { logout: jasmine.createSpy() } }
@@ -63,22 +64,41 @@ describe('PlatformConsoleComponent', () => {
     expect(host.querySelector('form')).toBeNull();
   });
 
-  it('shows expiry and renews only the confirmed QA workspace', () => {
+  it('renews only the configured expired QA workspace directly from its card', () => {
     const qa = { workspaceName: 'QA Workspace', workspaceSlug: 'qa-workspace', canGrant: false, canRenew: true, isExpired: true, accessEndsAt: '2026-12-11T12:00:00Z' };
     getPlatformPlans.and.returnValue(of({ success: true, data: [] }));
     getPlatformQaGrant.and.returnValue(of({ success: true, data: qa }));
-    renewPlatformQaGrant.and.returnValue(of({ success: true, data: { ...qa, canRenew: false, isExpired: false } }));
+    const active = { ...qa, canRenew: false, isExpired: false, accessEndsAt: '2099-12-12T12:00:00Z' };
+    renewPlatformQaGrant.and.returnValue(of({ success: true, data: active }));
     const fixture = TestBed.createComponent(PlatformConsoleComponent);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
-    const form = host.querySelector('form')!;
-    expect(form.querySelector('button')?.textContent).toContain('Renew QA workspace');
-    host.querySelector<HTMLInputElement>('#qa-confirm')!.value = qa.workspaceSlug;
-    host.querySelector<HTMLTextAreaElement>('#qa-reason')!.value = 'Resume QA';
-    form.dispatchEvent(new Event('submit', { cancelable: true }));
+    const http = TestBed.inject(HttpTestingController);
+    host.querySelectorAll<HTMLButtonElement>('nav button')[1].click();
     fixture.detectChanges();
-    expect(renewPlatformQaGrant).toHaveBeenCalledOnceWith({ confirmWorkspace: qa.workspaceSlug, reason: 'Resume QA' });
+    const item = { organizationId: 'qa-id', slug: qa.workspaceSlug, name: qa.workspaceName, planKey: 'private-beta',
+      organizationType: 'Personal', subscriptionStatus: 'Active', accessEndsAt: qa.accessEndsAt };
+    const other = { ...item, organizationId: 'other-id', slug: 'other-qa', name: 'Other workspace' };
+    function flush(itemForPage: typeof item) {
+      http.expectOne(r => r.url.endsWith('/platform/organizations')).flush({
+        success: true, data: { items: [itemForPage, other], page: 1, pageSize: 25, totalCount: 2 }
+      });
+      fixture.detectChanges();
+    }
+    flush(item);
+    const [button, duplicate] = Array.from(host.querySelectorAll<HTMLButtonElement>('.qa-renew'));
+    expect(button.textContent).toContain('Renew for 24 hours');
+    expect(duplicate).toBeUndefined();
+    expect(host.querySelector('#qa-confirm')).toBeNull();
+    expect(host.querySelector('#qa-reason')).toBeNull();
+    button.click();
+    flush({ ...item, accessEndsAt: active.accessEndsAt });
+    expect(renewPlatformQaGrant).toHaveBeenCalledOnceWith({
+      confirmWorkspace: qa.workspaceSlug, reason: 'Manual QA renewal from platform console'
+    });
     expect(activatePlatformQaGrant).not.toHaveBeenCalled();
-    expect(host.querySelector('form')).toBeNull();
+    expect(host.querySelector('.qa-renew')).toBeNull();
+    expect(host.textContent).toContain('Renewed for 24 hours.');
+    http.verify();
   });
 });

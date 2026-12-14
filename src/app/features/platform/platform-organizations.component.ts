@@ -1,4 +1,4 @@
-import { Component, DestroyRef, Input, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
@@ -71,8 +71,16 @@ interface OrganizationPage {
               <small *ngIf="statusLabel(effectiveStatus(org)) as status" class="wb-admin-badge" [class.wb-admin-badge-success]="effectiveStatus(org) === 'Active'">{{ status }}<ng-container *ngIf="org.activationSource === 'ComplimentaryManualGrant'"> · {{ label('منح إداري', 'Complimentary grant') }}</ng-container></small>
               <small *ngIf="org.accessEndsAt">{{ label('نهاية الوصول:', 'Access ends:') }} {{ org.accessEndsAt | date:'mediumDate' }}</small>
             </div>
-            <button type="button" class="btn-secondary" [disabled]="saving()" [attr.aria-expanded]="selected()?.organizationId === org.organizationId"
+            <button *ngIf="org.planKey !== 'private-beta'" type="button" class="btn-secondary" [disabled]="saving()" [attr.aria-expanded]="selected()?.organizationId === org.organizationId"
               (click)="open(org)">{{ label('تغيير الباقة', 'Change plan') }}</button>
+          </div>
+          <div *ngIf="org.slug === qaWorkspaceSlug && org.planKey === 'private-beta'">
+            <button *ngIf="qaCanRenew" type="button" class="btn-primary qa-renew"
+              [disabled]="qaRenewing" (click)="qaRenew.emit(org.slug)">
+              {{ qaRenewing ? label('جارٍ التجديد…', 'Renewing…') : label('جدّد ٢٤ ساعة', 'Renew for 24 hours') }}
+            </button>
+            <p *ngIf="qaRenewStatus" role="status">{{ qaRenewStatus }}</p>
+            <p *ngIf="qaRenewError" role="alert">{{ qaRenewError }}</p>
           </div>
           <form *ngIf="selected()?.organizationId === org.organizationId" class="edit"
             (submit)="assign($event, org, selectedPlanId(), reason.value)">
@@ -128,6 +136,12 @@ interface OrganizationPage {
 export class PlatformOrganizationsComponent implements OnInit {
   @Input({ required: true }) arabic = false;
   @Input({ required: true }) plans: readonly PlatformPlanSummary[] = [];
+  @Input() qaWorkspaceSlug: string | null = null;
+  @Input() qaCanRenew = false;
+  @Input() qaRenewing = false;
+  @Input() qaRenewStatus = '';
+  @Input() qaRenewError: string | null = null;
+  @Output() readonly qaRenew = new EventEmitter<string>();
 
   private readonly http = inject(HttpClient);
   private readonly destroy = inject(DestroyRef);
