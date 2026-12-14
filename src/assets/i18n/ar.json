@@ -933,6 +933,8 @@
   "runner.noRunHistory": "لا يتوفر سجل للطلبات بعد.",
   "workspace.qaApiKeyProfile": "ملف مفتاح الاختبار",
   "workspace.qaApiKeyNone": "بدون مفتاح API",
+  "workspace.qaApiKeyMissing": "ما انرسل مفتاح API. اختر ملف الاختبار وحاول مرة ثانية.",
+  "workspace.qaApiKeyRejected": "الواجهة رفضت المفتاح. تأكد من القيمة المحفوظة في ملف الاختبار.",
   "workspace.qaApiKeyHint": "يُرسل مفتاح الاختبار فقط، ويُحتسب الطلب ضمن الحد الحالي.",
   "runner.historyMaskedValue": "[مخفي]",
   "runner.historyRequiresRead": "يتطلب سجل التشغيل صلاحية قراءة نقاط النهاية في هذه المؤسسة.",

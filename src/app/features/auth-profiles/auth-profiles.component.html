@@ -230,7 +230,7 @@
         <button *ngIf="canUpdateProfiles()" type="button" class="eh-action-link btn-secondary" (click)="openForm(p)">
           <i class="pi pi-pencil" aria-hidden="true"></i>{{ 'common.edit' | t }}
         </button>
-        <button *ngIf="canDeleteProfiles()" type="button" class="eh-action-link btn-danger auth-delete" (click)="delete(p.id)">
+        <button *ngIf="canDeleteProfiles()" type="button" class="eh-action-link auth-delete" (click)="delete(p.id)">
           <i class="pi pi-trash" aria-hidden="true"></i>{{ 'common.delete' | t }}
         </button>
       </footer>

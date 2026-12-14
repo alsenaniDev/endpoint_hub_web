@@ -486,9 +486,9 @@
                     </header>
                     <div *ngIf="allowance.supportsQaApiKey" class="qa-api-key-picker">
                       <label for="qa-api-key-profile">{{ 'workspace.qaApiKeyProfile' | t }}</label>
-                      <p-dropdown inputId="qa-api-key-profile" appendTo="body" [options]="qaAuthProfiles()"
-                        optionLabel="name" optionValue="id" [showClear]="true"
-                        [ngModel]="qaAuthProfile()" (ngModelChange)="qaAuthProfile.set($event)"
+                      <p-dropdown inputId="qa-api-key-profile" appendTo="body" styleClass="wb-toolbar-dropdown" [options]="qaAuthOptions()" [style]="{ width: '100%' }"
+                        optionLabel="name" optionValue="id"
+                        [ngModel]="qaAuthProfile() ?? qaNoKeyOption" (ngModelChange)="qaAuthProfile.set($event === qaNoKeyOption ? null : $event)"
                         [disabled]="approvedSending()" [placeholder]="'workspace.qaApiKeyNone' | t"></p-dropdown>
                       <small>{{ 'workspace.qaApiKeyHint' | t }}</small>
                     </div>
@@ -534,7 +534,13 @@
                         <div *ngIf="result.responseJson != null; else withoutJson" class="qa-response-body">
                           <eh-json-response-tree [data]="result.responseJson"></eh-json-response-tree>
                         </div>
-                        <ng-template #withoutJson><p class="qa-response-notice">{{ 'workspace.responseJsonUnavailable' | t }}</p></ng-template>
+                        <ng-template #withoutJson>
+                          <p class="qa-response-notice" [class.qa-auth-denied]="allowance.supportsQaApiKey && result.statusCode === 401">
+                            {{ (allowance.supportsQaApiKey && result.statusCode === 401
+                              ? (result.maskedRequestHeader ? 'workspace.qaApiKeyRejected' : 'workspace.qaApiKeyMissing')
+                              : 'workspace.responseJsonUnavailable') | t }}
+                          </p>
+                        </ng-template>
                       </ng-container>
                       <ng-template #approvedError><p class="qa-response-notice" role="status">{{ (result.outcome === 'quota_exhausted' ?
                         'workspace.approvedRequestExhausted' : 'workspace.approvedRequestUnavailable') | t }}</p></ng-template>

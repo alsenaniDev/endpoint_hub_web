@@ -1008,10 +1008,15 @@
 }
 .qa-target code { font: .80rem/1.45 ui-monospace, Consolas, monospace; }
 .qa-target app-method-badge { flex: 0 0 auto; }
-.qa-api-key-picker { display: grid; gap: .4rem; margin-block-end: .75rem; min-inline-size: 0; }
+.qa-api-key-picker { display: grid; gap: .4rem; margin-block: .65rem .85rem; min-inline-size: 0; }
+.qa-api-key-picker p-dropdown { display: block; inline-size: 100%; min-inline-size: 0; }
 .qa-api-key-picker label { font-weight: 650; }
 .qa-api-key-picker small { color: var(--wb-readable-muted); }
-.qa-auth-result { margin-inline: .85rem; }
+.qa-auth-result {
+  margin-inline: .85rem; padding: .45rem .65rem; border-radius: var(--eh-filter-radius);
+  background: var(--wb-canvas); overflow-wrap: anywhere;
+}
+.qa-response-notice.qa-auth-denied { color: var(--wb-danger); }
 .qa-send { min-block-size: 42px; padding-inline: .85rem; font-weight: 650; white-space: nowrap; }
 .qa-composer-foot {
   display: flex; align-items: baseline; justify-content: space-between; gap: .35rem .65rem; flex-wrap: wrap;

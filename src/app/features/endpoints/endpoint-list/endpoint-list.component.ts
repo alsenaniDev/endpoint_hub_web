@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, DestroyRef, effect, inject, signal, computed } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { RouterModule, ActivatedRoute } from '@angular/router';
@@ -144,8 +144,14 @@ export class EndpointListComponent implements OnInit {
     this.approvedOutcome.set(null);
   }, { allowSignalWrites: true });
 
+  readonly qaNoKeyOption = 'qa-without-key';
   readonly qaAuthProfile = signal<string | null>(null);
   readonly qaAuthProfiles = signal<AuthProfile[]>([]);
+  private readonly qaTranslations = toSignal(this.ts.translations$);
+  readonly qaAuthOptions = computed(() => {
+    this.qaTranslations();
+    return [{ id: this.qaNoKeyOption, name: this.ts.t('workspace.qaApiKeyNone') }, ...this.qaAuthProfiles()];
+  });
   private readonly qaApiKeyAvailable = computed(() => !!this.approvedAllowance()?.supportsQaApiKey);
   private readonly loadQaProfiles = effect(onCleanup => {
     this.approvedScope();

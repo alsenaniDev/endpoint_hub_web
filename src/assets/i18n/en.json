@@ -933,6 +933,8 @@
   "runner.noRunHistory": "No request history is available yet.",
   "workspace.qaApiKeyProfile": "Demo API key profile",
   "workspace.qaApiKeyNone": "Without an API key",
+  "workspace.qaApiKeyMissing": "No API key was sent. Select your demo profile and try again.",
+  "workspace.qaApiKeyRejected": "The API rejected this key. Check the value saved in the demo profile.",
   "workspace.qaApiKeyHint": "Only the demo key is sent. This request counts toward your existing test limit.",
   "runner.historyMaskedValue": "[hidden]",
   "runner.historyRequiresRead": "Run history requires endpoint read access in this organization.",

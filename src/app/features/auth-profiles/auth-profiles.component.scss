@@ -115,7 +115,16 @@
 .profile-scope dd { margin:0; color:var(--wb-ink,var(--text)); font-size:.82rem; overflow-wrap:anywhere; }
 .profile-desc { margin:0; }
 .profile-actions { border-top:1px solid var(--wb-border,var(--border)); margin-block-start:auto; padding-block-start:.75rem; }
-.profile-actions .auth-delete { color:var(--red); }
+.profile-actions .auth-delete {
+  color: var(--wb-danger);
+  background: var(--wb-surface);
+  border: 1px solid var(--wb-border);
+}
+.profile-actions .auth-delete:hover:not(:disabled) {
+  color: var(--wb-danger);
+  background: var(--wb-danger-bg);
+  border-color: var(--wb-danger);
+}
 .profile-actions button:disabled { opacity:.55; cursor:not-allowed; }
 .auth-state { display:grid; justify-items:center; gap:.55rem; padding:2rem 1rem; text-align:center; }
 .auth-state h2,.auth-state p { margin:0; }
