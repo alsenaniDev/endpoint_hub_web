@@ -7,10 +7,16 @@ import { OrganizationContextService } from '../services/organization-context.ser
 import { authInterceptor, requiresOrganization } from './auth.interceptor';
 
 describe('organization header routing', () => {
-  it('uses platform identity only for the exact platform catalog route', () => {
+  it('uses platform identity only for exact catalog and plan editing routes', () => {
     expect(requiresOrganization('platform/subscription-plans')).toBeFalse();
     expect(requiresOrganization('subscriptions/current')).toBeTrue();
     expect(requiresOrganization('platform/subscription-plans/another-route')).toBeTrue();
+    const plan = 'platform/subscription-plans/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    expect(requiresOrganization(plan)).toBeFalse();
+    expect(requiresOrganization(plan + '/draft-revision')).toBeFalse();
+    expect(requiresOrganization(plan + '/publish')).toBeFalse();
+    expect(requiresOrganization(plan + '/archive')).toBeTrue();
+    expect(requiresOrganization(plan + '/publish/anything')).toBeTrue();
   });
   it('does not require an active organization for token-bound invitation acceptance', () => {
     expect(requiresOrganization('organization-invitations/accept')).toBeFalse();

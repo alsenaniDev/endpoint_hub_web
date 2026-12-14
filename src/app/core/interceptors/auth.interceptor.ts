@@ -16,6 +16,7 @@ export function apiRequestPath(url: string): string | null {
 export function requiresOrganization(path: string): boolean {
   // Platform administration is authenticated independently of tenant membership.
   const platformRoute = path === 'platform/subscription-plans' || path === 'platform/qa-grant' || path === 'platform/qa-grant/renew' ||
+    /^platform\/subscription-plans\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?:\/(?:draft-revision|publish))?$/.test(path) ||
     path === 'platform/organizations' ||
     /^platform\/organizations\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\/subscription-plan$/.test(path);
   return !platformRoute && !path.startsWith('auth/') && path !== 'organizations' &&
