@@ -51,6 +51,13 @@ export interface PlatformPlanSummary {
   isArchived: boolean;
 }
 
+export type PlatformQuotaState = 'Unconfigured' | 'Disabled' | 'Limited' | 'Unlimited';
+export interface PlatformPlanEntitlement { key: string; enabled: boolean; quotaState: PlatformQuotaState; limit: number | null; }
+export interface PlatformPlanDetails extends PlatformPlanSummary {
+  descriptionEn: string; descriptionAr: string; monthlyPrice: number | null; annualPrice: number | null;
+  rowVersion: string; entitlements: PlatformPlanEntitlement[];
+}
+
 export interface ApprovedRequestAllowance { limit: number; remaining: number; resetsAtUtc: string; supportsQaApiKey?: boolean; }
 export interface ApprovedRequestOutcome { outcome: string; statusCode?: number; elapsedMilliseconds?: number; responseJson?: unknown; maskedRequestHeader?: string; }
 
@@ -78,6 +85,30 @@ export class ApiService {
 
   getPlatformPlans(): Observable<ApiResponse<PlatformPlanSummary[]>> {
     return this.http.get<ApiResponse<PlatformPlanSummary[]>>(`${this.base}/platform/subscription-plans`);
+  }
+
+  getPlatformPlanDetails(id: string): Observable<ApiResponse<PlatformPlanDetails>> {
+    return this.http.get<ApiResponse<PlatformPlanDetails>>(`${this.base}/platform/subscription-plans/${encodeURIComponent(id)}`);
+  }
+
+  createPlatformPlanDraft(id: string): Observable<ApiResponse<PlatformPlanDetails>> {
+    return this.http.post<ApiResponse<PlatformPlanDetails>>(`${this.base}/platform/subscription-plans/${encodeURIComponent(id)}/draft-revision`, null);
+  }
+
+  savePlatformPlanLimits(draft: PlatformPlanDetails, entitlements: PlatformPlanEntitlement[]): Observable<ApiResponse<PlatformPlanDetails>> {
+    return this.http.put<ApiResponse<PlatformPlanDetails>>(`${this.base}/platform/subscription-plans/${encodeURIComponent(draft.id)}`,
+      this.planLimitPayload(draft, entitlements, draft));
+  }
+
+  publishPlatformPlanLimits(draft: PlatformPlanDetails, published: PlatformPlanSummary): Observable<ApiResponse<PlatformPlanDetails>> {
+    return this.http.post<ApiResponse<PlatformPlanDetails>>(`${this.base}/platform/subscription-plans/${encodeURIComponent(draft.id)}/publish`,
+      { ...this.planLimitPayload(draft, draft.entitlements, published), expectedPublishedRevisionId: published.id });
+  }
+
+  private planLimitPayload(draft: PlatformPlanDetails, entitlements: PlatformPlanEntitlement[], availability: PlatformPlanSummary) {
+    const { code, nameEn, nameAr, descriptionEn, descriptionAr, monthlyPrice, annualPrice, displayOrder, rowVersion } = draft;
+    return { code, nameEn, nameAr, descriptionEn, descriptionAr, monthlyPrice, annualPrice, displayOrder, rowVersion, entitlements,
+      isVisible: availability.isVisible, isAvailableForAssignment: availability.isAvailableForAssignment };
   }
 
   getCurrentSubscription(): Observable<ApiResponse<OrganizationSubscription | null>> { return this.http.get<ApiResponse<OrganizationSubscription | null>>(`${this.base}/subscriptions/current`); }

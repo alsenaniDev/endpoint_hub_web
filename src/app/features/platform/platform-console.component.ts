@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
-import { ApiService, PlatformPlanSummary, PlatformQaGrant } from '../../core/services/api.service';
+import { ApiService, PlatformPlanDetails, PlatformPlanSummary, PlatformQaGrant } from '../../core/services/api.service';
 import { PlatformPlanCatalogComponent } from './platform-plan-catalog.component';
 import { PlatformOrganizationsComponent } from './platform-organizations.component';
 import { LangService } from '../../core/services/lang.service';
@@ -47,7 +47,7 @@ import { AuthService } from '../../core/services/auth.service';
           <p>{{ label('تعذر تحميل الباقات.', 'Could not load the plan catalog.') }}</p>
           <button type="button" class="btn-secondary" (click)="load()">{{ label('حاول مرة أخرى', 'Try again') }}</button>
         </div>
-        <eh-platform-plan-catalog *ngIf="state() === 'ready'" [plans]="plans()" [arabic]="arabic"></eh-platform-plan-catalog>
+        <eh-platform-plan-catalog *ngIf="state() === 'ready'" [plans]="plans()" [arabic]="arabic" (planChanged)="applyPlan($event)"></eh-platform-plan-catalog>
       </section>
 
       <eh-platform-organizations *ngIf="page() === 'organizations' && state() === 'ready'"
@@ -158,6 +158,16 @@ export class PlatformConsoleComponent {
       });
   }
 
+
+  protected applyPlan(updated: PlatformPlanDetails): void {
+    this.plans.update(plans => [
+      ...plans.filter(plan => plan.id !== updated.id).map(plan =>
+        updated.isPublished && plan.code === updated.code && plan.isPublished && !plan.isArchived
+          ? { ...plan, isPublished: false, isAvailableForAssignment: false }
+          : plan),
+      updated
+    ]);
+  }
 
   protected label(ar: string, en: string): string { return this.arabic ? ar : en; }
   protected load(): void {
