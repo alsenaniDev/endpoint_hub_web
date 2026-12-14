@@ -189,3 +189,6 @@
         font-size: 20px;
       }
     }
+
+// The Workbench shell owns the page gutter; retain local vertical spacing.
+:host-context(.workbench-content) > .page { padding-inline: 0 !important; }

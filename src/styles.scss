@@ -940,7 +940,7 @@ textarea::placeholder {
 }
 
 @media (max-width: 768px) {
-  .page {
+  .page:not(.unified-endpoint-workspace) {
     padding: 16px !important;
   }
 
