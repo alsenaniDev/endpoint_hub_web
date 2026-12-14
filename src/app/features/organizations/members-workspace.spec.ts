@@ -73,15 +73,26 @@ describe('Workbench settings members and access', () => {
     ]);
     component.activeTab = 'roles';
     harness.detectChanges();
-    const details = [...element.querySelectorAll<HTMLDetailsElement>('.role-permissions')];
-    expect(details.length).toBe(2);
-    expect(details[0].querySelector('summary')?.textContent).toContain('org.roleBuiltIn');
-    expect(details[1].querySelector('summary')?.textContent).toContain('org.roleCustom');
-    expect(details[0].querySelectorAll('.role-permission-group').length).toBe(2);
-    expect(details[0].textContent).toContain('org.roleAuthCreate');
-    expect(details[1].textContent).toContain('org.customRolePermissions.endpointsView');
-    expect(details[1].textContent).not.toContain('future.permission.key');
-    expect(details[0].textContent).not.toContain(ownerRole.id);
+    const buttons = [...element.querySelectorAll<HTMLButtonElement>('.role-details-button')];
+    expect(buttons.length).toBe(2);
+    expect(element.querySelector('app-side-drawer')).toBeNull();
+    expect(buttons[0].textContent).toContain('org.openRolePermissions');
+    buttons[0].click();
+    harness.detectChanges();
+    let drawer = element.querySelector('app-side-drawer')!;
+    expect(drawer.querySelectorAll('.role-permission-group').length).toBe(2);
+    expect(drawer.textContent).toContain('org.roleBuiltIn');
+    expect(drawer.textContent).toContain('org.roleAuthCreate');
+    expect(drawer.textContent).not.toContain(ownerRole.id);
+    drawer.querySelector<HTMLButtonElement>('.wb-drawer-close')!.click();
+    harness.detectChanges();
+    expect(element.querySelector('app-side-drawer')).toBeNull();
+    buttons[1].click();
+    harness.detectChanges();
+    drawer = element.querySelector('app-side-drawer')!;
+    expect(drawer.textContent).toContain('org.roleCustom');
+    expect(drawer.textContent).toContain('org.customRolePermissions.endpointsView');
+    expect(drawer.textContent).not.toContain('future.permission.key');
   });
 
   it('renders a single member directory with details closed until requested', async () => {
