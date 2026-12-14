@@ -258,7 +258,7 @@
   "swaggerWorkspace.selectSource": "اختر مصدر Swagger مستوردًا لاستكشاف توثيقه.",
   "workspace.explorer": "مستكشف الموارد",
   "workspace.requestPreviewTitle": "معاينة فقط",
-  "workspace.requestPreviewExplanation": "تقدر تشوف الطلب هنا. إرسال الطلبات الفعلية يتطلب خطة تدعم التنفيذ وصلاحية تشغيل الطلبات.",
+  "workspace.requestPreviewExplanation": "تقدر تعاين الطلب، لكن الإرسال غير متاح لنقطة النهاية هذه بصلاحياتك الحالية.",
   "workspace.requestPreviewSend": "إرسال الطلب",
   "workspace.requestPreviewNoResponse": "لم يُرسل أي طلب. تقدر تشوف الأمثلة المتوفرة في تبويب التوثيق.",
   "workspace.requestPreviewBack": "الرجوع للتوثيق",

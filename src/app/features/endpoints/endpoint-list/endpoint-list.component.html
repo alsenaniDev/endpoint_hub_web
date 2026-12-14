@@ -447,26 +447,35 @@
                 <app-endpoint-detail *ngIf="visibleWorkspaceTab() === 'details'" [resourceId]="ep.id" [embedded]="true"
                   [compactDocumentation]="documentationOnly" [isWorkbench]="true"
                   [responsePreviewRequest]="tourCompletedEndpointId() === ep.id ? responsePreviewRequest() : 0"></app-endpoint-detail>
-                <section *ngIf="visibleWorkspaceTab() === 'request' && !canRun() && !approvedAllowance() && !approvedChecking()" class="request-preview"
-                  aria-labelledby="request-preview-heading">
-                  <div class="request-preview-notice" role="note">
-                    <i class="pi pi-lock" aria-hidden="true"></i>
-                    <div>
-                      <h2 id="request-preview-heading">{{ 'workspace.requestPreviewTitle' | t }}</h2>
-                      <p>{{ 'workspace.requestPreviewExplanation' | t }}</p>
+                <section *ngIf="visibleWorkspaceTab() === 'request' && !canRun() && !approvedAllowance() && !approvedChecking()"
+                  class="approved-request request-preview" aria-labelledby="request-preview-heading">
+                  <div class="qa-request-composer">
+                    <header class="qa-panel-heading">
+                      <h2 id="request-preview-heading">{{ 'workspace.requestConsoleRequest' | t }}</h2>
+                      <span class="qa-mode"><i class="pi pi-lock" aria-hidden="true"></i>{{ 'workspace.requestPreviewTitle' | t }}</span>
+                    </header>
+                    <div class="qa-request-bar request-preview-line">
+                      <div class="qa-target" dir="ltr" [title]="ep.path">
+                        <span class="qa-verb" [attr.data-method]="ep.method">{{ ep.method }}</span>
+                        <code>{{ ep.path }}</code>
+                      </div>
+                      <button type="button" class="qa-send" disabled aria-describedby="request-preview-reason">
+                        {{ 'workspace.requestConsoleSend' | t }}
+                      </button>
                     </div>
+                    <p id="request-preview-reason" class="qa-composer-foot qa-preview-reason">{{ 'workspace.requestPreviewExplanation' | t }}</p>
                   </div>
-                  <div class="request-preview-line">
-                    <app-method-badge [method]="ep.method"></app-method-badge>
-                    <code><bdi dir="ltr">{{ ep.path }}</bdi></code>
-                    <button type="button" class="btn-secondary" disabled aria-describedby="request-preview-heading">
-                      {{ 'workspace.requestPreviewSend' | t }}
-                    </button>
-                  </div>
-                  <p>{{ 'workspace.requestPreviewNoResponse' | t }}</p>
-                  <button type="button" class="btn-secondary" (click)="workspaceTab.set('details')">
-                    {{ 'workspace.requestPreviewBack' | t }}
-                  </button>
+                  <article class="approved-response" aria-labelledby="request-preview-response">
+                    <header class="qa-panel-heading qa-response-head">
+                      <h3 id="request-preview-response">{{ 'runner.response' | t }}</h3>
+                    </header>
+                    <div class="qa-response-body qa-preview-empty">
+                      <p><i class="pi pi-inbox" aria-hidden="true"></i> {{ 'workspace.requestPreviewNoResponse' | t }}</p>
+                      <button type="button" class="qa-preview-back" (click)="workspaceTab.set('details')">
+                        {{ 'workspace.requestPreviewBack' | t }}
+                      </button>
+                    </div>
+                  </article>
                 </section>
                 <section *ngIf="(visibleWorkspaceTab() === 'request' ? approvedAllowance() : null) as allowance"
                   class="approved-request" aria-labelledby="approved-request-heading">

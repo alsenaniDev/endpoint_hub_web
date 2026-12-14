@@ -258,7 +258,7 @@
   "swaggerWorkspace.selectSource": "Select an imported Swagger source to explore its documentation.",
   "workspace.explorer": "Resource explorer",
   "workspace.requestPreviewTitle": "Preview only",
-  "workspace.requestPreviewExplanation": "You can view this request. Sending real requests requires a plan that includes execution and permission to run them.",
+  "workspace.requestPreviewExplanation": "This request is available to preview, but sending is not enabled for this endpoint with your current access.",
   "workspace.requestPreviewSend": "Send request",
   "workspace.requestPreviewNoResponse": "No request was sent. You can browse documented examples in the Documentation tab.",
   "workspace.requestPreviewBack": "Back to documentation",
