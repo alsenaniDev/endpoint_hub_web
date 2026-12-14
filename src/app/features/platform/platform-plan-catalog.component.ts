@@ -40,23 +40,40 @@ export function groupPlatformPlanRevisions(plans: readonly PlatformPlanSummary[]
   imports: [CommonModule, PlatformPlanLimitsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <p>{{ label('تظهر كل باقة مرة واحدة، ويمكنك فتح سجل إصداراتها.', 'Each plan appears once with its revision history available below.') }}</p>
-
+    <div class="catalog-heading">
+      <h2 id="plans-heading">{{ label('كتالوج الباقات', 'Plan catalog') }}</h2>
+      <span *ngIf="groups.length" class="count wb-admin-badge" [attr.aria-label]="label('عدد الباقات:', 'Plan count:') + ' ' + groups.length">{{ groups.length }}</span>
+    </div>
+    <p class="catalog-description">{{ label('استعرض الإصدارات الحالية وأدر حدود الموارد.', 'View current revisions and manage resource limits.') }}</p>
     <p *ngIf="!groups.length">{{ label('لا توجد باقات.', 'No plans are configured.') }}</p>
     <ul *ngIf="groups.length" class="catalog">
-      <li *ngFor="let group of groups; trackBy: trackGroup" class="card wb-admin-card">
-        <strong>{{ planName(group.representative) }}</strong>
-        <p *ngIf="group.current as revision; else unavailable" class="current wb-admin-badge wb-admin-badge-success">
-          {{ label('الإصدار الحالي', 'Current revision') }} {{ revision.version }}
-        </p>
-        <ng-template #unavailable>
-          <p class="status">{{ label('لا يوجد إصدار متاح حاليًا', 'No current revision available') }}</p>
-        </ng-template>
-        <button *ngIf="editorSource(group)" type="button" class="btn-secondary plan-limits-button" (click)="openLimits(group)">
-          <i class="pi pi-sliders-h" aria-hidden="true"></i>{{ label('تعديل الحدود', 'Edit limits') }}
-        </button>
+      <li *ngFor="let group of groups; trackBy: trackGroup" class="card wb-admin-card" [class.card-current]="group.current">
+        <div class="card-body">
+          <div class="card-heading">
+            <span class="plan-icon" [class.internal-icon]="group.code === 'private-beta'">
+              <i class="pi" [class.pi-box]="group.code === 'private-beta'" [class.pi-credit-card]="group.code !== 'private-beta'" aria-hidden="true"></i>
+            </span>
+            <div class="plan-copy">
+              <h3>{{ planName(group.representative) }}</h3>
+              <span *ngIf="group.current as revision; else unavailable" class="status wb-admin-badge wb-admin-badge-success">
+                {{ label('الإصدار الحالي', 'Current revision') }} {{ revision.version }}
+              </span>
+              <ng-template #unavailable>
+                <span class="status wb-admin-badge">{{ label('لا يوجد إصدار حالي', 'No current revision') }}</span>
+              </ng-template>
+            </div>
+          </div>
+          <button *ngIf="editorSource(group)" type="button" class="btn-primary plan-limits-button" (click)="openLimits(group)">
+            <i class="pi pi-sliders-h" aria-hidden="true"></i>{{ label('تعديل الحدود', 'Edit limits') }}
+          </button>
+          <p *ngIf="group.code === 'private-beta'" class="internal-note">{{ label('باقة اختبار داخلية', 'Internal testing plan') }}</p>
+        </div>
         <details *ngIf="group.history.length">
-          <summary>{{ label('سجل الإصدارات', 'Revision history') }} ({{ group.history.length }})</summary>
+          <summary>
+            <span class="history-label"><i class="pi pi-history" aria-hidden="true"></i>{{ label('سجل الإصدارات', 'Revision history') }}
+              <span class="history-count">{{ group.history.length }}</span></span>
+            <i class="pi history-chevron" [class.pi-angle-left]="arabic" [class.pi-angle-right]="!arabic" aria-hidden="true"></i>
+          </summary>
           <ul class="history">
             <li *ngFor="let revision of group.history; trackBy: trackRevision">
               {{ label('الإصدار', 'Revision') }} {{ revision.version }} · {{ revisionStatus(revision) }}
@@ -69,15 +86,39 @@ export function groupPlatformPlanRevisions(plans: readonly PlatformPlanSummary[]
       [arabic]="arabic" (closed)="editing = null" (changed)="planChanged.emit($event)"></eh-platform-plan-limits>
   `,
   styles: [`
-    .catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; padding: 0; list-style: none; }
-    .card { background: var(--bg-base); }
-    .plan-limits-button { min-block-size: 44px; }
-    .current { font-size: .9rem; font-weight: 600; }
-    .status, .history { font-size: .875rem; color: var(--wb-readable-muted, var(--text-secondary)); }
-    details { border-block-start: 1px solid var(--wb-border, var(--border)); margin-block-start: .75rem; }
-    summary { padding-block: .7rem .1rem; cursor: pointer; }
-    .history { padding-inline-start: 1.3rem; margin-block: .65rem 0; }
-    .history li + li { margin-block-start: .4rem; }
+    :host { display:block; min-inline-size:0; }
+    .catalog-heading { display:flex; align-items:center; justify-content:space-between; gap:.75rem; }
+    h2, h3, p { margin:0; }
+    h2 { font-size:1.3rem; }
+    h3 { font-size:1rem; line-height:1.4; overflow-wrap:anywhere; }
+    .catalog-description, .internal-note, .history { color:var(--wb-readable-muted,var(--text-secondary)); font-size:.8rem; }
+    .catalog-description { margin-block:.3rem .85rem; }
+    .catalog { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr)); gap:.75rem; padding:0; margin:0; list-style:none; align-items:start; }
+    .card { padding:0; box-shadow:0 2px 5px rgb(23 45 90 / 5%); }
+    .card-current { border-color:color-mix(in srgb,var(--accent) 27%,var(--wb-border,var(--border))); }
+    .card-body { padding:.95rem; }
+    .card-heading { display:flex; align-items:flex-start; gap:.65rem; }
+    .plan-copy { min-inline-size:0; }
+    .plan-icon { display:grid; place-items:center; flex:none; inline-size:42px; block-size:42px; border-radius:calc(var(--eh-card-radius) - 2px); color:var(--accent); background:color-mix(in srgb,var(--accent) 11%,var(--wb-surface,var(--bg-surface))); }
+    .internal-icon { color:var(--wb-readable-muted,var(--text-secondary)); background:var(--bg-hover); }
+    .status { margin-block-start:.3rem; }
+    .status::before { content:''; inline-size:5px; block-size:5px; border-radius:50%; background:currentColor; flex:none; }
+    .plan-limits-button { margin-block-start:.75rem; min-block-size:44px; justify-content:center; background:var(--accent); color:var(--accent-fg); border-color:var(--accent); }
+    .plan-limits-button:hover:not(:disabled) { background:var(--accent-hover); border-color:var(--accent-hover); }
+    .internal-note { margin-block-start:.6rem; }
+    details { border-block-start:1px solid var(--wb-border,var(--border)); }
+    summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-block-size:44px; padding:.4rem .95rem; cursor:pointer; font-size:.8rem; font-weight:650; color:var(--text); background:color-mix(in srgb,var(--bg-base) 25%,var(--wb-surface,var(--bg-surface))); border-end-start-radius:var(--eh-card-radius); border-end-end-radius:var(--eh-card-radius); }
+    summary::-webkit-details-marker { display:none; }
+    summary:hover { background:var(--bg-hover); }
+    summary:focus-visible, .plan-limits-button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .history-label { display:flex; align-items:center; gap:.45rem; }
+    .history-count { background:var(--bg-hover); border-radius:20px; padding:.15rem .4rem; font-size:.7rem; }
+    details[open] .history-chevron { transform:rotate(90deg); }
+    :host-context([dir=rtl]) details[open] .history-chevron { transform:rotate(-90deg); }
+    details[open] summary { border-radius:0; }
+    .history { padding-inline-start:2.2rem; margin:.55rem 0 .75rem; }
+    .history li + li { margin-block-start:.4rem; }
+    @media (max-width:620px) { .plan-limits-button { inline-size:100%; } }
   `]
 })
 export class PlatformPlanCatalogComponent {

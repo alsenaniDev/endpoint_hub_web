@@ -15,32 +15,38 @@ import { AuthService } from '../../core/services/auth.service';
   imports: [CommonModule, PlatformPlanCatalogComponent, PlatformOrganizationsComponent, DisplayPreferencesComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <main class="console wb-admin-surface wb-admin-stack" [attr.dir]="arabic ? 'rtl' : 'ltr'">
-      <header class="wb-admin-heading">
-        <div class="brand-heading">
-          <img src="assets/brand/endpoints-hub-favicon.svg" width="38" height="38" alt="">
-          <div>
-            <span class="wb-admin-eyebrow">Endpoints Hub</span>
-            <h1>{{ label('إدارة المنصة', 'Platform administration') }}</h1>
-            <p>{{ label('إدارة الباقات والاشتراكات على مستوى المنصة.', 'Manage plans and workspace subscriptions across the platform.') }}</p>
+    <div class="platform-frame" [attr.dir]="arabic ? 'rtl' : 'ltr'">
+      <header class="platform-top">
+        <div class="platform-top-inner">
+          <div class="brand-heading">
+            <img src="assets/brand/endpoints-hub-favicon.svg" width="34" height="34" alt="">
+            <strong>Endpoints Hub</strong>
+          </div>
+          <div class="actions console-tools">
+            <eh-display-preferences></eh-display-preferences>
+            <button type="button" class="btn-secondary sign-out" (click)="auth.logout()"
+              [attr.aria-label]="label('خروج', 'Sign out')" [attr.title]="label('خروج', 'Sign out')">
+              <i class="pi pi-sign-out" aria-hidden="true"></i>
+            </button>
           </div>
         </div>
-        <div class="actions">
-          <eh-display-preferences></eh-display-preferences>
-          <button type="button" class="btn-secondary" (click)="auth.logout()"><i class="pi pi-sign-out" aria-hidden="true"></i>{{ label('خروج', 'Sign out') }}</button>
-        </div>
       </header>
-      <nav *ngIf="state() === 'ready'" class="actions console-nav wb-admin-card" [attr.aria-label]="label('إدارة المنصة', 'Platform administration')">
-        <button type="button" [class.btn-primary]="page() === 'catalog'" [class.btn-secondary]="page() !== 'catalog'" [attr.aria-pressed]="page() === 'catalog'" (click)="page.set('catalog')">
+      <main class="console wb-admin-surface wb-admin-stack" [attr.dir]="arabic ? 'rtl' : 'ltr'">
+      <div class="console-intro">
+        <span class="wb-admin-eyebrow">{{ label('لوحة الإدارة', 'Admin console') }}</span>
+        <h1>{{ label('إدارة المنصة', 'Platform administration') }}</h1>
+        <p>{{ label('إدارة الباقات واشتراكات المساحات.', 'Manage plans and workspace subscriptions.') }}</p>
+      </div>
+      <nav *ngIf="state() === 'ready'" class="console-nav" [attr.aria-label]="label('إدارة المنصة', 'Platform administration')">
+        <button type="button" [class.active]="page() === 'catalog'" [attr.aria-pressed]="page() === 'catalog'" (click)="page.set('catalog')">
           <i class="pi pi-credit-card" aria-hidden="true"></i>{{ label('الباقات', 'Plans') }}
         </button>
-        <button type="button" [class.btn-primary]="page() === 'organizations'" [class.btn-secondary]="page() !== 'organizations'" [attr.aria-pressed]="page() === 'organizations'" (click)="page.set('organizations')">
-          <i class="pi pi-building" aria-hidden="true"></i>{{ label('المساحات والمؤسسات', 'Workspaces and organizations') }}
+        <button type="button" [class.active]="page() === 'organizations'" [attr.aria-pressed]="page() === 'organizations'" (click)="page.set('organizations')">
+          <i class="pi pi-building" aria-hidden="true"></i>{{ label('المساحات والمنظمات', 'Workspaces & orgs') }}
         </button>
       </nav>
-      <section *ngIf="page() === 'catalog'" class="wb-admin-card panel" aria-labelledby="plans-heading">
-        <h2 id="plans-heading">{{ label('كتالوج الباقات', 'Plan catalog') }}</h2>
-        
+      <section *ngIf="page() === 'catalog'" class="catalog-panel" aria-labelledby="plans-heading">
+        <h2 *ngIf="state() !== 'ready'" id="plans-heading">{{ label('كتالوج الباقات', 'Plan catalog') }}</h2>
         <p *ngIf="state() === 'loading'" role="status">{{ label('جاري التحقق من صلاحية الوصول…', 'Checking access…') }}</p>
         <p *ngIf="state() === 'denied'" role="alert">{{ label('هذه اللوحة لحساب مسؤول المنصة فقط.', 'This console is for platform administrators only.') }}</p>
         <div *ngIf="state() === 'failed'" role="alert">
@@ -71,26 +77,33 @@ import { AuthService } from '../../core/services/auth.service';
         <p *ngIf="grantMessage()" role="status">{{ grantMessage() }}</p>
         <p *ngIf="grantError()" role="alert">{{ grantError() }}</p>
       </section>
-    </main>
+      </main>
+    </div>
   `,
   styles: [`
     :host { display: block; min-block-size: 100dvh; background: var(--bg-base); }
-    .console { max-inline-size: 75rem; padding: clamp(1rem, 4vw, 2.25rem); margin-inline: auto; }
-    .brand-heading, .actions { display: flex; align-items: center; gap: .65rem; }
-    .brand-heading { align-items: flex-start; }
-    .brand-heading img { flex: 0 0 auto; margin-block-start: .2rem; }
-    .actions { flex-wrap: wrap; }
-    .actions button { min-block-size: 40px; }
-    .console-nav { padding: .55rem; }
+    .platform-top { background: var(--wb-surface, var(--bg-surface)); border-block-end: 1px solid var(--wb-border, var(--border)); }
+    .platform-top-inner, .console { max-inline-size: 68rem; padding-inline: clamp(1rem, 5vw, 2.25rem); margin-inline: auto; }
+    .platform-top-inner { display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-block-size: 67px; padding-block:.5rem; }
+    .console { padding-block: clamp(1.5rem, 4vw, 2.5rem); gap: 1.35rem; }
+    .brand-heading, .actions { display:flex; align-items:center; gap:.45rem; min-inline-size:0; }
+    .brand-heading { font-size:.875rem; }
+    .brand-heading img { flex:none; }
+    .console-tools { flex:none; }
+    .sign-out { justify-content:center; inline-size:44px; min-inline-size:44px; block-size:44px; padding:0; }
+    .console-intro h1 { margin:.25rem 0 .35rem; font-size:clamp(1.55rem, 4vw, 2rem); line-height:1.2; }
+    .console-intro p, .catalog-panel > p { margin:0; color:var(--wb-readable-muted,var(--text-secondary)); font-size:.875rem; }
+    .console-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.25rem; inline-size:min(100%,27rem); padding:.25rem; background:color-mix(in srgb,var(--accent) 8%,var(--bg-base)); border-radius:var(--eh-card-radius); }
+    .console-nav button { display:flex; align-items:center; justify-content:center; gap:.4rem; border:1px solid transparent; border-radius:calc(var(--eh-card-radius) - 3px); background:transparent; color:var(--wb-readable-muted,var(--text-secondary)); font:inherit; font-size:.78rem; font-weight:650; min-block-size:44px; padding:.4rem .2rem; line-height:1.25; }
+    .console-nav .active { background:var(--wb-surface,var(--bg-surface)); color:var(--accent); box-shadow:0 1px 4px rgb(23 45 90 / 14%); }
+    .console-nav button:focus-visible, .sign-out:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .catalog-panel { min-inline-size:0; }
     .panel h2 { margin: 0; font-size: 1.1rem; }
     .panel p { color: var(--wb-readable-muted, var(--text-secondary)); }
     form { display: grid; gap: .65rem; max-inline-size: 32rem; }
     form button { justify-self: start; }
     input, textarea { inline-size: 100%; box-sizing: border-box; font: inherit; padding: .65rem; border: 1px solid var(--wb-border, var(--border)); border-radius: var(--eh-filter-radius); background: var(--bg-base); color: var(--text); }
-    @media (max-width: 500px) {
-      .console-nav button { flex: 1 1 auto; justify-content: center; }
-      .actions button { min-block-size: 44px; }
-    }
+    @media (max-width: 350px) { .brand-heading { gap:.25rem; font-size:.75rem; } .brand-heading img { width:28px; height:28px; } }
   `]
 })
 export class PlatformConsoleComponent {
