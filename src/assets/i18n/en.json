@@ -1171,6 +1171,7 @@
   "subscriptionWorkspace.ends": "Ends",
   "subscriptionWorkspace.active": "Active",
   "subscriptionWorkspace.cancelled": "Cancelled",
+  "subscriptionWorkspace.expired": "Expired",
   "subscriptionWorkspace.restricted": "Restricted",
   "subscriptionWorkspace.usage": "Resource usage",
   "subscriptionWorkspace.usageHint": "Limits reflect your current plan.",

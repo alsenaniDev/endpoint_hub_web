@@ -22,7 +22,13 @@ export class SubscriptionDashboardComponent implements OnInit {
   readonly metrics = ['members', 'teams', 'systems', 'environments', 'endpoints', 'scheduledJobs'] as const;
   private finish(): void { this.loading.set(false); }
   statusKey(): string {
-    const value = this.subscription()?.status;
-    return value === 2 ? 'subscriptionWorkspace.active' : value === 5 ? 'subscriptionWorkspace.cancelled' : 'subscriptionWorkspace.restricted';
+    const sub = this.subscription();
+    const value = String(sub?.status ?? '').toLowerCase();
+    if (value === '5' || value === 'canceled') return 'subscriptionWorkspace.cancelled';
+    if (value === '2' || value === 'active') {
+      return sub?.accessEndsAt && Date.parse(sub.accessEndsAt) <= Date.now()
+        ? 'subscriptionWorkspace.expired' : 'subscriptionWorkspace.active';
+    }
+    return 'subscriptionWorkspace.restricted';
   }
 }

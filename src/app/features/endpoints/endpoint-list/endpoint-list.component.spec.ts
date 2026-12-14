@@ -147,6 +147,16 @@ describe('EndpointListComponent resource workspace', () => {
     expect(element.querySelector('app-endpoint-detail')).not.toBeNull();
   });
 
+  it('lets a workspace owner use a server-approved allowance without the general runner', async () => {
+    api.getApprovedRequestAllowance.and.returnValue(of({ limit: 10, remaining: 10, resetsAtUtc: '2027-01-01T00:00:00Z' }));
+    const { harness, element } = await render();
+    element.querySelector<HTMLElement>('.workspace-tabs [role=tab]:has(.pi-lock)')!.click();
+    harness.detectChanges();
+    expect(api.getApprovedRequestAllowance).toHaveBeenCalledOnceWith(first.id);
+    expect(element.querySelector('.approved-count')?.textContent).toContain('10 / 10');
+    expect(element.querySelector<HTMLButtonElement>('.approved-request .request-preview-line button')?.disabled).toBeFalse();
+    expect(element.querySelector('app-endpoint-runner')).toBeNull();
+  });
   it('opens the documented response example from the completion banner without running or reloading an endpoint', async () => {
     api.getEndpoint.and.returnValue(of({
       success: true, data: { ...detail(first), responses: [{

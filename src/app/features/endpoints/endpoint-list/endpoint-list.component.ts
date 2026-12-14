@@ -103,7 +103,7 @@ export class EndpointListComponent implements OnInit {
   readonly approvedOutcome = signal<ApprovedRequestOutcome | null>(null);
   private readonly approvedRefresh = signal(0);
   private readonly approvedScope = computed(() => {
-    if (!this.canRun() || this.visibleWorkspaceTab() !== 'request') return null;
+    if (this.visibleWorkspaceTab() !== 'request' || !this.auth.hasPermission('endpoints.view')) return null;
     const endpoint = this.activeEndpoint();
     const organization = this.organization.activeOrganization();
     return endpoint && organization ? { endpointId: endpoint.id, organizationId: organization.id } : null;

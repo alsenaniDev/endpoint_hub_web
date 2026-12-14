@@ -13,7 +13,7 @@ describe('SubscriptionDashboardComponent test request quota', () => {
         { provide: LangService, useValue: { lang: () => 'en' } },
         { provide: TranslateService, useValue: { translations$: of({}), t: (key: string) => key } },
         { provide: ApiService, useValue: {
-          getCurrentSubscription: () => of({ success: true, data: { planCode: 'private-beta', status: 2 } }),
+          getCurrentSubscription: () => of({ success: true, data: { planCode: 'private-beta', status: 'Active' } }),
           getCurrentSubscriptionUsage: () => of({ success: true, data: {
             members: 1, teams: 1, systems: 1, environments: 1, endpoints: 27, scheduledJobs: 0,
             limits: { endpoints: 30 }, testRequests
@@ -31,6 +31,7 @@ describe('SubscriptionDashboardComponent test request quota', () => {
     expect(cards.find(x => x.includes('subscriptionWorkspace.testRequests'))).toContain('3 / 10');
     expect(cards.find(x => x.includes('subscriptionWorkspace.testRequests'))).toContain('UTC');
     expect(cards.find(x => x.includes('subscriptionWorkspace.endpoints'))).toContain('27 / 30');
+    expect(cards[0]).toContain('subscriptionWorkspace.active');
   });
 
   it('does not imply a request quota when the server did not return it', () => {

@@ -1171,6 +1171,7 @@
   "subscriptionWorkspace.ends": "ينتهي في",
   "subscriptionWorkspace.active": "نشط",
   "subscriptionWorkspace.cancelled": "ملغى",
+  "subscriptionWorkspace.expired": "منتهية",
   "subscriptionWorkspace.restricted": "مقيّد",
   "subscriptionWorkspace.usage": "استخدام الموارد",
   "subscriptionWorkspace.usageHint": "الحدود حسب خطتك الحالية.",

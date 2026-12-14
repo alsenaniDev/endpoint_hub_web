@@ -408,7 +408,7 @@
                     <button *ngIf="!documentationOnly && !structuralOnly()" role="tab"
                       [attr.aria-selected]="visibleWorkspaceTab() === 'request'" [class.is-active]="visibleWorkspaceTab() === 'request'"
                       (click)="workspaceTab.set('request')">
-                      <i *ngIf="!canRun()" class="pi pi-lock" aria-hidden="true"></i> {{ 'runner.testingWorkspace' | t }}
+                      <i *ngIf="!canRun() && !approvedAllowance()" class="pi pi-lock" aria-hidden="true"></i> {{ 'runner.testingWorkspace' | t }}
                     </button>
                   </div>
                   <div class="resource-actions">
@@ -432,7 +432,7 @@
                 <app-endpoint-detail *ngIf="visibleWorkspaceTab() === 'details'" [resourceId]="ep.id" [embedded]="true"
                   [compactDocumentation]="documentationOnly" [isWorkbench]="true"
                   [responsePreviewRequest]="tourCompletedEndpointId() === ep.id ? responsePreviewRequest() : 0"></app-endpoint-detail>
-                <section *ngIf="visibleWorkspaceTab() === 'request' && !canRun()" class="request-preview"
+                <section *ngIf="visibleWorkspaceTab() === 'request' && !canRun() && !approvedAllowance() && !approvedChecking()" class="request-preview"
                   aria-labelledby="request-preview-heading">
                   <div class="request-preview-notice" role="note">
                     <i class="pi pi-lock" aria-hidden="true"></i>
