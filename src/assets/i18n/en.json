@@ -19,6 +19,7 @@
   "setupTour.helpSystems": "Browse the systems owned by your teams.",
   "setupTour.helpEnvironments": "Find system environments and their documentation sources.",
   "setupTour.helpEndpoints": "Browse API endpoints and their documentation.",
+  "setupTour.helpTourComplete": "This workspace has finished setup. Use the links above to revisit any section.",
   "setupTour.helpTourUnavailable": "The interactive tour is not available for this workspace right now. You can still use the guide above.",
   "setupTour.help": "Help: Getting started",
   "setupTour.teamTitle": "Start with your first team",

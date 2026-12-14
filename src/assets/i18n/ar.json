@@ -19,6 +19,7 @@
   "setupTour.helpSystems": "تصفح الأنظمة التابعة للفرق.",
   "setupTour.helpEnvironments": "شوف بيئات كل نظام ومصادر توثيقها.",
   "setupTour.helpEndpoints": "تصفح نقاط النهاية وتوثيقها.",
+  "setupTour.helpTourComplete": "اكتمل إعداد هذه المساحة. تقدر ترجع لأي قسم من الروابط أعلاه.",
   "setupTour.helpTourUnavailable": "الجولة التفاعلية غير متاحة الآن لهذه المساحة. تقدر تستخدم دليل الأقسام أعلاه.",
   "setupTour.help": "المساعدة: جولة البداية",
   "setupTour.teamTitle": "ابدأ بفريقك الأول",

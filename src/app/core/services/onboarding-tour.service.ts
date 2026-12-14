@@ -52,7 +52,7 @@ export class OnboardingTourService {
         'environments.manage', 'endpoints.view'].every(permission => this.context.hasPermission(permission));
   }
 
-  async offerWelcome(organizationId: string, requested = false): Promise<void> {
+  async offerWelcome(organizationId: string, requested = false): Promise<'complete' | void> {
     const userId = this.auth.currentUser()?.userId;
     if (!userId || this.active() || (this.welcomePrompt() && this.welcomePrompt()?.organizationId === organizationId) ||
         !this.canOfferWelcome(organizationId) || (!requested && !this.canAutoStart(organizationId))) return;
@@ -63,18 +63,22 @@ export class OnboardingTourService {
     const utcTime = (date: string) => Date.parse(/(?:z|[+-]\d{2}:?\d{2})$/i.test(date) ? date : date + 'Z');
     try {
       const api = this.injector.get(ApiService);
-      const reply = await firstValueFrom(api.getCurrentSubscription());
-      const plan = reply.success ? reply.data : null;
-      if (!stillCurrent() || !plan || plan.organizationId !== organizationId || plan.planCode.toLowerCase() !== 'free' ||
-          !Number.isInteger(plan.planVersion) || plan.planVersion < 3 || !['active', '2'].includes(String(plan.status).toLowerCase()) ||
-          !(utcTime(plan.startsAt) <= Date.now()) || (plan.accessEndsAt && !(utcTime(plan.accessEndsAt) > Date.now()))) return;
+      // Automatic onboarding is limited to the Free starter experience.
+      // Opening Help explicitly does not change access to any underlying action.
+      if (!requested) {
+        const reply = await firstValueFrom(api.getCurrentSubscription());
+        const plan = reply.success ? reply.data : null;
+        if (!stillCurrent() || !plan || plan.organizationId !== organizationId || plan.planCode.toLowerCase() !== 'free' ||
+            !Number.isInteger(plan.planVersion) || plan.planVersion < 3 || !['active', '2'].includes(String(plan.status).toLowerCase()) ||
+            !(utcTime(plan.startsAt) <= Date.now()) || (plan.accessEndsAt && !(utcTime(plan.accessEndsAt) > Date.now()))) return;
+      }
       const usageReply = await firstValueFrom(api.getCurrentSubscriptionUsage());
       if (!stillCurrent() || !usageReply.success || !usageReply.data) return;
       const usage = usageReply.data;
       const counts = [usage.teams, usage.systems, usage.environments, usage.endpoints];
       if (!counts.every(count => Number.isSafeInteger(count) && count >= 0)) return;
       const index = counts.findIndex(count => count === 0);
-      if (index < 0) { if (!requested) this.markSeen(organizationId); return; }
+      if (index < 0) { if (!requested) this.markSeen(organizationId); return 'complete'; }
       this.welcome.set({ ...scope, index });
     } catch { /* Optional onboarding must not block entry to the workspace. */ }
   }

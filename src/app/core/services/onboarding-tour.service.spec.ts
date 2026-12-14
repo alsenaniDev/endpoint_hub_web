@@ -79,6 +79,29 @@ describe('Onboarding tour', () => {
     expect(service.welcomePrompt()?.index).toBe(1);
   });
 
+  it('opens the guided setup from Help for a QA plan without enabling automatic onboarding', async () => {
+    sub.and.returnValue(of({ success: true, data: {
+      organizationId: org(), planCode: 'private-beta', planVersion: 5, status: 'Active',
+      startsAt: '2000-01-01T00:00:00Z'
+    } }));
+    usage.and.returnValue(of({ success: true, data: { teams: 1, systems: 0, environments: 0, endpoints: 0 } }));
+    await service.offerWelcome(org());
+    expect(service.welcomePrompt()).toBeNull();
+    expect(usage).not.toHaveBeenCalled();
+    await service.offerWelcome(org(), true);
+    expect(sub).toHaveBeenCalledTimes(1);
+    expect(service.welcomePrompt()?.index).toBe(1);
+    service.startWelcome();
+    expect(service.active()?.step).toBe('system');
+  });
+
+  it('reports completed setup from Help without starting a tour', async () => {
+    usage.and.returnValue(of({ success: true, data: { teams: 1, systems: 1, environments: 1, endpoints: 1 } }));
+    expect(await service.offerWelcome(org(), true)).toBe('complete');
+    expect(service.welcomePrompt()).toBeNull();
+    expect(sub).not.toHaveBeenCalled();
+  });
+
   it('never carries an asynchronous welcome into another organization context', async () => {
     const response = new Subject<unknown>(); sub.and.returnValue(response);
     const pending = service.offerWelcome(org());
@@ -94,7 +117,9 @@ describe('Onboarding tour', () => {
     await service.offerWelcome(org());
     router.url = '/workbench/teams'; canMutate.set(false);
     await service.offerWelcome(org());
+    await service.offerWelcome(org(), true);
     expect(sub).not.toHaveBeenCalled();
+    expect(usage).not.toHaveBeenCalled();
   });
 
   it('does not interrupt existing workspaces that have finished the setup', async () => {

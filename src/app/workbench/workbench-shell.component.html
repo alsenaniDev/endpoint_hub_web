@@ -99,7 +99,7 @@
         (click)="startHelpTour()" [disabled]="helpBusy()">
         {{ (helpBusy() ? 'common.loading' : 'setupTour.welcomeStart') | t }}
       </button>
-      <p class="workbench-help-notice" *ngIf="helpNotice()" role="status">{{ 'setupTour.helpTourUnavailable' | t }}</p>
+      <p class="workbench-help-notice" *ngIf="helpNotice()" role="status">{{ (helpNotice() ?? '') | t }}</p>
     </div>
   </app-side-drawer>
 
