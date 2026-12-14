@@ -142,6 +142,16 @@
               ],
               "outputHashing": "all"
             },
+            "self-hosted": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.self-hosted.ts"
+                }
+              ],
+              "baseHref": "/",
+              "outputHashing": "all"
+            },
             "private-beta": {
               "fileReplacements": [
                 {
