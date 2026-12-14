@@ -63,8 +63,13 @@ describe('Registration has no implicit tenant membership', () => {
       usernameOrEmail: 'existing-user', password: 'test-only-password'
     });
     fixture.componentInstance.login();
+    fixture.detectChanges();
+    http.expectNone(`${apiBase}/auth/login`);
+    expect(fixture.nativeElement.textContent).toContain('access.signInEmailInvalid');
+    fixture.componentInstance.loginForm.controls.usernameOrEmail.setValue(' existing@example.invalid ');
+    fixture.componentInstance.login();
     const loginRequest = http.expectOne(`${apiBase}/auth/login`);
-    expect(loginRequest.request.body).toEqual({ email: 'existing-user', password: 'test-only-password' });
+    expect(loginRequest.request.body).toEqual({ email: 'existing@example.invalid', password: 'test-only-password' });
     expect(loginRequest.request.headers.has('X-Organization-Id')).toBeFalse();
     expect(fixture.componentInstance.loading()).toBeTrue();
     loginRequest.flush({ success: false, message: 'Login not executed by test.' });

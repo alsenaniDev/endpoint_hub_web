@@ -66,7 +66,7 @@ export class OnboardingTourService {
       const reply = await firstValueFrom(api.getCurrentSubscription());
       const plan = reply.success ? reply.data : null;
       if (!stillCurrent() || !plan || plan.organizationId !== organizationId || plan.planCode.toLowerCase() !== 'free' ||
-          plan.planVersion !== 3 || !['active', '2'].includes(String(plan.status).toLowerCase()) ||
+          !Number.isInteger(plan.planVersion) || plan.planVersion < 3 || !['active', '2'].includes(String(plan.status).toLowerCase()) ||
           !(utcTime(plan.startsAt) <= Date.now()) || (plan.accessEndsAt && !(utcTime(plan.accessEndsAt) > Date.now()))) return;
       const usageReply = await firstValueFrom(api.getCurrentSubscriptionUsage());
       if (!stillCurrent() || !usageReply.success || !usageReply.data) return;

@@ -49,7 +49,7 @@ describe('Viewer usability on real feature components', () => {
       hasPermission: key => ready() && (key.endsWith('.view') || manage())
     };
     api = jasmine.createSpyObj<ApiService>('ApiService', [
-      'getEnvironments', 'getEndpoints', 'getEndpoint', 'getEndpointTags', 'getSwaggerSources',
+      'getEnvironments', 'getEndpoints', 'getEndpoint', 'getEndpointTags', 'getSwaggerSources', 'getApprovedRequestAllowance',
       'toggleFavorite', 'shareFavorites', 'removeShared', 'getTeams', 'updateEndpointNotes',
       'getChangeHistory', 'generateTypeScript', 'getDashboardStats', 'getStandard', 'getRules',
       'getAssignments', 'getValidationRuns', 'getSystems', 'deleteValidationRun',
@@ -60,6 +60,7 @@ describe('Viewer usability on real feature components', () => {
     }
     api.getEndpoints.and.returnValue(of({ success: true, data: { items: [ep], totalCount: 1, pageNumber: 1, pageSize: 500, totalPages: 1, hasNextPage: false, hasPreviousPage: false } }));
     api.getEndpoint.and.returnValue(of({ success: true, data: ep }));
+    api.getApprovedRequestAllowance.and.returnValue(of(null));
     api.getRules.and.returnValue(of({ success: true, data: [] }));
     api.getAssignments.and.returnValue(of({ success: true, data: [] }));
     api.getStandard.and.returnValue(of({ success: true, data: { id: 'standard-a', name: '[restricted]' } as any }));
@@ -76,6 +77,7 @@ describe('Viewer usability on real feature components', () => {
         { provide: OrganizationContextService, useValue: {
           ...context, changes$: new Subject<void>(), ready,
           membership: signal({ teamId: 'team-a' }),
+          activeOrganization: computed(() => ready() ? { id: 'org-a' } : null),
           requireMutation: (key: string) => context.canMutate() && context.hasPermission(key)
         } },
         { provide: AuthService, useValue: { hasPermission: context.hasPermission } },

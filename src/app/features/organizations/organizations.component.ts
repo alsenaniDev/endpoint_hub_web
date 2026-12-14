@@ -9,7 +9,7 @@ import { OrganizationMember, OrganizationRole, organizationOwnerRoleId } from '.
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { apiErrorKey } from '../../core/models/organization';
 import { OrganizationLifecyclePanelComponent } from './organization-lifecycle-panel.component';
-import { OrganizationCustomRolesComponent } from './organization-custom-roles.component';
+import { OrganizationCustomRolesComponent, organizationAssignablePermissionOptions } from './organization-custom-roles.component';
 import { SideDrawerComponent } from '../../shared/components/side-drawer/side-drawer.component';
 import { DismissibleDetailsDirective } from '../../shared/directives/dismissible-details.directive';
 
@@ -160,8 +160,17 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
           </section>
           </ng-container>
           <section class="roles-directory" *ngIf="activeTab === 'roles'">
-            <div class="members-section-heading"><h2>{{ 'org.roles' | t }}</h2><span>{{ roles().length }}</span></div><p>{{ 'members.rolesHint' | t }}</p>
-            <div class="member-table-scroll"><table class="member-table role-table"><thead><tr><th>{{ 'org.role' | t }}</th><th>{{ 'members.description' | t }}</th></tr></thead><tbody><tr *ngFor="let role of roles()"><td>{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : role.name }}</td><td>{{ context.structuralOnly() ? ('org.structuralOnly' | t) : (role.description || ('members.notProvided' | t)) }}</td></tr></tbody></table></div><div class="members-state" *ngIf="!roles().length">{{ 'members.noRoles' | t }}</div>
+            <div class="members-section-heading"><h2>{{ 'org.roles' | t }}</h2><span>{{ roles().length }}</span></div><p>{{ (showRoleCatalogHint() ? 'members.rolesCatalogHint' : 'members.rolesHint') | t }}</p>
+            <div class="member-table-scroll"><table class="member-table role-table"><thead><tr><th>{{ 'org.role' | t }}</th><th>{{ 'members.description' | t }}</th></tr></thead><tbody><tr *ngFor="let role of roles()" [class.role-catalog-row]="!context.structuralOnly() && role.permissionKeys !== undefined"><td>{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : role.name }}</td><td>{{ context.structuralOnly() ? ('org.structuralOnly' | t) : (role.description || ('members.notProvided' | t)) }}
+                <details class="role-permissions" *ngIf="!context.structuralOnly() && role.permissionKeys as keys">
+                  <summary>{{ (role.isBuiltIn ? 'org.roleBuiltIn' : 'org.roleCustom') | t }} · {{ keys.length }} {{ 'org.customRolePermissionCount' | t }}</summary>
+                  <p *ngIf="!keys.length">{{ 'org.roleNoPermissions' | t }}</p>
+                  <div class="role-permission-group" *ngFor="let group of permissionGroups(keys)">
+                    <strong>{{ group.heading | t }}</strong>
+                    <ul><li *ngFor="let label of group.labels">{{ label | t }}</li></ul>
+                  </div>
+                </details>
+              </td></tr></tbody></table></div><div class="members-state" *ngIf="!roles().length">{{ 'members.noRoles' | t }}</div>
             <app-organization-custom-roles *ngIf="canManageCustomRoles()" (changed)="reloadRoles()" />
           </section>
           <ng-container *ngIf="activeTab === 'members'">
@@ -201,6 +210,41 @@ export class OrganizationsComponent implements OnInit, OnDestroy {
   readonly canManageCustomRoles = computed(() => this.context.canMutate() &&
     this.context.hasPermission('organizations.members.manage') &&
     this.context.membership()?.role.id === organizationOwnerRoleId);
+  private readonly permissionLabels = new Map<string, string>([
+    ...organizationAssignablePermissionOptions.map(({ key, label }) => [key, label] as const),
+    ...Object.entries({
+      'authprofiles.view': 'org.roleAuthView',
+      'authprofiles.create': 'org.roleAuthCreate',
+      'authprofiles.update': 'org.roleAuthUpdate',
+      'authprofiles.delete': 'org.roleAuthDelete',
+      'authprofiles.test': 'org.roleAuthTest',
+      'authprofiles.manage': 'org.roleAuthManage',
+      'organizations.manage': 'org.roleOrganizationManage',
+      'organizations.members.manage': 'org.roleMembersManage',
+      'organizations.invitations.manage': 'org.roleInvitationsManage'
+    })
+  ]);
+
+  showRoleCatalogHint(): boolean {
+    return !this.context.structuralOnly() && this.roles().some(role => Array.isArray(role.permissionKeys));
+  }
+
+  permissionGroups(keys: readonly string[]): { heading: string; labels: string[] }[] {
+    const headings: Record<string, string> = {
+      teams: 'teams.title', systems: 'systems.title', environments: 'environments.title',
+      endpoints: 'endpoints.title', swaggersync: 'swaggerSync.title', governance: 'gov.title',
+      export: 'common.export', authprofiles: 'authProfiles.title', organizations: 'org.roleOrganizationGroup'
+    };
+    const groups = new Map<string, string[]>();
+    for (const key of keys) {
+      const heading = headings[key.split('.')[0]] ?? 'org.customRolePermissions';
+      const labels = groups.get(heading) ?? [];
+      labels.push(this.permissionLabels.get(key) ?? 'org.rolePermissionUnlisted');
+      groups.set(heading, labels);
+    }
+    return [...groups].map(([heading, labels]) => ({ heading, labels }));
+  }
+
   readonly members = signal<OrganizationMember[]>([]);
   readonly roles = signal<OrganizationRole[]>([]);
   readonly loading = signal(false);

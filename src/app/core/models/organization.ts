@@ -4,6 +4,8 @@ export interface OrganizationRole {
   readonly id: string;
   readonly name: string;
   readonly description: string | null;
+  readonly isBuiltIn?: boolean;
+  readonly permissionKeys?: readonly string[];
 }
 
 export interface OrganizationCustomRole extends OrganizationRole {

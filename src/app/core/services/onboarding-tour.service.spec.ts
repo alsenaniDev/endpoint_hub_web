@@ -48,6 +48,25 @@ describe('Onboarding tour', () => {
     expect(sub).toHaveBeenCalledTimes(1);
   });
 
+  it('offers the welcome on newer free revisions with the same setup flow', async () => {
+    sub.and.returnValue(of({ success: true, data: {
+      organizationId: org(), planCode: 'free', planVersion: 5, status: 'Active',
+      startsAt: '2000-01-01T00:00:00Z'
+    } }));
+    await service.offerWelcome(org());
+    expect(service.welcomePrompt()?.index).toBe(0);
+  });
+
+  it('does not offer setup on old free revisions without demo setup', async () => {
+    sub.and.returnValue(of({ success: true, data: {
+      organizationId: org(), planCode: 'free', planVersion: 2, status: 'Active',
+      startsAt: '2000-01-01T00:00:00Z'
+    } }));
+    await service.offerWelcome(org());
+    expect(service.welcomePrompt()).toBeNull();
+    expect(usage).not.toHaveBeenCalled();
+  });
+
   it('skips completed steps and remembers dismissal', async () => {
     usage.and.returnValue(of({ success: true, data: { teams: 1, systems: 0, environments: 0, endpoints: 0 } }));
     await service.offerWelcome(org());

@@ -87,6 +87,7 @@
   .members-state { padding: 40px 16px; text-align: center; color: var(--wb-readable-muted); }
   .members-state h2 { margin: 10px 0; color: var(--wb-ink); }
   .members-state > .pi { display: block; margin-bottom: 12px; }
+  .role-table .role-catalog-row > td { vertical-align: top; }
   .roles-directory > .members-section-heading, .roles-directory > p { margin: 12px; color: var(--wb-readable-muted); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
   @media (max-width: 768px) {
@@ -103,3 +104,8 @@
   }
   @media (max-width: 420px) { dl, .organization-fields { grid-template-columns: minmax(0, 1fr); } .member-filter { width: 100%; } .member-filter select { min-width: 0; flex: 1; } }
 }
+
+.role-permissions { margin-block-start: .45rem; overflow-wrap: anywhere; }
+.role-permissions summary { cursor: pointer; color: var(--wb-accent); font-weight: 650; }
+.role-permission-group { margin-block-start: .65rem; }
+.role-permission-group ul { margin-block: .25rem 0; padding-inline-start: 1.15rem; }

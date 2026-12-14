@@ -53,7 +53,7 @@ export class LoginComponent {
   }
 
   loginForm = this.fb.nonNullable.group({
-    usernameOrEmail: ['', Validators.required],
+    usernameOrEmail: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required]
   });
 
@@ -66,6 +66,8 @@ export class LoginComponent {
   }, { validators: passwordsMatch });
 
   login(): void {
+    const email = this.loginForm.controls.usernameOrEmail;
+    email.setValue(email.value.trim());
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;

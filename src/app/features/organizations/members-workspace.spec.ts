@@ -64,6 +64,26 @@ describe('Workbench settings members and access', () => {
     roleRequest.flush({ success: true, data: roles });
   }
 
+  it('groups built-in and custom role permissions without printing IDs or technical keys', async () => {
+    await initialize(organizationA, false, ['organizations.members.manage']);
+    const { harness, element, component } = await render();
+    flushDirectory([alice], [
+      { ...ownerRole, isBuiltIn: true, permissionKeys: ['authprofiles.create', 'organizations.members.manage'] },
+      { ...memberRole, isBuiltIn: false, permissionKeys: ['endpoints.view', 'future.permission.key'] }
+    ]);
+    component.activeTab = 'roles';
+    harness.detectChanges();
+    const details = [...element.querySelectorAll<HTMLDetailsElement>('.role-permissions')];
+    expect(details.length).toBe(2);
+    expect(details[0].querySelector('summary')?.textContent).toContain('org.roleBuiltIn');
+    expect(details[1].querySelector('summary')?.textContent).toContain('org.roleCustom');
+    expect(details[0].querySelectorAll('.role-permission-group').length).toBe(2);
+    expect(details[0].textContent).toContain('org.roleAuthCreate');
+    expect(details[1].textContent).toContain('org.customRolePermissions.endpointsView');
+    expect(details[1].textContent).not.toContain('future.permission.key');
+    expect(details[0].textContent).not.toContain(ownerRole.id);
+  });
+
   it('renders a single member directory with details closed until requested', async () => {
     await initialize();
     const { harness, element } = await render();

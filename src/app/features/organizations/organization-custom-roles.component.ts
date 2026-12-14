@@ -8,6 +8,25 @@ import { OrganizationCustomRole, SaveOrganizationCustomRoleRequest, apiErrorKey,
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 
+export const organizationAssignablePermissionOptions = [
+    { key: 'teams.view', label: 'org.customRolePermissions.teamsView' },
+    { key: 'teams.manage', label: 'org.customRolePermissions.teamsManage' },
+    { key: 'systems.view', label: 'org.customRolePermissions.systemsView' },
+    { key: 'systems.manage', label: 'org.customRolePermissions.systemsManage' },
+    { key: 'environments.view', label: 'org.customRolePermissions.environmentsView' },
+    { key: 'environments.manage', label: 'org.customRolePermissions.environmentsManage' },
+    { key: 'endpoints.view', label: 'org.customRolePermissions.endpointsView' },
+    { key: 'endpoints.manage', label: 'org.customRolePermissions.endpointsManage' },
+    { key: 'endpoints.run', label: 'org.customRolePermissions.endpointsRun' },
+    { key: 'swaggersync.view', label: 'org.customRolePermissions.swaggerSyncView' },
+    { key: 'swaggersync.run', label: 'org.customRolePermissions.swaggerSyncRun' },
+    { key: 'swaggersync.manageschedule', label: 'org.customRolePermissions.swaggerSyncManageSchedule' },
+    { key: 'export.view', label: 'org.customRolePermissions.exportView' },
+    { key: 'governance.view', label: 'org.customRolePermissions.governanceView' },
+    { key: 'governance.manage', label: 'org.customRolePermissions.governanceManage' },
+    { key: 'governance.run', label: 'org.customRolePermissions.governanceRun' }
+  ] as const;
+
 @Component({
   selector: 'app-organization-custom-roles',
   standalone: true,
@@ -117,24 +136,7 @@ export class OrganizationCustomRolesComponent implements OnInit, OnDestroy {
 
   @Output() readonly changed = new EventEmitter<void>();
 
-  readonly permissionOptions = [
-    { key: 'teams.view', label: 'org.customRolePermissions.teamsView' },
-    { key: 'teams.manage', label: 'org.customRolePermissions.teamsManage' },
-    { key: 'systems.view', label: 'org.customRolePermissions.systemsView' },
-    { key: 'systems.manage', label: 'org.customRolePermissions.systemsManage' },
-    { key: 'environments.view', label: 'org.customRolePermissions.environmentsView' },
-    { key: 'environments.manage', label: 'org.customRolePermissions.environmentsManage' },
-    { key: 'endpoints.view', label: 'org.customRolePermissions.endpointsView' },
-    { key: 'endpoints.manage', label: 'org.customRolePermissions.endpointsManage' },
-    { key: 'endpoints.run', label: 'org.customRolePermissions.endpointsRun' },
-    { key: 'swaggersync.view', label: 'org.customRolePermissions.swaggerSyncView' },
-    { key: 'swaggersync.run', label: 'org.customRolePermissions.swaggerSyncRun' },
-    { key: 'swaggersync.manageschedule', label: 'org.customRolePermissions.swaggerSyncManageSchedule' },
-    { key: 'export.view', label: 'org.customRolePermissions.exportView' },
-    { key: 'governance.view', label: 'org.customRolePermissions.governanceView' },
-    { key: 'governance.manage', label: 'org.customRolePermissions.governanceManage' },
-    { key: 'governance.run', label: 'org.customRolePermissions.governanceRun' }
-  ] as const;
+  readonly permissionOptions = organizationAssignablePermissionOptions;
 
   draftName = '';
   draftDescription = '';
@@ -156,7 +158,7 @@ export class OrganizationCustomRolesComponent implements OnInit, OnDestroy {
   trackRole(_: number, role: OrganizationCustomRole): string { return role.id; }
 
   permissionLabel(key: string): string {
-    return this.permissionOptions.find(option => option.key === key)?.label ?? key;
+    return this.permissionOptions.find(option => option.key === key)?.label ?? 'org.rolePermissionUnlisted';
   }
 
   hasPermission(key: string): boolean { return this.draftPermissionKeys.includes(key); }
