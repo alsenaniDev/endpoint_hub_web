@@ -59,6 +59,11 @@ export class EndpointListComponent implements OnInit {
   readonly canExport = computed(() => !this.structuralOnly() && this.auth.hasPermission('export.view'));
   readonly activeEndpointId = signal<string | null>(null);
   readonly workspaceTab = signal<'details' | 'request'>('details');
+  readonly mobileExplorerOpen = signal(true);
+  openTestingWorkspace(): void {
+    this.workspaceTab.set('request');
+    this.mobileExplorerOpen.set(false);
+  }
   readonly visibleWorkspaceTab = computed(() =>
     this.documentationOnly || this.structuralOnly() ? 'details' : this.workspaceTab());
   readonly activeEndpoint = computed<EndpointListItem | null>(() => {

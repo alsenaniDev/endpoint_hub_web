@@ -995,3 +995,57 @@
 .request-preview-line button:disabled { cursor: not-allowed; opacity: .65; }
 
 .approved-count { display: flex; flex-wrap: wrap; gap: .4rem .65rem; align-items: baseline; }
+
+/* The approved request console is a full-width work surface, not nested cards. */
+.approved-request {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .85rem;
+  padding: clamp(.65rem, 2.6vw, 1.15rem);
+}
+.qa-request-composer, .approved-response {
+  min-inline-size: 0;
+  border: 1px solid var(--wb-border, var(--border));
+  border-radius: var(--eh-card-radius, .8rem);
+  background: var(--bg-base);
+}
+.qa-request-composer { padding: .85rem; }
+.qa-panel-heading {
+  display: flex; align-items: center; justify-content: space-between; gap: .55rem; flex-wrap: wrap;
+}
+.qa-panel-heading h2, .qa-panel-heading h3 { margin: 0; color: var(--wb-ink); font-size: .98rem; line-height: 1.4; }
+.qa-mode {
+  display: inline-flex; gap: .35rem; align-items: center; padding: .25rem .5rem; border-radius: .35rem;
+  color: var(--wb-readable-muted); background: var(--wb-canvas); font-size: .74rem;
+}
+.qa-request-bar {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: .5rem; margin-block-start: .7rem;
+}
+.qa-target {
+  display: flex; align-items: center; gap: .55rem; min-inline-size: 0; padding: .55rem .6rem;
+  border: 1px solid var(--wb-border, var(--border)); border-radius: var(--eh-filter-radius, .5rem);
+  background: var(--wb-canvas); color: var(--wb-ink);
+}
+.qa-target code { font: .80rem/1.45 ui-monospace, Consolas, monospace; }
+.qa-target app-method-badge { flex: 0 0 auto; }
+.qa-send { min-block-size: 42px; padding-inline: .85rem; font-weight: 650; white-space: nowrap; }
+.qa-composer-foot {
+  display: flex; align-items: baseline; justify-content: space-between; gap: .35rem .65rem; flex-wrap: wrap;
+  margin-block-start: .65rem; color: var(--wb-readable-muted); font-size: .76rem; line-height: 1.5;
+}
+.qa-composer-foot strong { color: var(--wb-ink); }
+.qa-composer-foot .approved-count { gap: .3rem; }
+.qa-inline-message, .qa-response-notice { color: var(--wb-readable-muted); }
+.qa-inline-message { margin-block: .6rem 0; font-size: .85rem; }
+.qa-response-head { padding: .8rem .85rem; border-block-end: 1px solid var(--wb-border, var(--border)); }
+.qa-response-metrics { display: inline-flex; align-items: center; gap: .55rem; font-size: .78rem; }
+.qa-latency { display: inline-flex; align-items: center; gap: .3rem; color: var(--wb-readable-muted); }
+.qa-latency i { font-size: .75rem; }
+.qa-response-body { min-inline-size: 0; padding: .75rem .85rem .85rem; }
+.qa-response-notice { margin: 0; padding: .95rem .85rem; font-size: .84rem; line-height: 1.5; }
+.qa-response-notice i { margin-inline-end: .25rem; }
+@media (max-width: 380px) {
+  .qa-request-composer { padding: .7rem; }
+  .qa-target { gap: .35rem; padding-inline: .4rem; }
+  .qa-send { padding-inline: .6rem; }
+}

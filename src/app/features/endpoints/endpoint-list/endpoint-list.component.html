@@ -236,7 +236,14 @@
 
     <ng-container *ngIf="isWorkbench">
       <div class="endpoint-workspace">
-        <aside class="explorer-pane" [attr.aria-label]="'workspace.explorer' | t">
+        <aside class="explorer-pane" [class.mobile-explorer-collapsed]="!mobileExplorerOpen()" [attr.aria-label]="'workspace.explorer' | t">
+          <button *ngIf="!documentationOnly" class="mobile-explorer-toggle" type="button" aria-controls="workbench-explorer-body"
+            [attr.aria-expanded]="mobileExplorerOpen()" (click)="mobileExplorerOpen.set(!mobileExplorerOpen())">
+            <i [class]="mobileExplorerOpen() ? 'pi pi-angle-down' : 'pi pi-angle-right'" aria-hidden="true"></i>
+            <strong>{{ 'workspace.resourceHierarchy' | t }}</strong>
+            <span *ngIf="!structuralOnly()"><bdi>{{ uniqueEndpointCount() }}</bdi> {{ 'endpoints.uniqueEndpoints' | t }}</span>
+          </button>
+          <div class="explorer-pane-body" id="workbench-explorer-body">
           <header class="explorer-heading">
             <h1>{{ 'workspace.explorer' | t }}</h1>
             <details appDismissibleDetails class="context-menu">
@@ -383,6 +390,7 @@
             </span>
             <button *ngIf="hasMore()" [disabled]="loading()" (click)="loadMore()">{{ 'endpoints.loadMore' | t }}</button>
           </footer>
+          </div>
         </aside>
 
         <main class="selected-workspace">
@@ -412,7 +420,7 @@
                       (click)="workspaceTab.set('details')">{{ 'workspace.documentation' | t }}</button>
                     <button *ngIf="!documentationOnly && !structuralOnly()" role="tab"
                       [attr.aria-selected]="visibleWorkspaceTab() === 'request'" [class.is-active]="visibleWorkspaceTab() === 'request'"
-                      (click)="workspaceTab.set('request')">
+                      (click)="openTestingWorkspace()">
                       <i *ngIf="approvedUnavailable()" class="pi pi-lock" aria-hidden="true"></i> {{ 'runner.testingWorkspace' | t }}
                     </button>
                   </div>
@@ -458,46 +466,63 @@
                     {{ 'workspace.requestPreviewBack' | t }}
                   </button>
                 </section>
-                <section *ngIf="(visibleWorkspaceTab() === 'request' ? approvedAllowance() : null) as allowance" class="request-preview approved-request"
-                  aria-labelledby="approved-request-heading">
-                  <div class="request-preview-notice">
-                    <i class="pi pi-shield" aria-hidden="true"></i>
-                    <div>
-                      <h2 id="approved-request-heading">{{ 'workspace.approvedRequestTitle' | t }}</h2>
-                      <p>{{ 'workspace.approvedRequestExplanation' | t }}</p>
+                <section *ngIf="(visibleWorkspaceTab() === 'request' ? approvedAllowance() : null) as allowance"
+                  class="approved-request" aria-labelledby="approved-request-heading">
+                  <div class="qa-request-composer">
+                    <header class="qa-panel-heading">
+                      <h2 id="approved-request-heading">{{ 'workspace.requestConsoleRequest' | t }}</h2>
+                      <span class="qa-mode"><i class="pi pi-shield" aria-hidden="true"></i>{{ 'workspace.requestConsoleReadOnly' | t }}</span>
+                    </header>
+                    <div class="request-preview-line qa-request-bar">
+                      <div class="qa-target" dir="ltr" [title]="ep.path">
+                        <app-method-badge [method]="ep.method"></app-method-badge>
+                        <code>{{ ep.path }}</code>
+                      </div>
+                      <button class="btn-primary qa-send" type="button" (click)="sendApproved()"
+                        [disabled]="approvedSending() || approvedChecking() || allowance.remaining === 0">
+                        <i *ngIf="approvedSending()" class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+                        {{ (approvedSending() ? 'workspace.requestConsoleSending' : 'workspace.requestConsoleSend') | t }}
+                      </button>
                     </div>
+                    <div class="qa-composer-foot">
+                      <span class="approved-count" role="status">
+                        <strong><bdi>{{ allowance.remaining }} / {{ allowance.limit }}</bdi></strong>
+                        {{ 'workspace.requestConsoleRemaining' | t }}
+                      </span>
+                      <span>{{ 'workspace.approvedRequestRenews' | t }}
+                        <time [attr.datetime]="allowance.resetsAtUtc">{{ allowance.resetsAtUtc | date:'dd/MM/yyyy':'UTC' }}</time>
+                      </span>
+                    </div>
+                    <p *ngIf="allowance.remaining === 0" class="qa-inline-message">{{ 'workspace.approvedRequestExhausted' | t }}</p>
                   </div>
-                  <div class="request-preview-line">
-                    <app-method-badge [method]="ep.method"></app-method-badge>
-                    <code><bdi dir="ltr">{{ ep.path }}</bdi></code>
-                    <button class="btn-secondary" type="button" (click)="sendApproved()"
-                      [disabled]="approvedSending() || approvedChecking() || allowance.remaining === 0">
-                      {{ 'workspace.requestPreviewSend' | t }}
-                    </button>
-                  </div>
-                  <p class="approved-count" role="status">{{ 'workspace.approvedRequestRemaining' | t }}
-                    <strong><bdi>{{ allowance.remaining }} / {{ allowance.limit }}</bdi></strong>
-                    <span>{{ 'workspace.approvedRequestRenews' | t }}
-                      <time [attr.datetime]="allowance.resetsAtUtc">{{ allowance.resetsAtUtc | date:'dd/MM/yyyy':'UTC' }}</time>
-                    </span>
-                  </p>
-                  <p *ngIf="allowance.remaining === 0">{{ 'workspace.approvedRequestExhausted' | t }}</p>
-                  <article *ngIf="approvedOutcome() as result" class="wb-admin-card approved-response" aria-labelledby="qa-response-heading">
-                    <h3 id="qa-response-heading">{{ 'runner.response' | t }}</h3>
-                    <ng-container *ngIf="result.outcome === 'response'; else approvedError">
-                      <p role="status">
-                        <span class="wb-admin-badge" [class.wb-admin-badge-success]="result.statusCode != null && result.statusCode >= 200 && result.statusCode < 300">HTTP {{ result.statusCode }}</span>
-                        <span> · {{ result.elapsedMilliseconds }} {{ 'workspace.approvedRequestMilliseconds' | t }}</span>
-                      </p>
-                      <eh-json-response-tree *ngIf="result.responseJson != null; else withoutJson" [data]="result.responseJson"></eh-json-response-tree>
-                      <ng-template #withoutJson><p>{{ 'workspace.responseJsonUnavailable' | t }}</p></ng-template>
+                  <article class="approved-response" aria-labelledby="qa-response-heading">
+                    <header class="qa-panel-heading qa-response-head">
+                      <h3 id="qa-response-heading">{{ 'runner.response' | t }}</h3>
+                      <div *ngIf="approvedOutcome() as result" class="qa-response-metrics" role="status">
+                        <ng-container *ngIf="result.outcome === 'response'">
+                          <span class="wb-admin-badge" [class.wb-admin-badge-success]="result.statusCode != null && result.statusCode >= 200 && result.statusCode < 300">
+                            <bdi>HTTP {{ result.statusCode }}</bdi>
+                          </span>
+                          <span class="qa-latency"><i class="pi pi-clock" aria-hidden="true"></i>
+                            <bdi>{{ result.elapsedMilliseconds }} {{ 'workspace.approvedRequestMilliseconds' | t }}</bdi>
+                          </span>
+                        </ng-container>
+                      </div>
+                    </header>
+                    <ng-container *ngIf="approvedOutcome() as result; else idleResponse">
+                      <ng-container *ngIf="result.outcome === 'response'; else approvedError">
+                        <div *ngIf="result.responseJson != null; else withoutJson" class="qa-response-body">
+                          <eh-json-response-tree [data]="result.responseJson"></eh-json-response-tree>
+                        </div>
+                        <ng-template #withoutJson><p class="qa-response-notice">{{ 'workspace.responseJsonUnavailable' | t }}</p></ng-template>
+                      </ng-container>
+                      <ng-template #approvedError><p class="qa-response-notice" role="status">{{ (result.outcome === 'quota_exhausted' ?
+                        'workspace.approvedRequestExhausted' : 'workspace.approvedRequestUnavailable') | t }}</p></ng-template>
                     </ng-container>
-                    <ng-template #approvedError><p role="status">{{ (result.outcome === 'quota_exhausted' ?
-                      'workspace.approvedRequestExhausted' : 'workspace.approvedRequestUnavailable') | t }}</p></ng-template>
+                    <ng-template #idleResponse><p class="qa-response-notice" role="status"><i class="pi pi-inbox" aria-hidden="true"></i>
+                      {{ (approvedSending() ? 'workspace.requestConsoleSending' : 'workspace.requestConsoleEmpty') | t }}
+                    </p></ng-template>
                   </article>
-                  <button type="button" class="btn-secondary" (click)="workspaceTab.set('details')">
-                    {{ 'workspace.requestPreviewBack' | t }}
-                  </button>
                 </section>
                 <div *ngIf="visibleWorkspaceTab() === 'request' && approvedChecking()" class="workspace-state" role="status">{{ 'workspace.loading' | t }}</div>
                 <app-endpoint-runner *ngIf="canRun() && !approvedAllowance() && !approvedChecking()" [hidden]="visibleWorkspaceTab() !== 'request'" [resourceId]="ep.id" [embedded]="true" [isWorkbench]="true"></app-endpoint-runner>
