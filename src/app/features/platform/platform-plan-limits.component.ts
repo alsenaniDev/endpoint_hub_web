@@ -68,12 +68,17 @@ export class PlatformPlanLimitsComponent implements OnInit {
   ngOnInit(): void { this.load(this.source.id); }
 
   label(ar: string, en: string): string { return this.arabic ? ar : en; }
+  private readonly statesArabic = this.buildStates(true);
+  private readonly statesEnglish = this.buildStates(false);
   get states(): { value: PlatformQuotaState; label: string }[] {
+    return this.arabic ? this.statesArabic : this.statesEnglish;
+  }
+  private buildStates(arabic: boolean): { value: PlatformQuotaState; label: string }[] {
     return [
-      { value: 'Limited', label: this.label('حد محدد', 'Limited') },
-      { value: 'Disabled', label: this.label('معطّل (٠)', 'Disabled (0)') },
-      { value: 'Unlimited', label: this.label('غير محدود', 'Unlimited') },
-      { value: 'Unconfigured', label: this.label('غير مضبوط', 'Not configured') }
+      { value: 'Limited', label: arabic ? 'حد محدد' : 'Limited' },
+      { value: 'Disabled', label: arabic ? 'معطّل (٠)' : 'Disabled (0)' },
+      { value: 'Unlimited', label: arabic ? 'غير محدود' : 'Unlimited' },
+      { value: 'Unconfigured', label: arabic ? 'غير مضبوط' : 'Not configured' }
     ];
   }
 
