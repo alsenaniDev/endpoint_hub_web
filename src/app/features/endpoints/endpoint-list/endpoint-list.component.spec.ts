@@ -132,12 +132,12 @@ describe('EndpointListComponent resource workspace', () => {
     expect(element.querySelector('.approved-count')?.textContent).toContain('1 / 10');
     expect(element.querySelector('.qa-composer-foot time')?.textContent).toContain('01/01/2027');
     expect(element.querySelector('app-endpoint-runner')).toBeNull();
-    element.querySelector<HTMLButtonElement>('.approved-request .request-preview-line button')!.click();
+    element.querySelector<HTMLButtonElement>('.approved-request .qa-send')!.click();
     harness.detectChanges();
     expect(api.sendApprovedRequest).toHaveBeenCalledOnceWith(first.id);
     expect(element.querySelector('.approved-count')?.textContent).toContain('0 / 10');
     expect(element.querySelector('.approved-request')?.textContent).toContain('503');
-    const blocked = element.querySelector<HTMLButtonElement>('.approved-request .request-preview-line button')!;
+    const blocked = element.querySelector<HTMLButtonElement>('.approved-request .qa-send')!;
     expect(blocked.disabled).toBeTrue();
     blocked.click();
     expect(api.sendApprovedRequest).toHaveBeenCalledTimes(1);
@@ -165,7 +165,7 @@ describe('EndpointListComponent resource workspace', () => {
     expect(resources.getAttribute('aria-expanded')).toBe('true');
     expect(api.getApprovedRequestAllowance).toHaveBeenCalledOnceWith(first.id);
     expect(element.querySelector('.approved-count')?.textContent).toContain('10 / 10');
-    element.querySelector<HTMLButtonElement>('.approved-request .request-preview-line button')!.click();
+    element.querySelector<HTMLButtonElement>('.approved-request .qa-send')!.click();
     harness.detectChanges();
     expect(element.querySelector('.approved-response')?.textContent).toContain('HTTP 200');
     const panel = element.querySelector<HTMLElement>('.approved-request')!;

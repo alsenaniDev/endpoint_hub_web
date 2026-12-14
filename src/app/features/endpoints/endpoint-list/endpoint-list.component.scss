@@ -1048,4 +1048,23 @@
   .qa-request-composer { padding: .7rem; }
   .qa-target { gap: .35rem; padding-inline: .4rem; }
   .qa-send { padding-inline: .6rem; }
+}.workbench-explorer.page.testing-console {
+  .approved-request { padding: 0; gap: var(--console-gap); }
+  .qa-request-composer, .approved-response { background: var(--wb-surface); border-radius: var(--console-radius); }
+  .qa-panel-heading h2, .qa-panel-heading h3 { font-size: 1rem; font-weight: 750; }
+  .qa-mode { border-radius: .55rem; font-weight: 650; }
+  .qa-target { border-radius: .6rem; gap: .45rem; }
+  .qa-verb { flex: none; font-weight: 750; padding: .22rem .38rem; border-radius: .42rem; background: var(--wb-accent-soft); color: var(--wb-accent); }
+  .qa-verb[data-method="GET"] { background: var(--wb-success-bg); color: var(--green-text); }
+  .qa-target code { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(.69rem, 2.8vw, .84rem); }
+  .qa-send {
+    display: inline-flex; align-items: center; justify-content: center; gap: .3rem;
+    min-inline-size: 4rem; min-block-size: 42px; border: 1px solid transparent; border-radius: .6rem;
+    color: #fff; background: #2454dc; font-size: .83rem; font-weight: 700;
+  }
+  .qa-send:hover:not(:disabled) { background: #1c43b4; }
+  .qa-send:focus-visible { outline-color: var(--wb-ink); outline-offset: 2px; }
+  .qa-send:disabled { opacity: .65; }
+  .qa-composer-foot { padding-block-start: .6rem; border-block-start: 1px solid var(--wb-border); }
+  .qa-latency { white-space: nowrap; }
 }

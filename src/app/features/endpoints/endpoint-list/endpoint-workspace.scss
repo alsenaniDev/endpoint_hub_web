@@ -174,4 +174,27 @@
     .mobile-explorer-toggle > span { color:var(--wb-readable-muted); font-size:.75rem; }
     .mobile-explorer-collapsed .explorer-pane-body { display:none; }
   }
+}// Testing tab: the canvas is the only outer gutter, not a nested gray card.
+.workbench-explorer.page.testing-console {
+  --console-gap: clamp(.7rem, 1.5vw, 1.15rem);
+  --console-radius: .85rem;
+  padding: var(--console-gap);
+  .console-heading { margin: .15rem 0 var(--console-gap); font-size: clamp(1.35rem, 2.5vw, 1.8rem); line-height: 1.2; }
+  .endpoint-workspace { gap: var(--console-gap); min-height: 0; align-items: start; }
+  .explorer-pane, .selected-resource-header { min-inline-size: 0; border: 1px solid var(--wb-border); border-radius: var(--console-radius); background: var(--wb-surface); }
+  .explorer-pane { overflow: clip; }
+  .selected-resource-header { padding: .8rem .8rem 0; }
+  .resource-breadcrumb { font-size: .75rem; margin-block-end: .6rem; }
+  .selected-resource-title h2 { min-inline-size: 0; font-size: .86rem; }
+  .workspace-navigation { margin-block-start: .6rem; border-block-start: 1px solid var(--wb-border); }
+  .workspace-tabs { gap: clamp(.65rem, 3vw, 1.25rem); }
+  .workspace-tabs button { min-block-size: 42px; padding-block: .35rem; font-size: .76rem; }
+  .workspace-tabs button.is-active { font-weight: 700; }
+  .resource-actions { gap: .12rem; }
+  .workspace-content { padding: var(--console-gap) 0 0; }
+  .mobile-explorer-toggle { width: 100%; border-radius: inherit; }
+}
+@media (max-width: 680px) {
+  .workbench-explorer.page.testing-console { margin: 0; padding: 0; }
+  .workbench-explorer.page.testing-console .selected-resource-title h2 { font-size: .77rem; }
 }

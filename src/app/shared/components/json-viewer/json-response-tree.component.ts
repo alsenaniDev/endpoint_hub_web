@@ -55,7 +55,7 @@ interface JsonNode {
     .json-format { display:inline-flex; align-items:center; gap:.45rem; color:var(--wb-ink,var(--text)); font-size:.83rem; }
     .json-format span { padding:.3rem .45rem; border-radius:.35rem; background:var(--wb-canvas); color:var(--wb-readable-muted); font: .72rem ui-monospace, Consolas, monospace; }
     .json-search {
-      display:flex; align-items:center; gap:.5rem; flex:0 1 14rem; min-inline-size:8rem; padding-inline:.6rem; min-block-size:34px;
+      display:flex; align-items:center; gap:.5rem; flex:0 1 clamp(8.5rem, 50%, 14rem); min-inline-size:7.4rem; padding-inline:.6rem; min-block-size:34px;
       border:1px solid var(--wb-border,var(--border)); border-radius:var(--eh-filter-radius,.45rem);
       color:var(--wb-readable-muted,var(--text-secondary)); background:var(--wb-canvas);
     }
