@@ -13,7 +13,7 @@
       <div class="quota-grid">
         <section class="quota-card" *ngFor="let row of rows(); trackBy: trackRow">
           <label [attr.for]="'quota-mode-' + row.key">{{ arabic ? row.ar : row.en }}</label>
-          <p-dropdown [inputId]="'quota-mode-' + row.key" appendTo="body" styleClass="wb-toolbar-dropdown"
+          <p-dropdown [inputId]="'quota-mode-' + row.key" appendTo="body" [overlayOptions]="{ autoZIndex: true, baseZIndex: 1300 }" styleClass="wb-toolbar-dropdown"
             [options]="states" optionLabel="label" optionValue="value" [disabled]="busy()"
             [ngModel]="row.state" (ngModelChange)="setRow(row.key, {state: $event})"></p-dropdown>
           <label *ngIf="row.state === 'Limited'">
