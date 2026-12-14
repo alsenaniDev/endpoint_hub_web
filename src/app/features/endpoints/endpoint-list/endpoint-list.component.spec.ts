@@ -130,7 +130,7 @@ describe('EndpointListComponent resource workspace', () => {
     api.sendApprovedRequest.and.returnValue(of({ outcome: 'response', statusCode: 503, elapsedMilliseconds: 10 }));
     const { harness, element } = await render();
     expect(element.querySelector('.approved-count')?.textContent).toContain('1 / 10');
-    expect(element.querySelector('.qa-composer-foot time')?.textContent).toContain('01/01/2027');
+    expect(element.querySelector('.qa-composer-foot time')?.getAttribute('datetime')).toBe(initial.resetsAtUtc);
     expect(element.querySelector('app-endpoint-runner')).toBeNull();
     element.querySelector<HTMLButtonElement>('.approved-request .qa-send')!.click();
     harness.detectChanges();
@@ -158,11 +158,11 @@ describe('EndpointListComponent resource workspace', () => {
     tabs[1].click();
     harness.detectChanges();
     const resources = element.querySelector<HTMLButtonElement>('.mobile-explorer-toggle')!;
-    expect(resources.getAttribute('aria-expanded')).toBe('false');
-    expect(element.querySelector('.explorer-pane')?.classList.contains('mobile-explorer-collapsed')).toBeTrue();
+    expect(resources.getAttribute('aria-expanded')).toBe('true');
     resources.click();
     harness.detectChanges();
-    expect(resources.getAttribute('aria-expanded')).toBe('true');
+    expect(resources.getAttribute('aria-expanded')).toBe('false');
+    expect(element.querySelector('.explorer-pane')?.classList.contains('mobile-explorer-collapsed')).toBeTrue();
     expect(api.getApprovedRequestAllowance).toHaveBeenCalledOnceWith(first.id);
     expect(element.querySelector('.approved-count')?.textContent).toContain('10 / 10');
     element.querySelector<HTMLButtonElement>('.approved-request .qa-send')!.click();
@@ -288,7 +288,7 @@ describe('EndpointListComponent resource workspace', () => {
     harness.detectChanges();
     expect(element.querySelector('.selected-resource-title')?.textContent).toContain(second.path);
     expect(api.getEndpoint).toHaveBeenCalledWith(second.id);
-    expect(element.querySelector('.open-resource')?.getAttribute('href')).toBe('/workbench/endpoints/endpoint-b');
+    expect(element.querySelector('.resource-actions .menu-items a')?.getAttribute('href')).toBe('/workbench/endpoints/endpoint-b');
   });
 
   it('uses the existing runner only with execution permission and preserves edits when visiting documentation', async () => {

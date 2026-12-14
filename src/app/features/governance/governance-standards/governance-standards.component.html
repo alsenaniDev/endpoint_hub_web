@@ -1,4 +1,4 @@
-<div class="page" [class.governance-workspace]="workbench">
+<div class="page" [class.governance-workspace]="workbench" [class.governance-catalog]="workbench">
   <ng-container *ngIf="!workbench; else workspace">
   <div class="page-header">
     <div>
@@ -83,17 +83,19 @@
     <div class="gov-layout" *ngIf="!errorKey()">
       <aside class="gov-explorer" [attr.aria-label]="'gov.explorer' | t">
         <div class="gov-section-heading"><h2>{{ 'gov.explorer' | t }}</h2><span>{{ totalCount }}</span></div>
+        <div class="wb-resource-filters gov-explorer-filters">
         <label class="gov-search wb-filter-search" *ngIf="!structuralOnly()">
           <span class="pi pi-search" aria-hidden="true"></span>
           <input type="search" [attr.aria-label]="'gov.search' | t" [placeholder]="'gov.search' | t" [value]="search" (input)="onSearch($event)">
         </label>
-        <label class="gov-filter">{{ 'gov.status' | t }}
+        <label class="gov-filter wb-resource-filter-field">{{ 'gov.status' | t }}
           <select class="wb-filter-select" [value]="statusFilter === undefined ? '' : statusFilter" (change)="onStatusChange($event)">
             <option value="">{{ 'gov.allStatuses' | t }}</option>
             <option value="true">{{ 'gov.active' | t }}</option>
             <option value="false">{{ 'gov.inactive' | t }}</option>
           </select>
         </label>
+        </div>
         <div class="gov-explorer-label">{{ 'gov.standards' | t }}</div>
         <nav class="gov-resource-list" [attr.aria-label]="'gov.standards' | t" *ngIf="!loading()">
           <button *ngFor="let std of standards(); trackBy: trackStandard" class="gov-resource"

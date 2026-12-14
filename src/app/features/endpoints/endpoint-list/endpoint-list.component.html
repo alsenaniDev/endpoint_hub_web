@@ -1,6 +1,6 @@
 <div class="page" [class.workbench-explorer]="isWorkbench" [class.source-documentation]="documentationOnly"
   [class.documentation-explorer-open]="showDocumentationExplorer"
-  [class.testing-console]="isWorkbench && !documentationOnly && visibleWorkspaceTab() === 'request'">
+  [class.unified-endpoint-workspace]="isWorkbench && !documentationOnly">
   <aside *ngIf="tourCompletedEndpoint() as endpoint" class="tour-complete">
     <i class="pi pi-check-circle tour-complete-icon" aria-hidden="true"></i>
     <div class="tour-complete-content">
@@ -236,7 +236,7 @@
     </ng-container>
 
     <ng-container *ngIf="isWorkbench">
-      <h1 class="console-heading" *ngIf="!documentationOnly && visibleWorkspaceTab() === 'request'">{{ 'runner.testingWorkspace' | t }}</h1>
+      <h1 class="console-heading" *ngIf="!documentationOnly">{{ 'endpoints.title' | t }}</h1>
       <div class="endpoint-workspace">
         <aside class="explorer-pane" [class.mobile-explorer-collapsed]="!mobileExplorerOpen()" [attr.aria-label]="'workspace.explorer' | t">
           <button *ngIf="!documentationOnly" class="mobile-explorer-toggle" type="button" aria-controls="workbench-explorer-body"
@@ -260,7 +260,7 @@
             </details>
           </header>
 
-          <div class="explorer-controls" role="search" [attr.aria-label]="'endpoints.searchPlaceholder' | t">
+          <div class="explorer-controls wb-resource-filters" role="search" [attr.aria-label]="'endpoints.searchPlaceholder' | t">
             <div class="explorer-search wb-filter-search">
               <i class="pi pi-search" aria-hidden="true"></i>
               <input *ngIf="!structuralOnly()" type="search" [attr.aria-label]="'endpoints.searchPlaceholder' | t"
@@ -413,9 +413,9 @@
                   <app-method-badge [method]="ep.method"></app-method-badge><h2><bdi dir="ltr">{{ structuralOnly() ? ('common.restrictedLabel' | t) : ep.path }}</bdi></h2>
                   <span *ngIf="ep.isDeprecated" class="resource-status">{{ 'endpoints.deprecated' | t }}</span>
                   <span *ngIf="ep.changeStatus !== 'Unchanged'" class="resource-status" [style.color]="getChangeColor(ep.changeStatus)">{{ ep.changeStatus }}</span>
-                  <a *ngIf="visibleWorkspaceTab() !== 'request'" class="open-resource eh-action-link" [routerLink]="detailRoute(ep.id)"><i class="pi pi-external-link" aria-hidden="true"></i>{{ 'workspace.openEndpoint' | t }}</a>
+                  <a *ngIf="documentationOnly" class="open-resource eh-action-link" [routerLink]="detailRoute(ep.id)"><i class="pi pi-external-link" aria-hidden="true"></i>{{ 'workspace.openEndpoint' | t }}</a>
                 </div>
-                <p *ngIf="!structuralOnly() && ep.summary && visibleWorkspaceTab() !== 'request'" class="resource-description">{{ ep.summary }}</p>
+                <p *ngIf="!structuralOnly() && ep.summary && documentationOnly" class="resource-description">{{ ep.summary }}</p>
                 <div class="workspace-navigation">
                   <div class="workspace-tabs" role="tablist" [attr.aria-label]="'workspace.endpointWorkspace' | t">
                     <button role="tab" [attr.aria-selected]="visibleWorkspaceTab() === 'details'" [class.is-active]="visibleWorkspaceTab() === 'details'"

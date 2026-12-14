@@ -1,3 +1,5 @@
+@use '../../shared/styles/resource-page-header' as resourceHeader;
+
     .page { padding: 32px; }
     .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
     .page-title { font-size: 28px; font-weight: 700; color: var(--text); margin: 0 0 4px; }
@@ -546,3 +548,6 @@ app-side-drawer form { gap: 1.25rem; }
   .systems-workbench-header { flex-wrap: wrap; }
   .systems-workbench-header [data-tour-target='system'] { max-width: 100%; }
 }
+
+
+@include resourceHeader.layout('.systems-workbench-header', '.systems-eyebrow');

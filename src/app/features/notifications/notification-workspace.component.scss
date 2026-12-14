@@ -1,3 +1,5 @@
+@use '../../shared/styles/resource-page-header' as resourceHeader;
+
 .notification-workspace.page {
   min-height: calc(100vh - 56px);
   margin: -22px;
@@ -77,7 +79,7 @@
 .notification-context {
   min-width: 0;
   border: 1px solid var(--wb-border);
-  border-radius: 5px;
+  border-radius: var(--eh-card-radius);
   background: var(--wb-surface);
 }
 
@@ -453,4 +455,36 @@
   .notification-workspace *,
   .notification-workspace *::before,
   .notification-workspace *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+.notification-workspace.page {
+  margin: 0;
+  padding: 0 !important; // Override the global mobile .page inset inside the workbench.
+  @include resourceHeader.layout('.action-header', '.breadcrumb');
+  .action-header {
+    display: flex;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    .breadcrumb { margin-block: 0 .25rem; flex-wrap: wrap; }
+    > .mark-all-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding-inline: .85rem;
+      border-radius: var(--wb-radius-md, 7px);
+      font-size: .78rem;
+      font-weight: 650;
+      white-space: normal;
+    }
+  }
+  .action-layout { padding: 0; }
+  @media (max-width: 700px) {
+    .action-header {
+      display: grid;
+      gap: 12px;
+      > .mark-all-button { justify-self: start; max-inline-size: 100%; }
+    }
+  }
 }

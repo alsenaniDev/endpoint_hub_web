@@ -55,3 +55,16 @@
 .documented-responses { scroll-margin-block-start: 76px; }
 .response-doc-note { display: flex; align-items: baseline; gap: 6px; color: var(--text-secondary); line-height: 1.55; }
 .response-example h3, .response-schema h3 { margin: 9px 0 5px; font-size: 13px; }
+
+// Only the endpoint workspace supplies these shared panel tokens.
+.workbench-detail.page.embedded-detail {
+  .documentation-overview { gap: var(--console-gap, 14px); margin-block-end: var(--console-gap, 18px); }
+  .purpose-panel, .documentation-context { border-radius: var(--console-radius, var(--eh-card-radius)); }
+}
+
+:host-context(.unified-endpoint-workspace) .workbench-detail.page.embedded-detail {
+  // The global mobile page padding is for full pages, not embedded tab panels.
+  padding: 0 !important;
+  .purpose-panel, .documentation-context { padding: .85rem; }
+  .purpose-panel h2, .documentation-context h2 { font-size: 1rem; font-weight: 750; }
+}

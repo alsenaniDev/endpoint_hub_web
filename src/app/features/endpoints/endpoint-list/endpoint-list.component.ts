@@ -62,7 +62,6 @@ export class EndpointListComponent implements OnInit {
   readonly mobileExplorerOpen = signal(true);
   openTestingWorkspace(): void {
     this.workspaceTab.set('request');
-    this.mobileExplorerOpen.set(false);
   }
   readonly visibleWorkspaceTab = computed(() =>
     this.documentationOnly || this.structuralOnly() ? 'details' : this.workspaceTab());

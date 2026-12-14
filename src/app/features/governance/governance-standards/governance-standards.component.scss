@@ -1,3 +1,5 @@
+@use '../../../shared/styles/resource-page-header' as resourceHeader;
+
 .page { padding: 32px; }
 
 .page-header {
@@ -205,3 +207,61 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .gov-quick-guide { margin-block-end: 1rem; }
 .gov-quick-guide summary { cursor: pointer; font-weight: 650; }
 .gov-quick-guide p, .gov-quick-guide ol { margin-block: .75rem 0; line-height: 1.6; }
+
+.governance-workspace.page.governance-catalog {
+  margin: 0;
+  padding: 0 !important; // Override the global mobile .page inset inside the workbench.
+  @include resourceHeader.layout('.gov-header', '.gov-breadcrumb');
+  .gov-header {
+    display: flex;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    .gov-breadcrumb { margin-block: 0 .25rem; flex-wrap: wrap; }
+    .gov-actions > button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding-inline: .85rem;
+      border-radius: var(--wb-radius-md, 7px);
+      font-size: .78rem;
+      font-weight: 650;
+      white-space: normal;
+    }
+  }
+  @media (max-width: 700px) {
+    .gov-header {
+      display: grid;
+      gap: 12px;
+      .gov-actions > button { max-inline-size: 100%; }
+    }
+  }
+}
+
+.governance-workspace.page.governance-catalog {
+  .gov-quick-guide { margin-inline: 0; }
+  .gov-layout {
+    border: 1px solid var(--wb-border);
+    border-radius: var(--eh-card-radius);
+  }
+  .gov-explorer {
+    border-start-start-radius: calc(var(--eh-card-radius) - 1px);
+    border-end-start-radius: calc(var(--eh-card-radius) - 1px);
+  }
+  @media (max-width: 720px) {
+    .gov-explorer {
+      border-end-start-radius: 0;
+      border-start-end-radius: calc(var(--eh-card-radius) - 1px);
+    }
+  }
+}
+
+.governance-workspace.page.governance-catalog {
+  .gov-explorer-filters { margin-block-end: 12px; }
+  .gov-resource-list { min-inline-size: 0; }
+}
+
+.governance-workspace.page.governance-catalog .gov-explorer-filters .gov-filter { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 4px; margin: 0; }
+
+.governance-workspace.page.governance-catalog .gov-explorer-filters .gov-filter > select { inline-size: 100%; justify-self: stretch; }

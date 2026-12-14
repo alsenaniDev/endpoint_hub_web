@@ -7,7 +7,7 @@
         <p>{{ 'environments.workbench.subtitle' | t }}</p>
       </div>
       <button *ngIf="organization.canMutate() && organization.hasPermission('environments.manage')"
-        type="button" data-tour-target="environment" class="environment-button primary" (click)="openForm()">
+        type="button" data-tour-target="environment" class="environment-button primary resource-header-action" (click)="openForm()">
         <i class="pi pi-plus" aria-hidden="true"></i>{{ 'environments.newBtn' | t }}
       </button>
     </header>

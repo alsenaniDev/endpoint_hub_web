@@ -1,3 +1,5 @@
+@use '../../shared/styles/resource-page-header' as resourceHeader;
+
     .page { padding: 32px; }
     .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; }
     .page-title { font-size: 28px; font-weight: 700; color: var(--text); margin: 0 0 4px; }
@@ -175,7 +177,7 @@
   grid-template-columns: minmax(130px, .7fr) minmax(130px, .7fr) minmax(220px, 1.6fr);
   margin-bottom: 14px;
   border: 1px solid var(--wb-border);
-  border-radius: var(--wb-radius-lg, 10px);
+  border-radius: var(--eh-card-radius);
   background: var(--wb-surface);
   box-shadow: var(--wb-shadow, 0 1px 2px rgb(15 23 42 / 8%));
 }
@@ -898,3 +900,6 @@
     animation: none;
   }
 }
+
+
+@include resourceHeader.layout('.workbench-page-header', '.eyebrow');

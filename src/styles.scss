@@ -1156,3 +1156,33 @@ html.eh-keyboard-navigation .wb-filter-search.wb-filter-search:has(> input:focus
 @media (max-width: 768px) {
   .p-dropdown.wb-toolbar-dropdown .p-dropdown-label { font-size: 16px !important; }
 }
+
+/* Shared surface for navigation filters that opt in; not used by entry forms. */
+.wb-resource-filters.wb-resource-filters {
+  box-sizing: border-box;
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+  padding: 10px;
+  border: 1px solid var(--wb-border);
+  border-radius: var(--eh-card-radius);
+  background: var(--wb-surface);
+}
+.wb-resource-filters.wb-resource-filters .wb-filter-search { margin: 0; }
+.wb-resource-filters.wb-resource-filters .wb-resource-filter-field {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+  margin: 0;
+}
+.wb-resource-filters.wb-resource-filters .wb-filter-select,
+.wb-resource-filters.wb-resource-filters .p-dropdown.wb-toolbar-dropdown {
+  box-sizing: border-box;
+  block-size: var(--eh-filter-height);
+  min-block-size: var(--eh-filter-height);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+@media (max-width: 768px) {
+  .wb-resource-filters.wb-resource-filters .wb-filter-select { font-size: 16px; }
+}

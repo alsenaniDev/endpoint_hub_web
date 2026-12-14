@@ -175,9 +175,9 @@
     .mobile-explorer-collapsed .explorer-pane-body { display:none; }
   }
 }// Testing tab: the canvas is the only outer gutter, not a nested gray card.
-.workbench-explorer.page.testing-console {
+.workbench-explorer.page.unified-endpoint-workspace {
   --console-gap: clamp(.7rem, 1.5vw, 1.15rem);
-  --console-radius: .85rem;
+  --console-radius: var(--eh-card-radius);
   padding: var(--console-gap);
   .console-heading { margin: .15rem 0 var(--console-gap); font-size: clamp(1.35rem, 2.5vw, 1.8rem); line-height: 1.2; }
   .endpoint-workspace { gap: var(--console-gap); min-height: 0; align-items: start; }
@@ -195,6 +195,6 @@
   .mobile-explorer-toggle { width: 100%; border-radius: inherit; }
 }
 @media (max-width: 680px) {
-  .workbench-explorer.page.testing-console { margin: 0; padding: 0; }
-  .workbench-explorer.page.testing-console .selected-resource-title h2 { font-size: .77rem; }
+  .workbench-explorer.page.unified-endpoint-workspace { margin: 0; padding: 0; }
+  .workbench-explorer.page.unified-endpoint-workspace .selected-resource-title h2 { font-size: .77rem; }
 }

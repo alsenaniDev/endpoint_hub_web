@@ -1,3 +1,5 @@
+@use '../../shared/styles/resource-page-header' as resourceHeader;
+
 .swagger-workspace.page {
   padding: 0;
   margin: -22px;
@@ -159,3 +161,49 @@
 .swagger-url-action p { color:var(--wb-readable-muted); margin:0; }
 .swagger-reviewed-url { min-inline-size:0; padding:.75rem; border:1px solid var(--wb-border); border-radius:var(--eh-card-radius); }
 .swagger-reviewed-url code { display:block; margin-block-start:.35rem; overflow-wrap:anywhere; text-align:start; }
+
+.swagger-workspace.page {
+  margin: 0;
+  padding: 0 !important; // Override the global mobile .page inset inside the workbench.
+  @include resourceHeader.layout('.api-workspace-header', '.api-breadcrumb');
+  .api-workspace-header {
+    display: flex;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    .api-breadcrumb { margin-block: 0 .25rem; flex-wrap: wrap; }
+    .api-header-actions > button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding-inline: .85rem;
+      border-radius: var(--wb-radius-md, 7px);
+      font-size: .78rem;
+      font-weight: 650;
+      white-space: normal;
+    }
+  }
+  @media (max-width: 700px) {
+    .api-workspace-header {
+      display: grid;
+      gap: 12px;
+      .api-header-actions > button { max-inline-size: 100%; }
+    }
+  }
+}
+
+.swagger-workspace.page {
+  .api-documentation-layout { gap: 12px; }
+  .api-source-navigation, .api-source-context, .api-source-workspace > .api-workspace-state {
+    border: 1px solid var(--wb-border);
+    border-radius: var(--eh-card-radius);
+    background: var(--wb-surface);
+  }
+}
+
+.swagger-workspace.page {
+  .swagger-explorer-filters { margin: 0 12px 14px; }
+}
+
+.swagger-workspace.page .swagger-explorer-filters .api-source-search { margin: 0; }

@@ -1,3 +1,5 @@
+@use '../../shared/styles/resource-page-header' as resourceHeader;
+
     .page { padding: 32px; }
     .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
     .page-title { font-size: 28px; font-weight: 700; color: var(--text); margin: 0 0 4px; }
@@ -665,3 +667,6 @@
   .environment-endpoint-panel > header { align-items: flex-start; flex-direction: column; }
   .environment-endpoint-panel > header .environment-button { width: 100%; }
 }
+
+
+@include resourceHeader.layout('.environments-workbench-header', '.environment-eyebrow');

@@ -1,0 +1,51 @@
+// Shared by the Teams, Systems and Environments workbench page headers only.
+@mixin layout($header, $eyebrow) {
+  #{$header} {
+    align-items: flex-end;
+    flex-flow: row wrap;
+    gap: 12px 20px;
+    margin-block: 2px 18px;
+
+    > div { min-inline-size: 0; flex: 1 1 15rem; }
+
+    #{$eyebrow} {
+      color: var(--wb-accent);
+      font-size: .625rem;
+      line-height: 1.3;
+      font-weight: 700;
+      letter-spacing: .06em;
+    }
+
+    h1 { margin: 3px 0 4px; font-size: clamp(22px, 2.5vw, 27px); font-weight: 700; line-height: 1.2; }
+    p { margin: 0; color: var(--wb-readable-muted); font-size: .75rem; line-height: 1.5; }
+
+    > .resource-header-action {
+      flex: 0 0 auto;
+      box-sizing: border-box;
+      min-height: 44px;
+      min-inline-size: 9rem;
+      max-inline-size: 100%;
+      padding-inline: .9rem;
+      gap: .5rem;
+      font-size: .78rem;
+      font-weight: 650;
+      white-space: normal;
+      border-radius: var(--wb-radius-md, 7px);
+    }
+
+    > .resource-header-action:focus-visible {
+      outline: 2px solid var(--wb-accent);
+      outline-offset: 3px;
+    }
+  }
+
+  @media (max-width: 700px) {
+    #{$header} {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: 12px;
+      > .resource-header-action { inline-size: 100%; min-inline-size: 0; }
+    }
+  }
+}
