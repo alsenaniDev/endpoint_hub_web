@@ -99,7 +99,8 @@ describe('EndpointRunnerComponent Workbench presentation', () => {
       data: {
         items: [{
           id: 'history-1', method: 'POST', url: 'https://api.example.test/v1/orders',
-          statusCode: 201, responseTimeMs: 42, isSuccess: true, createdAt: '2026-09-01T12:00:00Z'
+          statusCode: 201, responseTimeMs: 42, isSuccess: true, createdAt: '2026-09-01T12:00:00Z',
+          maskedRequestHeaderNames: ['X-QA-Api-Key']
         }],
         totalCount: 1, pageNumber: 1, pageSize: 20, totalPages: 1,
         hasNextPage: false, hasPreviousPage: false
@@ -112,6 +113,8 @@ describe('EndpointRunnerComponent Workbench presentation', () => {
     expect(api.getRequestHistory).toHaveBeenCalledWith(endpoint.id);
     expect(harness.routeNativeElement!.textContent).toContain('201');
     expect(harness.routeNativeElement!.textContent).toContain('42 ms');
+    expect(harness.routeNativeElement!.querySelector('.history-masked')?.textContent)
+      .toContain('X-QA-Api-Key: runner.historyMaskedValue');
     expect(harness.routeNativeElement!.querySelector('.run-history')?.textContent)
       .not.toContain('https://api.example.test');
   });

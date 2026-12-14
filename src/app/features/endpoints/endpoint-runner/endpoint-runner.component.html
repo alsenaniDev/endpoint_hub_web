@@ -264,11 +264,16 @@
           </p>
           <ng-container *ngIf="canViewHistory() && !historyLoading() && !historyError()">
             <div *ngFor="let item of runHistory()" class="history-entry">
-              <time [attr.datetime]="item.createdAt">{{ item.createdAt | date:'shortTime' }}</time>
+              <time [attr.datetime]="item.executedAt ?? item.createdAt">{{ (item.executedAt ?? item.createdAt) | date:'shortTime' }}</time>
               <span class="history-result" [class.success]="item.isSuccess">
                 {{ item.statusCode ?? (item.isSuccess ? 'OK' : 'ERR') }}
               </span>
               <small>{{ item.responseTimeMs ?? 0 }} ms</small>
+              <ul class="history-masked" *ngIf="item.maskedRequestHeaderNames?.length">
+                <li *ngFor="let name of item.maskedRequestHeaderNames">
+                  <bdi>{{ name }}</bdi>: {{ 'runner.historyMaskedValue' | t }}
+                </li>
+              </ul>
             </div>
             <p *ngIf="!runHistory().length" class="history-empty">{{ 'runner.noRunHistory' | t }}</p>
           </ng-container>

@@ -931,6 +931,7 @@
   "runner.runHistory": "سجل التشغيل",
   "runner.recentRuns": "الطلبات الأخيرة",
   "runner.noRunHistory": "لا يتوفر سجل للطلبات بعد.",
+  "runner.historyMaskedValue": "[مخفي]",
   "runner.historyRequiresRead": "يتطلب سجل التشغيل صلاحية قراءة نقاط النهاية في هذه المؤسسة.",
   "runner.request": "الطلب",
   "runner.response": "الاستجابة",

@@ -1184,6 +1184,8 @@
   }
 }
 
+.history-masked { grid-column: 1 / -1; margin: 0; padding: 0; list-style: none; color: var(--text-secondary); overflow-wrap: anywhere; }
+
 .history-entry {
   display: grid;
   min-height: 34px;

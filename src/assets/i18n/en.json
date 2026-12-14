@@ -931,6 +931,7 @@
   "runner.runHistory": "Run history",
   "runner.recentRuns": "Recent requests",
   "runner.noRunHistory": "No request history is available yet.",
+  "runner.historyMaskedValue": "[hidden]",
   "runner.historyRequiresRead": "Run history requires endpoint read access in this organization.",
   "runner.request": "Request",
   "runner.response": "Response",

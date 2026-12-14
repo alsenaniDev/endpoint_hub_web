@@ -87,7 +87,7 @@ export interface ShareFavoritesRequest { targetUser?: string; teamIds?: string[]
 // ── Request Runner ────────────────────────────────────────────────────────────
 export interface RunRequestPayload { endpointId: string; authProfileId?: string; headers: Record<string, string>; queryParams: Record<string, string>; routeParams: Record<string, string>; body?: string; baseUrlOverride?: string; }
 export interface RunRequestResult { isSuccess: boolean; statusCode?: number; responseHeaders: Record<string, string>; responseBody?: string; responseTimeMs: number; error?: string; historyId?: string; }
-export interface RequestHistoryItem { id: string; method: string; url: string; statusCode?: number; responseTimeMs?: number; isSuccess: boolean; createdAt: string; }
+export interface RequestHistoryItem { id: string; method: string; url: string; statusCode?: number; responseTimeMs?: number; isSuccess: boolean; createdAt: string; executedAt?: string; maskedRequestHeaderNames?: string[]; }
 
 // ── Change History ────────────────────────────────────────────────────────────
 export interface ChangeHistoryItem { id: string; changeType: ChangeStatus; previousSnapshot?: string; newSnapshot?: string; changeSummary?: string; createdAt: string; }
