@@ -13,7 +13,7 @@ import { SideDrawerComponent } from '../../shared/components/side-drawer/side-dr
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { HttpErrorResponse } from '@angular/common/http';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
-import { apiErrorKey, subscriptionRestrictionKey } from '../../core/models/organization';
+import { apiErrorKey, subscriptionRestrictionKey, swaggerSyncRestrictionKey } from '../../core/models/organization';
 import { TranslateService } from '../../core/services/translate.service';
 
 @Component({
@@ -391,7 +391,7 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
           this.syncResults.update(s => ({ ...s, [envId]: `✓ Synced: ${d.totalEndpoints} endpoints — +${d.newEndpoints} new, ~${d.modifiedEndpoints} modified, -${d.deletedEndpoints} deleted` }));
           this.loadEnvironments();
         } else {
-          this.syncResults.update(s => ({ ...s, [envId]: `✗ ${res.message ?? 'Sync failed'}` }));
+          this.syncResults.update(s => ({ ...s, [envId]: `✗ ${this.syncFailureMessage(res.message)}` }));
         }
       },
       error: err => {
@@ -408,6 +408,8 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
 
   private syncFailureMessage(message: unknown): string {
     const value = typeof message === 'string' ? message : '';
+    const restriction = swaggerSyncRestrictionKey(value);
+    if (restriction) return this.translate.t(restriction);
     return value.includes('Swagger destination is not approved')
       ? this.translate.t('swagger.destinationNotApproved')
       : (value || this.translate.t('swagger.syncFailed'));

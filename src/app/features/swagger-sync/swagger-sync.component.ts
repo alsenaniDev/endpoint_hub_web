@@ -12,7 +12,7 @@ import { LoadingComponent } from '../../shared/components/loading/loading.compon
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { HttpErrorResponse } from '@angular/common/http';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
-import { apiErrorKey, subscriptionRestrictionKey } from '../../core/models/organization';
+import { apiErrorKey, subscriptionRestrictionKey, swaggerSyncRestrictionKey } from '../../core/models/organization';
 import { SideDrawerComponent } from '../../shared/components/side-drawer/side-drawer.component';
 import { OpenApiIntakePanelComponent } from './openapi-intake-panel.component';
 
@@ -404,9 +404,8 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
       next: response => {
         if (!response.success) {
           this.running.set(false);
-          const reason = subscriptionRestrictionKey(response.message);
-          this.actionError.set(response.message?.startsWith('Subscription restriction:') && reason === 'org.requestFailed'
-            ? 'subscription.featureUnavailable' : reason);
+          this.actionError.set(swaggerSyncRestrictionKey(response.message) ??
+            (response.message?.startsWith('Subscription restriction:') ? 'subscription.featureUnavailable' : 'org.requestFailed'));
           return;
         }
         if (this.pollTimer) clearInterval(this.pollTimer);
@@ -417,8 +416,8 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
           if (polls >= 10) { clearInterval(this.pollTimer!); this.pollTimer = null; this.running.set(false); }
         }, 3000);
       },
-      error: (error: HttpErrorResponse) => { this.running.set(false); this.actionError.set(error.status === 409 || error.status === 503
-        ? 'swaggerWorkspace.bulkUnavailable' : apiErrorKey(error.status, error.error?.message)); }
+      error: (error: HttpErrorResponse) => { this.running.set(false); this.actionError.set(swaggerSyncRestrictionKey(error.error?.message) ?? (error.status === 409 || error.status === 503
+        ? 'swaggerWorkspace.bulkUnavailable' : apiErrorKey(error.status, error.error?.message))); }
     });
   }
 
@@ -465,7 +464,7 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
         this.pausedEnvironmentId.set(action.environmentId);
       }
     } else {
-      this.actionError.set(message === 'swaggerWorkspace.reviewedSourceChanged' ? message : subscriptionRestrictionKey(message));
+      this.actionError.set(message === 'swaggerWorkspace.reviewedSourceChanged' ? message : (swaggerSyncRestrictionKey(message) ?? 'org.requestFailed'));
     }
     this.loadStatus();
   }
@@ -473,7 +472,7 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
   private failUrlAction(error: HttpErrorResponse): void {
     this.urlActionBusy.set(false);
     this.pendingUrlAction.set(null);
-    this.actionError.set(error.status === 409 ? 'swaggerWorkspace.reviewedSourceChanged' : apiErrorKey(error.status));
+    this.actionError.set(swaggerSyncRestrictionKey(error.error?.message) ?? (error.status === 409 ? 'swaggerWorkspace.reviewedSourceChanged' : apiErrorKey(error.status)));
     if (error.status === 409) this.loadStatus();
   }
 
@@ -485,9 +484,9 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
       next: response => {
         this.syncingEnvId.set(null);
         if (response.success) this.loadStatus();
-        else this.actionError.set('org.requestFailed');
+        else this.actionError.set(swaggerSyncRestrictionKey(response.message) ?? 'org.requestFailed');
       },
-      error: (error: HttpErrorResponse) => { this.syncingEnvId.set(null); this.actionError.set(apiErrorKey(error.status)); }
+      error: (error: HttpErrorResponse) => { this.syncingEnvId.set(null); this.actionError.set(swaggerSyncRestrictionKey(error.error?.message) ?? apiErrorKey(error.status)); }
     });
   }
 }

@@ -481,6 +481,7 @@
   "subscription.featureUnavailable": "This action is not available for the current subscription.",
   "subscription.expired": "The beta access period has ended. Existing data is retained, but creation is unavailable.",
   "subscription.inactive": "This action is unavailable while the subscription is inactive.",
+  "swagger.syncSubscriptionExpired": "Sync could not run because this workspace’s plan has expired. Your data is still saved. Check your subscription or contact your workspace admin to activate a plan that includes sync.",
   "swagger.destinationNotApproved": "This Swagger source is not approved for this organization. Use a configured source or ask the workspace owner to review it.",
   "swagger.syncFailed": "Swagger synchronization failed. Check the configured source and try again.",
   "environments.delete.confirmTitle": "Delete environment?",

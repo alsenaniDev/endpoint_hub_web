@@ -128,6 +128,12 @@ export function subscriptionRestrictionKey(message?: string): string {
   return 'org.requestFailed';
 }
 
+export function swaggerSyncRestrictionKey(message: unknown): string | null {
+  const reason = subscriptionRestrictionKey(typeof message === 'string' ? message : undefined);
+  if (reason === 'subscription.expired') return 'swagger.syncSubscriptionExpired';
+  return reason === 'org.requestFailed' ? null : reason;
+}
+
 /** Use the server's stable invitation entitlement reason without affecting other forms. */
 export function invitationErrorKey(status: number, message?: unknown): string {
   if (status !== 409) return apiErrorKey(status, message);

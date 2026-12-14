@@ -337,6 +337,21 @@ describe('Workbench environments workspace', () => {
     expect(drawer.scrollWidth).toBeLessThanOrEqual(drawer.clientWidth);
   });
 
+  for (const status of [200, 409]) {
+    it(`explains an expired sync subscription for HTTP ${status}`, () => {
+      const fixture = createWorkspace();
+      respondToWorkspace(fixture);
+      const component = fixture.componentInstance;
+      spyOn(context, 'requireMutation').and.returnValue(true);
+      component.sync('environment-a');
+      http.expectOne(`${apiBase}/swaggersync/environment-a/sync`).flush(
+        { success: false, message: 'Subscription restriction: subscription.expired.' },
+        { status, statusText: status === 200 ? 'OK' : 'Conflict' });
+      expect(component.syncResults()['environment-a']).toContain('swagger.syncSubscriptionExpired');
+      expect(component.syncResults()['environment-a']).not.toContain('subscription.expired');
+    });
+  }
+
   it('explains a rejected Swagger destination without exposing its URL', () => {
     const fixture = createWorkspace();
     respondToWorkspace(fixture);
