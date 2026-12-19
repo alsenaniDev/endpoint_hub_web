@@ -1,4 +1,4 @@
-import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
@@ -86,21 +86,21 @@ interface OrganizationPage {
             (submit)="assign($event, org, selectedPlanId(), reason.value)">
             <label for="platform-org-plan">{{ label('الباقة الجديدة', 'New plan') }}</label>
             <p-dropdown inputId="platform-org-plan" styleClass="wb-toolbar-dropdown plan-dropdown"
-              appendTo="body" [options]="planOptions(org)" optionLabel="label" optionValue="id"
+              appendTo="body" [options]="planOptions()" optionLabel="label" optionValue="id"
               [ngModel]="selectedPlanId()" (ngModelChange)="selectedPlanId.set($event || '')"
               [ngModelOptions]="{ standalone: true }" [placeholder]="label('اختر باقة', 'Select a plan')"
-              [disabled]="saving() || !alternatives(org).length">
+              [disabled]="saving() || !planOptions().length">
             </p-dropdown>
-            <p *ngIf="!alternatives(org).length">{{ label('لا توجد باقة أخرى جاهزة للتعيين.', 'No other plan is available for assignment.') }}</p>
+            <p *ngIf="!planOptions().length">{{ label('لا توجد باقة أخرى جاهزة للتعيين.', 'No other plan is available for assignment.') }}</p>
             <label for="platform-org-reason">{{ label('السبب (يُحفظ في سجل التدقيق)', 'Reason (saved in the audit log)') }}</label>
-            <textarea id="platform-org-reason" #reason rows="2" required maxlength="200" [disabled]="saving() || !alternatives(org).length"></textarea>
+            <textarea id="platform-org-reason" #reason rows="2" required maxlength="200" [disabled]="saving() || !planOptions().length"></textarea>
             <p>{{ label('التعيين لا ينشئ دفعة أو تجديدًا تلقائيًا. تُراجع حدود الاستخدام قبل الحفظ.',
               'Assignment does not create a payment or automatic renewal. Usage limits are checked before saving.') }}</p>
             <p>{{ label('منح باقة غير مجانية لأول مرة مدته شهر. تغيير المنح الساري لا يمدّد مدته.',
               'A new complimentary paid-tier grant lasts one month. Changing an active grant keeps its end date.') }}</p>
             <p *ngIf="saveError()" role="alert">{{ saveError() }}</p>
             <div class="actions">
-              <button class="btn-primary" type="submit" [disabled]="saving() || !alternatives(org).length">
+              <button class="btn-primary" type="submit" [disabled]="saving() || !selectedPlanId() || !planOptions().length">
                 {{ saving() ? label('جاري الحفظ…', 'Saving…') : label('تأكيد التغيير', 'Confirm change') }}
               </button>
               <button type="button" class="btn-secondary" [disabled]="saving()" (click)="selected.set(null)">{{ label('إلغاء', 'Cancel') }}</button>
@@ -134,8 +134,10 @@ interface OrganizationPage {
   `]
 })
 export class PlatformOrganizationsComponent implements OnInit {
-  @Input({ required: true }) arabic = false;
-  @Input({ required: true }) plans: readonly PlatformPlanSummary[] = [];
+  private readonly arabicValue = signal(false);
+  private readonly catalog = signal<readonly PlatformPlanSummary[]>([]);
+  @Input({ required: true }) set arabic(value: boolean) { this.arabicValue.set(value); }
+  @Input({ required: true }) set plans(value: readonly PlatformPlanSummary[]) { this.catalog.set(value); }
   @Input() qaWorkspaceSlug: string | null = null;
   @Input() qaCanRenew = false;
   @Input() qaRenewing = false;
@@ -161,7 +163,7 @@ export class PlatformOrganizationsComponent implements OnInit {
 
   ngOnInit(): void { this.load(1); }
 
-  protected label(ar: string, en: string): string { return this.arabic ? ar : en; }
+  protected label(ar: string, en: string): string { return this.arabicValue() ? ar : en; }
   protected trackOrganization(_: number, org: OrganizationSummary): string { return org.organizationId; }
   protected typeLabel(type: string): string {
     if (type === 'Personal') return this.label('مساحة شخصية', 'Personal workspace');
@@ -188,18 +190,20 @@ export class PlatformOrganizationsComponent implements OnInit {
     }
   }
   protected planName(org: OrganizationSummary): string {
-    return (this.arabic ? org.planNameAr : org.planNameEn) || this.label('غير معيّنة', 'Not assigned');
+    return (this.arabicValue() ? org.planNameAr : org.planNameEn) || this.label('غير معيّنة', 'Not assigned');
   }
   protected alternatives(org: OrganizationSummary): PlatformPlanSummary[] {
-    return groupPlatformPlanRevisions(this.plans)
+    return groupPlatformPlanRevisions(this.catalog())
       .flatMap(group => group.current && group.current.code !== 'private-beta' && group.current.id !== org.planRevisionId ? [group.current] : []);
   }
 
-  protected planOptions(org: OrganizationSummary): { id: string; label: string }[] {
-    return this.alternatives(org).map(plan => ({
-      id: plan.id, label: (this.arabic ? plan.nameAr : plan.nameEn) + ' · ' + this.label('الإصدار', 'Revision') + ' ' + plan.version
-    }));
-  }
+  // Keep the overlay's option nodes mounted between pointer down and click.
+  protected readonly planOptions = computed(() => {
+    const org = this.selected();
+    return org ? this.alternatives(org).map(plan => ({
+      id: plan.id, label: (this.arabicValue() ? plan.nameAr : plan.nameEn) + ' · ' + this.label('الإصدار', 'Revision') + ' ' + plan.version
+    })) : [];
+  });
 
   protected search(event: Event, value: string): void {
     event.preventDefault();
