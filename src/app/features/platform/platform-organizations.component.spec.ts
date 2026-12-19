@@ -18,7 +18,7 @@ describe('Platform organization plan assignment', () => {
     planRevisionId: free.id, planKey: 'free', planNameEn: 'Free', planNameAr: 'مجاني', planVersion: 1,
     subscriptionStatus: 'Active', subscriptionRowVersion: 'VGVzdA==', accessEndsAt: null };
 
-  function render(plans: PlatformPlanSummary[]) {
+  function render(plans: PlatformPlanSummary[], organization = row) {
     TestBed.configureTestingModule({
       imports: [PlatformOrganizationsComponent],
       providers: [
@@ -35,7 +35,7 @@ describe('Platform organization plan assignment', () => {
     const list = http.expectOne(r => r.url === url && r.params.get('page') === '1');
     expect(list.request.headers.has('X-Organization-Id')).toBeFalse();
     expect(list.request.headers.get('Authorization')).toBe('Bearer synthetic-admin');
-    list.flush({ success: true, data: { items: [row], page: 1, pageSize: 25, totalCount: 1 } });
+    list.flush({ success: true, data: { items: [organization], page: 1, pageSize: 25, totalCount: 1 } });
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
     host.querySelector<HTMLButtonElement>('li button')!.click();
@@ -66,6 +66,40 @@ describe('Platform organization plan assignment', () => {
     expect(host.textContent).toContain('Plan changed without collecting payment.');
     expect(host.textContent).toContain('Professional');
     expect(host.querySelector('.edit')).toBeNull();
+    http.verify();
+  });
+
+  it('selects a newer revision of the same Free plan without replacing the open option', async () => {
+    const free5 = { ...free, id: free.id, version: 5 };
+    const free6 = { ...free, id: 'free-6', version: 6 };
+    const { fixture, http, host } = render([free5, free6], { ...row, planVersion: 5 });
+    await fixture.whenStable();
+    const confirm = host.querySelector<HTMLButtonElement>('.edit button[type=submit]')!;
+    expect(confirm.disabled).toBeTrue();
+    host.querySelector<HTMLElement>('.p-dropdown-trigger')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const optionSelector = '.p-dropdown-panel [role=option]';
+    const option = document.querySelector<HTMLElement>(optionSelector)!;
+    expect(option.textContent).toContain('Free · Revision 6');
+    option.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    fixture.detectChanges();
+    expect(document.querySelector(optionSelector)).toBe(option);
+    expect(option.isConnected).toBeTrue();
+    option.click();
+    fixture.detectChanges();
+    expect(confirm.disabled).toBeFalse();
+    host.querySelector<HTMLTextAreaElement>('textarea')!.value = 'Update workspace limits';
+    host.querySelector('.edit')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    const request = http.expectOne(url + '/' + row.organizationId + '/subscription-plan');
+    expect(request.request.body).toEqual({
+      planRevisionId: free6.id, reason: 'Update workspace limits',
+      expectedSubscriptionRowVersion: row.subscriptionRowVersion
+    });
+    request.flush({ success: true, data: { ...row, planRevisionId: free6.id, planVersion: 6 } });
+    fixture.detectChanges();
+    expect(host.textContent).toContain('Current plan: Free');
+    expect(host.textContent).toContain('Revision 6');
     http.verify();
   });
 
