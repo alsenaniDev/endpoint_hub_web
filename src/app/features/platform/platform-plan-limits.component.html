@@ -1,4 +1,4 @@
-<app-side-drawer [title]="label('حدود الخطة','Plan limits')" [closeLabel]="label('إغلاق','Close')"
+<app-side-drawer [title]="label('إعدادات الخطة','Plan settings')" [closeLabel]="label('إغلاق','Close')"
   [busy]="busy()" (dismissed)="closed.emit()">
   <div class="quota-editor">
     <p *ngIf="error()" class="quota-error" role="alert">{{ error() }}</p>
@@ -9,7 +9,17 @@
         <h3>{{ arabic ? plan.nameAr : plan.nameEn }}</h3>
         <span class="wb-admin-badge">{{ plan.isPublished ? label('إصدار منشور','Published revision') : label('مسودة','Draft') }} {{ plan.version }}</span>
       </div>
-      <p>{{ label('تغيير الحدود لا يفعّل الميزات المقفلة ولا يحذف أي بيانات.', 'Changing limits does not enable locked features or delete data.') }}</p>
+      <section class="quota-card">
+        <label for="manual-swagger-sync">{{ label('مزامنة Swagger اليدوية من رابط','Manual Swagger sync from a URL') }}</label>
+        <select id="manual-swagger-sync" [ngModel]="manualSync()" (ngModelChange)="setManualSync($event)"
+          [disabled]="busy() || plan.isArchived" aria-describedby="manual-swagger-sync-help">
+          <option value="inherit">{{ label('إعداد الباقة السابق','Use existing plan setting') }} · {{ inheritedManualSync() ? label('مفعّلة','Enabled') : label('معطّلة','Disabled') }}</option>
+          <option value="enabled">{{ label('مفعّلة','Enabled') }}</option>
+          <option value="disabled">{{ label('معطّلة','Disabled') }}</option>
+        </select>
+        <p id="manual-swagger-sync-help">{{ label('يتحكم في زر «مزامنة الآن». ما يغيّر الجدولة أو حد نقاط النهاية.', 'Controls Sync now. It does not change schedules or the endpoint limit.') }}</p>
+      </section>
+      <p>{{ label('الحدود أدناه مستقلة عن تفعيل المزامنة اليدوية.', 'The limits below are separate from manual sync access.') }}</p>
       <div class="quota-grid">
         <section class="quota-card" *ngFor="let row of rows(); trackBy: trackRow">
           <label [attr.for]="'quota-mode-' + row.key">{{ arabic ? row.ar : row.en }}</label>
@@ -28,11 +38,11 @@
       <div class="quota-actions" *ngIf="!confirm()">
         <button type="button" class="btn-primary" [disabled]="busy() || !dirty() || invalid()" (click)="save()">{{ label('حفظ المسودة','Save draft') }}</button>
         <button *ngIf="!plan.isPublished && published" type="button" class="btn-secondary"
-          [disabled]="busy() || !publishReady()" (click)="confirm.set(true)">{{ label('نشر الحدود','Publish limits') }}</button>
+          [disabled]="busy() || !publishReady()" (click)="confirm.set(true)">{{ label('نشر الإصدار','Publish revision') }}</button>
       </div>
       <section *ngIf="confirm()" class="quota-card" aria-labelledby="quota-publish-confirm">
         <h3 id="quota-publish-confirm">{{ label('نشر إصدار جديد؟','Publish a new revision?') }}</h3>
-        <p>{{ label('الحدود الجديدة تطبّق على التعيينات الجديدة. المساحات الموجودة تبقى على إصدارها، ولا ينحذف منها شيء.', 'New assignments use the new limits. Existing workspaces keep their revision, and no data is deleted.') }}</p>
+        <p>{{ label('الإعدادات الجديدة تطبّق على التعيينات الجديدة. المساحات الموجودة تبقى على إصدارها، ولا ينحذف منها شيء.', 'New assignments use the new settings. Existing workspaces keep their revision, and no data is deleted.') }}</p>
         <div class="quota-actions">
           <button type="button" class="btn-primary" [disabled]="busy() || !publishReady()" (click)="publish()">{{ label('أكّد النشر','Confirm publication') }}</button>
           <button type="button" class="btn-secondary" [disabled]="busy()" (click)="confirm.set(false)">{{ label('إلغاء','Cancel') }}</button>
