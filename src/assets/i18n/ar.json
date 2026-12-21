@@ -1236,6 +1236,8 @@
   "subscriptionWorkspace.environments": "البيئات",
   "subscriptionWorkspace.endpoints": "نقاط النهاية",
   "subscriptionWorkspace.testRequests": "طلبات الاختبار المستخدمة شهريًا",
+  "subscriptionWorkspace.dailyTestRequests": "طلبات الاختبار اليومية",
+  "subscriptionWorkspace.dailyTestRequestsReset": "يتجدد يوميًا عند منتصف الليل بتوقيت الرياض",
   "subscriptionWorkspace.testRequestsReset": "يتجدد الحد في",
   "subscriptionWorkspace.scheduledJobs": "الجداول النشطة",
   "setupTour.welcomeTitle": "أهلًا بك في مساحة عملك",

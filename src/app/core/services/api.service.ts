@@ -58,7 +58,7 @@ export interface PlatformPlanDetails extends PlatformPlanSummary {
   rowVersion: string; entitlements: PlatformPlanEntitlement[];
 }
 
-export interface ApprovedRequestAllowance { limit: number; remaining: number; resetsAtUtc: string; supportsQaApiKey?: boolean; }
+export interface ApprovedRequestAllowance { limit: number; remaining: number; resetsAtUtc: string; supportsQaApiKey?: boolean; isDaily?: boolean; }
 export interface ApprovedRequestOutcome { outcome: string; statusCode?: number; elapsedMilliseconds?: number; responseJson?: unknown; maskedRequestHeader?: string; }
 
 @Injectable({ providedIn: 'root' })

@@ -508,7 +508,8 @@
                         <strong><bdi>{{ allowance.remaining }} / {{ allowance.limit }}</bdi></strong>
                         {{ 'workspace.requestConsoleRemaining' | t }}
                       </span>
-                      <span>{{ 'workspace.approvedRequestRenews' | t }}
+                      <span *ngIf="allowance.isDaily">{{ 'subscriptionWorkspace.dailyTestRequestsReset' | t }}</span>
+                      <span *ngIf="!allowance.isDaily">{{ 'workspace.approvedRequestRenews' | t }}
                         <time [attr.datetime]="allowance.resetsAtUtc">{{ allowance.resetsAtUtc | date:'dd MMM':'UTC' }}</time>
                       </span>
                     </div>

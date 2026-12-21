@@ -24,16 +24,16 @@
         <section class="quota-card" *ngFor="let row of rows(); trackBy: trackRow">
           <label [attr.for]="'quota-mode-' + row.key">{{ arabic ? row.ar : row.en }}</label>
           <p-dropdown [inputId]="'quota-mode-' + row.key" appendTo="body" [overlayOptions]="{ autoZIndex: true, baseZIndex: 1300 }" styleClass="wb-toolbar-dropdown"
-            [options]="states" optionLabel="label" optionValue="value" [disabled]="busy()"
+            [options]="statesFor(row.key)" optionLabel="label" optionValue="value" [disabled]="busy()"
             [ngModel]="row.state" (ngModelChange)="setRow(row.key, {state: $event})"></p-dropdown>
           <label *ngIf="row.state === 'Limited'">
             {{ label('الحد الأقصى','Maximum') }}
-            <input type="number" min="1" step="1" inputmode="numeric" [ngModel]="row.limit"
+            <input type="number" min="1" [attr.max]="row.key === dailyTestRequestsKey ? maxDailyTestRequests : null" step="1" inputmode="numeric" [ngModel]="row.limit"
               [disabled]="busy()" (ngModelChange)="setRow(row.key, {limit: $event})">
           </label>
         </section>
       </div>
-      <p *ngIf="invalid()" class="quota-error" role="alert">{{ label('اكتب عددًا صحيحًا أكبر من صفر، أو اختر معطّل.', 'Enter a positive whole number, or choose Disabled.') }}</p>
+      <p *ngIf="invalid()" class="quota-error" role="alert">{{ label('اكتب عددًا صحيحًا موجبًا، على ألا يتجاوز الحد اليومي ١٠٠٠، أو اختر معطّل.', 'Enter a positive whole number, no more than 1000 for daily test requests, or choose Disabled.') }}</p>
       <p *ngIf="notice()" role="status">{{ notice() }}</p>
       <div class="quota-actions" *ngIf="!confirm()">
         <button type="button" class="btn-primary" [disabled]="busy() || !dirty() || invalid()" (click)="save()">{{ label('حفظ المسودة','Save draft') }}</button>

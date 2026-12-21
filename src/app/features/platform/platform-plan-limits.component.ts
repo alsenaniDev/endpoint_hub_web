@@ -8,7 +8,11 @@ import { ApiService, PlatformPlanDetails, PlatformPlanEntitlement, PlatformPlanS
 import type { ApiResponse } from '../../core/models/models';
 import { SideDrawerComponent } from '../../shared/components/side-drawer/side-drawer.component';
 
+const DAILY_TEST_REQUESTS = 'test-requests.daily.max';
+const MAX_DAILY_TEST_REQUESTS = 1000;
+
 const QUOTAS = [
+  [DAILY_TEST_REQUESTS, 'طلبات الاختبار اليومية', 'Daily test requests'],
   ['members.max', 'الأعضاء', 'Members'],
   ['invitations.pending.max', 'الدعوات المعلقة', 'Pending invitations'],
   ['teams.max', 'الفرق', 'Teams'],
@@ -35,6 +39,8 @@ interface QuotaRow { key: string; ar: string; en: string; state: PlatformQuotaSt
 export function applyPlatformQuotaEdits(baseline: readonly PlatformPlanEntitlement[], rows: readonly QuotaRow[]): PlatformPlanEntitlement[] {
   const values = new Map(baseline.map(item => [item.key, item]));
   for (const row of rows) {
+    if (row.key === DAILY_TEST_REQUESTS && (row.state === 'Unlimited' ||
+        (row.state === 'Limited' && (row.limit ?? 0) > MAX_DAILY_TEST_REQUESTS))) throw new Error('Invalid daily request limit');
     if (!QUOTAS.some(([key]) => key === row.key)) throw new Error('Unknown plan quota');
     const previous = values.get(row.key);
     if (row.state === 'Unconfigured' && !previous) continue;
@@ -84,7 +90,11 @@ export class PlatformPlanLimitsComponent implements OnInit {
     this.manualSync.set(setting);
   }
   readonly invalid = computed(() => this.rows().some(row =>
-    row.state === 'Limited' && (row.limit === null || !Number.isSafeInteger(row.limit) || row.limit < 1)));
+    row.state === 'Limited' && (row.limit === null || !Number.isSafeInteger(row.limit) || row.limit < 1 ||
+      (row.key === DAILY_TEST_REQUESTS && row.limit > MAX_DAILY_TEST_REQUESTS)) ||
+    row.key === DAILY_TEST_REQUESTS && row.state === 'Unlimited'));
+  readonly maxDailyTestRequests = MAX_DAILY_TEST_REQUESTS;
+  readonly dailyTestRequestsKey = DAILY_TEST_REQUESTS;
   readonly publishReady = computed(() => !!this.model() && !this.model()!.isPublished &&
     !this.model()!.isArchived && !this.dirty() && !this.invalid() && !!this.published);
 
@@ -95,6 +105,9 @@ export class PlatformPlanLimitsComponent implements OnInit {
   private readonly statesEnglish = this.buildStates(false);
   get states(): { value: PlatformQuotaState; label: string }[] {
     return this.arabic ? this.statesArabic : this.statesEnglish;
+  }
+  statesFor(key: string): { value: PlatformQuotaState; label: string }[] {
+    return key === DAILY_TEST_REQUESTS ? this.states.filter(option => option.value !== 'Unlimited') : this.states;
   }
   private buildStates(arabic: boolean): { value: PlatformQuotaState; label: string }[] {
     return [
