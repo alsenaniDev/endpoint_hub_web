@@ -18,6 +18,18 @@ const QUOTAS = [
   ['scheduled-jobs.max', 'مهام المزامنة المجدولة', 'Scheduled sync jobs']
 ] as const;
 
+const MANUAL_SYNC = 'manual-swagger-sync';
+type ManualSyncSetting = 'inherit' | 'enabled' | 'disabled';
+
+export function applyManualSyncSetting(entitlements: readonly PlatformPlanEntitlement[], setting: ManualSyncSetting): PlatformPlanEntitlement[] {
+  const values = new Map(entitlements.map(item => [item.key, item]));
+  if (setting === 'inherit') values.delete(MANUAL_SYNC);
+  else values.set(MANUAL_SYNC, {
+    key: MANUAL_SYNC, enabled: setting === 'enabled', quotaState: 'Unconfigured', limit: null
+  });
+  return [...values.values()];
+}
+
 interface QuotaRow { key: string; ar: string; en: string; state: PlatformQuotaState; limit: number | null; }
 
 export function applyPlatformQuotaEdits(baseline: readonly PlatformPlanEntitlement[], rows: readonly QuotaRow[]): PlatformPlanEntitlement[] {
@@ -58,8 +70,19 @@ export class PlatformPlanLimitsComponent implements OnInit {
   readonly error = signal('');
   readonly notice = signal('');
   readonly confirm = signal(false);
+  readonly manualSync = signal<ManualSyncSetting>('inherit');
+  readonly inheritedManualSync = computed(() =>
+    this.model()?.entitlements.find(item => item.key === 'swagger-sync')?.enabled === true);
   private readonly original = signal('');
-  readonly dirty = computed(() => this.original() !== JSON.stringify(this.rows()));
+  readonly dirty = computed(() => this.original() !== this.editorState());
+
+  private editorState(): string { return JSON.stringify([this.rows(), this.manualSync()]); }
+
+  setManualSync(setting: ManualSyncSetting): void {
+    this.confirm.set(false);
+    this.notice.set('');
+    this.manualSync.set(setting);
+  }
   readonly invalid = computed(() => this.rows().some(row =>
     row.state === 'Limited' && (row.limit === null || !Number.isSafeInteger(row.limit) || row.limit < 1)));
   readonly publishReady = computed(() => !!this.model() && !this.model()!.isPublished &&
@@ -106,7 +129,7 @@ export class PlatformPlanLimitsComponent implements OnInit {
   save(): void {
     const plan = this.model();
     if (!plan || this.busy() || !this.dirty() || this.invalid() || plan.isArchived) return;
-    const entitlements = applyPlatformQuotaEdits(plan.entitlements, this.rows());
+    const entitlements = applyManualSyncSetting(applyPlatformQuotaEdits(plan.entitlements, this.rows()), this.manualSync());
     this.error.set(''); this.notice.set(''); this.confirm.set(false); this.busy.set(true);
     const editable: Observable<ApiResponse<PlatformPlanDetails>> = plan.isPublished ? this.api.createPlatformPlanDraft(plan.id)
       : of({ success: true, data: plan });
@@ -150,7 +173,9 @@ export class PlatformPlanLimitsComponent implements OnInit {
     });
     this.model.set(plan);
     this.rows.set(rows);
-    this.original.set(JSON.stringify(rows));
+    const manual = byKey.get(MANUAL_SYNC);
+    this.manualSync.set(!manual ? 'inherit' : manual.enabled ? 'enabled' : 'disabled');
+    this.original.set(this.editorState());
   }
 
   private fail(action: 'load' | 'save' | 'publish', status?: number): void {

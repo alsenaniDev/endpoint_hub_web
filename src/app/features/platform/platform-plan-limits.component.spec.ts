@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { ApiService, PlatformPlanDetails } from '../../core/services/api.service';
-import { applyPlatformQuotaEdits, PlatformPlanLimitsComponent } from './platform-plan-limits.component';
+import { applyManualSyncSetting, applyPlatformQuotaEdits, PlatformPlanLimitsComponent } from './platform-plan-limits.component';
 
 const live: PlatformPlanDetails = {
   id: 'free-v5', code: 'free', displayOrder: 0, isVisible: true, isAvailableForAssignment: true,
@@ -31,6 +31,16 @@ describe('platform plan limits editor', () => {
     ])).toThrow();
   });
 
+  it('separates manual access from the existing Swagger feature and the scheduled quota', () => {
+    const schedule = { key: 'scheduled-jobs.max', enabled: true, quotaState: 'Limited' as const, limit: 5 };
+    const baseline = [...live.entitlements, schedule];
+    const enabled = applyManualSyncSetting(baseline, 'enabled');
+    expect(enabled.slice(0, 3)).toEqual(baseline);
+    expect(enabled[3]).toEqual({ key: 'manual-swagger-sync', enabled: true, quotaState: 'Unconfigured', limit: null });
+    expect(applyManualSyncSetting(enabled, 'disabled')[3].enabled).toBeFalse();
+    expect(applyManualSyncSetting(enabled, 'inherit')).toEqual(baseline);
+  });
+
   it('opens a published plan read-only, saves edited limits to a new draft, and needs explicit confirmation to publish', async () => {
     const api = jasmine.createSpyObj<ApiService>('ApiService', [
       'getPlatformPlanDetails', 'createPlatformPlanDraft', 'savePlatformPlanLimits', 'publishPlatformPlanLimits'
@@ -49,14 +59,22 @@ describe('platform plan limits editor', () => {
     fixture.componentRef.setInput('source', live);
     fixture.componentRef.setInput('published', live);
     fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
     const component = fixture.componentInstance;
     expect(api.createPlatformPlanDraft).not.toHaveBeenCalled();
     component.setRow('endpoints.max', { limit: 42 });
+    const manualSync: HTMLSelectElement = fixture.nativeElement.querySelector('#manual-swagger-sync');
+    expect(manualSync.value).toBe('inherit');
+    manualSync.value = 'enabled';
+    manualSync.dispatchEvent(new Event('change'));
     component.save();
     expect(api.createPlatformPlanDraft).toHaveBeenCalledOnceWith(live.id);
     expect(api.savePlatformPlanLimits).toHaveBeenCalledOnceWith(draft, jasmine.arrayContaining([
-      { key: 'endpoints.max', enabled: true, quotaState: 'Limited', limit: 42 }, live.entitlements[1]
+      { key: 'endpoints.max', enabled: true, quotaState: 'Limited', limit: 42 }, live.entitlements[1],
+      { key: 'manual-swagger-sync', enabled: true, quotaState: 'Unconfigured', limit: null }
     ]));
+    expect(component.manualSync()).toBe('enabled');
     expect(component.publishReady()).toBeTrue();
     component.publish();
     expect(api.publishPlatformPlanLimits).not.toHaveBeenCalled();
