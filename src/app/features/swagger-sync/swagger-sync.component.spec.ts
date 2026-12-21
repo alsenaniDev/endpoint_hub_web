@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -13,6 +14,7 @@ import { ExportDocService } from '../../core/services/export-doc.service';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
 import { TranslateService } from '../../core/services/translate.service';
 import { SwaggerSyncComponent } from './swagger-sync.component';
+import { OpenApiComparisonPanelComponent } from './openapi-comparison-panel.component';
 
 const sourceA: EnvironmentSyncStatus = {
   environmentId: 'env-a', environmentName: 'Production [v1]', systemName: 'Identity API',
@@ -120,6 +122,48 @@ describe('Swagger source documentation workspace', () => {
         .withContext(`duplicate icon in ${action.textContent?.trim()}`)
         .toBeLessThanOrEqual(1);
     }
+  });
+
+  it('compares selected files through the workbench without importing or syncing them', async () => {
+    const { element, harness } = await render();
+    const trigger = element.querySelector<HTMLButtonElement>('[data-compare-openapi]')!;
+    trigger.click();
+    harness.detectChanges();
+    const dialog = element.querySelector<HTMLElement>('app-openapi-comparison-panel')!;
+    const inputs = dialog.querySelectorAll<HTMLInputElement>('input[type=file]');
+    const compare = dialog.querySelector<HTMLButtonElement>('button')!;
+    expect(compare.disabled).toBeTrue();
+    function choose(input: HTMLInputElement, name: string, path: string) {
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([JSON.stringify({ openapi: '3.1.0', paths: { [path]: { get: {} } } })], name));
+      input.files = transfer.files;
+      input.dispatchEvent(new Event('change'));
+    }
+    choose(inputs[0], 'previous.json', '/removed-example');
+    choose(inputs[1], 'next.json', '/added-example');
+    const panel = harness.routeDebugElement!.query(By.directive(OpenApiComparisonPanelComponent)).componentInstance as OpenApiComparisonPanelComponent;
+    const compareCall = spyOn(panel, 'compare').and.callThrough();
+    harness.detectChanges();
+    expect(compare.disabled).toBeFalse();
+    compare.click();
+    await compareCall.calls.mostRecent().returnValue;
+    harness.detectChanges();
+    expect(dialog.textContent).toContain('GET /removed-example');
+    expect(dialog.textContent).toContain('GET /added-example');
+    expect(api.syncSwagger).not.toHaveBeenCalled();
+    expect(api.getEnvironments).not.toHaveBeenCalled();
+    element.querySelector<HTMLButtonElement>('.wb-drawer-close')!.click();
+    harness.detectChanges();
+    expect(element.querySelector('app-openapi-comparison-panel')).toBeNull();
+    trigger.click();
+    harness.detectChanges();
+    expect(element.querySelector<HTMLButtonElement>('app-openapi-comparison-panel button')!.disabled).toBeTrue();
+  });
+
+  it('does not offer comparison in structural-only view', async () => {
+    structural.set(true);
+    const { element } = await render();
+    expect(element.querySelector('[data-compare-openapi]')).toBeNull();
   });
 
   it('shows file and CI intake only to users allowed to manage environments', async () => {

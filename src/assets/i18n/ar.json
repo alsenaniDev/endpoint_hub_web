@@ -1338,5 +1338,21 @@
   "authProfiles.workspace.type.ApiKey": "مفتاح API",
   "authProfiles.workspace.type.BasicAuth": "مصادقة أساسية",
   "authProfiles.workspace.type.CustomHeader": "ترويسة مخصصة",
-  "authProfiles.workspace.type.AutoLoginToken": "دخول تلقائي"
+  "authProfiles.workspace.type.AutoLoginToken": "دخول تلقائي",
+  "openApiComparison.title": "مقارنة ملفات Swagger",
+  "openApiComparison.privacy": "اختر ملفي JSON بصيغة Swagger 2.0 أو OpenAPI 3.0/3.1، حتى 2 ميبيبايت لكل ملف. تبقى الملفات في المتصفح ولا تُرفع أو تُستورد.",
+  "openApiComparison.previous": "الإصدار السابق",
+  "openApiComparison.next": "الإصدار الجديد",
+  "openApiComparison.compare": "قارن عمليات الواجهة",
+  "openApiComparison.added": "عمليات مضافة",
+  "openApiComparison.removed": "عمليات محذوفة",
+  "openApiComparison.sameOperations": "موجودة في الإصدارين",
+  "openApiComparison.noOperationChanges": "لم تُضف أو تُحذف أي عملية.",
+  "openApiComparison.scope": "تقارن هذه الأداة طريقة HTTP والمسار كما كُتب فقط؛ لا تفحص المخططات أو المعاملات أو توافق الإصدار.",
+  "openApiComparison.truncated": "تظهر أول 100 عملية في هذه المجموعة. يشمل الملخص كل النتائج.",
+  "openApiComparison.error.invalid": "يلزم ملف JSON صالح بتنسيق Swagger أو OpenAPI ويحتوي على كائن للمسارات.",
+  "openApiComparison.error.unsupported": "الإصدارات المدعومة: Swagger 2.0 وOpenAPI 3.0/3.1.",
+  "openApiComparison.error.tooLarge": "حد المقارنة لكل ملف: 2 ميبيبايت و5,000 عملية.",
+  "openApiComparison.error.pathRef": "المسارات المعرّفة بالمرجع غير مدعومة. استخدم ملفًا يعرّف المسارات مباشرة.",
+  "openApiComparison.error.readFailed": "تعذرت قراءة الملف. أعد اختياره ثم حاول مرة أخرى."
 }

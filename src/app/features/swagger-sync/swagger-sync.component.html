@@ -243,6 +243,10 @@
                 <p>{{ 'swaggerWorkspace.subtitle' | t }}</p>
               </div>
               <div class="api-header-actions">
+                <button *ngIf="canCompare()" type="button" class="api-button" data-compare-openapi
+                  (click)="openComparison($event)">
+                  <i class="pi pi-file" aria-hidden="true"></i>{{ 'openApiComparison.title' | t }}
+                </button>
                 <button *ngIf="canConfigureSources()" type="button" class="api-button primary" data-add-openapi (click)="openIntake()"><i class="pi pi-plus" aria-hidden="true"></i>{{ 'swaggerWorkspace.addSource' | t }}</button>
                 <button class="api-button" (click)="loadStatus()" [disabled]="loadingStatus()"><i class="pi pi-refresh" aria-hidden="true"></i>{{ 'swaggerWorkspace.refresh' | t }}</button>
                 <button *ngIf="canSchedule()" class="api-button" (click)="showSchedule.set(true)"><i class="pi pi-clock" aria-hidden="true"></i>{{ 'swaggerSync.schedule' | t }}</button>
@@ -274,6 +278,10 @@
                     </button>
                   </footer>
                 </app-side-drawer>
+            <app-side-drawer *ngIf="comparisonOpen()" [title]="'openApiComparison.title' | t"
+              [closeLabel]="'common.close' | t" (dismissed)="closeComparison()">
+              <app-openapi-comparison-panel></app-openapi-comparison-panel>
+            </app-side-drawer>
             <app-side-drawer *ngIf="intakeOpen() && canConfigureSources()" [title]="'swaggerWorkspace.addSource' | t"
               [closeLabel]="'common.close' | t" (dismissed)="closeIntake()">
               <div class="swagger-intake-drawer">
