@@ -155,6 +155,7 @@ describe('EndpointListComponent resource workspace', () => {
     api.sendApprovedRequest.and.returnValue(of({ outcome: 'response', statusCode: 201 }));
     const { harness, element, component } = await render();
     component.selectEndpoint(second);
+    component.openTestingWorkspace();
     harness.detectChanges();
     expect(element.querySelector('#qa-json-body')).not.toBeNull();
     expect(element.querySelector('.approved-request [role=note]')).not.toBeNull();
