@@ -15,6 +15,7 @@ import { OrganizationContextService } from '../../core/services/organization-con
 import { apiErrorKey, subscriptionRestrictionKey, swaggerSyncRestrictionKey } from '../../core/models/organization';
 import { SideDrawerComponent } from '../../shared/components/side-drawer/side-drawer.component';
 import { OpenApiIntakePanelComponent } from './openapi-intake-panel.component';
+import { OpenApiComparisonPanelComponent } from './openapi-comparison-panel.component';
 
 // ── Quick presets ─────────────────────────────────────────────────────────────
 const PRESETS = [
@@ -37,7 +38,7 @@ type Frequency = 'hourly' | 'every-n-hours' | 'daily' | 'weekly' | 'monthly';
 @Component({
   selector: 'app-swagger-sync',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, DropdownModule, LoadingComponent, TranslatePipe, SideDrawerComponent, OpenApiIntakePanelComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, DropdownModule, LoadingComponent, TranslatePipe, SideDrawerComponent, OpenApiIntakePanelComponent, OpenApiComparisonPanelComponent],
   templateUrl: './swagger-sync.component.html',
   styleUrls: ['./swagger-sync.component.scss', './swagger-workspace.scss']
 })
@@ -62,6 +63,24 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
   readonly urlActionNotice = signal<string | null>(null);
   readonly actionError = signal<string | null>(null);
   readonly intakeOpen = signal(false);
+  private readonly comparisonOrganizationId = signal<string | null>(null);
+  private comparisonTrigger?: HTMLButtonElement;
+  readonly canCompare = computed(() => !!this.organization.activeOrganization() && !this.organization.structuralOnly());
+  readonly comparisonOpen = computed(() => this.canCompare() &&
+    this.comparisonOrganizationId() === this.organization.activeOrganization()?.id);
+
+  openComparison(event: MouseEvent): void {
+    const organizationId = this.organization.activeOrganization()?.id;
+    if (!this.canCompare() || !organizationId || this.intakeOpen() || this.pendingUrlAction()) return;
+    if (event.currentTarget instanceof HTMLButtonElement) this.comparisonTrigger = event.currentTarget;
+    this.comparisonOrganizationId.set(organizationId);
+  }
+
+  closeComparison(): void {
+    this.comparisonOrganizationId.set(null);
+    if (this.comparisonTrigger?.isConnected) this.comparisonTrigger.focus();
+    this.comparisonTrigger = undefined;
+  }
   readonly intakeLoading = signal(false);
   readonly intakeError = signal<string | null>(null);
   readonly intakeEnvironmentId = signal<string | null>(null);

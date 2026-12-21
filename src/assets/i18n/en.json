@@ -1338,5 +1338,21 @@
   "authProfiles.workspace.type.ApiKey": "API key",
   "authProfiles.workspace.type.BasicAuth": "Basic auth",
   "authProfiles.workspace.type.CustomHeader": "Custom header",
-  "authProfiles.workspace.type.AutoLoginToken": "Automatic login"
+  "authProfiles.workspace.type.AutoLoginToken": "Automatic login",
+  "openApiComparison.title": "Compare Swagger files",
+  "openApiComparison.privacy": "Choose two JSON files (Swagger 2.0 or OpenAPI 3.0/3.1), up to 2 MiB each. They stay in this browser and are not uploaded or imported.",
+  "openApiComparison.previous": "Previous version",
+  "openApiComparison.next": "New version",
+  "openApiComparison.compare": "Compare operations",
+  "openApiComparison.added": "Added operations",
+  "openApiComparison.removed": "Removed operations",
+  "openApiComparison.sameOperations": "Present in both",
+  "openApiComparison.noOperationChanges": "No operations were added or removed.",
+  "openApiComparison.scope": "Checks HTTP methods and literal paths only, not schemas, parameters, or compatibility.",
+  "openApiComparison.truncated": "Showing the first 100 in this group. The summary includes all results.",
+  "openApiComparison.error.invalid": "Expected a valid Swagger or OpenAPI JSON document with a paths object.",
+  "openApiComparison.error.unsupported": "Supported versions: Swagger 2.0 and OpenAPI 3.0/3.1.",
+  "openApiComparison.error.tooLarge": "The comparison limit is 2 MiB and 5,000 operations per file.",
+  "openApiComparison.error.pathRef": "Referenced path items are not supported. Use a file with the paths defined inline.",
+  "openApiComparison.error.readFailed": "The file could not be read. Select it again and retry."
 }
