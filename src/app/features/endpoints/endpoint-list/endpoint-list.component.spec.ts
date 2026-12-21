@@ -147,6 +147,27 @@ describe('EndpointListComponent resource workspace', () => {
     expect(element.querySelector('app-endpoint-detail')).not.toBeNull();
   });
 
+  it('serializes JSON for a metered POST and displays its write warning', async () => {
+    api.getApprovedRequestAllowance.and.callFake(id => of(id === second.id ? {
+      limit: 50, remaining: 49, resetsAtUtc: '2026-12-22T21:00:00Z',
+      isDaily: true, allowsJsonBody: true, mayChangeData: true
+    } : null));
+    api.sendApprovedRequest.and.returnValue(of({ outcome: 'response', statusCode: 201 }));
+    const { harness, element, component } = await render();
+    component.selectEndpoint(second);
+    harness.detectChanges();
+    expect(element.querySelector('#qa-json-body')).not.toBeNull();
+    expect(element.querySelector('.approved-request [role=note]')).not.toBeNull();
+    component.approvedJsonBody.set('{"synthetic":true}');
+    element.querySelector<HTMLButtonElement>('.approved-request .qa-send')!.click();
+    harness.detectChanges();
+    expect(api.sendApprovedRequest).toHaveBeenCalledOnceWith(second.id, undefined, '{"synthetic":true}');
+    expect(element.querySelector('.approved-request')?.textContent).toContain('201');
+    component.selectEndpoint(first);
+    harness.detectChanges();
+    expect(component.approvedJsonBody()).toBe('');
+  });
+
   it('offers a saved API key only on the synthetic QA endpoint and displays a masked header', async () => {
     api.getApprovedRequestAllowance.and.returnValue(of({
       limit: 10, remaining: 10, resetsAtUtc: '2027-01-01T00:00:00Z', supportsQaApiKey: true
