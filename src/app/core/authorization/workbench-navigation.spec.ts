@@ -6,10 +6,10 @@ describe('workbench navigation', () => {
     workbenchNavigation.filter(item => isWorkbenchItemAvailable(item, permissions(...keys), canMutate))
       .map(item => item.label);
 
-  it('keeps management commands out of the primary Workbench navigation', () => {
+  it('keeps resource management commands out of primary navigation while exposing authorized Mock Server', () => {
     expect(availableLabels([
       'teams.manage', 'systems.manage', 'environments.manage', 'endpoints.manage'
-    ], true)).toEqual([]);
+    ], true)).toEqual(['Mock Server']);
     expect(workbenchLandingRoute(true, permissions(
       'teams.manage', 'systems.manage', 'environments.manage', 'endpoints.manage'
     ))).toBe('/workbench/settings/management');
@@ -44,6 +44,7 @@ describe('workbench navigation', () => {
       ['Environments', 'workbench.nav.environments'],
       ['Endpoints', 'workbench.nav.endpoints'],
       ['Swagger', 'workbench.nav.swagger'],
+      ['Mock Server', 'workbench.nav.mockServer'],
       ['Auth Profiles', 'workbench.nav.authProfiles'],
       ['Endpoint Standards', 'workbench.nav.governance']
     ]);
@@ -51,6 +52,7 @@ describe('workbench navigation', () => {
 
   it('does not present manage navigation without a mutable live membership', () => {
     expect(availableLabels(['teams.manage'], false)).toEqual([]);
+    expect(availableLabels(['environments.manage'], false)).toEqual([]);
     expect(workbenchLandingRoute(false, permissions('teams.manage'))).toBe('/access-denied');
   });
 
