@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { ApiService, PlatformPlanDetails } from '../../core/services/api.service';
-import { applyManualSyncSetting, applyPlatformQuotaEdits, PlatformPlanLimitsComponent } from './platform-plan-limits.component';
+import { applyMockServerSetting, applyManualSyncSetting, applyPlatformQuotaEdits, PlatformPlanLimitsComponent } from './platform-plan-limits.component';
 
 const live: PlatformPlanDetails = {
   id: 'free-v5', code: 'free', displayOrder: 0, isVisible: true, isAvailableForAssignment: true,
@@ -16,6 +16,18 @@ const draft = { ...live, id: 'free-v6', version: 6, rowVersion: 'Ag==',
   isPublished: false, isVisible: false, isAvailableForAssignment: false };
 
 describe('platform plan limits editor', () => {
+
+  it('keeps mock feature and finite quotas separate without enabling older plans', () => {
+    expect(applyMockServerSetting(live.entitlements, 'inherit')).toEqual(live.entitlements);
+    const enabled = applyMockServerSetting(live.entitlements, 'enabled');
+    expect(enabled).toContain({key: 'mock-server', enabled: true, quotaState: 'Unconfigured', limit: null});
+    const operations = { key: 'mock-operations.max', en: '', ar: '', state: 'Limited' as const, limit: 500 };
+    expect(applyPlatformQuotaEdits(enabled, [operations])).toContain(
+      {key: operations.key, enabled: true, quotaState: 'Limited', limit: 500});
+    expect(() => applyPlatformQuotaEdits(enabled, [{...operations, limit: 501}])).toThrow();
+    expect(() => applyPlatformQuotaEdits(enabled, [{...operations, state: 'Unlimited', limit: null}])).toThrow();
+  });
+
   it('changes only quota rows and keeps feature entitlements, including disabled values', () => {
     const results = applyPlatformQuotaEdits(live.entitlements, [
       { key: 'endpoints.max', en: '', ar: '', state: 'Disabled', limit: null },
