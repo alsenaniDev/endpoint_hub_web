@@ -694,6 +694,55 @@ describe('MockEnvironmentsComponent', () => {
     expect(view.namedScenario()).toBeUndefined();
   });
 
+
+  it('always lists original and saved scenarios and switches activation without deleting either',async()=>{
+    await loadAndSelect();
+    const v=fixture.componentInstance,op=sample.operations![0];
+    const draft={method:op.method,path:op.path,name:'Slow',isActive:false,scenario:{statusCode:200,source:'Generated' as const,delayMilliseconds:1500}};
+    const env={...sample,operations:[{...op,scenarios:[draft]}]};
+    v.details.set(env);v.pickOperation(env.operations[0]);fixture.detectChanges();
+    const list=fixture.nativeElement.querySelector('.scenario-list') as HTMLElement;
+    expect(list.querySelectorAll('.scenario-card').length).toBe(2);
+    expect(list.textContent).toContain('Contract fallback');expect(list.textContent).toContain('Slow');
+    const pending=v.activateNamed('Slow');
+    http.expectOne(base+'/mock1/scenario/activate').flush({success:true,data:{...env,operations:[{...op,scenario:draft.scenario,scenarios:[{...draft,isActive:true}]}]}});
+    await pending;fixture.detectChanges();
+    expect(list.textContent).toContain('Contract fallback');expect(list.textContent).toContain('Slow');
+    const fallback=v.activateFallback();const req=http.expectOne(base+'/mock1/scenario/fallback');
+    expect(req.request.body).toEqual({method:'GET',path:'/orders'});
+    req.flush({success:true,data:{...env,operations:[{...op,scenario:v.fallbackScenario(op),scenarios:[draft]}]}});
+    await fallback;fixture.detectChanges();
+    expect(list.querySelectorAll('.scenario-card').length).toBe(2);
+    expect(list.textContent).toContain('Contract fallback');expect(list.textContent).toContain('Slow');
+  });
+
+  it('infers a literal nested glossary response rather than using the old id/name schema; request is unchanged',async()=>{
+    await loadAndSelect();
+    const v=fixture.componentInstance,op=sample.operations![0];
+    const baseContract={parameters:[{name:'q',in:'query',required:true,schema:{type:'string'}}],responses:{'200':{description:'old response',content:{'application/json':{schema:{type:'object',properties:{id:{type:'integer'},name:{type:'string'}},required:['id','name']}}}}}};
+    const env={...sample,contractVersion:'3.1.0',operations:[{...op,baseContract}]};
+    v.details.set(env);v.pickOperation(env.operations[0]);
+    const json="{\n    \"glossary\": {\n        \"title\": \"example glossary\",\n        \"GlossDiv\": {\n            \"title\": \"S\",\n            \"GlossList\": {\n                \"GlossEntry\": {\n                    \"ID\": \"SGML\",\n                    \"SortAs\": \"SGML\",\n                    \"GlossTerm\": \"Standard Generalized Markup Language\",\n                    \"Acronym\": \"SGML\",\n                    \"Abbrev\": \"ISO 8879:1986\",\n                    \"GlossDef\": {\n                        \"para\": \"A meta-markup language, used to create markup languages such as DocBook.\",\n                        \"GlossSeeAlso\": [\"GML\", \"XML\"]\n                    },\n                    \"GlossSee\": \"markup\"\n                }\n            }\n        }\n    }\n}";
+    v.scenario!.source='CustomJson';v.scenario!.customJson=json;
+    fixture.detectChanges();expect(v.validScenario()).toBeTrue();
+    const pending=v.saveScenario();const req=http.expectOne(base+'/mock1/scenario');
+    const payload=req.request.body;
+    expect(payload.scenario.customJson).toBe(json);expect(payload.scenario.source).toBe('CustomJson');
+    expect(payload.contract.parameters).toEqual(baseContract.parameters);
+    const schema=payload.contract.responses['200'].content['application/json'].schema;
+    expect(schema.properties.id).toBeUndefined();
+    expect(schema.properties.glossary.properties.GlossDiv.properties.GlossList.properties.GlossEntry.properties.GlossDef.properties.GlossSeeAlso.items.type).toBe('string');
+    const saved={method:op.method,path:op.path,name:'Default',isActive:true,scenario:payload.scenario,contract:payload.contract};
+    req.flush({success:true,data:{...env,operations:[{...op,baseContract,scenario:saved.scenario,scenarios:[saved]}]}});
+    await pending;fixture.detectChanges();
+    expect(v.namedScenario()?.name).toBe('Default');expect(v.scenario?.customJson).toBe(json);
+    v.duplicateScenario();expect(v.newScenario).toBeTrue();expect(v.newScenarioName).toBe('Default copy');
+    const copied=v.saveScenario(),copy=http.expectOne(base+'/mock1/scenario');
+    expect(copy.request.body.activate).toBeFalse();expect(copy.request.body.scenario.customJson).toBe(json);
+    copy.flush({success:true,data:{...env,operations:[{...op,baseContract,scenario:saved.scenario,scenarios:[saved,{...saved,name:'Default copy',isActive:false}]}]}});
+    await copied;expect(v.operation()?.scenarios?.length).toBe(2);expect(v.operation()?.scenarios?.find(s=>s.isActive)?.name).toBe('Default');
+  });
+
   it('loads revisions on demand and only switches a confirmed revision', async () => {
     await loadAndSelect();
     const view = fixture.componentInstance;

@@ -1,4 +1,6 @@
 export const copy = {
+  "customContractError": ["This JSON could not be saved against the selected contract. Check its shape, media type and supported schema limits; the active response was not changed.", "تعذر حفظ JSON وفق العقد المحدد. تحقق من الشكل ونوع المحتوى وحدود العقد؛ لم تتغير الاستجابة المفعّلة."],
+
   "independentScenarioTitle": ["Scenario request and response", "طلب واستجابة السيناريو"],
   "independentScenarioHint": ["This scenario has its own request validation and response. The endpoint method, path and authentication stay unchanged.", "لهذا السيناريو طلب واستجابة وتحقيق مستقل. يبقى الميثود والمسار والمصادقة ثابتة."],
   "independentScenarioEdit": ["Define or edit this scenario contract", "تعريف أو تعديل عقد هذا السيناريو"],

@@ -262,3 +262,42 @@ export function visualFromScenarioContract(contract:MockScenarioContract, scenar
     return visual;
   }catch{return null;}
 }
+
+/** Infer only structure from a chosen literal response, never change its request contract. */
+export function buildCustomResponseContract(base:MockScenarioContract, scenario:MockScenario, version:string): MockScenarioContract {
+  const raw=scenario.customJson;
+  if(!raw || raw.length>262144 || [204,205,304].includes(scenario.statusCode)) throw new Error('Invalid custom body');
+  const value:unknown=JSON.parse(raw);
+  let nodes=0;
+  function infer(item:unknown, depth=0):Record<string,unknown> {
+    if(depth>12 || ++nodes>12000) throw new Error('Custom JSON too complex');
+    if(item===null) return version.startsWith('3.0')?{type:'string',nullable:true}:{type:'null'};
+    if(Array.isArray(item)){
+      const variants=new Map<string,Record<string,unknown>>();
+      for(const element of item){
+        const schema=infer(element,depth+1);
+        variants.set(JSON.stringify(schema),schema);
+        if(variants.size>32) throw new Error('Too many different array shapes');
+      }
+      const choices=[...variants.values()];
+      return {type:'array',items:choices.length>1?{anyOf:choices}:choices[0]??{}};
+    }
+    if(typeof item==='object'){
+      const entries=Object.entries(item as Record<string,unknown>);
+      if(entries.length>200) throw new Error('Too many response fields');
+      const properties=Object.fromEntries(entries.map(([key,child])=>[key,infer(child,depth+1)]));
+      return {type:'object',properties,...(entries.length?{required:entries.map(([key])=>key)}:{})};
+    }
+    return {type:typeof item==='number'?(Number.isInteger(item)?'integer':'number'):typeof item};
+  }
+  const media=scenario.mediaType?.trim()||'application/json';
+  if(!/^application\/(?:json|[a-z0-9.!#$&^_-]+\+json)$/i.test(media)) throw new Error('JSON media type required');
+  const code=String(scenario.statusCode);
+  const prior=base.responses[code] as Record<string,unknown>|undefined;
+  const contract:MockScenarioContract={...structuredClone(base),responses:{...structuredClone(base.responses),
+    [code]:{description:typeof prior?.['description']==='string'?prior['description']:'Custom mock response',
+      ...(prior?.['headers']?{headers:structuredClone(prior['headers'])}:{}),
+      content:{[media]:{schema:infer(value)}}}}};
+  if(new TextEncoder().encode(JSON.stringify(contract)).length>128*1024) throw new Error('Custom response schema too large');
+  return contract;
+}
