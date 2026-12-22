@@ -31,6 +31,14 @@ describe('platform plan limits editor', () => {
     ])).toThrow();
   });
 
+  it('configures a distinct finite daily request quota', () => {
+    const daily = { key: 'test-requests.daily.max', en: '', ar: '', state: 'Limited' as const, limit: 50 };
+    expect(applyPlatformQuotaEdits(live.entitlements, [daily])).toContain(
+      { key: daily.key, enabled: true, quotaState: 'Limited', limit: 50 });
+    expect(() => applyPlatformQuotaEdits(live.entitlements, [{ ...daily, limit: 1001 }])).toThrow();
+    expect(() => applyPlatformQuotaEdits(live.entitlements, [{ ...daily, state: 'Unlimited', limit: null }])).toThrow();
+  });
+
   it('separates manual access from the existing Swagger feature and the scheduled quota', () => {
     const schedule = { key: 'scheduled-jobs.max', enabled: true, quotaState: 'Limited' as const, limit: 5 };
     const baseline = [...live.entitlements, schedule];

@@ -482,7 +482,7 @@
                   <div class="qa-request-composer">
                     <header class="qa-panel-heading">
                       <h2 id="approved-request-heading">{{ 'workspace.requestConsoleRequest' | t }}</h2>
-                      <span class="qa-mode"><i class="pi pi-shield" aria-hidden="true"></i>{{ 'workspace.requestConsoleReadOnly' | t }}</span>
+                      <span class="qa-mode"><i class="pi pi-shield" aria-hidden="true"></i>{{ (allowance.isDaily ? 'workspace.requestConsoleMetered' : 'workspace.requestConsoleReadOnly') | t }}</span>
                     </header>
                     <div *ngIf="allowance.supportsQaApiKey" class="qa-api-key-picker">
                       <label for="qa-api-key-profile">{{ 'workspace.qaApiKeyProfile' | t }}</label>
@@ -492,6 +492,12 @@
                         [disabled]="approvedSending()" [placeholder]="'workspace.qaApiKeyNone' | t"></p-dropdown>
                       <small>{{ 'workspace.qaApiKeyHint' | t }}</small>
                     </div>
+                    <div *ngIf="allowance.allowsJsonBody" class="qa-api-key-picker">
+                      <label for="qa-json-body">{{ 'workspace.approvedJsonBody' | t }}</label>
+                      <textarea id="qa-json-body" rows="4" maxlength="65536" dir="ltr"
+                        [ngModel]="approvedJsonBody()" (ngModelChange)="approvedJsonBody.set($event)" [disabled]="approvedSending()"></textarea>
+                    </div>
+                    <p *ngIf="allowance.mayChangeData" class="qa-inline-message" role="note">{{ 'workspace.approvedWriteWarning' | t }}</p>
                     <div class="qa-request-bar">
                       <div class="qa-target" dir="ltr" [title]="ep.path">
                         <span class="qa-verb" [attr.data-method]="ep.method">{{ ep.method }}</span>
@@ -508,7 +514,8 @@
                         <strong><bdi>{{ allowance.remaining }} / {{ allowance.limit }}</bdi></strong>
                         {{ 'workspace.requestConsoleRemaining' | t }}
                       </span>
-                      <span>{{ 'workspace.approvedRequestRenews' | t }}
+                      <span *ngIf="allowance.isDaily">{{ 'subscriptionWorkspace.dailyTestRequestsReset' | t }}</span>
+                      <span *ngIf="!allowance.isDaily">{{ 'workspace.approvedRequestRenews' | t }}
                         <time [attr.datetime]="allowance.resetsAtUtc">{{ allowance.resetsAtUtc | date:'dd MMM':'UTC' }}</time>
                       </span>
                     </div>
@@ -543,7 +550,7 @@
                         </ng-template>
                       </ng-container>
                       <ng-template #approvedError><p class="qa-response-notice" role="status">{{ (result.outcome === 'quota_exhausted' ?
-                        'workspace.approvedRequestExhausted' : 'workspace.approvedRequestUnavailable') | t }}</p></ng-template>
+                        'workspace.approvedRequestExhausted' : result.outcome === 'invalid_input' ? 'workspace.approvedJsonInvalid' : 'workspace.approvedRequestUnavailable') | t }}</p></ng-template>
                     </ng-container>
                     <ng-template #idleResponse><p class="qa-response-notice" role="status"><i class="pi pi-inbox" aria-hidden="true"></i>
                       {{ (approvedSending() ? 'workspace.requestConsoleSending' : 'workspace.requestConsoleEmpty') | t }}

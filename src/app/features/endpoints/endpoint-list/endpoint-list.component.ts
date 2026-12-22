@@ -106,6 +106,7 @@ export class EndpointListComponent implements OnInit {
   readonly approvedChecking = signal(false);
   readonly approvedSending = signal(false);
   readonly approvedOutcome = signal<ApprovedRequestOutcome | null>(null);
+  readonly approvedJsonBody = signal('');
   private readonly approvedRefresh = signal(0);
   private readonly approvedScope = computed(() => {
     if (this.documentationOnly || this.structuralOnly() || !this.auth.hasPermission('endpoints.view')) return null;
@@ -142,6 +143,7 @@ export class EndpointListComponent implements OnInit {
   private readonly clearApprovedOutcome = effect(() => {
     this.approvedScope();
     this.approvedOutcome.set(null);
+    this.approvedJsonBody.set('');
   }, { allowSignalWrites: true });
 
   readonly qaNoKeyOption = 'qa-without-key';
@@ -182,10 +184,13 @@ export class EndpointListComponent implements OnInit {
       }
     };
     const profileId = allowance.supportsQaApiKey ? this.qaAuthProfile() : null;
-    const request = profileId ? this.api.sendApprovedRequest(scope.endpointId, profileId) : this.api.sendApprovedRequest(scope.endpointId);
+    const jsonBody = allowance.allowsJsonBody ? this.approvedJsonBody().trim() : '';
+    const request = jsonBody
+      ? this.api.sendApprovedRequest(scope.endpointId, undefined, jsonBody)
+      : profileId ? this.api.sendApprovedRequest(scope.endpointId, profileId) : this.api.sendApprovedRequest(scope.endpointId);
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: finish,
-      error: error => finish({ outcome: error.status === 429 ? 'quota_exhausted' : 'request_failed' })
+      error: error => finish({ outcome: error.status === 429 ? 'quota_exhausted' : error.status === 400 ? 'invalid_input' : 'request_failed' })
     });
   }
   errorKey = signal<string | null>(null);
