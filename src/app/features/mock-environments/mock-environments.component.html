@@ -3,13 +3,26 @@
     <div class="page-icon"><i class="pi pi-server" aria-hidden="true"></i></div>
     <div class="heading-copy"><h1>{{ t('title') }}</h1><p>{{ t('description') }}</p></div>
     <button type="button" [disabled]="busy() || loading()" [attr.aria-expanded]="usageOpen" (click)="toggleUsage()">{{ t('usage') }}</button>
-    <button type="button" class="primary" [disabled]="busy() || loading()" (click)="toggleCreate()">
+    <button type="button" class="primary" [disabled]="busy() || loading() || !canStartCreate()" (click)="toggleCreate()">
       <i class="pi pi-plus" aria-hidden="true"></i> {{ t('newEnvironment') }}
     </button>
   </header>
   <p *ngIf="error() as message" class="alert danger" role="alert">{{ t(message) }}
     <button *ngIf="message === 'loadError'" type="button" [disabled]="busy() || loading()" (click)="load()">{{ t('retry') }}</button>
   </p>
+  <p *ngIf="error() && createErrorDetail() as detail" class="hint" role="alert">{{detail}}</p>
+  <section class="surface plan-availability" [attr.aria-label]="b('Mock plan availability','إمكانية استخدام Mock حسب الباقة')">
+    <header class="detail-heading"><h2>{{b('Mock plan limits','حدود Mock في باقتك')}}</h2>
+      <button type="button" [disabled]="busy() || creationLoading()" (click)="refreshCreationAvailability()">{{b('Refresh limits','تحديث حدود الباقة')}}</button></header>
+    <p *ngIf="creationBlockReason() as reason" [class.danger-text]="!creationLoading()" role="status">{{reason}}</p>
+    <div class="meta" *ngIf="creationAvailability() as quota">
+      <span>{{b('Servers','الخوادم')}} <strong>{{quota.serversUsed}} / {{quota.serverLimit ?? '—'}}</strong></span>
+      <span>{{b('Endpoints per server','الـEndpoints لكل خادم')}} <strong>{{quota.operationLimit ?? '—'}}</strong></span>
+      <span>{{b('Daily requests','الطلبات اليومية')}} <strong>{{quota.dailyLimit ?? '—'}}</strong></span>
+      <span *ngIf="quota.canCreate" class="badge active">{{b('Creation available','الإنشاء متاح')}}</span>
+    </div>
+    <p *ngIf="runtimeBlockReason() as reason" class="hint" role="status">{{reason}}</p>
+  </section>
   <p *ngIf="notice() as message" class="alert success" role="status">{{ t(message) }}</p>
   <p *ngIf="loading()" class="hint" role="status">{{ t('loading') }}</p>
 
@@ -125,8 +138,9 @@
         <input type="file" accept=".json,application/json" [disabled]="busy()" (change)="selectFile($event)" aria-describedby="mock-upload-hint">
         <small class="hint" id="mock-upload-hint">{{ t('uploadHint') }}</small>
       </label>
-      <label *ngIf="contractMode === 'manual' && draft.auth === 'none'" class="check wide public-notice"><input type="checkbox" name="quickActivate" [(ngModel)]="quickActivate" [disabled]="busy()"> {{ t('quickActivate') }}</label>
-      <small *ngIf="newName.trim() && contractMode !== 'file' && !validCreate()" class="hint wide">{{ contractMode === 'manual' ? b('Check required fields, unique keys, matching data types and count limits.','تأكد من الحقول المطلوبة، وعدم تكرار المفاتيح، وتوافق القيم مع الأنواع والحدود.') : t('invalidDraft') }}</small>
+      <label *ngIf="contractMode === 'manual' && draft.auth === 'none'" class="check wide public-notice"><input type="checkbox" name="quickActivate" [(ngModel)]="quickActivate" [disabled]="busy() || !creationAvailability()?.canActivate"> {{ t('quickActivate') }}</label>
+      <p *ngIf="contractQuotaMessage() as quotaMessage" class="danger-text wide" role="alert">{{quotaMessage}}</p>
+      <small *ngIf="newName.trim() && contractMode !== 'file' && !validCreate() && canStartCreate() && !contractQuotaMessage()" class="hint wide">{{ contractMode === 'manual' ? b('Check required fields, unique keys, matching data types and count limits.','تأكد من الحقول المطلوبة، وعدم تكرار المفاتيح، وتوافق القيم مع الأنواع والحدود.') : t('invalidDraft') }}</small>
 
     </div>
     <div class="actions">
