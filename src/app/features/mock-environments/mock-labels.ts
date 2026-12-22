@@ -1,4 +1,8 @@
 export const copy = {
+  "createPlanError": ["Your plan does not allow this Mock server creation.", "باقتك لا تسمح بإنشاء خادم Mock بهذا الإعداد."],
+  "createForbidden": ["You do not have permission to create this Mock server, or the plan changed. Refresh the plan information.", "لا توجد صلاحية لإنشاء خادم Mock أو تغيرت الباقة. حدّث معلومات الباقة."],
+  "createContractError": ["The OpenAPI contract or response configuration is invalid. Review the details below.", "عقد OpenAPI أو إعدادات الاستجابة غير صالحة. راجع التفاصيل أدناه."],
+  "createConflict": ["The server limit or configuration changed. Refresh your plan limits and retry.", "تغير حد الخوادم أو الإعداد. حدّث حدود الباقة وأعد المحاولة."],
   "initialScenarioError": ["Server created but response settings could not be saved. Review and save the scenario before activation.","تم إنشاء الخادم، لكن تعذر حفظ إعدادات الاستجابة. راجع السيناريو واحفظه قبل التفعيل."],
   "quickActivate": ["Create and activate an unauthenticated public mock (synthetic data only)", "إنشاء وتفعيل خادم محاكاة عام بدون مصادقة (بيانات وهمية فقط)"],
   "quickActivationError": ["Server created, but activation failed. Review access settings and activate again.", "تم إنشاء الخادم لكن تعذر تفعيله. راجع إعدادات الوصول وأعد المحاولة."],
@@ -91,8 +95,8 @@ export const copy = {
     "إلغاء"
   ],
   "createError": [
-    "Could not create the environment. Check the contract and plan limits.",
-    "تعذر إنشاء الخادم. تحقق من العقد وحدود الباقة."
+    "Could not create the Mock server. The service returned an unexpected error.",
+    "تعذر إنشاء خادم Mock بسبب خطأ غير متوقع. حاول مرة أخرى."
   ],
   "created": [
     "Mock server created. Activate it to use its URL.",

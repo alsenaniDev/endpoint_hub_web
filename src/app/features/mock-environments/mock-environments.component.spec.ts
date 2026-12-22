@@ -38,8 +38,10 @@ describe('MockEnvironmentsComponent', () => {
   });
   afterEach(() => http.verify());
 
+  const availability={canCreate:true,blocker:null,reason:null,featureEnabled:true,serversUsed:0,serverLimit:5,operationLimit:30,dailyLimit:50,canActivate:true,activationReason:null};
   const flushList = (request: HttpTestingController, data: MockEnvironment[] = [sample]) => {
     request.expectOne(base).flush({success: true, data});
+    request.expectOne(base+'/creation-availability').flush({success:true,data:{...availability,serversUsed:data.length}});
   };
   async function loadAndSelect(): Promise<void> {
     fixture.detectChanges();
@@ -50,6 +52,59 @@ describe('MockEnvironmentsComponent', () => {
     await pending;
     fixture.detectChanges();
   }
+
+  it('displays disabled feature before the user can enter a contract', async()=>{
+    fixture.detectChanges();http.expectOne(base).flush({success:true,data:[]});
+    http.expectOne(base+'/creation-availability').flush({success:true,data:{...availability,canCreate:false,featureEnabled:false,blocker:'feature',reason:'entitlement.not_included',canActivate:false}});
+    await fixture.whenStable();fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Mock Server is not enabled');
+    const view=fixture.componentInstance;view.toggleCreate();expect(view.showCreate).toBeFalse();
+    view.newName='Blocked';await view.create();http.expectNone(base);
+  });
+
+  it('shows the exhausted server quota before creation and validates imported operation count', async()=>{
+    fixture.detectChanges();http.expectOne(base).flush({success:true,data:[sample]});
+    http.expectOne(base+'/creation-availability').flush({success:true,data:{...availability,canCreate:false,blocker:'servers',reason:'entitlement.quota_exceeded',serversUsed:1,serverLimit:1}});
+    await fixture.whenStable();const view=fixture.componentInstance;
+    expect(view.creationBlockReason()).toContain('(1/1)');view.toggleCreate();expect(view.showCreate).toBeFalse();
+    const pending=view.refreshCreationAvailability();
+    http.expectOne(base+'/creation-availability').flush({success:true,data:{...availability,operationLimit:1}});await pending;
+    view.toggleCreate();expect(view.showCreate).toBeTrue();view.newName='Two endpoints';view.contractMode='paste';
+    view.pastedContract='{"openapi":"3.1.0","paths":{"/users":{"get":{},"post":{}}}}';
+    expect(view.operationCount()).toBe(2);expect(view.contractQuotaMessage()).toContain('2 endpoints');
+    expect(view.validCreate()).toBeFalse();await view.create();http.expectNone(base);
+  });
+
+  it('retains the entered contract when a plan change causes a 403 and refreshes the specific blocker', async()=>{
+    fixture.detectChanges();flushList(http,[]);await fixture.whenStable();
+    const view=fixture.componentInstance;view.toggleCreate();view.newName='Keep my draft';view.visual.response[0].key='userId';
+    const pending=view.create();
+    http.expectOne(base).flush({success:false,message:'Subscription restriction: entitlement.disabled',errors:['mock.operations','entitlement.disabled']},{status:403,statusText:'Forbidden'});
+    await Promise.resolve();await Promise.resolve();
+    http.expectOne(base+'/creation-availability').flush({success:true,data:{...availability,canCreate:false,blocker:'operations',reason:'entitlement.disabled',operationLimit:null}});
+    await pending;expect(view.error()).toBe('createPlanError');expect(view.createErrorDetail()).toContain('endpoints limit');
+    expect(view.newName).toBe('Keep my draft');expect(view.showCreate).toBeTrue();expect(view.visual.response[0].key).toBe('userId');
+    expect(view.canStartCreate()).toBeFalse();
+  });
+
+  it('shows a contract rejection separately from subscription limits', async()=>{
+    fixture.detectChanges();flushList(http,[]);await fixture.whenStable();
+    const view=fixture.componentInstance;view.toggleCreate();view.newName='Invalid format';
+    const pending=view.create();
+    http.expectOne(base).flush({success:false,message:'Unsupported request schema',errors:['mock.invalid_contract']},{status:400,statusText:'Bad request'});
+    await pending;expect(view.error()).toBe('createContractError');expect(view.createErrorDetail()).toBe('Unsupported request schema');expect(view.showCreate).toBeTrue();
+    http.expectNone(base+'/creation-availability');
+  });
+
+  it('permits drafting if only the daily request allowance is disabled but does not activate it',async()=>{
+    fixture.detectChanges();http.expectOne(base).flush({success:true,data:[]});
+    http.expectOne(base+'/creation-availability').flush({success:true,data:{...availability,dailyLimit:0,canActivate:false}});
+    await fixture.whenStable();const view=fixture.componentInstance;view.toggleCreate();view.newName='Draft only';view.quickActivate=true;
+    expect(view.runtimeBlockReason()).toContain('cannot be activated');
+    const pending=view.create();http.expectOne(base).flush({success:true,data:sample});await pending;
+    http.expectNone(base+'/mock1/activation');expect(view.details()?.isEnabled).toBeFalse();
+  });
+
 
   it('does not request before screen entry, then lists selectable environments', async () => {
     http.expectNone(base);

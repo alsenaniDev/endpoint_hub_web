@@ -6,7 +6,7 @@ import { firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { LangService } from '../../core/services/lang.service';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
 import { ApiResponse } from '../../core/models/models';
-import { MockApi, MockEnvironment, MockNamedScenario, MockOperation, MockRequestLog, MockRevision, MockScenario, MockUsage, Pagination } from './mock-api.service';
+import { MockApi, MockEnvironment, MockNamedScenario, MockOperation, MockRequestLog, MockRevision, MockScenario, MockUsage, MockCreationAvailability, Pagination } from './mock-api.service';
 import { copy } from './mock-labels';
 import { newMockContractDraft } from './mock-contract-draft';
 import { buildVisualResponses, newField, newParameter, newVisualDraft, VisualField, AdditionalVisualResponse } from './mock-visual-draft';
@@ -40,6 +40,10 @@ export class MockEnvironmentsComponent implements OnInit {
   readonly revisions = signal<MockRevision[]>([]);
   readonly logs = signal<MockRequestLog[]>([]);
   readonly usage = signal<MockUsage | null>(null);
+  readonly creationAvailability=signal<MockCreationAvailability|null>(null);
+  readonly creationLoading=signal(false);
+  readonly createErrorDetail=signal<string|null>(null);
+  private fileOperationCount=0;
   panel: 'operations' | 'revisions' | 'logs' = 'operations';
   usageOpen = false;
   revisionFileName = signal('');
@@ -116,6 +120,85 @@ export class MockEnvironmentsComponent implements OnInit {
     try { return JSON.stringify(buildVisualResponses(this.newName,this.draft,this.visual,this.additionalResponses,this.primaryScenarioName).contract,null,2); }
     catch { return this.b('Complete or correct the fields to preview.','أكمل الحقول أو صححها لعرض العقد.'); }
   }
+  async refreshCreationAvailability():Promise<void> {
+    if(!this.allowed() || this.creationLoading())return;
+    const current=this.generation;this.creationLoading.set(true);this.creationAvailability.set(null);
+    try {
+      const result=valueOf(await this.scoped(this.api.creationAvailability()));
+      if(current===this.generation)this.creationAvailability.set(result);
+    } catch {
+      // Fail closed only for creation; existing servers remain visible and manageable.
+    } finally {if(current===this.generation)this.creationLoading.set(false);}
+  }
+  canStartCreate():boolean {return this.allowed() && this.creationAvailability()?.canCreate===true && !this.creationLoading();}
+  creationBlockReason():string {
+    if(this.creationLoading())return this.b('Checking your plan before creation…','جارٍ التحقق من الباقة قبل الإنشاء…');
+    const x=this.creationAvailability();
+    if(!x)return this.b('Creation eligibility could not be verified. Refresh plan limits and try again.','تعذر التحقق من إمكانية الإنشاء. حدّث حدود الباقة وحاول مرة أخرى.');
+    if(x.canCreate)return '';
+    if(x.reason==='subscription.inactive'||x.reason==='subscription.expired')return this.b('Your organization subscription is inactive or expired. Ask the platform administrator.','اشتراك المؤسسة غير نشط أو منتهٍ. راجع مسؤول المنصة.');
+    if(x.reason==='subscription.unavailable')return this.b('Plan information is temporarily unavailable. Retry shortly.','معلومات الباقة غير متاحة مؤقتًا. حاول مجددًا.');
+    if(x.blocker==='feature')return this.b('Mock Server is not enabled in your organization’s current plan. Ask the platform administrator to enable it.','ميزة Mock Server غير مفعّلة في باقة مؤسستك الحالية. اطلب من مسؤول المنصة تفعيلها.');
+    if(x.blocker==='servers'){
+      if(x.serverLimit===0)return this.b('This plan allows zero Mock servers. Ask the platform administrator to increase the limit.','هذه الباقة تسمح بصفر من خوادم Mock. اطلب رفع الحد من مسؤول المنصة.');
+      if(x.serverLimit!==null&&x.serversUsed>=x.serverLimit)return this.b('Your organization reached its Mock server limit ('+x.serversUsed+'/'+x.serverLimit+'). Delete an unused server or increase the plan limit.','وصلت مؤسستك إلى حد خوادم Mock ('+x.serversUsed+'/'+x.serverLimit+'). احذف خادمًا غير مستخدم أو اطلب رفع حد الباقة.');
+      return this.b('The Mock server limit is not configured or is disabled in this plan.','حد إنشاء خوادم Mock غير مهيأ أو غير مفعّل في هذه الباقة.');
+    }
+    return this.b('The permitted endpoints per Mock server are not configured or are disabled in this plan.','حد الـEndpoints لكل خادم Mock غير مهيأ أو غير مفعّل في هذه الباقة.');
+  }
+  runtimeBlockReason():string {
+    const x=this.creationAvailability();
+    if(!x||!x.featureEnabled||x.canActivate||(x.dailyLimit!==null&&x.dailyLimit>0))return '';
+    return this.b('You can create the server, but its daily request allowance is not enabled. It cannot be activated until the plan is configured.','تقدر تنشئ الخادم، لكن حد الطلبات اليومية غير مفعّل. لن تتمكن من تشغيله حتى يتم ضبط الباقة.');
+  }
+  private countOperations(data:any):number {
+    if(!data||!data.paths||typeof data.paths!=='object'||Array.isArray(data.paths))return 0;
+    const methods=new Set(this.methods.map(m=>m.toLowerCase()));
+    return Object.values(data.paths).reduce<number>((count,path)=>count+(path&&typeof path==='object'&&!Array.isArray(path)?Object.keys(path).filter(key=>methods.has(key)).length:0),0);
+  }
+  operationCount():number {
+    if(this.contractMode==='manual')return 1;
+    if(this.contractMode==='file')return this.fileOperationCount;
+    try{return this.countOperations(JSON.parse(this.pastedContract));}catch{return 0;}
+  }
+  contractQuotaMessage():string {
+    const limit=this.creationAvailability()?.operationLimit,count=this.operationCount();
+    if(limit==null||count<=limit)return '';
+    return this.b('This contract contains '+count+' endpoints; your plan allows '+limit+' per Mock server.','العقد يحتوي '+count+' Endpoint، وباقتك تسمح بـ '+limit+' لكل خادم Mock.');
+  }
+  private updateServerCount(delta:number):void {
+    const current=this.creationAvailability();
+    if(!current)return;
+    const serversUsed=Math.max(0,current.serversUsed+delta);
+    const full=current.serverLimit!==null&&serversUsed>=current.serverLimit;
+    if(current.canCreate&&full)this.creationAvailability.set({...current,serversUsed,canCreate:false,blocker:'servers',reason:'entitlement.quota_exceeded'});
+    else if(delta<0&&current.blocker==='servers'&&current.reason==='entitlement.quota_exceeded'&&current.serverLimit!==null&&current.serverLimit>serversUsed){
+      // The remaining operation allowance was already checked during load.
+      void this.refreshCreationAvailability();
+    }else this.creationAvailability.set({...current,serversUsed});
+  }
+  private async createRejected(raw:unknown,current:number):Promise<void> {
+    if(current!==this.generation)return;
+    const err=raw as {status?:number;error?:{errors?:string[];message?:string}};
+    const codes=Array.isArray(err?.error?.errors)?err.error!.errors!:[];
+    if(codes.includes('mock.feature')||codes.includes('mock.servers')||codes.includes('mock.operations')){
+      this.error.set('createPlanError');
+      const detail=codes.includes('mock.feature')?this.b('Mock Server is not included or enabled in your current plan.','ميزة Mock Server غير مفعّلة أو غير مشمولة في باقتك.'):
+        codes.includes('mock.servers')?this.b('The server limit is unavailable or exhausted.','حد خوادم Mock غير متاح أو تم استنفاده.'):
+        this.b('The endpoints limit in your plan does not allow this contract.','حد الـEndpoints في باقتك لا يسمح بهذا العقد.');
+      this.createErrorDetail.set(detail);
+      await this.refreshCreationAvailability();
+    }else if(err?.status===403){
+      this.error.set('createForbidden');this.createErrorDetail.set(null);
+      await this.refreshCreationAvailability();
+    }else if(err?.status===400||codes.includes('mock.invalid_contract')){
+      this.error.set('createContractError');
+      this.createErrorDetail.set(typeof err.error?.message==='string'?err.error.message.slice(0,500):null);
+    }else if(err?.status===409){
+      this.error.set('createConflict');this.createErrorDetail.set(null);await this.refreshCreationAvailability();
+    }else this.error.set('createError');
+  }
+
   ngOnInit(): void {
     this.org.scopeChanges$.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => this.resetScope());
     this.org.changes$.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => this.loadScope());
@@ -142,7 +225,7 @@ export class MockEnvironmentsComponent implements OnInit {
     this.details.set(null); this.operation.set(null);
     this.environments.set([]);
     this.credentials.set(null); this.error.set(null); this.notice.set(null);
-    this.loading.set(false); this.busy.set(false);
+    this.loading.set(false); this.busy.set(false); this.creationAvailability.set(null); this.creationLoading.set(false); this.createErrorDetail.set(null);
     this.resetDetailPanels(); this.usage.set(null); this.usageOpen = false;
     this.editingScenario = ''; this.newScenario = false; this.newScenarioName = ''; this.confirmDeleteScenario = false;
     this.selectedId = ''; this.search = '';
@@ -155,7 +238,7 @@ export class MockEnvironmentsComponent implements OnInit {
   async load(): Promise<void> {
     if (!this.allowed() || this.loading() || this.busy()) return;
     const current = this.generation;
-    this.loading.set(true); this.error.set(null);
+    this.loading.set(true); this.error.set(null); void this.refreshCreationAvailability();
     try {
       const environments = await firstValueFrom(this.api.list().pipe(takeUntil(this.cancel), takeUntilDestroyed(this.destroy)));
       if (current !== this.generation) return;
@@ -180,9 +263,9 @@ export class MockEnvironmentsComponent implements OnInit {
   }
 
   toggleCreate(): void {
-    this.showCreate = !this.showCreate;
+    if(!this.showCreate&&!this.canStartCreate())return; this.showCreate = !this.showCreate; this.createErrorDetail.set(null);
     this.fileTicket++;
-    this.upload = null;
+    this.upload = null; this.fileOperationCount=0;
     this.fileName.set('');
     this.error.set(null);
   }
@@ -190,7 +273,7 @@ export class MockEnvironmentsComponent implements OnInit {
   shownEnvironments(): MockEnvironment[] { return this.environments(); }
   private resetCreateDraft(): void {
     this.contractMode = 'manual'; this.draft = newMockContractDraft(); this.visual = newVisualDraft(); this.additionalResponses=[]; this.primaryScenarioName=''; this.responseIndex=0; this.pastedContract = ''; this.quickActivate = false;
-    this.upload = null; this.fileName.set('');
+    this.upload = null; this.fileOperationCount=0; this.fileName.set('');
   }
   shownOperations(): MockOperation[] {
     const query = this.search.trim().toLocaleLowerCase();
@@ -203,7 +286,7 @@ export class MockEnvironmentsComponent implements OnInit {
     const ticket = ++this.fileTicket;
     this.error.set(null);
     if (revision) { this.revisionUpload = null; this.revisionFileName.set(''); this.confirmRevisionUpload = false; }
-    else { this.upload = null; this.fileName.set(''); }
+    else { this.upload = null; this.fileOperationCount=0; this.fileName.set(''); }
     if (!file) return;
     if (!/\.json$/i.test(file.name) || !file.size || file.size > MAX_FILE) { this.error.set('invalidFile'); return; }
     try {
@@ -212,7 +295,7 @@ export class MockEnvironmentsComponent implements OnInit {
       if (!data || Array.isArray(data) || (!data.openapi && data.swagger !== '2.0') ||
           !data.paths || typeof data.paths !== 'object' || Array.isArray(data.paths)) throw new Error('Not OpenAPI');
       if (revision) { this.revisionUpload = file; this.revisionFileName.set(file.name); }
-      else { this.upload = file; this.fileName.set(file.name); }
+      else { this.fileOperationCount=this.countOperations(data); if(!this.fileOperationCount)throw new Error('No operations'); this.upload = file; this.fileName.set(file.name); }
     } catch { if (ticket === this.fileTicket) this.error.set('invalidFile'); }
   }
 
@@ -233,7 +316,7 @@ export class MockEnvironmentsComponent implements OnInit {
   }
 
   validCreate(): boolean {
-    return this.newName.trim().length > 0 && this.newName.trim().length <= 120 && !!this.createDocument();
+    return this.canStartCreate() && this.operationCount()>0 && !this.contractQuotaMessage() && this.newName.trim().length > 0 && this.newName.trim().length <= 120 && !!this.createDocument();
   }
 
   async create(): Promise<void> {
@@ -241,11 +324,17 @@ export class MockEnvironmentsComponent implements OnInit {
     if (!file || !this.validCreate()) return;
     const initial = this.contractMode === 'manual'
       ? buildVisualResponses(this.newName,this.draft,this.visual,this.additionalResponses,this.primaryScenarioName).initial : [];
-    const quick = this.contractMode === 'manual' && this.draft.auth === 'none' && this.quickActivate;
+    const quick = this.contractMode === 'manual' && this.draft.auth === 'none' && this.quickActivate && this.creationAvailability()?.canActivate===true;
     await this.submit('createError', async (current) => {
-      const result = valueOf(await this.scoped(this.api.create(this.newName.trim(), file)));
+      this.createErrorDetail.set(null);
+      let result:MockEnvironment;
+      try {
+        const response=await this.scoped(this.api.create(this.newName.trim(),file));
+        if(!response.success||!response.data){await this.createRejected({status:400,error:response},current);return;}
+        result=response.data;
+      } catch(err){await this.createRejected(err,current);return;}
       if (current !== this.generation) return;
-      this.environments.update(items => [...items, result]);
+      this.environments.update(items => [...items, result]); this.updateServerCount(1);
       this.showCreate = false; this.newName = ''; this.resetCreateDraft();
       this.selectedId = result.id; this.resetDetailPanels(); this.pickOperation(null);
       this.notice.set('created');
@@ -439,7 +528,7 @@ export class MockEnvironmentsComponent implements OnInit {
   }
 
   canActivate(): boolean {
-    return this.allowedOrigins() !== null && (!this.hasAnonymousOperation() || this.publicConsent);
+    return this.creationAvailability()?.canActivate===true && (this.details()?.operationCount??0)<=(this.creationAvailability()?.operationLimit??0) && this.allowedOrigins() !== null && (!this.hasAnonymousOperation() || this.publicConsent);
   }
 
   async generateCredential(scheme: string): Promise<void> {
@@ -459,7 +548,7 @@ export class MockEnvironmentsComponent implements OnInit {
       const result = await this.scoped(this.api.remove(m.id));
       if (!result.success) throw new Error('Failed');
       if (current !== this.generation) return;
-      this.environments.update(items => items.filter(item => item.id !== m.id));
+      this.environments.update(items => items.filter(item => item.id !== m.id)); this.updateServerCount(-1);
       this.details.set(null); this.selectedId = ''; this.pickOperation(null); this.confirmDelete = false; this.resetDetailPanels();
       this.notice.set('deleted');
     });

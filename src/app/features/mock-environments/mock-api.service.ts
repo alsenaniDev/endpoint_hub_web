@@ -22,6 +22,11 @@ export interface MockRequestLog {
   method: string; pathTemplate: string; statusCode: number; durationMilliseconds: number;
   validationIssueCount: number; occurredAtUtc: string;
 }
+export interface MockCreationAvailability {
+  canCreate:boolean; blocker:'feature'|'servers'|'operations'|null; reason:string|null;
+  featureEnabled:boolean; serversUsed:number; serverLimit:number|null; operationLimit:number|null;
+  dailyLimit:number|null; canActivate:boolean; activationReason:string|null;
+}
 export interface MockUsage {
   featureEnabled: boolean; reason?: string | null; limit?: number | null; reserved: number;
   remaining?: number | null; resetsAtUtc?: string | null;
@@ -43,6 +48,7 @@ export class MockApi {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/mock-environments`;
   list() { return this.http.get<ApiResponse<MockEnvironment[]>>(this.base); }
+  creationAvailability() { return this.http.get<ApiResponse<MockCreationAvailability>>(`${this.base}/creation-availability`); }
   get(id: string) { return this.http.get<ApiResponse<MockEnvironment>>(this.url(id)); }
   create(name: string, document: File) {
     const payload = new FormData();
