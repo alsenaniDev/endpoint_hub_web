@@ -144,6 +144,7 @@
         <span class="gov-resource-icon pi pi-shield" aria-hidden="true"></span>
         <h2>{{ structuralOnly() ? ('common.restrictedLabel' | t) : standard()!.name }}</h2>
         <span class="gov-badge" [class.muted]="!standard()!.isActive">{{ (standard()!.isActive ? 'gov.active' : 'gov.inactive') | t }}</span>
+        <button *ngIf="embedded && canManage()" type="button" class="btn-secondary gov-context-edit" (click)="editStandard.emit(standard()!)"><i class="pi pi-pencil"></i> {{ 'gov.editStandard' | t }}</button>
         <a *ngIf="canRun()" class="btn-primary" [routerLink]="[baseRoute, 'validate']" [queryParams]="{standardId: standardId}">{{ 'gov.evaluate' | t }}</a>
       </div>
       <p class="gov-description" *ngIf="!structuralOnly()">{{ standard()!.description || ('gov.noDescription' | t) }}</p>
@@ -160,15 +161,17 @@
       </div>
       <div class="gov-table-tools">
         <label class="gov-search wb-filter-search" *ngIf="!structuralOnly()"><span class="pi pi-search" aria-hidden="true"></span><input type="search" [(ngModel)]="policySearch" [placeholder]="'gov.searchPolicies' | t" [attr.aria-label]="'gov.searchPolicies' | t"></label>
-        <p-dropdown [autoDisplayFirst]="false" [(ngModel)]="policyStatus" [options]="[{label: ('gov.allStatuses' | t),value:''},{label: ('gov.active' | t),value:'active'},{label: ('gov.inactive' | t),value:'inactive'}]" optionLabel="label" optionValue="value" [placeholder]="'gov.allStatuses' | t" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="'gov.status' | t"></p-dropdown>
+        <p-dropdown [autoDisplayFirst]="false" [(ngModel)]="policyStatus" [options]="statusOptions" optionLabel="label" optionValue="value" [placeholder]="'gov.allStatuses' | t" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="'gov.status' | t"><ng-template pTemplate="selectedItem" let-o>{{o?.label | t}}</ng-template><ng-template pTemplate="item" let-o>{{o.label | t}}</ng-template></p-dropdown>
+        <p-dropdown [autoDisplayFirst]="false" [(ngModel)]="policyType" [options]="typeOptions" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="'gov.type' | t"><ng-template pTemplate="selectedItem" let-o>{{o || b('All types','جميع الأنواع')}}</ng-template><ng-template pTemplate="item" let-o>{{o || b('All types','جميع الأنواع')}}</ng-template></p-dropdown>
+        <p-dropdown [autoDisplayFirst]="false" [(ngModel)]="policySeverity" [options]="severityOptions" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="'gov.severity' | t"><ng-template pTemplate="selectedItem" let-o>{{o || ('gov.allSeverities' | t)}}</ng-template><ng-template pTemplate="item" let-o>{{o || ('gov.allSeverities' | t)}}</ng-template></p-dropdown>
       </div>
       <div class="gov-table-scroll">
         <table class="gov-policy-table" *ngIf="filteredRules.length; else noRules">
-          <thead><tr><th>{{ 'gov.policy' | t }}</th><th>{{ 'gov.target' | t }}</th><th>{{ 'gov.severity' | t }}</th><th>{{ 'gov.status' | t }}</th><th>{{ 'gov.created' | t }}</th></tr></thead>
+          <thead><tr><th>{{ 'gov.policy' | t }}</th><th>{{ 'gov.target' | t }}</th><th>{{ 'gov.severity' | t }}</th><th>{{ 'gov.status' | t }}</th><th>{{ 'gov.actions' | t }}</th></tr></thead>
           <tbody><tr *ngFor="let rule of filteredRules" [class.selected]="selectedRuleId() === rule.id">
             <td><button class="gov-policy-select" (click)="selectedRuleId.set(rule.id)" [attr.aria-pressed]="selectedRuleId() === rule.id"><strong>{{ structuralOnly() ? ('common.restrictedLabel' | t) : rule.ruleName }}</strong><small>{{ rule.ruleType }}</small></button></td>
             <td>{{ rule.target }}</td><td><span class="badge" [ngClass]="severityClass(rule.severity)">{{ rule.severity }}</span></td>
-            <td><span class="gov-badge" [class.muted]="!rule.isActive">{{ (rule.isActive ? 'gov.active' : 'gov.inactive') | t }}</span></td><td>{{ rule.createdAt | date:'mediumDate' }}</td>
+            <td><span class="gov-badge" [class.muted]="!rule.isActive">{{ (rule.isActive ? 'gov.active' : 'gov.inactive') | t }}</span></td><td><div class="gov-actions" *ngIf="canManage()"><button class="btn-secondary" (click)="openRuleForm(rule)" [attr.aria-label]="'gov.editRule' | t"><i class="pi pi-pencil"></i></button><button class="btn-ghost" (click)="deleteRule(rule.id)" [attr.aria-label]="'gov.delete' | t"><i class="pi pi-trash"></i></button></div><button *ngIf="!canManage()" class="btn-secondary" (click)="selectedRuleId.set(rule.id)" [attr.aria-label]="b('View rule','عرض القاعدة')"><i class="pi pi-eye"></i></button></td>
           </tr></tbody>
         </table>
       </div>
@@ -182,7 +185,7 @@
         <dl class="gov-definition-grid"><div><dt>{{ 'gov.type' | t }}</dt><dd>{{ rule.ruleType }}</dd></div><div><dt>{{ 'gov.target' | t }}</dt><dd>{{ rule.target }}</dd></div><div><dt>{{ 'gov.severity' | t }}</dt><dd>{{ rule.severity }}</dd></div></dl>
         <ng-container *ngIf="!structuralOnly()">
           <p class="gov-description">{{ rule.ruleDescription || ('gov.noDescription' | t) }}</p>
-          <h4>{{ 'gov.configuration' | t }}</h4><pre class="gov-code">{{ rule.expression || ('gov.noExpression' | t) }}</pre>
+          <details class="gov-advanced"><summary>{{ b('Advanced configuration','الإعداد المتقدم') }}</summary><pre class="gov-code">{{ rule.expression || ('gov.noExpression' | t) }}</pre></details>
           <dl class="gov-definition-grid"><div><dt>{{ 'gov.failureMessage' | t }}</dt><dd>{{ rule.errorMessage }}</dd></div><div><dt>{{ 'gov.suggestedFix' | t }}</dt><dd>{{ rule.suggestedFix || ('gov.notProvided' | t) }}</dd></div></dl>
         </ng-container>
       </section>
@@ -221,9 +224,62 @@
 
 <!-- Rule Form Modal -->
 <div class="modal-overlay" [class.gov-drawer-overlay]="workbench" *ngIf="canManage() && showRuleForm" (click)="closeRuleForm()" (keydown.escape)="closeRuleForm()">
-  <div class="modal modal-wide" [class.gov-drawer]="workbench" role="dialog" aria-modal="true" aria-label="Policy configuration" (click)="$event.stopPropagation()">
-    <h2 class="modal-title">{{ editingRuleId ? 'Edit Rule' : 'New Rule' }}</h2>
+  <div class="modal modal-wide" [class.gov-drawer]="workbench" [class.guided-rule-drawer]="workbench" role="dialog" aria-modal="true" aria-label="Policy configuration" (click)="$event.stopPropagation()">
+    <div class="gov-drawer-title"><h2 class="modal-title">{{ editingRuleId ? b('Edit rule','تعديل القاعدة') : b('Add rule','إضافة قاعدة') }}</h2><button type="button" class="btn-secondary" (click)="closeRuleForm()" [attr.aria-label]="b('Close','إغلاق')"><i class="pi pi-times"></i></button></div>
     <form [formGroup]="ruleForm" (ngSubmit)="submitRule()">
+      <ng-container *ngIf="workbench; else legacyRuleEditor">
+        <div class="gov-rule-steps"><span [class.current]="ruleStep===1"><b>1</b>{{ b('Choose what to check','اختر ما تريد فحصه') }}</span><i></i><span [class.current]="ruleStep===2"><b>2</b>{{ b('Configure rule','إعداد القاعدة') }}</span></div>
+        <ng-container *ngIf="ruleStep===1; else configureRule">
+          <h3>{{ b('Choose a rule type','اختيار نوع القاعدة') }}</h3>
+          <p class="gov-description">{{ b('Only relevant fields will be shown.','ستظهر الحقول المتعلقة بنوع القاعدة فقط.') }}</p>
+          <label class="gov-search wb-filter-search gov-rule-search"><i class="pi pi-search"></i><input type="search" [(ngModel)]="ruleTypeSearch" [ngModelOptions]="{standalone:true}" [placeholder]="b('Search checks','البحث عن القواعد')"></label>
+          <div class="gov-rule-types">
+            <button type="button" *ngFor="let card of filteredCards" [class.selected]="ruleChoice===card.kind" [class.advanced]="card.kind==='advanced'" (click)="selectCheck(card.kind)" [attr.aria-pressed]="ruleChoice===card.kind">
+              <span [class]="card.icon"></span><strong>{{b(card.en,card.ar)}}</strong><small>{{b(card.hintEn,card.hintAr)}}</small>
+              <i class="pi pi-check-circle selected-mark" *ngIf="ruleChoice===card.kind"></i>
+            </button>
+          </div>
+          <div class="gov-rule-info"><i class="pi pi-info-circle"></i>{{b('No code required for common checks.','لا تحتاج إلى كتابة كود للقواعد الشائعة.')}}</div>
+          <div class="form-actions"><button type="button" class="btn-secondary" (click)="closeRuleForm()">{{b('Cancel','إلغاء')}}</button><button type="button" class="btn-primary" [disabled]="!ruleChoice" (click)="configureCheck()">{{b('Continue','متابعة')}} <i class="pi pi-arrow-right eh-icon-directional"></i></button></div>
+        </ng-container>
+        <ng-template #configureRule>
+          <div class="gov-rule-info gov-rule-choice"><div><strong>{{choiceLabel}}</strong><small>{{b('Configure only the fields for this rule.','أدخل الحقول الخاصة بهذه القاعدة فقط.')}}</small></div><button type="button" class="btn-secondary" (click)="ruleStep=1">{{b('Change','تغيير')}}</button></div>
+          <div class="form-group"><label>{{b('Rule name','اسم القاعدة')}} <span class="required">*</span></label><input formControlName="ruleName" required maxlength="200"></div>
+          <div class="form-row">
+            <div class="form-group" *ngIf="ruleChoice==='status'"><label>{{b('Applies to','ينطبق على')}} *</label><p-dropdown [(ngModel)]="guided.method" [ngModelOptions]="{standalone:true}" [options]="methodOptions" (onChange)="updateGuided()" appendTo="body" [baseZIndex]="1100" styleClass="wb-toolbar-dropdown"><ng-template pTemplate="selectedItem" let-item>{{item || b('All methods','جميع الأنواع')}}</ng-template><ng-template pTemplate="item" let-item>{{item || b('All methods','جميع الأنواع')}}</ng-template></p-dropdown></div>
+            <div class="form-group" *ngIf="ruleChoice==='naming'"><label>{{b('Naming pattern','نمط التسمية')}} *</label><p-dropdown [(ngModel)]="guided.naming" [ngModelOptions]="{standalone:true}" [options]="namingOptions" optionValue="value" optionLabel="label" (onChange)="updateGuided()" appendTo="body" [baseZIndex]="1100" styleClass="wb-toolbar-dropdown"></p-dropdown></div>
+            <div class="form-group" *ngIf="ruleChoice==='required'"><label>{{b('Required field','الحقل الإلزامي')}} *</label><p-dropdown [(ngModel)]="guided.target" [ngModelOptions]="{standalone:true}" [options]="requiredTargets" (onChange)="updateGuided()" appendTo="body" [baseZIndex]="1100" styleClass="wb-toolbar-dropdown"></p-dropdown></div>
+            <div class="form-group"><label>{{b('Severity','شدة المخالفة')}} <span class="required">*</span></label><p-dropdown formControlName="severity" [options]="severities" appendTo="body" [baseZIndex]="1100" styleClass="wb-toolbar-dropdown"></p-dropdown></div>
+          </div>
+          <div class="form-group" *ngIf="ruleChoice==='status'||ruleChoice==='methods'">
+            <label>{{ruleChoice==='status'?b('Required status codes','رموز الاستجابة الإلزامية'):b('Allowed HTTP methods','أنواع الطلبات المسموحة')}} <span class="required">*</span></label>
+            <p-multiSelect [(ngModel)]="guided.values" [ngModelOptions]="{standalone:true}" [options]="ruleChoice==='status'?statusCodes:httpMethods" [filter]="true" display="chip" [showToggleAll]="false" [placeholder]="b('Choose values','اختر القيم')" (onChange)="updateGuided()" appendTo="body" [baseZIndex]="1100" styleClass="wb-toolbar-dropdown"></p-multiSelect>
+          </div>
+          <div class="form-group" *ngIf="ruleChoice==='schema'||ruleChoice==='pagination'">
+            <label>{{ruleChoice==='schema'?b('Required response fields','حقول الاستجابة الإلزامية'):b('Required query parameters','معلمات الاستعلام الإلزامية')}} *</label>
+            <div class="gov-value-entry"><input [(ngModel)]="newValue" [ngModelOptions]="{standalone:true}" (keydown.enter)="$event.preventDefault();addValue()" [placeholder]="ruleChoice==='schema'?'traceId':'pageSize'" dir="ltr"><button type="button" class="btn-secondary" (click)="addValue()" [disabled]="!newValue.trim()"><i class="pi pi-plus"></i> {{b('Add','إضافة')}}</button></div>
+            <div class="gov-value-chips"><span *ngFor="let v of guided.values"><code>{{v}}</code><button type="button" (click)="removeValue(v)" [attr.aria-label]="b('Remove','حذف')+' '+v">×</button></span></div>
+          </div>
+          <ng-container *ngIf="ruleChoice==='advanced'">
+            <div class="form-row"><div class="form-group"><label>{{b('Rule type','نوع القاعدة')}} *</label><p-dropdown formControlName="ruleType" [options]="supportedAdvancedTypes" appendTo="body" [baseZIndex]="1100" styleClass="wb-toolbar-dropdown"></p-dropdown></div><div class="form-group"><label>{{b('Target','الهدف')}} *</label><p-dropdown formControlName="target" [options]="ruleTargets" appendTo="body" [baseZIndex]="1100" styleClass="wb-toolbar-dropdown"></p-dropdown></div></div>
+            <div class="form-group"><label>{{b('Expression','التعبير')}}</label><textarea formControlName="expression" rows="5" dir="ltr"></textarea><small>{{b('Use a supported regex or JSON configuration. Arbitrary scripts are not executed.','استخدم Regex أو JSON مدعومًا. لا يتم تشغيل أكواد برمجية حرة.')}}</small></div>
+                        <p class="gov-notice" *ngIf="!guidedValid">{{b('Check the rule target and expression before saving.','تحقق من هدف القاعدة والتعبير قبل الحفظ.')}}</p>
+            <p class="gov-notice" *ngIf="ruleForm.value.ruleType==='CustomExpression'">{{b('This legacy rule type has no evaluator. Choose a supported type to evaluate it.','هذه القاعدة القديمة ليس لها محرك فحص. اختر نوعًا مدعومًا لفحصها.')}}</p>
+          </ng-container>
+          <div class="gov-rule-info" *ngIf="ruleChoice!=='advanced'"><i class="pi pi-info-circle"></i><div><strong>{{b('Rule preview','معاينة القاعدة')}}</strong><p>{{previewText}}</p></div></div>
+          <div class="gov-rule-examples" *ngIf="ruleChoice!=='advanced' && guidedValid">
+            <div class="pass-example"><strong><i class="pi pi-check"></i> {{b('Pass example','مثال ناجح')}}</strong><code>{{examplePass}}</code></div>
+            <div class="fail-example"><strong><i class="pi pi-times"></i> {{b('Fail example','مثال مخالف')}}</strong><code>{{exampleFail}}</code></div>
+          </div>
+          <div class="form-group"><label>{{b('Message when rule fails','الرسالة عند مخالفة القاعدة')}} *</label><input formControlName="errorMessage" maxlength="2000"></div>
+          <div class="form-group"><label>{{b('Suggested fix (optional)','الإصلاح المقترح (اختياري)')}}</label><input formControlName="suggestedFix" maxlength="2000"></div>
+          <details class="gov-advanced"><summary>{{b('Additional description','وصف إضافي')}}</summary><textarea formControlName="ruleDescription" rows="2"></textarea></details>
+          <label class="form-check"><input type="checkbox" formControlName="isActive"> {{b('Enable this rule','تفعيل القاعدة')}}</label>
+          <div *ngIf="errorKey()" class="gov-error" role="alert">{{errorKey()! | t}}</div>
+          <div class="form-actions"><button type="button" class="btn-secondary" (click)="closeRuleForm()">{{b('Cancel','إلغاء')}}</button><button type="submit" class="btn-primary" [disabled]="ruleForm.invalid || !guidedValid || saving()">{{editingRuleId?b('Update rule','تعديل القاعدة'):b('Create rule','إنشاء القاعدة')}}</button></div>
+        </ng-template>
+      </ng-container>
+      <ng-template #legacyRuleEditor>
       <div class="form-row">
         <div class="form-group">
           <label>Rule Name <span class="required">*</span></label>
@@ -275,7 +331,9 @@
           {{ saving() ? 'Saving...' : (editingRuleId ? 'Update' : 'Create') }}
         </button>
       </div>
-    </form>
+
+</ng-template>
+</form>
   </div>
 </div>
 
@@ -289,6 +347,7 @@
         <p-dropdown [autoDisplayFirst]="false" formControlName="scope" [options]="scopes" (onChange)="onScopeChange($event.value)" appendTo="body" [baseZIndex]="1100" styleClass="wb-toolbar-dropdown" [ariaLabel]="'scope'"></p-dropdown>
       </div>
       <div class="form-group">
+        <ng-container *ngIf="assignmentForm.value.scope==='SwaggerSource'"><label>{{b('Environment','البيئة')}} *</label><p-dropdown [ngModel]="sourceEnvironment" (ngModelChange)="loadAssignmentSources($event)" [ngModelOptions]="{standalone:true}" [options]="environments" optionLabel="name" optionValue="id" [filter]="true" appendTo="body" [baseZIndex]="1100" styleClass="wb-toolbar-dropdown"></p-dropdown></ng-container>
         <label>{{ assignmentForm.value.scope }} <span class="required">*</span></label>
         <p-dropdown [autoDisplayFirst]="false" formControlName="scopeId" [options]="scopeOptions" optionLabel="name" optionValue="id" placeholder="Select..." appendTo="body" [baseZIndex]="1100" styleClass="wb-toolbar-dropdown" [ariaLabel]="'scopeId'"></p-dropdown>
       </div>

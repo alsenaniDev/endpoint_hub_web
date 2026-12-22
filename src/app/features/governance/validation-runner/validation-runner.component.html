@@ -1,3 +1,61 @@
+<div class="page governance-workspace gov-run-page" *ngIf="workbench; else legacyRunner">
+  <header class="gov-header gov-modern-header">
+    <div><nav class="gov-breadcrumb">{{ organization.activeOrganization()?.name }} / {{ 'gov.title' | t }} / {{ 'gov.evaluate' | t }}</nav>
+      <h1>{{ 'gov.evaluate' | t }}</h1><p>{{b('Choose the standard and resources to check.','اختر المعيار والموارد التي تريد فحصها.')}}</p></div>
+    <a [routerLink]="baseRoute" class="btn-secondary"><i class="pi pi-arrow-left eh-icon-directional"></i>{{b('Back to standards','العودة إلى المعايير')}}</a>
+  </header>
+  <p *ngIf="errorKey()" class="gov-error" role="alert">{{errorKey()! | t}}</p>
+  <p *ngIf="!canRun()" class="gov-notice" role="note">{{ 'gov.evaluationUnavailable' | t }}</p>
+  <div class="gov-evaluation-layout">
+    <section class="gov-panel gov-run-config">
+      <div class="gov-section-heading"><div><h2>{{b('Validation setup','إعداد الفحص')}}</h2><p>{{b('Choose your scope, then review what will be checked.','حدد النطاق ثم راجع ما سيتم فحصه.')}}</p></div></div>
+      <div class="gov-rule-steps"><span><b>1</b>{{b('Standard','المعيار')}}</span><i></i><span><b>2</b>{{b('Scope','النطاق')}}</span><i></i><span class="current"><b>3</b>{{b('Review','المراجعة')}}</span></div>
+      <div *ngIf="loading()" class="gov-state" role="status">{{ 'gov.loading' | t }}</div>
+      <form *ngIf="!loading() && canRun()" [formGroup]="form" (ngSubmit)="run()">
+        <div class="form-group"><label>{{b('API standard','معيار API')}} *</label><p-dropdown formControlName="standardId" [options]="standards()" optionLabel="name" optionValue="id" [filter]="true" [placeholder]="b('Select a standard','اختر معيارًا')" appendTo="body" styleClass="wb-toolbar-dropdown"></p-dropdown></div>
+        <div class="gov-rule-info" *ngIf="preview() as p"><i class="pi pi-shield"></i><div><strong>{{p.activeRules}} {{'gov.activeRules' | t}}</strong><p>{{p.assignmentCount}} {{'gov.assignments' | t}}</p></div></div>
+        <div class="form-group"><label>{{b('Scope','النطاق')}} *</label><div class="gov-scope-grid">
+          <button type="button" *ngFor="let c of scopeChoices" [class.selected]="scopeType===c.value" [disabled]="!canSelectScope(c.value) || running()" [attr.aria-pressed]="scopeType===c.value" (click)="setScope(c.value)"><i class="pi" [ngClass]="scopeType===c.value?'pi-check-circle':'pi-circle'"></i><div><strong>{{b(c.en,c.ar)}}</strong><small>{{b(c.hint,c.hintAr)}}</small></div></button>
+        </div></div>
+        <div class="form-group" *ngIf="scopeType==='team'"><label>{{b('Team','الفريق')}} *</label><p-dropdown formControlName="scopeTeamId" [options]="teams()" optionValue="id" optionLabel="name" [filter]="true" appendTo="body" styleClass="wb-toolbar-dropdown"></p-dropdown></div>
+        <div class="form-group" *ngIf="scopeType==='system'"><label>{{b('System','النظام')}} *</label><p-dropdown formControlName="scopeSystemId" [options]="systems()" optionValue="id" optionLabel="name" [filter]="true" appendTo="body" styleClass="wb-toolbar-dropdown"></p-dropdown></div>
+        <div class="form-group" *ngIf="scopeType==='environment'"><label>{{b('Environment','البيئة')}} *</label><p-dropdown formControlName="scopeEnvironmentId" [options]="environments()" optionValue="id" optionLabel="name" [filter]="true" appendTo="body" styleClass="wb-toolbar-dropdown"></p-dropdown></div>
+        <ng-container *ngIf="scopeType==='source'">
+          <div class="form-group"><label>{{b('Source environment','بيئة المصدر')}} *</label><p-dropdown [ngModel]="sourceEnvironment" (ngModelChange)="selectSourceEnvironment($event)" [ngModelOptions]="{standalone:true}" [options]="environments()" optionValue="id" optionLabel="name" [filter]="true" appendTo="body" styleClass="wb-toolbar-dropdown"></p-dropdown></div>
+          <div class="form-group"><label>{{b('Swagger source','مصدر Swagger')}} *</label><p-dropdown formControlName="scopeSwaggerSourceId" [options]="sourceOptions()" optionValue="id" optionLabel="label" [filter]="true" appendTo="body" styleClass="wb-toolbar-dropdown"></p-dropdown><p *ngIf="sourceLoading()" role="status">{{b('Loading sources…','جاري تحميل المصادر…')}}</p><p *ngIf="sourceError()">{{b('Could not load sources.','تعذر تحميل المصادر.')}}</p></div>
+        </ng-container>
+        <ng-container *ngIf="scopeType==='endpoint'">
+          <div class="form-group"><label>{{b('Search endpoints','البحث في نقاط النهاية')}}</label><div class="gov-value-entry"><input type="search" [ngModel]="endpointSearch" (ngModelChange)="endpointSearch=$event" [ngModelOptions]="{standalone:true}" (keydown.enter)="$event.preventDefault();searchEndpoints(endpointSearch)" placeholder="/orders"><button type="button" class="btn-secondary" (click)="searchEndpoints(endpointSearch)"><i class="pi pi-search"></i> {{b('Search','بحث')}}</button></div></div>
+          <div class="form-group"><label>{{b('Endpoint','نقطة النهاية')}} *</label><p-dropdown formControlName="scopeEndpointId" [options]="endpointOptions()" optionValue="id" optionLabel="label" [filter]="true" appendTo="body" styleClass="wb-toolbar-dropdown"></p-dropdown><small>{{b('Search to find other endpoints.','ابحث للوصول إلى نقاط نهاية أخرى.')}}</small><p *ngIf="endpointLoading()" role="status">{{b('Loading endpoints…','جاري تحميل نقاط النهاية…')}}</p><p *ngIf="endpointError()">{{b('Could not load endpoints.','تعذر تحميل نقاط النهاية.')}}</p></div>
+        </ng-container>
+        <div class="gov-notice" *ngIf="preview()?.organizationWide">{{b('No assignments: all organization endpoints will be checked.','لا يوجد تخصيص: سيتم فحص جميع نقاط النهاية داخل المؤسسة.')}}</div>
+        <div class="gov-notice" *ngIf="preview() && preview()!.activeRules===0">{{b('This standard has no active rules.','لا توجد قواعد مفعلة في هذا المعيار.')}}</div>
+        <div class="gov-notice" *ngIf="preview() && preview()!.endpointCount===0">{{b('No endpoints in this scope. Select another resource.','لا توجد نقاط نهاية في هذا النطاق. اختر موردًا آخر.')}}</div>
+        <p *ngIf="errorMessage" class="gov-error" role="alert">{{errorMessage}}</p>
+        <footer class="gov-run-footer"><small>{{b('Only saved contract metadata is evaluated.','يتم فحص بيانات العقود المحفوظة فقط.')}}</small><button type="submit" class="btn-primary" [disabled]="running()||!readyToRun"><i class="pi pi-play"></i> {{(running()?'gov.evaluating':'gov.evaluate')|t}}</button></footer>
+      </form>
+    </section>
+    <aside class="gov-review-stack">
+      <section class="gov-panel"><div class="gov-section-heading"><div><h2>{{b('Review before running','مراجعة قبل الفحص')}}</h2><p>{{selectedStandard?.name||'—'}}</p></div></div>
+        <div *ngIf="previewLoading()" class="gov-state" role="status">{{b('Checking scope…','جاري التحقق من النطاق…')}}</div>
+        <div *ngIf="previewError()" class="gov-error">{{b('Could not preview this scope.','تعذر معاينة هذا النطاق.')}} <button class="btn-secondary" (click)="refreshPreview()">{{'gov.retry'|t}}</button></div>
+        <ng-container *ngIf="preview() as p"><dl class="gov-review-list"><div><dt>{{b('Scope','النطاق')}}</dt><dd>{{scopeResourceName||scopeLabel}}</dd></div><div><dt>{{'gov.activeRules'|t}}</dt><dd>{{p.activeRules}}</dd></div><div><dt>{{b('Endpoints in scope','نقاط النهاية داخل النطاق')}}</dt><dd>{{p.endpointCount}}</dd></div><div><dt>{{b('Systems','الأنظمة')}}</dt><dd>{{p.systemCount}}</dd></div><div><dt>{{b('Environments','البيئات')}}</dt><dd>{{p.environmentCount}}</dd></div></dl></ng-container>
+        <div class="gov-rule-info"><i class="pi pi-info-circle"></i><div><strong>{{b('Contract metadata only','فحص بيانات العقود فقط')}}</strong><p>{{b('No live API requests are sent.','لن يتم إرسال طلبات إلى نقاط النهاية الحية.')}}</p></div></div>
+      </section>
+      <section class="gov-panel gov-last-run"><h2>{{result()?('gov.results'|t):b('Last validation','آخر فحص')}}</h2>
+        <div *ngIf="(result()||lastRun()) as r;else noHistory">
+          <div class="gov-run-score"><strong>{{r.overallComplianceScore==null?('gov.notEvaluated'|t):((r.overallComplianceScore|number:'1.0-1')+'%')}}</strong><div><b>{{'gov.score'|t}}</b><p>{{r.passedEndpoints}} / {{r.totalEndpoints}} {{'gov.compliant'|t}}</p></div></div>
+          <p>{{r.status}} · {{r.createdAt|date:'short'}}</p>
+          <div class="gov-segments" *ngIf="r.totalEndpoints"><i class="passed" [style.width.%]="100*r.passedEndpoints/r.totalEndpoints"></i><i class="failed" [style.width.%]="100*r.failedEndpoints/r.totalEndpoints"></i><i class="unverified" [style.width.%]="100*(r.totalEndpoints-r.passedEndpoints-r.failedEndpoints)/r.totalEndpoints"></i></div>
+          <div class="gov-bar-labels"><span>{{r.passedEndpoints}} {{'gov.passed'|t}}</span><span>{{r.failedEndpoints}} {{'gov.failed'|t}}</span><span>{{r.totalEndpoints-r.passedEndpoints-r.failedEndpoints}} {{'gov.unverifiedEndpoints'|t}}</span></div>
+          <a class="btn-secondary" [routerLink]="[baseRoute,'runs',r.id,'report']"><i class="pi pi-list"></i> {{'gov.viewFindings'|t}}</a>
+        </div>
+        <ng-template #noHistory><div class="gov-state">{{'gov.noRuns'|t}}</div></ng-template>
+      </section>
+    </aside>
+  </div>
+</div>
+<ng-template #legacyRunner>
 <div class="page" [class.governance-workspace]="workbench">
 <div class="back-nav">
   <a [routerLink]="baseRoute" class="back-link eh-action-link"><i class="pi pi-arrow-left eh-icon-directional" aria-hidden="true"></i> Back to Standards</a>
@@ -126,3 +184,5 @@
   </div>
 </div>
 </div>
+
+</ng-template>

@@ -72,6 +72,12 @@
         <button *ngIf="canManage()" class="btn-primary" (click)="openForm()">{{ 'gov.newStandard' | t }}</button>
       </div>
     </header>
+    <section class="gov-metrics" *ngIf="overview() as summary" aria-label="Standards summary">
+      <article class="gov-metric"><span class="pi pi-shield gov-metric-icon"></span><span>{{ 'gov.standards' | t }}</span><strong>{{ summary.standards }}</strong><small>{{ summary.activeStandards }} {{ 'gov.active' | t }}</small></article>
+      <article class="gov-metric"><span class="pi pi-list gov-metric-icon"></span><span>{{ 'gov.activeRules' | t }}</span><strong>{{ summary.activeRules }}</strong><small>{{ 'gov.activeStandards' | t }}</small></article>
+      <article class="gov-metric"><span class="pi pi-sitemap gov-metric-icon"></span><span>{{ 'gov.assignedEndpoints' | t }}</span><strong>{{ summary.assignedEndpoints }}</strong><small>{{ 'gov.assignedResources' | t }}</small></article>
+      <article class="gov-metric"><span class="pi pi-chart-bar gov-metric-icon"></span><span>{{ 'gov.latestCompliance' | t }}</span><strong>{{ summary.latestComplianceScore == null ? ('gov.notEvaluated' | t) : ((summary.latestComplianceScore | number:'1.0-1') + '%') }}</strong><small *ngIf="summary.latestTotalEndpoints != null">{{ summary.latestPassedEndpoints }} / {{ summary.latestTotalEndpoints }} {{ 'gov.compliant' | t }}</small></article>
+    </section>
     <details class="gov-panel gov-quick-guide" *ngIf="!structuralOnly()">
       <summary>{{ 'gov.quickGuideTitle' | t }}</summary>
       <p>{{ 'gov.quickGuideIntro' | t }}</p>
@@ -95,7 +101,7 @@
           <input type="search" [attr.aria-label]="'gov.search' | t" [placeholder]="'gov.search' | t" [value]="search" (input)="onSearch($event)">
         </label>
         <label class="gov-filter wb-resource-filter-field">{{ 'gov.status' | t }}
-          <p-dropdown [autoDisplayFirst]="false" [ngModel]="statusFilter === undefined ? '' : (statusFilter ? 'true' : 'false')" (ngModelChange)="onStatusChange($event)" [options]="[{label: ('gov.allStatuses' | t),value:''},{label: ('gov.active' | t),value:'true'},{label: ('gov.inactive' | t),value:'false'}]" optionLabel="label" optionValue="value" [placeholder]="'gov.allStatuses' | t" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="'gov.status' | t"></p-dropdown>
+          <p-dropdown [autoDisplayFirst]="false" [ngModel]="statusFilter === undefined ? '' : (statusFilter ? 'true' : 'false')" (ngModelChange)="onStatusChange($event)" [options]="statusOptions" optionLabel="label" optionValue="value" [placeholder]="'gov.allStatuses' | t" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="'gov.status' | t"><ng-template pTemplate="selectedItem" let-option>{{option?.label | t}}</ng-template><ng-template pTemplate="item" let-option>{{option.label | t}}</ng-template></p-dropdown>
         </label>
         </div>
         <div class="gov-explorer-label">{{ 'gov.standards' | t }}</div>
@@ -125,10 +131,10 @@
         <ng-container *ngIf="!loading()">
           <div *ngFor="let std of selectedStandards(); trackBy: trackStandard">
             <div class="gov-resource-actions" *ngIf="canManage()">
-              <button class="btn-secondary" (click)="openForm(std)">{{ 'gov.editStandard' | t }}</button>
+
               <button class="btn-ghost" (click)="delete(std.id)">{{ 'gov.deleteStandard' | t }}</button>
             </div>
-            <app-governance-detail [sourceStandardId]="std.id" [embedded]="true" (standardChanged)="refreshList()"></app-governance-detail>
+            <app-governance-detail [sourceStandardId]="std.id" [embedded]="true" (standardChanged)="refreshList()" (editStandard)="openForm($event)"></app-governance-detail>
           </div>
         </ng-container>
       </section>

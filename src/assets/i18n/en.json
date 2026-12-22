@@ -1356,5 +1356,11 @@
   "authProfiles.workspace.type.ApiKey": "API key",
   "authProfiles.workspace.type.BasicAuth": "Basic auth",
   "authProfiles.workspace.type.CustomHeader": "Custom header",
-  "authProfiles.workspace.type.AutoLoginToken": "Automatic login"
+  "authProfiles.workspace.type.AutoLoginToken": "Automatic login",
+  "gov.latestCompliance": "Latest compliance",
+  "gov.compliant": "Compliant",
+  "gov.activeStandards": "Across active standards",
+  "gov.assignedResources": "Assigned resources",
+  "gov.assignedEndpoints": "Assigned endpoints",
+  "gov.activeRules": "Active rules"
 }

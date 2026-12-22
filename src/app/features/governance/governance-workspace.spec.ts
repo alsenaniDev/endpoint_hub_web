@@ -56,10 +56,14 @@ describe('Governance policy presentation migration', () => {
     structural = signal(false);
     requireMutation = jasmine.createSpy().and.callFake((key: string) => !structural() && permissions.has(key));
     api = jasmine.createSpyObj<ApiService>('ApiService', [
-      'getStandards', 'getStandard', 'getRules', 'getAssignments', 'getValidationRuns', 'getComplianceReport',
+      'getGovernanceOverview','previewValidation','getEndpoints','getSwaggerSources','getStandards', 'getStandard', 'getRules', 'getAssignments', 'getValidationRuns', 'getComplianceReport',
       'getTeams', 'getSystems', 'getEnvironments', 'createStandard', 'updateStandard', 'deleteStandard',
       'createRule', 'updateRule', 'deleteRule', 'createAssignment', 'removeAssignment', 'deleteValidationRun', 'runValidation'
     ]);
+    api.getGovernanceOverview.and.returnValue(of({success:true,data:{standards:2,activeStandards:2,activeRules:3,assignedEndpoints:2,latestComplianceScore:50,latestTotalEndpoints:2,latestPassedEndpoints:1}}));
+    api.previewValidation.and.returnValue(of({success:true,data:{activeRules:2,assignmentCount:1,endpointCount:2,systemCount:1,environmentCount:1,organizationWide:false}}));
+    api.getEndpoints.and.returnValue(of({success:true,data:paged([])}));
+    api.getSwaggerSources.and.returnValue(of({success:true,data:[]}));
     api.getStandards.and.returnValue(of({ success: true, data: paged([standard, { ...standard, id: 'standard-b', name: 'Response standards' }]) }));
     api.getStandard.and.callFake(id => of({ success: true, data: { ...standard, id,
       name: id === standard.id ? standard.name : 'Response standards' } }));
@@ -347,6 +351,22 @@ describe('Governance policy presentation migration', () => {
     expect(api.createAssignment).toHaveBeenCalledWith(standard.id, { scope: 'Team', scopeId: 'team-a' });
   });
 
+  it('creates a guided POST status-code rule with an explicit typed contract',async()=>{
+    permissions.add('governance.manage');
+    const {harness,element}=await render('/workbench/governance/standards/standard-a');
+    const component=harness.routeDebugElement!.componentInstance as GovernanceDetailComponent;
+    component.openRuleForm();harness.detectChanges();
+    expect(element.querySelector('.gov-rule-types')).not.toBeNull();
+    component.selectCheck('status');component.configureCheck();harness.detectChanges();
+    expect(element.querySelector('.gov-rule-examples')).not.toBeNull();
+    expect(component.previewText).toContain('201');component.submitRule();
+    expect(api.createRule).toHaveBeenCalledWith(standard.id,jasmine.objectContaining({
+      ruleType:'StatusCode',target:'StatusCode',expression:'{"method":"POST","required":["201"]}'
+    }));
+    component.openRuleForm();component.selectCheck('status');component.configureCheck();component.guided.values=[];
+    api.createRule.calls.reset();component.submitRule();expect(api.createRule).not.toHaveBeenCalled();
+  });
+
   it('blocks direct rule, assignment and run deletion callbacks for Viewer', async () => {
     structural.set(true);
     permissions.add('governance.manage');
@@ -383,6 +403,18 @@ describe('Governance policy presentation migration', () => {
     expect(harness.routeNativeElement?.querySelector('.gov-finding')).not.toBeNull();
   });
 
+  it('previews the exact selected scope and prevents incomplete or zero endpoint execution',async()=>{
+    permissions.add('governance.run');permissions.add('endpoints.view');
+    const {harness}=await render('/workbench/governance/validate?standardId=standard-a');
+    const c=harness.routeDebugElement!.componentInstance as ValidationRunnerComponent;
+    expect(c.preview()?.endpointCount).toBe(2);
+    c.setScope('endpoint');c.run();expect(api.runValidation).not.toHaveBeenCalled();
+    api.previewValidation.and.returnValue(of({success:true,data:{activeRules:2,assignmentCount:1,endpointCount:0,systemCount:0,environmentCount:0,organizationWide:false}}));
+    c.form.patchValue({scopeEndpointId:'endpoint-a'});c.run();
+    expect(api.previewValidation).toHaveBeenCalledWith({standardId:standard.id,scopeEndpointId:'endpoint-a'});
+    expect(api.runValidation).not.toHaveBeenCalled();
+  });
+
   it('refuses evaluation without its mutation permission', async () => {
     const { harness, element } = await render('/workbench/governance/validate');
     const component = harness.routeDebugElement!.componentInstance as ValidationRunnerComponent;
@@ -394,6 +426,7 @@ describe('Governance policy presentation migration', () => {
 
   it('surfaces scope-load failures and unsuccessful validation responses', async () => {
     permissions.add('governance.run');
+    permissions.add('teams.view');
     api.getTeams.and.returnValue(throwError(() => new HttpErrorResponse({ status: 403 })));
     api.runValidation.and.returnValue(of({ success: false, message: 'Validation rejected' }));
     const { harness } = await render('/workbench/governance/validate');
@@ -409,6 +442,7 @@ describe('Governance policy presentation migration', () => {
     const { harness, element } = await render('/workbench/governance/runs/run-a/report');
     const component = harness.routeDebugElement!.componentInstance as ComplianceReportComponent;
     expect(element.querySelector('.stats-row, .stat-card')).toBeNull();
+    expect(element.querySelectorAll('.gov-metric').length).toBe(4);
     component.toggleEndpoint('endpoint-a');
     harness.detectChanges();
     expect(element.textContent).toContain(rule.suggestedFix!);
