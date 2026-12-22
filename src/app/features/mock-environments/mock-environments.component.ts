@@ -10,7 +10,7 @@ import { ApiResponse } from '../../core/models/models';
 import { MockApi, MockEnvironment, MockNamedScenario, MockOperation, MockRequestLog, MockRevision, MockScenario, MockUsage, MockCreationAvailability, MockPaginationOptions, MockScenarioContract, Pagination } from './mock-api.service';
 import { copy } from './mock-labels';
 import { newMockContractDraft } from './mock-contract-draft';
-import { buildVisualResponses, buildIndependentScenario, visualFromScenarioContract, newField, newParameter, newVisualDraft, VisualField, VisualDraft, AdditionalVisualResponse } from './mock-visual-draft';
+import { buildVisualResponses, buildIndependentScenario, buildCustomResponseContract, visualFromScenarioContract, newField, newParameter, newVisualDraft, VisualField, VisualDraft, AdditionalVisualResponse } from './mock-visual-draft';
 
 const pageDefaults = (): Pagination => ({
   items: '', pageParameter: '', sizeParameter: '', totalRecords: 30,
@@ -92,6 +92,99 @@ export class MockEnvironmentsComponent implements OnInit {
     this.additionalResponses.splice(this.responseIndex-1,1);
     this.responseIndex=0;
   }
+
+  readonly isActiveScenario=(item:MockNamedScenario)=>item.isActive;
+  readonly scenarioTabs = [{value:'request',en:'Request',ar:'الطلب'},{value:'response',en:'Response',ar:'الاستجابة'},{value:'behavior',en:'Behavior',ar:'السلوك'}] as const;
+  readonly independentSourceChoices=computed(()=>this.sourceChoices().filter(item=>item.value!=='ContractExample'));
+  private fallbackName(op:MockOperation):string {
+    if(!op.scenarios?.some(item=>item.name.toLowerCase()==='default'))return 'Default';
+    let name='Original contract';
+    for(let n=2;op.scenarios.some(item=>item.name.toLowerCase()===name.toLowerCase());n++)name='Original contract '+n;
+    return name;
+  }
+  scenarioTab:'request'|'response'|'behavior'='response';
+  readonly operationChoices = computed(() => (this.details()?.operations??[]).map(op=>({label:op.method+'  '+op.path,value:op.method+' '+op.path})));
+  operationKey(op:MockOperation|null):string { return op ? op.method+' '+op.path : ''; }
+  selectOperation(key:string):void {
+    const op=this.details()?.operations?.find(item=>this.operationKey(item)===key);
+    if(op)this.pickOperation(op);
+  }
+  fallbackScenario(op:MockOperation):MockScenario {
+    if(op.fallbackScenario)return {...op.fallbackScenario};
+    if(!op.scenarios?.some(item=>item.isActive)&&op.scenario)return {...op.scenario};
+    const statuses=op.documentedStatuses??[];
+    const exact=statuses.filter(code=>/^[2-5]\d\d$/.test(code)).map(Number).sort((a,b)=>a-b);
+    let code=exact.find(value=>value<300)??(statuses.includes('2XX')?200:0);
+    code ||= exact[0]??(statuses.includes('default')?200:0);
+    if(!code)for(const range of ['3XX','4XX','5XX'])if(statuses.includes(range)){code=Number(range[0])*100;break;}
+    return {statusCode:code,source:'Generated',delayMilliseconds:0};
+  }
+  showFallback(op:MockOperation):boolean {
+    return !!op;
+  }
+  async activateNamed(name:string):Promise<void> {
+    const m=this.details(),op=this.operation();
+    if(!m||!op||this.busy())return;
+    const selected=op.scenarios?.find(item=>item.name===name);
+    if(!selected||selected.isActive)return;
+    await this.submit('scenarioActionError',async current=>{
+      const updated=valueOf(await this.scoped(this.api.activateScenario(m.id,op,name)));
+      if(current!==this.generation)return;
+      this.updateOperation(updated,op,name);this.notice.set('scenarioActivated');
+    });
+  }
+  async activateFallback():Promise<void> {
+    const m=this.details(),op=this.operation();
+    if(!m||!op||!op.scenarios?.some(item=>item.isActive)||this.busy())return;
+    await this.submit('scenarioActionError',async current=>{
+      const updated=valueOf(await this.scoped(this.api.activateFallback(m.id,op)));
+      if(current!==this.generation)return;
+      this.updateOperation(updated,op);this.notice.set('scenarioActivated');
+    });
+  }
+  pendingScenarioTransition:(()=>void)|null=null;
+  private scenarioSnapshot='';
+  private fingerprint():string {
+    return JSON.stringify([this.scenario,this.independentScenario,this.scenarioVisual,this.usePagination,this.pagination]);
+  }
+  private guardScenarioTransition(action:()=>void):void{
+    if(this.scenario&&(this.newScenario||this.scenarioSnapshot!==this.fingerprint())){
+      this.pendingScenarioTransition=action;
+    }else action();
+  }
+  requestScenario(name:string):void {
+    if(!this.newScenario&&this.editingScenario===name)return;
+    this.guardScenarioTransition(()=>this.chooseScenario(name));
+  }
+  requestActivation(name:string):void{
+    this.guardScenarioTransition(()=>{void(name?this.activateNamed(name):this.activateFallback());});
+  }
+  requestNewScenario():void { this.guardScenarioTransition(()=>this.startScenario()); }
+  requestDuplicate():void { this.guardScenarioTransition(()=>this.duplicateScenario()); }
+  discardScenarioChanges():void {
+    const action=this.pendingScenarioTransition;this.pendingScenarioTransition=null;action?.();
+  }
+  duplicateScenario():void {
+    const op=this.operation(),chosen=this.namedScenario();
+    if(!op||!chosen||(op.scenarios?.length??0)>=10)return;
+    this.setScenarioDraft(op,structuredClone(chosen.scenario),chosen.contract?structuredClone(chosen.contract):null);
+    this.newScenario=true;this.activateNewScenario=false;this.confirmDeleteScenario=false;this.scenarioTab='response';
+    const stem=chosen.name.slice(0,68)+' copy';
+    let name=stem;
+    for(let n=2;op.scenarios?.some(item=>item.name.toLowerCase()===name.toLowerCase());n++)name=stem+' '+n;
+    this.newScenarioName=name;
+  }
+  scenarioSummary(s:MockScenario):string {
+    if(s.source==='CustomJson')return this.t('custom');
+    if(s.source==='ContractExample')return this.t('example');
+    if(s.pagination)return this.b('Paginated list','قائمة مع ترقيم الصفحات')+' · '+s.pagination.totalRecords;
+    if(s.arrayItems!=null)return this.b('List','قائمة')+' · '+s.arrayItems;
+    return s.delayMilliseconds?this.b('Delay','تأخير')+' '+s.delayMilliseconds/1000+' s':this.t('generated');
+  }
+  customPreview():string {
+    try{return JSON.stringify(JSON.parse(this.scenario?.customJson??''),null,2);}catch{return '';}
+  }
+
   readonly standalone = {standalone:true};
   readonly parameterLocations = [{label:'Query',value:'query'},{label:'Path',value:'path'},{label:'Header',value:'header'}];
   readonly contractModes = computed(() => [{label:this.t('manualEndpoint'),value:'manual'},{label:this.t('pasteContract'),value:'paste'},{label:this.t('uploadContract'),value:'file'}]);
@@ -294,6 +387,7 @@ export class MockEnvironmentsComponent implements OnInit {
       const result = valueOf(await this.scoped(this.api.get(id)));
       if (current !== this.generation) return;
       this.showDetails(result);
+      if(result.operations?.length===1)this.pickOperation(result.operations[0]);
     });
   }
 
@@ -415,7 +509,7 @@ export class MockEnvironmentsComponent implements OnInit {
 
   pickOperation(op: MockOperation | null): void {
     this.operation.set(op); this.credentials.set(null); this.credsConfirm = '';
-    this.chooseScenario(op?.scenarios?.find(item => item.isActive)?.name ?? '');
+    this.scenarioTab='response'; this.chooseScenario(op?.scenarios?.find(item => item.isActive)?.name ?? '');
   }
 
   chooseScenario(name: string): void {
@@ -424,7 +518,8 @@ export class MockEnvironmentsComponent implements OnInit {
     this.confirmDeleteScenario = false;
     const op = this.operation();
     const selected = op?.scenarios?.find(item => item.name === name);
-    this.setScenarioDraft(op, selected?.scenario ?? op?.scenario,selected?.contract);
+    this.scenarioTab="response"; this.setScenarioDraft(op, selected?.scenario ?? (op?this.fallbackScenario(op):null),selected?.contract);
+    this.pendingScenarioTransition=null; this.scenarioSnapshot=this.fingerprint();
   }
 
   startScenario(): void {
@@ -432,6 +527,7 @@ export class MockEnvironmentsComponent implements OnInit {
     if (!op || (op.scenarios?.length ?? 0) >= 10) return;
     this.chooseScenario('');
     this.newScenario = true;
+    if(this.scenario)this.scenario.source='Generated';
     if(this.canDefineScenario())this.openIndependentScenario();
   }
 
@@ -439,6 +535,11 @@ export class MockEnvironmentsComponent implements OnInit {
     return this.operation()?.scenarios?.find(item => item.name === this.editingScenario);
   }
 
+  private visualForScenario(contract:MockScenarioContract, scenario:MockScenario):VisualDraft|null{
+    if(scenario.source!=='CustomJson')return visualFromScenarioContract(contract,scenario);
+    const requestOnly:MockScenarioContract={...contract,responses:{[scenario.statusCode]:{description:'Custom response',content:{'application/json':{schema:{type:'object',properties:{}}}}}}};
+    return visualFromScenarioContract(requestOnly,{statusCode:scenario.statusCode,source:'Generated',delayMilliseconds:scenario.delayMilliseconds});
+  }
   private setScenarioDraft(op: MockOperation | null, scenario?: MockScenario | null,contract?:MockScenarioContract|null): void {
     this.scenarioSaveIssue.set(null);this.independentEditorError=false;
     this.selectedScenarioContract=contract??null;
@@ -447,7 +548,7 @@ export class MockEnvironmentsComponent implements OnInit {
     this.usePagination=!!scenario?.pagination;
     this.pagination=this.usePagination?{...scenario!.pagination!}:pageDefaults();
     this.paginationAutoDefaults=false;
-    const visual=contract&&this.scenario?visualFromScenarioContract(contract,this.scenario):null;
+    const visual=contract&&this.scenario?this.visualForScenario(contract,this.scenario):null;
     this.independentScenario=!!visual;this.scenarioVisual=visual??newVisualDraft();
     if(this.independentScenario)this.clearPaginationOptions();
     else if(this.usePagination)void this.refreshPaginationOptions();
@@ -465,7 +566,7 @@ export class MockEnvironmentsComponent implements OnInit {
       if(this.scenario.statusCode===0)this.scenario.statusCode=200;
     }else{
       const contract=this.selectedScenarioContract??this.operation()?.baseContract;
-      const visual=contract?visualFromScenarioContract(contract,this.scenario):null;
+      const visual=contract?this.visualForScenario(contract,this.scenario):null;
       if(!visual){this.independentEditorError=true;return;}
       this.scenarioVisual=visual;
     }
@@ -482,7 +583,13 @@ export class MockEnvironmentsComponent implements OnInit {
   private buildCurrentIndependentScenario():ReturnType<typeof buildIndependentScenario>{
     const op=this.operation(),scenario=this.scenario;
     if(!op||!scenario)throw new Error('No endpoint');
-    return buildIndependentScenario(op.method,op.path,Number(scenario.statusCode),this.scenarioVisual);
+    const visual=this.scenarioVisual;
+    if(scenario.source!=='CustomJson')return buildIndependentScenario(op.method,op.path,Number(scenario.statusCode),visual);
+    if(!this.scenarioHasResponseBody())throw new Error('No response body');
+    const built=buildIndependentScenario(op.method,op.path,Number(scenario.statusCode),{...visual,shape:'object',response:[]});
+    const custom:MockScenario={statusCode:Number(scenario.statusCode),source:'CustomJson',delayMilliseconds:visual.delay,
+      mediaType:scenario.mediaType?.trim()||undefined,customJson:scenario.customJson};
+    return {scenario:custom,contract:buildCustomResponseContract({...built.contract,responses:this.selectedScenarioContract?.responses??built.contract.responses},custom,this.details()?.contractVersion??'3.1')};
   }
 
   async switchScenario(action: 'activate' | 'delete'): Promise<void> {
@@ -616,6 +723,7 @@ export class MockEnvironmentsComponent implements OnInit {
     const issues: Array<{field: keyof typeof copy; reason: keyof typeof copy}> = [];
     const add = (field: keyof typeof copy, reason: keyof typeof copy) => issues.push({field, reason});
     if (!s || !op) return [{field: 'status', reason: 'scenarioStatusError'}];
+    if(!this.newScenario&&!this.namedScenario()&&(op.scenarios?.length??0)>=10)add('scenarioName','scenarioNameConflict');
     if (this.newScenario) {
       const name = this.newScenarioName.trim();
       if (!name || name.length > 80 || /[\u0000-\u001f\u007f]/.test(name))
@@ -624,7 +732,7 @@ export class MockEnvironmentsComponent implements OnInit {
         add('scenarioName', 'scenarioNameConflict');
     }
     if(this.independentScenario){
-      try{this.buildCurrentIndependentScenario();}catch{add('scenario','independentScenarioInvalid');}
+      try{this.buildCurrentIndependentScenario();}catch{add(s.source==='CustomJson'?'custom':'scenario',s.source==='CustomJson'?'scenarioJsonError':'independentScenarioInvalid');}
       return issues;
     }
     if (!this.statusOptions(op).includes(s.statusCode)) add('status', 'scenarioStatusError');
@@ -679,13 +787,19 @@ export class MockEnvironmentsComponent implements OnInit {
         pageSize: this.responsePointer(p.pageSize), totalPages: this.responsePointer(p.totalPages)
       } : undefined
     };
+    const baseContract=this.selectedScenarioContract??op.baseContract;
+    let contract=independent?.contract??this.selectedScenarioContract??undefined;
+    if(!independent && payload.source==='CustomJson' && this.canDefineScenario() && baseContract){
+      try{contract=buildCustomResponseContract(baseContract,payload,this.details()!.contractVersion!);}
+      catch{this.scenarioSaveIssue.set('scenarioJsonError');return;}
+    }
     const named = this.namedScenario();
-    const name = this.newScenario ? this.newScenarioName.trim() : named?.name;
-    const activate = this.newScenario ? this.activateNewScenario : named?.isActive ?? true;
+    const name = this.newScenario ? this.newScenarioName.trim() : named?.name ?? ((op.scenarios?.length??0)>0?this.fallbackName(op):undefined);
+    const activate = this.newScenario ? this.activateNewScenario : named?.isActive ?? !op.scenarios?.some(item=>item.isActive);
     this.scenarioSaveIssue.set(null);
     await this.submit('saveError', async (current) => {
       let result: ApiResponse<MockEnvironment>;
-      try { result = await this.scoped(this.api.scenario(m.id, op, payload, name, activate,independent?.contract)); }
+      try { result = await this.scoped(this.api.scenario(m.id, op, payload, name, activate,contract)); }
       catch (err: any) {
         if (current !== this.generation) return;
         if (err?.status === 400 && payload.pagination && typeof err.error?.message === 'string') {
@@ -696,6 +810,7 @@ export class MockEnvironmentsComponent implements OnInit {
           else if (message.includes('documented response object')) this.scenarioSaveIssue.set('paginationContractObjectError');
           if (this.scenarioSaveIssue()) return;
         }
+        if(err?.status===400 && payload.source==='CustomJson'){this.scenarioSaveIssue.set('customContractError');return;}
         throw err;
       }
       if (!result.success) throw new Error('Failed');

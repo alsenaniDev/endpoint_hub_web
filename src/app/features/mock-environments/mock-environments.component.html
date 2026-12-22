@@ -42,8 +42,8 @@
     </ng-container>
   </section>
 
-  <ng-template #scenarioFields let-v="v" let-hasBody="hasBody">
-          <section class="wide builder-section">
+  <ng-template #scenarioFields let-v="v" let-hasBody="hasBody" let-tab="tab">
+          <section class="wide builder-section" *ngIf="!tab || tab === 'request'">
             <header class="detail-heading"><h3>{{ b('Parameters','الباراميترات') }}</h3><button type="button" (click)="addParameter(v)" [disabled]="busy()">{{ b('Add parameter','إضافة باراميتر') }}</button></header>
             <p class="hint">{{ b('Path placeholders are required automatically. Values are optional examples.','باراميترات المسار مطلوبة تلقائياً. القيم أمثلة اختيارية.') }}</p>
             <div class="builder-row parameter-row" *ngFor="let p of v.parameters; let i = index">
@@ -55,11 +55,11 @@
               <button type="button" class="danger-text" [attr.aria-label]="b('Remove parameter','حذف الباراميتر')" (click)="v.parameters.splice(i,1)" [disabled]="busy()"><i class="pi pi-trash" aria-hidden="true"></i></button>
             </div>
           </section>
-          <section class="wide builder-section">
+          <section class="wide builder-section" *ngIf="!tab || tab === 'request'">
             <header class="detail-heading"><h3>{{ b('Request Body','محتوى الطلب') }}</h3><label class="check"><input type="checkbox" [(ngModel)]="v.requestBody" [ngModelOptions]="standalone" [disabled]="busy()"> {{ b('Include JSON body','يتضمن Body') }}</label></header>
             <ng-container *ngIf="v.requestBody" [ngTemplateOutlet]="fieldRows" [ngTemplateOutletContext]="{fields:v.body,level:0,response:false}"></ng-container>
           </section>
-          <section class="wide builder-section">
+          <section class="wide builder-section" *ngIf="!tab || tab === 'response'">
             <h3>{{ b('Response body','جسم الاستجابة') }}</h3>
             <ng-container *ngIf="hasBody; else noManualResponseBody">
             <div class="form-grid">
@@ -256,53 +256,62 @@
       </ul>
     </section>
 
-    <div *ngIf="panel === 'operations'" class="workspace">
-      <section class="surface operations">
-        <h2>{{ t('operations') }}</h2>
-        <label class="wb-filter-search mock-search"><i class="pi pi-search" aria-hidden="true"></i><input type="search" [(ngModel)]="search" [placeholder]="t('search')" [attr.aria-label]="t('search')"></label>
-        <p *ngIf="!shownOperations().length" class="hint">{{ t('noOperations') }}</p>
-        <ul>
-          <li *ngFor="let op of shownOperations()">
-            <button type="button" [disabled]="busy()" class="row" [class.selected]="operation() === op" [attr.aria-pressed]="operation() === op" (click)="pickOperation(op)">
-              <span class="route" dir="ltr"><strong>{{ op.method }}</strong><code>{{ op.path }}</code></span>
-              <small *ngIf="op.summary" class="hint">{{ op.summary }}</small>
-            </button>
-          </li>
-        </ul>
+    <ng-container *ngIf="panel === 'operations'">
+      <section class="surface operation-toolbar">
+        <label><span>{{t('operations')}}</span>
+          <p-dropdown [autoDisplayFirst]="false" [ngModel]="operationKey(operation())" (ngModelChange)="selectOperation($event)" [options]="operationChoices()" optionLabel="label" optionValue="value" [filter]="true" [filterPlaceholder]="t('search')" [placeholder]="t('chooseOperation')" [disabled]="busy()" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="t('operations')"></p-dropdown>
+        </label>
+        <div *ngIf="operation() as op" class="url">
+          <label *ngIf="endpointUrl(op) as url"><span>{{t('endpointUrl')}}</span><input readonly dir="ltr" [value]="url"></label>
+          <button *ngIf="endpointUrl(op) as url" type="button" (click)="copyValue(url)">{{t('copy')}}</button>
+        </div>
       </section>
-      <section class="surface editor">
-        <ng-container *ngIf="operation() as op; else chooseOperation">
-          <h2>{{ t('scenario') }}</h2>
-          <p class="route" dir="ltr"><strong>{{ op.method }}</strong><code>{{ op.path }}</code></p>
-          <div *ngIf="endpointUrl(op) as url" class="url"><label><span>{{ t('endpointUrl') }}</span><input readonly dir="ltr" [value]="url"></label><button type="button" (click)="copyValue(url)">{{ t('copy') }}</button></div>
-          <section class="scenario-picker" [attr.aria-label]="t('chooseScenario')">
-            <label *ngIf="!newScenario"><span>{{ t('chooseScenario') }}</span>
-              <p-dropdown [autoDisplayFirst]="false" [disabled]="busy()" [ngModel]="editingScenario" [placeholder]="t('contractFallback')" (ngModelChange)="chooseScenario($event)" [options]="scenarioChoices()" optionLabel="label" optionValue="value" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="t('scenario')"></p-dropdown>
-            </label>
-            <button *ngIf="!newScenario" type="button" [disabled]="busy() || (op.scenarios?.length ?? 0) >= 10" (click)="startScenario()">{{ t('newScenario') }}</button>
-            <ng-container *ngIf="namedScenario() as saved">
-              <div class="actions">
-                <button *ngIf="!saved.isActive" type="button" [disabled]="busy()" (click)="switchScenario('activate')">{{ t('activateScenario') }}</button>
-                <button type="button" class="danger-text" [disabled]="busy()" (click)="confirmDeleteScenario = true">{{ t('deleteScenario') }}</button>
+      <div class="workspace">
+        <section class="surface scenario-list" [attr.aria-label]="t('chooseScenario')">
+          <header class="detail-heading"><h2>{{b('Scenarios','السيناريوهات')}}</h2><span class="badge">{{(operation()?.scenarios?.length ?? 0) + (operation() && showFallback(operation()!) ? 1 : 0)}}</span></header>
+          <ng-container *ngIf="operation() as op; else scenarioListEmpty">
+            <p class="route" dir="ltr"><strong>{{op.method}}</strong><code>{{op.path}}</code></p>
+            <div class="scenario-card" *ngIf="showFallback(op)" [class.selected]="!newScenario && !editingScenario">
+              <button type="button" class="scenario-select" (click)="requestScenario('')" [disabled]="busy()" [attr.aria-pressed]="!newScenario && !editingScenario"><span>{{t('contractFallback')}}</span><span class="badge" [class.active]="!op.scenarios?.length || fallbackScenario(op).statusCode<400">{{fallbackScenario(op).statusCode}}</span><small>{{scenarioSummary(fallbackScenario(op))}}</small></button>
+              <span *ngIf="!op.scenarios?.some(isActiveScenario)" class="badge active">{{t('activeScenario')}}</span>
+              <button *ngIf="op.scenarios?.some(isActiveScenario)" type="button" class="text-action" [disabled]="busy()" (click)="requestActivation('')">{{t('activateScenario')}}</button>
+            </div>
+            <div class="scenario-card" *ngFor="let saved of op.scenarios" [class.selected]="!newScenario && editingScenario===saved.name">
+              <button type="button" class="scenario-select" [disabled]="busy()" (click)="requestScenario(saved.name)" [attr.aria-pressed]="!newScenario && editingScenario===saved.name"><span>{{saved.name}}</span><span class="badge" [class.active]="saved.scenario.statusCode<400" [class.danger-text]="saved.scenario.statusCode>=500">{{saved.scenario.statusCode}}</span><small>{{scenarioSummary(saved.scenario)}}</small></button>
+              <span *ngIf="saved.isActive" class="badge active">{{t('activeScenario')}}</span>
+              <button *ngIf="!saved.isActive" type="button" class="text-action" [disabled]="busy()" (click)="requestActivation(saved.name)">{{t('activateScenario')}}</button>
+            </div>
+            <button class="new-scenario-button" type="button" [disabled]="busy() || newScenario || (op.scenarios?.length??0)>=10" (click)="requestNewScenario()"><i class="pi pi-plus" aria-hidden="true"></i> {{t('newScenario')}}</button>
+            <p *ngIf="error()==='scenarioActionError'" class="alert danger" role="alert">{{t('scenarioActionError')}}</p><p *ngIf="notice()==='scenarioActivated'" class="hint" role="status">{{t('scenarioActivated')}}</p><p class="hint scenario-list-note">{{b('Only one scenario responds at a time. All saved scenarios remain available.','سيناريو واحد فقط يستجيب في كل مرة. تبقى جميع السيناريوهات المحفوظة متاحة.')}}</p>
+          </ng-container>
+          <ng-template #scenarioListEmpty><p class="hint">{{t('chooseOperation')}}</p></ng-template>
+        </section>
+        <section class="surface editor">
+          <ng-container *ngIf="operation() as op; else chooseOperation">
+            <header class="detail-heading scenario-editor-heading">
+              <div><h2>{{newScenario?t('newScenario'):(editingScenario||t('contractFallback'))}}</h2>
+                <p class="hint">{{b('Edit only this scenario. The endpoint URL stays unchanged.','عدّل هذا السيناريو فقط، يبقى رابط نقطة النهاية ثابتًا.')}}</p></div>
+              <div class="actions" *ngIf="namedScenario() as saved">
+                <span *ngIf="!newScenario && saved.isActive" class="badge active">{{t('activeScenario')}}</span>
+                <button *ngIf="!newScenario" type="button" [disabled]="busy() || (op.scenarios?.length??0)>=10" (click)="requestDuplicate()">{{b('Duplicate','تكرار')}}</button>
+                <button *ngIf="!newScenario" type="button" class="danger-text" [disabled]="busy()" (click)="confirmDeleteScenario=true">{{t('deleteScenario')}}</button>
               </div>
-              <div *ngIf="confirmDeleteScenario" class="alert danger">
-                <p>{{ t('deleteScenarioWarning') }}</p>
-                <div class="actions">
-                  <button type="button" [disabled]="busy()" (click)="switchScenario('delete')">{{ t('deleteScenario') }}</button>
-                  <button type="button" [disabled]="busy()" (click)="confirmDeleteScenario = false">{{ t('cancel') }}</button>
-                </div>
-              </div>
-            </ng-container>
-            <ng-container *ngIf="newScenario">
-              <label><span>{{ t('scenarioName') }} <span class="required-marker" aria-hidden="true">*</span></span><input [(ngModel)]="newScenarioName" maxlength="80" required [disabled]="busy()"></label>
-              <label class="check"><input type="checkbox" [(ngModel)]="activateNewScenario" [disabled]="busy()"> {{ t('activateOnSave') }}</label>
-              <div class="actions"><button type="button" [disabled]="busy()" (click)="pickOperation(op)">{{ t('cancel') }}</button></div>
-            </ng-container>
-          </section>
+            </header>
+            <div *ngIf="confirmDeleteScenario" class="alert danger"><p>{{t('deleteScenarioWarning')}}</p>
+              <div class="actions"><button type="button" [disabled]="busy()" (click)="switchScenario('delete')">{{t('deleteScenario')}}</button><button type="button" [disabled]="busy()" (click)="confirmDeleteScenario=false">{{t('cancel')}}</button></div>
+            </div>
+            <div *ngIf="pendingScenarioTransition" class="alert" role="alert">
+              <p>{{b('You have unsaved changes. Save them first, or discard to continue.','لديك تغييرات غير محفوظة. احفظها أولًا أو تجاهلها للمتابعة.')}}</p>
+              <div class="actions"><button type="button" (click)="pendingScenarioTransition=null">{{b('Keep editing','متابعة التعديل')}}</button><button type="button" class="danger-text" (click)="discardScenarioChanges()">{{b('Discard changes','تجاهل التغييرات')}}</button></div>
+            </div>
+            <label *ngIf="newScenario"><span>{{t('scenarioName')}} <span class="required-marker">*</span></span><input [(ngModel)]="newScenarioName" maxlength="80" required [disabled]="busy()"></label>
+            <nav class="scenario-tabs" [attr.aria-label]="b('Scenario sections','أقسام السيناريو')">
+              <button type="button" *ngFor="let tab of scenarioTabs" [attr.aria-pressed]="scenarioTab===tab.value" (click)="scenarioTab=tab.value" [disabled]="busy()">{{b(tab.en,tab.ar)}}</button>
+            </nav>
 
           <form *ngIf="scenario as draft" (ngSubmit)="saveScenario()">
             <fieldset [disabled]="busy()">
-              <div *ngIf="canDefineScenario()" class="actions">
+              <div *ngIf="canDefineScenario() && scenarioTab === 'request'" class="actions">
                 <button *ngIf="!independentScenario" type="button" (click)="openIndependentScenario()">{{ t('independentScenarioEdit') }}</button>
                 <button *ngIf="independentScenario && newScenario" type="button" (click)="useExistingScenarioContract()">{{ t('independentScenarioUseExisting') }}</button>
               </div>
@@ -311,18 +320,28 @@
                 <h3>{{ t('independentScenarioTitle') }}</h3>
                 <p class="hint">{{ t('independentScenarioHint') }}</p>
                 <div class="form-grid">
-                  <label><span>{{ t('independentScenarioStatus') }} <span class="required-marker" aria-hidden="true">*</span></span><input name="independentStatus" [(ngModel)]="draft.statusCode" type="number" min="200" max="599" required></label>
-                  <label><span>{{ b('Response delay (seconds)','تأخير الاستجابة بالثواني') }}</span><input type="number" min="0" max="60" step="0.001" [ngModel]="scenarioVisual.delay/1000" (ngModelChange)="scenarioVisual.delay=MathRoundDelay($event)" [ngModelOptions]="standalone"></label>
-                  <ng-container [ngTemplateOutlet]="scenarioFields" [ngTemplateOutletContext]="{v:scenarioVisual,hasBody:scenarioHasResponseBody()}"></ng-container>
+                  <ng-container *ngIf="scenarioTab==='response'">
+                    <label><span>{{t('independentScenarioStatus')}} <span class="required-marker">*</span></span><input name="independentStatus" [(ngModel)]="draft.statusCode" type="number" min="200" max="599" required></label>
+                    <label><span>{{t('source')}} <span class="required-marker">*</span></span><p-dropdown [autoDisplayFirst]="false" name="independentSource" [(ngModel)]="draft.source" [options]="independentSourceChoices()" optionLabel="label" optionValue="value" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="t('source')"></p-dropdown></label>
+                    <label *ngIf="draft.source === 'CustomJson'" class="wide"><span>{{t('custom')}} <span class="required-marker">*</span></span><textarea name="literalCustom" required [(ngModel)]="draft.customJson" dir="ltr" rows="12" maxlength="262144"></textarea><small class="hint">{{b('Paste a JSON object, array or scalar. The response schema is inferred; the exact JSON is returned when this scenario is active.','ألصق JSON ككائن أو قائمة أو قيمة. يُستنتج شكل الاستجابة ويُعاد نفس المحتوى عند تفعيل السيناريو.')}}</small></label>
+
+                    <label *ngIf="draft.source==='CustomJson'"><span>{{t('media')}}</span><input name="customMedia" [(ngModel)]="draft.mediaType" dir="ltr" placeholder="application/json"></label>
+                  </ng-container>
+                  <label *ngIf="scenarioTab==='behavior'"><span>{{b('Response delay (seconds)','تأخير الاستجابة بالثواني')}}</span><input type="number" min="0" max="60" step="0.001" [ngModel]="scenarioVisual.delay/1000" (ngModelChange)="scenarioVisual.delay=MathRoundDelay($event)" [ngModelOptions]="standalone"></label>
+                  <ng-container *ngIf="scenarioTab==='request' || (scenarioTab==='response' && draft.source!=='CustomJson')" [ngTemplateOutlet]="scenarioFields" [ngTemplateOutletContext]="{v:scenarioVisual,hasBody:scenarioHasResponseBody(),tab:scenarioTab}"></ng-container>
                 </div>
               </ng-container>
               <ng-template #existingContractFields>
-              <div class="form-grid">
+                <section *ngIf="scenarioTab==='request'" class="builder-section">
+                  <h3>{{b('Request contract','عقد الطلب')}}</h3><p class="hint">{{b('This scenario uses the endpoint request contract. Use the button above to edit request fields independently.','يستخدم هذا السيناريو عقد طلب نقطة النهاية. استخدم الزر أعلاه لتعديل حقول الطلب بشكل مستقل.')}}</p>
+                </section>
+                <label *ngIf="scenarioTab==='behavior'"><span>{{t('delay')}} <span class="required-marker">*</span></span><input name="delay" type="number" [(ngModel)]="draft.delayMilliseconds" min="0" max="60000" step="1" required></label>
+              <div class="form-grid" *ngIf="scenarioTab === 'response'">
                 <label><span>{{ t('status') }} <span class="required-marker" aria-hidden="true">*</span></span><p-dropdown [autoDisplayFirst]="false" name="status" [required]="true" [attr.aria-required]="true" [disabled]="busy()" [ngModel]="draft.statusCode" [placeholder]="t('chooseStatus')" (ngModelChange)="scenarioStatusChanged($event)" [options]="statusChoices(op)" optionLabel="label" optionValue="value" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="t('status')"></p-dropdown></label>
                 <label><span>{{ t('source') }} <span class="required-marker" aria-hidden="true">*</span></span><p-dropdown [autoDisplayFirst]="false" name="source" [required]="true" [attr.aria-required]="true" [disabled]="busy()" [ngModel]="draft.source" (ngModelChange)="scenarioSourceChanged($event)" [options]="sourceChoices()" optionLabel="label" optionValue="value" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="t('source')"></p-dropdown></label>
-                <label><span>{{ t('delay') }} <span class="required-marker" aria-hidden="true">*</span></span><input name="delay" type="number" [(ngModel)]="draft.delayMilliseconds" min="0" max="60000" step="1" required></label>
+
                 <label><span>{{ t('media') }}</span><input name="media" [(ngModel)]="draft.mediaType" (change)="refreshPaginationOptions()" dir="ltr" placeholder="application/json"></label>
-                <label *ngIf="draft.source === 'CustomJson'" class="wide"><span>{{ t('custom') }} <span class="required-marker" aria-hidden="true">*</span></span><textarea name="custom" required [(ngModel)]="draft.customJson" dir="ltr" rows="7" maxlength="262144"></textarea></label>
+                <label *ngIf="draft.source === 'CustomJson'" class="wide"><span>{{ t('custom') }} <span class="required-marker" aria-hidden="true">*</span></span><textarea name="custom" required [(ngModel)]="draft.customJson" dir="ltr" rows="12" maxlength="262144"></textarea><small class="hint" *ngIf="canDefineScenario()">{{b('The response structure is inferred from this JSON. When active, it returns exactly these values.','يُستنتج شكل الاستجابة من JSON، وعند التفعيل تعود القيم نفسها.') }}</small><small class="hint" *ngIf="!canDefineScenario()">{{b('The JSON must match the imported contract schema.','يجب أن يطابق JSON شكل العقد المستورد.') }}</small></label>
                 <ng-container *ngIf="draft.source === 'Generated'">
                   <label class="wide check"><input type="checkbox" name="paginate" [ngModel]="usePagination" (ngModelChange)="setPagination($event)"> {{ t('paginate') }}</label>
                   <label *ngIf="!usePagination" class="wide"><span>{{ t('count') }}</span><input name="count" type="number" [(ngModel)]="draft.arrayItems" min="0" max="100" step="1"><small class="hint">{{ t('countHint') }}</small></label>
@@ -359,7 +378,10 @@
                 </div>
               </div>
               <p *ngIf="scenarioSaveIssue() as issue" class="alert danger" role="alert">{{ t(issue) }}</p>
-              <div class="actions"><button class="primary" type="submit" [disabled]="busy() || !validScenario()">{{ t('save') }}</button></div>
+              <div *ngIf="scenarioTab==='response' && draft.source==='CustomJson' && customPreview() as preview" class="wide"><details><summary>{{b('Preview exact JSON response','معاينة استجابة JSON')}}</summary><pre class="contract-preview" dir="ltr">{{preview}}</pre></details></div>
+                <p *ngIf="error()==='saveError'" role="alert" class="alert danger">{{t('saveError')}}</p>
+                <p *ngIf="notice()==='saved'" role="status" class="alert success">{{b('Scenario saved. Only the active scenario responds.','تم حفظ السيناريو. الاستجابة من السيناريو المفعّل فقط.')}}</p>
+                <div class="scenario-footer"><span class="hint">{{b('Saving does not switch the active scenario.','الحفظ لا يغيّر السيناريو المفعّل.')}}</span><div class="actions"><button type="button" [disabled]="busy()" (click)="newScenario?pickOperation(op):chooseScenario(editingScenario)">{{t('cancel')}}</button><button class="primary" type="submit" [disabled]="busy() || !validScenario()">{{t('save')}}</button></div></div>
             </fieldset>
           </form>
           <section class="security">
@@ -388,5 +410,6 @@
         <ng-template #chooseOperation><p class="hint">{{ t('chooseOperation') }}</p></ng-template>
       </section>
     </div>
+    </ng-container>
   </ng-container>
 </main>

@@ -42,7 +42,7 @@ export interface MockUsage {
 export interface MockScheme { name: string; kind: string; location: string; parameterName: string; }
 export interface MockOperation {
   method: string; path: string; summary?: string; documentedStatuses: string[];
-  securitySchemes: MockScheme[]; allowsAnonymous: boolean; scenario?: MockScenario | null; scenarios?: MockNamedScenario[]; baseContract?:MockScenarioContract|null;
+  securitySchemes: MockScheme[]; allowsAnonymous: boolean; scenario?: MockScenario | null; fallbackScenario?:MockScenario|null; scenarios?: MockNamedScenario[]; baseContract?:MockScenarioContract|null;
 }
 export interface MockEnvironment {
   id: string; name: string; isEnabled: boolean; revision: number;
@@ -72,6 +72,9 @@ export class MockApi {
   }
   activateScenario(id: string, operation: Pick<MockOperation, 'method' | 'path'>, name: string) {
     return this.http.put<ApiResponse<MockEnvironment>>(`${this.url(id)}/scenario/activate`, { method: operation.method, path: operation.path, name });
+  }
+  activateFallback(id:string,operation:Pick<MockOperation,'method'|'path'>){
+    return this.http.put<ApiResponse<MockEnvironment>>(`${this.url(id)}/scenario/fallback`,{method:operation.method,path:operation.path});
   }
   deleteScenario(id: string, operation: Pick<MockOperation, 'method' | 'path'>, name: string) {
     return this.http.delete<ApiResponse<MockEnvironment>>(`${this.url(id)}/scenario`, { params: {method: operation.method, path: operation.path, name} });
