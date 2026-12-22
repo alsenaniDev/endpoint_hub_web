@@ -2,13 +2,13 @@ import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { firstValueFrom, forkJoin, of, Subject, takeUntil } from 'rxjs';
-import { ApiService } from '../../core/services/api.service';
+import { firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { LangService } from '../../core/services/lang.service';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
-import { ApiResponse, SystemDto } from '../../core/models/models';
+import { ApiResponse } from '../../core/models/models';
 import { MockApi, MockEnvironment, MockNamedScenario, MockOperation, MockRequestLog, MockRevision, MockScenario, MockUsage, Pagination } from './mock-api.service';
 import { copy } from './mock-labels';
+import { buildMockContract, newMockContractDraft } from './mock-contract-draft';
 
 const pageDefaults = (): Pagination => ({
   items: '', pageParameter: '', sizeParameter: '', totalRecords: 30,
@@ -28,7 +28,6 @@ const valueOf = <T>(response: ApiResponse<T>): T => {
 })
 export class MockEnvironmentsComponent implements OnInit {
   private readonly api = inject(MockApi);
-  private readonly directory = inject(ApiService);
   private readonly org = inject(OrganizationContextService);
   private readonly lang = inject(LangService);
   private readonly destroy = inject(DestroyRef);
@@ -52,7 +51,6 @@ export class MockEnvironmentsComponent implements OnInit {
   confirmRevisionUpload = false;
   private revisionUpload: File | null = null;
 
-  readonly systems = signal<SystemDto[]>([]);
   readonly environments = signal<MockEnvironment[]>([]);
   readonly details = signal<MockEnvironment | null>(null);
   readonly operation = signal<MockOperation | null>(null);
@@ -62,9 +60,12 @@ export class MockEnvironmentsComponent implements OnInit {
   readonly busy = signal(false);
   readonly loading = signal(false);
   readonly fileName = signal('');
-  filterSystem = '';
   selectedId = '';
-  newSystem = '';
+  contractMode: 'manual' | 'paste' | 'file' = 'manual';
+  draft = newMockContractDraft();
+  pastedContract = '';
+  quickActivate = false;
+  readonly methods = ['GET','POST','PUT','PATCH','DELETE','HEAD','OPTIONS','TRACE'];
   newName = '';
   showCreate = false;
   search = '';
@@ -103,13 +104,13 @@ export class MockEnvironmentsComponent implements OnInit {
     this.cancel.next();
     this.loadedScope = null;
     this.details.set(null); this.operation.set(null);
-    this.environments.set([]); this.systems.set([]);
+    this.environments.set([]);
     this.credentials.set(null); this.error.set(null); this.notice.set(null);
     this.loading.set(false); this.busy.set(false);
     this.resetDetailPanels(); this.usage.set(null); this.usageOpen = false;
     this.editingScenario = ''; this.newScenario = false; this.newScenarioName = ''; this.confirmDeleteScenario = false;
-    this.filterSystem = ''; this.selectedId = ''; this.search = '';
-    this.newSystem = ''; this.newName = ''; this.fileName.set(''); this.upload = null;
+    this.selectedId = ''; this.search = '';
+    this.resetCreateDraft(); this.newName = ''; this.fileName.set(''); this.upload = null;
     this.showCreate = false; this.confirmDelete = false; this.credsConfirm = '';
     this.publicConsent = false; this.origins = '';
     this.scenario = null; this.usePagination = false; this.pagination = pageDefaults();
@@ -120,13 +121,8 @@ export class MockEnvironmentsComponent implements OnInit {
     const current = this.generation;
     this.loading.set(true); this.error.set(null);
     try {
-      const [systems, environments] = await firstValueFrom(forkJoin([
-        this.org.hasPermission('systems.view')
-          ? this.directory.getSystems(undefined, undefined, 1, 100)
-          : of({success: true, data: {items: [] as SystemDto[]}}), this.api.list()
-      ]).pipe(takeUntil(this.cancel), takeUntilDestroyed(this.destroy)));
+      const environments = await firstValueFrom(this.api.list().pipe(takeUntil(this.cancel), takeUntilDestroyed(this.destroy)));
       if (current !== this.generation) return;
-      this.systems.set(valueOf(systems).items);
       this.environments.set(valueOf(environments));
     } catch {
       if (current === this.generation) this.error.set('loadError');
@@ -155,10 +151,10 @@ export class MockEnvironmentsComponent implements OnInit {
     this.error.set(null);
   }
 
-  filterChanged(): void { void this.select(''); }
-  systemName(id: string): string { return this.systems().find(system => system.id === id)?.name ?? this.t('system'); }
-  shownEnvironments(): MockEnvironment[] {
-    return this.environments().filter(item => !this.filterSystem || item.systemId === this.filterSystem);
+  shownEnvironments(): MockEnvironment[] { return this.environments(); }
+  private resetCreateDraft(): void {
+    this.contractMode = 'manual'; this.draft = newMockContractDraft(); this.pastedContract = ''; this.quickActivate = false;
+    this.upload = null; this.fileName.set('');
   }
   shownOperations(): MockOperation[] {
     const query = this.search.trim().toLocaleLowerCase();
@@ -184,24 +180,51 @@ export class MockEnvironmentsComponent implements OnInit {
     } catch { if (ticket === this.fileTicket) this.error.set('invalidFile'); }
   }
 
+  private createDocument(): File | null {
+    if (this.contractMode === 'file') return this.upload;
+    try {
+      if (this.pastedContract.length > MAX_FILE) return null;
+      const json = this.contractMode === 'manual'
+        ? JSON.stringify(buildMockContract(this.newName, this.draft))
+        : this.pastedContract.trim();
+      const file = new File([json], 'contract.json', {type: 'application/json'});
+      if (!file.size || file.size > MAX_FILE) return null;
+      const data = JSON.parse(json);
+      if (!data || Array.isArray(data) || (!data.openapi && data.swagger !== '2.0') ||
+          !data.paths || typeof data.paths !== 'object' || Array.isArray(data.paths)) return null;
+      return file;
+    } catch { return null; }
+  }
+
   validCreate(): boolean {
-    return !!this.upload && this.newName.trim().length > 0 && this.newName.trim().length <= 120 &&
-      this.systems().some(system => system.id === this.newSystem);
+    return this.newName.trim().length > 0 && this.newName.trim().length <= 120 && !!this.createDocument();
   }
 
   async create(): Promise<void> {
-    const file = this.upload;
+    const file = this.createDocument();
     if (!file || !this.validCreate()) return;
+    const quick = this.contractMode === 'manual' && this.draft.auth === 'none' && this.quickActivate;
     await this.submit('createError', async (current) => {
-      const result = valueOf(await this.scoped(this.api.create(this.newSystem, this.newName.trim(), file)));
+      const result = valueOf(await this.scoped(this.api.create(this.newName.trim(), file)));
       if (current !== this.generation) return;
       this.environments.update(items => [...items, result]);
-      this.showCreate = false; this.newName = ''; this.upload = null; this.fileName.set('');
-      this.filterSystem = '';
+      this.showCreate = false; this.newName = ''; this.resetCreateDraft();
       this.selectedId = result.id; this.resetDetailPanels(); this.pickOperation(null);
       this.notice.set('created');
       const detail = Array.isArray(result.operations) ? result : valueOf(await this.scoped(this.api.get(result.id)));
-      if (current === this.generation) this.showDetails(detail);
+      if (current !== this.generation) return;
+      this.showDetails(detail);
+      if (detail.operations?.length === 1) this.pickOperation(detail.operations[0]);
+      if (quick) {
+        try {
+          const active = valueOf(await this.scoped(this.api.activation(detail.id,true,true,[])));
+          if (current !== this.generation) return;
+          this.environments.update(items => items.map(item => item.id === active.id ? active : item));
+          this.showDetails(active);
+          if (active.operations?.length === 1) this.pickOperation(active.operations[0]);
+          this.notice.set('enabledNotice');
+        } catch { if (current === this.generation) this.error.set('quickActivationError'); }
+      }
     });
   }
 
@@ -456,6 +479,12 @@ export class MockEnvironmentsComponent implements OnInit {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
     });
+  }
+
+  endpointUrl(op: MockOperation): string | null {
+    const env = this.details();
+    const base = env?.isEnabled ? this.usableUrl(env.baseUrl) : null;
+    return base && op.path.startsWith('/') ? base.replace(/\/$/, '') + op.path : null;
   }
 
   usableUrl(url?: string | null): string | null {

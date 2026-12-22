@@ -1,7 +1,25 @@
 export const copy = {
+  "quickActivate": ["Create and activate an unauthenticated public mock (synthetic data only)", "إنشاء وتفعيل خادم محاكاة عام بدون مصادقة (بيانات وهمية فقط)"],
+  "quickActivationError": ["Server created, but activation failed. Review access settings and activate again.", "تم إنشاء الخادم لكن تعذر تفعيله. راجع إعدادات الوصول وأعد المحاولة."],
+  "endpointUrl": ["Endpoint URL", "رابط نقطة النهاية"],
+  "contractMode": ["Contract source","مصدر العقد"],
+  "manualEndpoint": ["Define endpoint manually","تعريف نقطة نهاية يدويًا"],
+  "pasteContract": ["Paste OpenAPI JSON","لصق عقد OpenAPI"],
+  "uploadContract": ["Upload OpenAPI file","رفع ملف OpenAPI"],
+  "endpointPath": ["Endpoint path","مسار نقطة النهاية"],
+  "responseStatus": ["Response status","رمز الاستجابة"],
+  "authentication": ["Authentication","المصادقة"],
+  "noAuth": ["No authentication","بدون مصادقة"],
+  "apiKeyHeader": ["API key header name","اسم ترويسة مفتاح API"],
+  "requestDetails": ["Request parameters and body","معاملات الطلب ومحتواه"],
+  "parameterSchema": ["Parameters (OpenAPI JSON array, optional)","المعاملات (مصفوفة OpenAPI JSON، اختياري)"],
+  "requestSchema": ["Request body JSON Schema (optional)","بنية محتوى الطلب JSON (اختياري)"],
+  "responseSchema": ["Response JSON Schema","بنية الاستجابة JSON"],
+  "responseExample": ["Response example JSON (optional)","مثال الاستجابة JSON (اختياري)"],
+  "invalidDraft": ["Check the method, path and JSON contract details.","تحقق من الطريقة والمسار وتفاصيل عقد JSON."],
   "title": [
-    "Mock environments",
-    "بيئات المحاكاة"
+    "Mock Servers",
+    "خوادم المحاكاة"
   ],
   "description": [
     "Serve contract-based responses without accessing a real backend. Use synthetic data only, including in examples and custom JSON.",
@@ -20,28 +38,28 @@ export const copy = {
     "اختر نظامًا"
   ],
   "chooseEnvironment": [
-    "Select an environment",
-    "اختر بيئة"
+    "Select a mock server",
+    "اختر خادم المحاكاة"
   ],
   "loading": [
     "Loading mock environments…",
-    "جارٍ تحميل بيئات المحاكاة…"
+    "جارٍ تحميل خوادم المحاكاة."
   ],
   "loadError": [
     "Could not load mock environments. Check access and try again.",
-    "تعذّر تحميل بيئات المحاكاة. تحقق من الصلاحية وحاول مجددًا."
+    "تعذر تحميل خوادم المحاكاة. تحقق من صلاحياتك وحاول مجددًا."
   ],
   "retry": [
     "Retry",
     "إعادة المحاولة"
   ],
   "newEnvironment": [
-    "New mock environment",
-    "بيئة محاكاة جديدة"
+    "New mock server",
+    "خادم Mock جديد"
   ],
   "environment": [
-    "Mock environment",
-    "بيئة المحاكاة"
+    "Mock server",
+    "خادم المحاكاة"
   ],
   "name": [
     "Name",
@@ -64,24 +82,24 @@ export const copy = {
     "اختر ملف OpenAPI أو Swagger بصيغة JSON صالحًا بحجم لا يتجاوز 2 ميبيبايت."
   ],
   "create": [
-    "Create disabled environment",
-    "إنشاء بيئة معطلة"
+    "Create mock server",
+    "إنشاء خادم المحاكاة"
   ],
   "cancel": [
     "Cancel",
     "إلغاء"
   ],
   "createError": [
-    "Could not create the environment. Check the contract, system, and plan limits.",
-    "تعذّر إنشاء البيئة. تحقق من العقد والنظام وحدود الباقة."
+    "Could not create the environment. Check the contract and plan limits.",
+    "تعذر إنشاء الخادم. تحقق من العقد وحدود الباقة."
   ],
   "created": [
-    "Environment created.",
-    "أُنشئت البيئة."
+    "Mock server created. Activate it to use its URL.",
+    "تم إنشاء الخادم. فعّله لاستخدام الرابط."
   ],
   "noEnvironments": [
-    "No mock environments match this selection.",
-    "لا توجد بيئات محاكاة مطابقة لهذا الاختيار."
+    "No mock servers yet.",
+    "لا توجد خوادم محاكاة بعد."
   ],
   "revision": [
     "Revision",

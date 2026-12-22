@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { of, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiService } from '../../core/services/api.service';
 import { LangService } from '../../core/services/lang.service';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
 import { routes } from '../../app.routes';
@@ -13,7 +12,7 @@ import { MockEnvironment } from './mock-api.service';
 describe('MockEnvironmentsComponent', () => {
   const base = environment.apiUrl + '/mock-environments';
   const sample: MockEnvironment = {
-    id: 'mock1', systemId: 'system1', name: 'Orders QA', isEnabled: false, revision: 1, operationCount: 1,
+    id: 'mock1', name: 'Orders QA', isEnabled: false, revision: 1, operationCount: 1,
     baseUrl: null, operations: [{
       method: 'GET', path: '/orders', documentedStatuses: ['200'], allowsAnonymous: true,
       securitySchemes: [{ name: 'token', kind: 'Bearer', location: 'header', parameterName: 'Authorization' }]
@@ -26,7 +25,6 @@ describe('MockEnvironmentsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, MockEnvironmentsComponent],
       providers: [
-        { provide: ApiService, useValue: { getSystems: () => of({success: true, data: {items: [{ id: 'system1', name: 'Orders' }]}}) } },
         { provide: OrganizationContextService, useValue: {
           activeOrganizationId: () => org, ready: () => true, canMutate: () => allowed, hasPermission: () => allowed,
           scopeChanges$: scope, changes$: changes
@@ -125,7 +123,7 @@ describe('MockEnvironmentsComponent', () => {
     expect(view.credentials()?.secret).toBe('test-secret');
     org = 'tenant-2'; scope.next();
     expect(view.details()).toBeNull();
-    expect(view.systems()).toEqual([]);
+    expect(view.environments()).toEqual([]);
     expect(view.credentials()).toBeNull();
     changes.next(); flushList(http, []);
     await fixture.whenStable();
@@ -171,7 +169,7 @@ describe('MockEnvironmentsComponent', () => {
     flushList(http, []);
     await fixture.whenStable();
     const view = fixture.componentInstance;
-    view.newSystem = 'system1';
+    view.contractMode = 'file';
     view.newName = '  Orders QA  ';
     const selectFile = (file: File) => view.selectFile({target: {files: [file]}} as unknown as Event);
     await selectFile(new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'large.json'));
@@ -184,7 +182,7 @@ describe('MockEnvironmentsComponent', () => {
     expect(req.request.method).toBe('POST');
     expect(req.request.body instanceof FormData).toBeTrue();
     expect(req.request.body.get('name')).toBe('Orders QA');
-    expect(req.request.body.get('systemId')).toBe('system1');
+    expect(req.request.body.get('systemId')).toBeNull();
     expect(req.request.body.get('document').name).toBe('orders.json');
     req.flush({success: true, data: sample});
     await pending;
@@ -192,6 +190,64 @@ describe('MockEnvironmentsComponent', () => {
     expect(view.details()?.name).toBe('Orders QA');
   });
 
+
+  it('creates an authenticated endpoint directly with zero catalogue dependencies', async () => {
+    fixture.detectChanges();
+    flushList(http, []);
+    await fixture.whenStable();
+    const view = fixture.componentInstance;
+    view.toggleCreate(); view.newName = 'Direct contract';
+    view.draft.method = 'POST'; view.draft.path = '/orders/{id}';
+    view.draft.parameters = '[{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}]';
+    view.draft.requestSchema = '{"type":"object","required":["name"],"properties":{"name":{"type":"string"}}}';
+    view.draft.responseStatus = 201; view.draft.responseSchema = '{"type":"array","items":{"type":"integer"}}';
+    view.draft.auth = 'bearer';
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[name="newSystem"]')).toBeNull();
+    expect(view.validCreate()).toBeTrue();
+    const pending = view.create();
+    const req = http.expectOne(base);
+    expect(req.request.body.get('systemId')).toBeNull();
+    const generated = JSON.parse(await (req.request.body.get('document') as File).text());
+    const op = generated.paths['/orders/{id}'].post;
+    expect(op.parameters[0].name).toBe('id');
+    expect(op.requestBody.content['application/json'].schema.required).toEqual(['name']);
+    expect(op.responses['201'].content['application/json'].schema.type).toBe('array');
+    expect(op.security).toEqual([{MockAuth: []}]);
+    req.flush({success: true, data: sample});
+    await pending;
+    expect(view.details()?.name).toBe(sample.name);
+  });
+
+  it('allows explicit public creation and activation in one flow and exposes full URL', async () => {
+    fixture.detectChanges(); flushList(http, []); await fixture.whenStable();
+    const view = fixture.componentInstance;
+    view.newName = 'Quick mock'; view.quickActivate = true;
+    const pending = view.create();
+    http.expectOne(base).flush({success:true,data:sample});
+    await Promise.resolve(); await Promise.resolve();
+    const activation = http.expectOne(base + '/mock1/activation');
+    expect(activation.request.body).toEqual({enabled:true,allowAnonymous:true,allowedOrigins:[]});
+    activation.flush({success:true,data:{...sample,isEnabled:true,baseUrl:'https://api.example.test/mock/mock1'}});
+    await pending;
+    expect(view.endpointUrl(sample.operations![0])).toBe('https://api.example.test/mock/mock1/orders');
+  });
+
+  it('accepts pasted OpenAPI and rejects an invalid path in manual mode', async () => {
+    fixture.detectChanges(); flushList(http, []); await fixture.whenStable();
+    const view = fixture.componentInstance;
+    view.newName = 'Pasted contract';
+    view.draft.path = 'https://real.example.test/path';
+    expect(view.validCreate()).toBeFalse();
+    view.contractMode = 'paste';
+    view.pastedContract = '{"openapi":"3.1.0","paths":{"/orders":{"get":{"responses":{"200":{"description":"OK"}}}}}}';
+    expect(view.validCreate()).toBeTrue();
+    const pending = view.create();
+    const req = http.expectOne(base);
+    expect(req.request.body.get('systemId')).toBeNull();
+    expect(JSON.parse(await (req.request.body.get('document') as File).text()).paths['/orders'].get.responses['200'].description).toBe('OK');
+    req.flush({success:true,data:sample}); await pending;
+  });
 
   it('edits a named inactive scenario without replacing the active response', async () => {
     await loadAndSelect();
