@@ -285,6 +285,7 @@
   "workspace.requestConsoleMetered": "Daily test allowance",
   "workspace.approvedJsonBody": "JSON request body (optional)",
   "workspace.approvedWriteWarning": "This request may change data in the target environment.",
+  "workspace.approvedWriteConsent": "I confirm I have permission to test this destination and modify its data.",
   "workspace.approvedJsonInvalid": "Enter valid JSON of at most 64 KB.",
   "workspace.requestConsoleSending": "Sending…",
   "workspace.requestConsoleSend": "Send",

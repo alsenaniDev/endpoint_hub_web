@@ -107,6 +107,7 @@ export class EndpointListComponent implements OnInit {
   readonly approvedSending = signal(false);
   readonly approvedOutcome = signal<ApprovedRequestOutcome | null>(null);
   readonly approvedJsonBody = signal('');
+  readonly approvedWriteConsent = signal(false);
   private readonly approvedRefresh = signal(0);
   private readonly approvedScope = computed(() => {
     if (this.documentationOnly || this.structuralOnly() || !this.auth.hasPermission('endpoints.view')) return null;
@@ -144,6 +145,7 @@ export class EndpointListComponent implements OnInit {
     this.approvedScope();
     this.approvedOutcome.set(null);
     this.approvedJsonBody.set('');
+    this.approvedWriteConsent.set(false);
   }, { allowSignalWrites: true });
 
   readonly qaNoKeyOption = 'qa-without-key';
@@ -172,7 +174,9 @@ export class EndpointListComponent implements OnInit {
     const allowance = this.approvedAllowance();
     if (this.visibleWorkspaceTab() !== 'request' || !scope || !allowance || allowance.remaining <= 0 || this.approvedChecking() || this.approvedSending()) return;
 
+    if (allowance.confirmationDestination && !this.approvedWriteConsent()) return;
     this.approvedSending.set(true);
+    this.approvedWriteConsent.set(false);
     this.approvedOutcome.set(null);
     const finish = (outcome: ApprovedRequestOutcome) => {
       this.approvedSending.set(false);
@@ -185,12 +189,13 @@ export class EndpointListComponent implements OnInit {
     };
     const profileId = allowance.supportsQaApiKey ? this.qaAuthProfile() : null;
     const jsonBody = allowance.allowsJsonBody ? this.approvedJsonBody().trim() : '';
-    const request = jsonBody
-      ? this.api.sendApprovedRequest(scope.endpointId, undefined, jsonBody)
+    const request = allowance.confirmationDestination
+      ? this.api.sendApprovedRequest(scope.endpointId, undefined, jsonBody || undefined, allowance.confirmationDestination)
+      : jsonBody ? this.api.sendApprovedRequest(scope.endpointId, undefined, jsonBody)
       : profileId ? this.api.sendApprovedRequest(scope.endpointId, profileId) : this.api.sendApprovedRequest(scope.endpointId);
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: finish,
-      error: error => finish({ outcome: error.status === 429 ? 'quota_exhausted' : error.status === 400 ? 'invalid_input' : 'request_failed' })
+      error: error => finish({ outcome: error.status === 429 ? 'quota_exhausted' : error.status === 400 ? (error.error?.outcome === 'confirmation_required' ? 'confirmation_required' : 'invalid_input') : 'request_failed' })
     });
   }
   errorKey = signal<string | null>(null);
