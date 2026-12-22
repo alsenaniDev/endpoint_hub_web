@@ -1,6 +1,21 @@
 export const copy = {
+  "contractMode": ["Contract source","مصدر العقد"],
+  "manualEndpoint": ["Define endpoint manually","تعريف نقطة نهاية يدويًا"],
+  "pasteContract": ["Paste OpenAPI JSON","لصق عقد OpenAPI"],
+  "uploadContract": ["Upload OpenAPI file","رفع ملف OpenAPI"],
+  "endpointPath": ["Endpoint path","مسار نقطة النهاية"],
+  "responseStatus": ["Response status","رمز الاستجابة"],
+  "authentication": ["Authentication","المصادقة"],
+  "noAuth": ["No authentication","بدون مصادقة"],
+  "apiKeyHeader": ["API key header name","اسم ترويسة مفتاح API"],
+  "requestDetails": ["Request parameters and body","معاملات الطلب ومحتواه"],
+  "parameterSchema": ["Parameters (OpenAPI JSON array, optional)","المعاملات (مصفوفة OpenAPI JSON، اختياري)"],
+  "requestSchema": ["Request body JSON Schema (optional)","بنية محتوى الطلب JSON (اختياري)"],
+  "responseSchema": ["Response JSON Schema","بنية الاستجابة JSON"],
+  "responseExample": ["Response example JSON (optional)","مثال الاستجابة JSON (اختياري)"],
+  "invalidDraft": ["Check the method, path and JSON contract details.","تحقق من الطريقة والمسار وتفاصيل عقد JSON."],
   "title": [
-    "Mock environments",
+    "Mock Servers",
     "بيئات المحاكاة"
   ],
   "description": [
@@ -20,7 +35,7 @@ export const copy = {
     "اختر نظامًا"
   ],
   "chooseEnvironment": [
-    "Select an environment",
+    "Select a mock server",
     "اختر بيئة"
   ],
   "loading": [
@@ -36,11 +51,11 @@ export const copy = {
     "إعادة المحاولة"
   ],
   "newEnvironment": [
-    "New mock environment",
+    "New mock server",
     "بيئة محاكاة جديدة"
   ],
   "environment": [
-    "Mock environment",
+    "Mock server",
     "بيئة المحاكاة"
   ],
   "name": [
@@ -64,7 +79,7 @@ export const copy = {
     "اختر ملف OpenAPI أو Swagger بصيغة JSON صالحًا بحجم لا يتجاوز 2 ميبيبايت."
   ],
   "create": [
-    "Create disabled environment",
+    "Create mock server",
     "إنشاء بيئة معطلة"
   ],
   "cancel": [
@@ -72,15 +87,15 @@ export const copy = {
     "إلغاء"
   ],
   "createError": [
-    "Could not create the environment. Check the contract, system, and plan limits.",
+    "Could not create the environment. Check the contract and plan limits.",
     "تعذّر إنشاء البيئة. تحقق من العقد والنظام وحدود الباقة."
   ],
   "created": [
-    "Environment created.",
+    "Mock server created. Activate it to use its URL.",
     "أُنشئت البيئة."
   ],
   "noEnvironments": [
-    "No mock environments match this selection.",
+    "No mock servers yet.",
     "لا توجد بيئات محاكاة مطابقة لهذا الاختيار."
   ],
   "revision": [

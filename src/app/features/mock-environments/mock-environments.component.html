@@ -31,17 +31,41 @@
   <form *ngIf="showCreate" class="surface create-form" (ngSubmit)="create()">
     <h2>{{ t('newEnvironment') }}</h2>
     <div class="form-grid">
-      <label><span>{{ t('system') }}</span>
-        <select name="newSystem" [(ngModel)]="newSystem" [disabled]="busy()" required>
-          <option value="">{{ t('chooseSystem') }}</option>
-          <option *ngFor="let system of systems()" [value]="system.id">{{ system.name }}</option>
+      <label><span>{{ t('name') }}</span><input name="newName" [(ngModel)]="newName" maxlength="120" [placeholder]="t('nameHint')" [disabled]="busy()" required></label>
+      <label><span>{{ t('contractMode') }}</span>
+        <select name="contractMode" [(ngModel)]="contractMode" [disabled]="busy()">
+          <option value="manual">{{ t('manualEndpoint') }}</option>
+          <option value="paste">{{ t('pasteContract') }}</option>
+          <option value="file">{{ t('uploadContract') }}</option>
         </select>
       </label>
-      <label><span>{{ t('name') }}</span><input name="newName" [(ngModel)]="newName" maxlength="120" [placeholder]="t('nameHint')" [disabled]="busy()" required></label>
-      <label class="wide"><span>{{ t('document') }}</span>
+      <ng-container *ngIf="contractMode === 'manual'">
+        <label><span>HTTP Method</span><select name="method" [(ngModel)]="draft.method" [disabled]="busy()">
+          <option *ngFor="let method of methods" [value]="method">{{method}}</option>
+        </select></label>
+        <label><span>{{ t('endpointPath') }}</span><input name="path" [(ngModel)]="draft.path" [disabled]="busy()" dir="ltr" placeholder="/orders/{id}"></label>
+        <label><span>{{ t('responseStatus') }}</span><input name="responseStatus" type="number" min="200" max="599" [(ngModel)]="draft.responseStatus" [disabled]="busy()"></label>
+        <label><span>{{ t('authentication') }}</span><select name="auth" [(ngModel)]="draft.auth" [disabled]="busy()">
+          <option value="none">{{ t('noAuth') }}</option><option value="bearer">Bearer token</option><option value="basic">Basic</option><option value="apiKey">API key</option>
+        </select></label>
+        <label *ngIf="draft.auth === 'apiKey'"><span>{{ t('apiKeyHeader') }}</span><input name="apiKeyHeader" [(ngModel)]="draft.apiKeyHeader" [disabled]="busy()" dir="ltr"></label>
+        <details class="wide">
+          <summary>{{ t('requestDetails') }}</summary>
+          <label><span>{{ t('parameterSchema') }}</span><textarea rows="4" name="parameters" [(ngModel)]="draft.parameters" [disabled]="busy()" dir="ltr" placeholder='[{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}]'></textarea></label>
+          <label><span>{{ t('requestSchema') }}</span><textarea rows="4" name="requestSchema" [(ngModel)]="draft.requestSchema" [disabled]="busy()" dir="ltr" placeholder='{"type":"object"}'></textarea></label>
+        </details>
+        <ng-container *ngIf="draft.method !== 'HEAD' && draft.responseStatus !== 204 && draft.responseStatus !== 205 && draft.responseStatus !== 304">
+          <label class="wide"><span>{{ t('responseSchema') }}</span><textarea rows="5" name="responseSchema" [(ngModel)]="draft.responseSchema" [disabled]="busy()" dir="ltr"></textarea></label>
+          <label class="wide"><span>{{ t('responseExample') }}</span><textarea rows="3" name="responseExample" [(ngModel)]="draft.responseExample" [disabled]="busy()" dir="ltr"></textarea></label>
+        </ng-container>
+      </ng-container>
+      <label *ngIf="contractMode === 'paste'" class="wide"><span>{{ t('document') }}</span><textarea name="pastedContract" rows="8" [(ngModel)]="pastedContract" [disabled]="busy()" dir="ltr" placeholder='{"openapi":"3.1.0","paths":{...}}'></textarea></label>
+      <label *ngIf="contractMode === 'file'" class="wide"><span>{{ t('document') }}</span>
         <input type="file" accept=".json,application/json" [disabled]="busy()" (change)="selectFile($event)" aria-describedby="mock-upload-hint">
         <small class="hint" id="mock-upload-hint">{{ t('uploadHint') }}</small>
       </label>
+      <small *ngIf="newName.trim() && contractMode !== 'file' && !validCreate()" class="hint wide">{{ t('invalidDraft') }}</small>
+
     </div>
     <div class="actions">
       <button class="primary" type="submit" [disabled]="busy() || !validCreate()">{{ t('create') }}</button>
@@ -50,16 +74,10 @@
   </form>
 
   <section class="surface selection" [attr.aria-label]="t('environment')">
-    <label><span>{{ t('system') }}</span>
-      <select [(ngModel)]="filterSystem" [disabled]="loading() || busy()" (ngModelChange)="filterChanged()">
-        <option value="">{{ t('allSystems') }}</option>
-        <option *ngFor="let system of systems()" [value]="system.id">{{ system.name }}</option>
-      </select>
-    </label>
     <label><span>{{ t('environment') }}</span>
       <select [ngModel]="selectedId" [disabled]="loading() || busy()" (ngModelChange)="select($event)">
         <option value="">{{ t('chooseEnvironment') }}</option>
-        <option *ngFor="let env of shownEnvironments()" [value]="env.id">{{ env.name }} · {{ systemName(env.systemId) }}</option>
+        <option *ngFor="let env of shownEnvironments()" [value]="env.id">{{ env.name }}</option>
       </select>
     </label>
     <p *ngIf="!loading() && !shownEnvironments().length" class="hint wide">{{ t('noEnvironments') }}</p>
@@ -68,7 +86,7 @@
   <ng-container *ngIf="details() as env">
     <section class="surface detail">
       <header class="detail-heading">
-        <div><p class="eyebrow">{{ systemName(env.systemId) }}</p><h2>{{ env.name }}</h2></div>
+        <div><h2>{{ env.name }}</h2></div>
         <span class="badge" [class.active]="env.isEnabled">{{ t(env.isEnabled ? 'enabled' : 'disabled') }}</span>
       </header>
       <div class="meta"><span>{{ t('revision') }} <strong>{{ env.revision }}</strong></span><span>{{ t('operations') }} <strong>{{ env.operationCount }}</strong></span></div>
@@ -80,7 +98,7 @@
       <div class="actions" *ngIf="env.isEnabled">
         <button type="button" [disabled]="busy()" (click)="downloadContract()"><i class="pi pi-download" aria-hidden="true"></i> {{ t('contract') }}</button>
       </div>
-      <details class="access">
+      <details class="access" [open]="!env.isEnabled">
         <summary>{{ t('activation') }}</summary>
         <label class="origin-field"><span>{{ t('origins') }}</span>
           <textarea rows="3" [(ngModel)]="origins" [disabled]="busy()" dir="ltr" placeholder="https://frontend.example.test" aria-describedby="mock-origin-hint"></textarea>

@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { of, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiService } from '../../core/services/api.service';
 import { LangService } from '../../core/services/lang.service';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
 import { routes } from '../../app.routes';
@@ -13,7 +12,7 @@ import { MockEnvironment } from './mock-api.service';
 describe('MockEnvironmentsComponent', () => {
   const base = environment.apiUrl + '/mock-environments';
   const sample: MockEnvironment = {
-    id: 'mock1', systemId: 'system1', name: 'Orders QA', isEnabled: false, revision: 1, operationCount: 1,
+    id: 'mock1', name: 'Orders QA', isEnabled: false, revision: 1, operationCount: 1,
     baseUrl: null, operations: [{
       method: 'GET', path: '/orders', documentedStatuses: ['200'], allowsAnonymous: true,
       securitySchemes: [{ name: 'token', kind: 'Bearer', location: 'header', parameterName: 'Authorization' }]
@@ -26,7 +25,6 @@ describe('MockEnvironmentsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, MockEnvironmentsComponent],
       providers: [
-        { provide: ApiService, useValue: { getSystems: () => of({success: true, data: {items: [{ id: 'system1', name: 'Orders' }]}}) } },
         { provide: OrganizationContextService, useValue: {
           activeOrganizationId: () => org, ready: () => true, canMutate: () => allowed, hasPermission: () => allowed,
           scopeChanges$: scope, changes$: changes
@@ -125,7 +123,7 @@ describe('MockEnvironmentsComponent', () => {
     expect(view.credentials()?.secret).toBe('test-secret');
     org = 'tenant-2'; scope.next();
     expect(view.details()).toBeNull();
-    expect(view.systems()).toEqual([]);
+    expect(view.environments()).toEqual([]);
     expect(view.credentials()).toBeNull();
     changes.next(); flushList(http, []);
     await fixture.whenStable();
@@ -171,7 +169,7 @@ describe('MockEnvironmentsComponent', () => {
     flushList(http, []);
     await fixture.whenStable();
     const view = fixture.componentInstance;
-    view.newSystem = 'system1';
+    view.contractMode = 'file';
     view.newName = '  Orders QA  ';
     const selectFile = (file: File) => view.selectFile({target: {files: [file]}} as unknown as Event);
     await selectFile(new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'large.json'));
@@ -184,7 +182,7 @@ describe('MockEnvironmentsComponent', () => {
     expect(req.request.method).toBe('POST');
     expect(req.request.body instanceof FormData).toBeTrue();
     expect(req.request.body.get('name')).toBe('Orders QA');
-    expect(req.request.body.get('systemId')).toBe('system1');
+    expect(req.request.body.get('systemId')).toBeNull();
     expect(req.request.body.get('document').name).toBe('orders.json');
     req.flush({success: true, data: sample});
     await pending;

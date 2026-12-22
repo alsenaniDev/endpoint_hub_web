@@ -33,7 +33,7 @@ export interface MockOperation {
   securitySchemes: MockScheme[]; allowsAnonymous: boolean; scenario?: MockScenario | null; scenarios?: MockNamedScenario[];
 }
 export interface MockEnvironment {
-  id: string; systemId: string; name: string; isEnabled: boolean; revision: number;
+  id: string; name: string; isEnabled: boolean; revision: number;
   operationCount: number; baseUrl?: string | null; contractUrl?: string | null; allowAnonymous?: boolean; allowedOrigins?: string[];
   operations?: MockOperation[];
 }
@@ -44,9 +44,9 @@ export class MockApi {
   private readonly base = `${environment.apiUrl}/mock-environments`;
   list() { return this.http.get<ApiResponse<MockEnvironment[]>>(this.base); }
   get(id: string) { return this.http.get<ApiResponse<MockEnvironment>>(this.url(id)); }
-  create(systemId: string, name: string, document: File) {
+  create(name: string, document: File) {
     const payload = new FormData();
-    payload.append('systemId', systemId); payload.append('name', name); payload.append('document', document, document.name);
+    payload.append('name', name); payload.append('document', document, document.name);
     return this.http.post<ApiResponse<MockEnvironment>>(this.base, payload);
   }
   scenario(id: string, operation: Pick<MockOperation, 'method' | 'path'>, scenario: MockScenario, name?: string, activate?: boolean) {
