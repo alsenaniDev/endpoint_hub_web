@@ -847,6 +847,7 @@
   "environments.form.sectionConnectivity": "الاتصالية",
   "environments.form.swaggerUrlInfo": "استخدم رابط مواصفة Swagger بصيغة JSON ينتهي بـ .json، مثل /swagger/v1/swagger.json، وليس رابط واجهة Swagger UI.",
   "environments.form.swaggerUrlInvalid": "أدخل رابط مواصفة JSON، مثل",
+  "environments.form.publicUrlInvalid": "أدخل رابط HTTPS عامًا كاملًا ومسموحًا، مثال: https://api.example.com/v1.",
   "environments.form.searchSystems": "ابحث في الأنظمة",
   "environments.filter.active": "نشط",
   "environments.filter.inactive": "غير نشط",

@@ -329,8 +329,8 @@
               <section class="wb-form-section" [attr.aria-label]="'environments.form.sectionConnectivity' | t">
               <div class="form-section-title">{{ 'environments.form.sectionConnectivity' | t }}</div>
               <div class="form-tabs">
-                <button type="button" class="tab-btn" [class.active]="activeTab() === 'single'" (click)="activeTab.set('single')">{{ 'environments.form.tabSingle' | t }}</button>
-                <button type="button" class="tab-btn" [class.active]="activeTab() === 'multi'" (click)="activeTab.set('multi')">{{ 'environments.form.tabMulti' | t }}</button>
+                <button type="button" class="tab-btn" [class.active]="activeTab() === 'single'" (click)="selectConnectivityTab('single')">{{ 'environments.form.tabSingle' | t }}</button>
+                <button type="button" class="tab-btn" [class.active]="activeTab() === 'multi'" (click)="selectConnectivityTab('multi')">{{ 'environments.form.tabMulti' | t }}</button>
               </div>
               <div class="tab-content" *ngIf="activeTab() === 'single'">
                 <div class="url-info-banner"><span class="url-info-icon">ℹ️</span><span>{{ 'environments.form.swaggerUrlInfo' | t }}</span></div>
@@ -338,13 +338,16 @@
                   <label class="wb-form-label">{{ 'environments.form.swaggerUrl' | t }}</label>
                   <input type="url" formControlName="swaggerUrl" placeholder="https://api.example.com/swagger/v1/swagger.json"
                     [class.input-error]="form.get('swaggerUrl')?.invalid && form.get('swaggerUrl')?.touched">
+                  <div class="field-error" *ngIf="form.get('swaggerUrl')?.errors?.['publicUrl'] && form.get('swaggerUrl')?.touched" role="alert">{{ 'environments.form.publicUrlInvalid' | t }}</div>
                   <div class="field-error" *ngIf="form.get('swaggerUrl')?.errors?.['swaggerJson'] && form.get('swaggerUrl')?.touched">
                     {{ 'environments.form.swaggerUrlInvalid' | t }} <code>/swagger/v1/swagger.json</code>
                   </div>
                 </div>
                 <div class="form-group wb-form-field">
                   <label class="wb-form-label">{{ 'environments.form.baseUrl' | t }}</label>
-                  <input type="url" formControlName="baseUrl" placeholder="https://api.example.com">
+                  <input type="url" formControlName="baseUrl" placeholder="https://api.example.com"
+                    [class.input-error]="form.get('baseUrl')?.invalid && form.get('baseUrl')?.touched">
+                  <div class="field-error" *ngIf="form.get('baseUrl')?.errors?.['publicUrl'] && form.get('baseUrl')?.touched" role="alert">{{ 'environments.form.publicUrlInvalid' | t }}</div>
                   <small *ngIf="!form.controls.swaggerUrl.value">{{ 'environments.demoNoUrl' | t }}</small>
                   <small *ngIf="form.hasError('baseUrlRequired')" role="alert">{{ 'environments.demoBaseRequired' | t }}</small>
                 </div>
@@ -366,10 +369,13 @@
                           [class.input-error]="src.get('label')?.invalid && src.get('label')?.touched"></div>
                       <div class="source-field"><label class="source-field-label">{{ 'environments.form.sourceUrl' | t }}</label>
                         <input type="url" formControlName="url" placeholder="https://api.example.com/swagger/v1/swagger.json" class="source-input"
-                          [class.input-error]="src.get('url')?.invalid && src.get('url')?.touched"></div>
+                          [class.input-error]="src.get('url')?.invalid && src.get('url')?.touched">
+                        <div class="field-error" *ngIf="src.get('url')?.errors?.['publicUrl'] && src.get('url')?.touched" role="alert">{{ 'environments.form.publicUrlInvalid' | t }}</div>
+                        <div class="field-error" *ngIf="src.get('url')?.errors?.['swaggerJson'] && src.get('url')?.touched" role="alert">{{ 'environments.form.swaggerUrlInvalid' | t }}</div></div>
                       <div class="source-field"><label class="source-field-label">{{ 'environments.form.sourceBaseUrl' | t }}</label>
                         <input type="url" formControlName="baseUrl" placeholder="https://api.example.com" class="source-input"
-                          [class.input-error]="src.get('baseUrl')?.invalid && src.get('baseUrl')?.touched"></div>
+                          [class.input-error]="src.get('baseUrl')?.invalid && src.get('baseUrl')?.touched">
+                        <div class="field-error" *ngIf="src.get('baseUrl')?.errors?.['publicUrl'] && src.get('baseUrl')?.touched" role="alert">{{ 'environments.form.publicUrlInvalid' | t }}</div></div>
                     </div>
                   </div>
                 </div>

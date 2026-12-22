@@ -847,6 +847,7 @@
   "environments.form.sectionConnectivity": "Connectivity",
   "environments.form.swaggerUrlInfo": "Use the Swagger JSON specification URL ending in .json, for example /swagger/v1/swagger.json, not the Swagger UI browser URL.",
   "environments.form.swaggerUrlInvalid": "Enter a JSON specification URL, for example",
+  "environments.form.publicUrlInvalid": "Enter a complete, permitted public HTTPS URL, e.g. https://api.example.com/v1.",
   "environments.form.searchSystems": "Search systems",
   "environments.filter.active": "Active",
   "environments.filter.inactive": "Inactive",
