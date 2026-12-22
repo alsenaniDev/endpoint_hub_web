@@ -1,0 +1,275 @@
+<main class="mock-page">
+  <header class="page-heading">
+    <div class="page-icon"><i class="pi pi-server" aria-hidden="true"></i></div>
+    <div class="heading-copy"><h1>{{ t('title') }}</h1><p>{{ t('description') }}</p></div>
+    <button type="button" [disabled]="busy() || loading()" [attr.aria-expanded]="usageOpen" (click)="toggleUsage()">{{ t('usage') }}</button>
+    <button type="button" class="primary" [disabled]="busy() || loading()" (click)="toggleCreate()">
+      <i class="pi pi-plus" aria-hidden="true"></i> {{ t('newEnvironment') }}
+    </button>
+  </header>
+  <p *ngIf="error() as message" class="alert danger" role="alert">{{ t(message) }}
+    <button *ngIf="message === 'loadError'" type="button" [disabled]="busy() || loading()" (click)="load()">{{ t('retry') }}</button>
+  </p>
+  <p *ngIf="notice() as message" class="alert success" role="status">{{ t(message) }}</p>
+  <p *ngIf="loading()" class="hint" role="status">{{ t('loading') }}</p>
+
+  <section *ngIf="usageOpen" class="surface" [attr.aria-label]="t('usage')">
+    <h2>{{ t('usage') }}</h2>
+    <p *ngIf="busy() && !usage()" class="hint" role="status">{{ t('working') }}</p>
+    <ng-container *ngIf="usage() as quota">
+      <p *ngIf="!quota.featureEnabled" class="hint">{{ t('planDisabled') }}</p>
+      <div *ngIf="quota.limit != null" class="meta">
+        <span>{{ t('reserved') }} <strong>{{ quota.reserved }}</strong></span>
+        <span>{{ t('remaining') }} <strong>{{ quota.remaining ?? 0 }}</strong></span>
+        <span>{{ t('dailyLimit') }} <strong>{{ quota.limit }}</strong></span>
+        <span *ngIf="quota.resetsAtUtc">{{ t('resetsAt') }} <strong>{{ quota.resetsAtUtc | date:'medium':'UTC' }}</strong> UTC</span>
+      </div>
+      <p *ngIf="quota.featureEnabled && quota.limit == null" class="hint">{{ t('quotaMissing') }}</p>
+    </ng-container>
+  </section>
+
+  <form *ngIf="showCreate" class="surface create-form" (ngSubmit)="create()">
+    <h2>{{ t('newEnvironment') }}</h2>
+    <div class="form-grid">
+      <label><span>{{ t('system') }}</span>
+        <select name="newSystem" [(ngModel)]="newSystem" [disabled]="busy()" required>
+          <option value="">{{ t('chooseSystem') }}</option>
+          <option *ngFor="let system of systems()" [value]="system.id">{{ system.name }}</option>
+        </select>
+      </label>
+      <label><span>{{ t('name') }}</span><input name="newName" [(ngModel)]="newName" maxlength="120" [placeholder]="t('nameHint')" [disabled]="busy()" required></label>
+      <label class="wide"><span>{{ t('document') }}</span>
+        <input type="file" accept=".json,application/json" [disabled]="busy()" (change)="selectFile($event)" aria-describedby="mock-upload-hint">
+        <small class="hint" id="mock-upload-hint">{{ t('uploadHint') }}</small>
+      </label>
+    </div>
+    <div class="actions">
+      <button class="primary" type="submit" [disabled]="busy() || !validCreate()">{{ t('create') }}</button>
+      <button type="button" [disabled]="busy()" (click)="toggleCreate()">{{ t('cancel') }}</button>
+    </div>
+  </form>
+
+  <section class="surface selection" [attr.aria-label]="t('environment')">
+    <label><span>{{ t('system') }}</span>
+      <select [(ngModel)]="filterSystem" [disabled]="loading() || busy()" (ngModelChange)="filterChanged()">
+        <option value="">{{ t('allSystems') }}</option>
+        <option *ngFor="let system of systems()" [value]="system.id">{{ system.name }}</option>
+      </select>
+    </label>
+    <label><span>{{ t('environment') }}</span>
+      <select [ngModel]="selectedId" [disabled]="loading() || busy()" (ngModelChange)="select($event)">
+        <option value="">{{ t('chooseEnvironment') }}</option>
+        <option *ngFor="let env of shownEnvironments()" [value]="env.id">{{ env.name }} · {{ systemName(env.systemId) }}</option>
+      </select>
+    </label>
+    <p *ngIf="!loading() && !shownEnvironments().length" class="hint wide">{{ t('noEnvironments') }}</p>
+  </section>
+
+  <ng-container *ngIf="details() as env">
+    <section class="surface detail">
+      <header class="detail-heading">
+        <div><p class="eyebrow">{{ systemName(env.systemId) }}</p><h2>{{ env.name }}</h2></div>
+        <span class="badge" [class.active]="env.isEnabled">{{ t(env.isEnabled ? 'enabled' : 'disabled') }}</span>
+      </header>
+      <div class="meta"><span>{{ t('revision') }} <strong>{{ env.revision }}</strong></span><span>{{ t('operations') }} <strong>{{ env.operationCount }}</strong></span></div>
+      <div *ngIf="(env.isEnabled && usableUrl(env.baseUrl)) as url; else noBase" class="url">
+        <label><span>{{ t('baseUrl') }}</span><input type="text" readonly dir="ltr" [value]="url"></label>
+        <button type="button" (click)="copyValue(url)"><i class="pi pi-copy" aria-hidden="true"></i> {{ t('copy') }}</button>
+      </div>
+      <ng-template #noBase><p class="hint">{{ t('noUrl') }}</p></ng-template>
+      <div class="actions" *ngIf="env.isEnabled">
+        <button type="button" [disabled]="busy()" (click)="downloadContract()"><i class="pi pi-download" aria-hidden="true"></i> {{ t('contract') }}</button>
+      </div>
+      <details class="access">
+        <summary>{{ t('activation') }}</summary>
+        <label class="origin-field"><span>{{ t('origins') }}</span>
+          <textarea rows="3" [(ngModel)]="origins" [disabled]="busy()" dir="ltr" placeholder="https://frontend.example.test" aria-describedby="mock-origin-hint"></textarea>
+          <small id="mock-origin-hint" class="hint">{{ t('originHint') }}</small>
+        </label>
+        <p *ngIf="allowedOrigins() === null" class="danger-text" role="alert">{{ t('originsError') }}</p>
+        <div *ngIf="hasAnonymousOperation()" class="public-notice">
+          <p>{{ t('publicWarning') }}</p>
+          <label class="check"><input type="checkbox" [(ngModel)]="publicConsent" [disabled]="busy()"> {{ t('publicConsent') }}</label>
+        </div>
+        <div class="actions">
+          <button class="primary" type="button" [disabled]="busy() || !canActivate()" (click)="setEnabled(true)">{{ t(env.isEnabled ? 'updateAccess' : 'activate') }}</button>
+          <button *ngIf="env.isEnabled" type="button" [disabled]="busy()" (click)="setEnabled(false)">{{ t('deactivate') }}</button>
+          <button type="button" class="danger-text" [disabled]="busy()" (click)="confirmDelete = true">{{ t('delete') }}</button>
+        </div>
+        <div *ngIf="confirmDelete" class="alert danger">
+          <p>{{ t('deleteConfirm') }}</p>
+          <div class="actions">
+            <button type="button" [disabled]="busy()" (click)="remove()">{{ t('delete') }}</button>
+            <button type="button" [disabled]="busy()" (click)="confirmDelete = false">{{ t('cancel') }}</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <div class="panel-tabs" role="group" [attr.aria-label]="t('environmentSections')">
+      <button type="button" [attr.aria-pressed]="panel === 'operations'" [disabled]="busy()" (click)="openPanel('operations')">{{ t('operations') }}</button>
+      <button type="button" [attr.aria-pressed]="panel === 'revisions'" [disabled]="busy()" (click)="openPanel('revisions')">{{ t('revisions') }}</button>
+      <button type="button" [attr.aria-pressed]="panel === 'logs'" [disabled]="busy()" (click)="openPanel('logs')">{{ t('logs') }}</button>
+    </div>
+
+    <section *ngIf="panel === 'revisions'" class="surface panel">
+      <header class="detail-heading"><h2>{{ t('revisions') }}</h2>
+        <button type="button" [disabled]="busy()" (click)="openPanel('revisions')">{{ t('refresh') }}</button>
+      </header>
+      <p class="hint">{{ t('revisionsHelp') }}</p>
+      <p *ngIf="busy() && !revisions().length" class="hint" role="status">{{ t('working') }}</p>
+      <ul *ngIf="revisions().length" class="record-list">
+        <li *ngFor="let revision of revisions()">
+          <div><strong>{{ t('revision') }} {{ revision.revision }}</strong>
+            <p class="hint">{{ revision.createdAtUtc | date:'medium':'UTC' }} UTC · {{ revision.operationCount }} {{ t('operations') }}</p>
+          </div>
+          <span *ngIf="revision.revision === env.revision" class="badge active">{{ t('selectedRevision') }}</span>
+          <button *ngIf="revision.revision !== env.revision" type="button" [disabled]="busy()" (click)="selectedRevision = revision.revision">{{ t('chooseRevision') }}</button>
+        </li>
+      </ul>
+      <p *ngIf="!busy() && !revisions().length" class="hint">{{ t('noRevisions') }}</p>
+      <div *ngIf="selectedRevision !== null" class="alert danger" role="group" [attr.aria-label]="t('chooseRevision')">
+        <p>{{ t('revisionWarning') }}</p>
+        <div class="actions"><button type="button" [disabled]="busy()" (click)="selectRevision()">{{ t('confirmRevision') }}</button>
+          <button type="button" [disabled]="busy()" (click)="selectedRevision = null">{{ t('cancel') }}</button></div>
+      </div>
+      <div class="panel-footer">
+        <label><span>{{ t('newRevision') }}</span>
+          <input type="file" accept=".json,application/json" [disabled]="busy()" (change)="selectFile($event, true)">
+          <small class="hint">{{ t('revisionFileHint') }}</small>
+        </label>
+        <div *ngIf="revisionFileName()" class="alert danger wide">
+          <p>{{ t('revisionWarning') }}</p>
+          <label class="check"><input type="checkbox" [(ngModel)]="confirmRevisionUpload" [disabled]="busy()"> {{ t('confirmRevisionUpload') }}</label>
+        </div>
+        <button class="primary" type="button" [disabled]="!revisionFileName() || !confirmRevisionUpload || busy()" (click)="saveRevision()">{{ t('uploadRevision') }}</button>
+      </div>
+    </section>
+
+    <section *ngIf="panel === 'logs'" class="surface panel">
+      <header class="detail-heading"><h2>{{ t('logs') }}</h2>
+        <button type="button" [disabled]="busy()" (click)="openPanel('logs')">{{ t('refresh') }}</button>
+      </header>
+      <p class="hint">{{ t('logsHelp') }}</p>
+      <p *ngIf="busy() && !logs().length" class="hint" role="status">{{ t('working') }}</p>
+      <p *ngIf="!busy() && !logs().length" class="hint">{{ t('noLogs') }}</p>
+      <ul *ngIf="logs().length" class="record-list">
+        <li *ngFor="let log of logs()">
+          <div><p class="route" dir="ltr"><strong>{{ log.method }}</strong><code>{{ log.pathTemplate }}</code></p>
+            <p class="hint">{{ log.occurredAtUtc | date:'medium':'UTC' }} UTC · {{ log.durationMilliseconds }} ms · {{ t('validationIssues') }} {{ log.validationIssueCount }}</p>
+          </div>
+          <span class="badge" [class.active]="log.statusCode < 400">{{ log.statusCode }}</span>
+        </li>
+      </ul>
+    </section>
+
+    <div *ngIf="panel === 'operations'" class="workspace">
+      <section class="surface operations">
+        <h2>{{ t('operations') }}</h2>
+        <label><span>{{ t('search') }}</span><input type="search" [(ngModel)]="search" [placeholder]="t('search')"></label>
+        <p *ngIf="!shownOperations().length" class="hint">{{ t('noOperations') }}</p>
+        <ul>
+          <li *ngFor="let op of shownOperations()">
+            <button type="button" [disabled]="busy()" class="row" [class.selected]="operation() === op" [attr.aria-pressed]="operation() === op" (click)="pickOperation(op)">
+              <span class="route" dir="ltr"><strong>{{ op.method }}</strong><code>{{ op.path }}</code></span>
+              <small *ngIf="op.summary" class="hint">{{ op.summary }}</small>
+            </button>
+          </li>
+        </ul>
+      </section>
+      <section class="surface editor">
+        <ng-container *ngIf="operation() as op; else chooseOperation">
+          <h2>{{ t('scenario') }}</h2>
+          <p class="route" dir="ltr"><strong>{{ op.method }}</strong><code>{{ op.path }}</code></p>
+          <section class="scenario-picker" [attr.aria-label]="t('chooseScenario')">
+            <label *ngIf="!newScenario"><span>{{ t('chooseScenario') }}</span>
+              <select [disabled]="busy()" [ngModel]="editingScenario" (ngModelChange)="chooseScenario($event)">
+                <option value="" *ngIf="!op.scenarios?.length || !editingScenario">{{ t('contractFallback') }}</option>
+                <option *ngFor="let item of op.scenarios" [value]="item.name">{{ item.name }}{{ item.isActive ? ' · ' + t('activeScenario') : '' }}</option>
+              </select>
+            </label>
+            <button *ngIf="!newScenario" type="button" [disabled]="busy() || (op.scenarios?.length ?? 0) >= 10" (click)="startScenario()">{{ t('newScenario') }}</button>
+            <ng-container *ngIf="namedScenario() as saved">
+              <div class="actions">
+                <button *ngIf="!saved.isActive" type="button" [disabled]="busy()" (click)="switchScenario('activate')">{{ t('activateScenario') }}</button>
+                <button type="button" class="danger-text" [disabled]="busy()" (click)="confirmDeleteScenario = true">{{ t('deleteScenario') }}</button>
+              </div>
+              <div *ngIf="confirmDeleteScenario" class="alert danger">
+                <p>{{ t('deleteScenarioWarning') }}</p>
+                <div class="actions">
+                  <button type="button" [disabled]="busy()" (click)="switchScenario('delete')">{{ t('deleteScenario') }}</button>
+                  <button type="button" [disabled]="busy()" (click)="confirmDeleteScenario = false">{{ t('cancel') }}</button>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="newScenario">
+              <label><span>{{ t('scenarioName') }}</span><input [(ngModel)]="newScenarioName" maxlength="80" [disabled]="busy()"></label>
+              <label class="check"><input type="checkbox" [(ngModel)]="activateNewScenario" [disabled]="busy()"> {{ t('activateOnSave') }}</label>
+              <div class="actions"><button type="button" [disabled]="busy()" (click)="pickOperation(op)">{{ t('cancel') }}</button></div>
+            </ng-container>
+          </section>
+
+          <form *ngIf="scenario as draft" (ngSubmit)="saveScenario()">
+            <fieldset [disabled]="busy()">
+              <div class="form-grid">
+                <label><span>{{ t('status') }}</span><select name="status" [(ngModel)]="draft.statusCode">
+                  <option [ngValue]="0">{{ t('chooseStatus') }}</option>
+                  <option *ngFor="let code of statusOptions(op)" [ngValue]="code">{{ code }}</option>
+                </select></label>
+                <label><span>{{ t('source') }}</span><select name="source" [(ngModel)]="draft.source">
+                  <option value="Generated">{{ t('generated') }}</option><option value="ContractExample">{{ t('example') }}</option><option value="CustomJson">{{ t('custom') }}</option>
+                </select></label>
+                <label><span>{{ t('delay') }}</span><input name="delay" type="number" [(ngModel)]="draft.delayMilliseconds" min="0" max="60000" step="1" required></label>
+                <label><span>{{ t('media') }}</span><input name="media" [(ngModel)]="draft.mediaType" dir="ltr" placeholder="application/json"></label>
+                <label *ngIf="draft.source === 'CustomJson'" class="wide"><span>{{ t('custom') }}</span><textarea name="custom" [(ngModel)]="draft.customJson" dir="ltr" rows="7" maxlength="262144"></textarea></label>
+                <ng-container *ngIf="draft.source === 'Generated'">
+                  <label class="wide check"><input type="checkbox" name="paginate" [(ngModel)]="usePagination"> {{ t('paginate') }}</label>
+                  <label *ngIf="!usePagination" class="wide"><span>{{ t('count') }}</span><input name="count" type="number" [(ngModel)]="draft.arrayItems" min="0" max="100" step="1"><small class="hint">{{ t('countHint') }}</small></label>
+                  <ng-container *ngIf="usePagination">
+                    <p class="wide hint">{{ t('paginationHint') }}</p>
+                    <label><span>{{ t('items') }}</span><input name="items" [(ngModel)]="pagination.items" dir="ltr" placeholder="/data/items"></label>
+                    <label><span>{{ t('itemSchema') }}</span><input name="itemSchema" [(ngModel)]="pagination.itemSchemaPointer" dir="ltr" placeholder="#/components/schemas/Item"></label>
+                    <label><span>{{ t('pageParameter') }}</span><input name="pageParameter" [(ngModel)]="pagination.pageParameter" dir="ltr" placeholder="pageNumber"></label>
+                    <label><span>{{ t('sizeParameter') }}</span><input name="sizeParameter" [(ngModel)]="pagination.sizeParameter" dir="ltr" placeholder="pageSize"></label>
+                    <label><span>{{ t('totalRecords') }}</span><input name="totalRecords" type="number" [(ngModel)]="pagination.totalRecords" min="0" max="10000"></label>
+                    <label><span>{{ t('defaultPage') }}</span><input name="defaultPage" type="number" [(ngModel)]="pagination.defaultPage" min="1"></label>
+                    <label><span>{{ t('defaultPageSize') }}</span><input name="defaultPageSize" type="number" [(ngModel)]="pagination.defaultPageSize" min="1" max="100"></label>
+                    <label><span>{{ t('totalCount') }}</span><input name="totalCount" [(ngModel)]="pagination.totalCount" dir="ltr" placeholder="/totalCount"></label>
+                    <label><span>{{ t('pageNumber') }}</span><input name="pageNumber" [(ngModel)]="pagination.pageNumber" dir="ltr" placeholder="/pageNumber"></label>
+                    <label><span>{{ t('pageSize') }}</span><input name="pageSize" [(ngModel)]="pagination.pageSize" dir="ltr" placeholder="/pageSize"></label>
+                    <label><span>{{ t('totalPages') }}</span><input name="totalPages" [(ngModel)]="pagination.totalPages" dir="ltr" placeholder="/totalPages"></label>
+                  </ng-container>
+                </ng-container>
+              </div>
+              <p *ngIf="!validScenario()" class="hint">{{ t('invalidScenario') }}</p>
+              <div class="actions"><button class="primary" type="submit" [disabled]="busy() || !validScenario()">{{ t('save') }}</button></div>
+            </fieldset>
+          </form>
+          <section class="security">
+            <h3>{{ t('auth') }}</h3>
+            <p class="hint">{{ t(op.allowsAnonymous ? 'anonymous' : 'authRequired') }}</p>
+            <div *ngFor="let scheme of op.securitySchemes" class="scheme">
+              <p dir="ltr"><strong>{{ scheme.name }}</strong> · {{ scheme.kind }} · {{ scheme.location }}: <code>{{ scheme.parameterName }}</code></p>
+              <button *ngIf="credsConfirm !== scheme.name" type="button" [disabled]="busy()" (click)="credsConfirm = scheme.name">{{ t('createCredential') }}</button>
+              <div *ngIf="credsConfirm === scheme.name" class="alert">
+                <p>{{ t('rotateWarning') }}</p>
+                <div class="actions">
+                  <button class="primary" type="button" [disabled]="busy()" (click)="generateCredential(scheme.name)">{{ t('generate') }}</button>
+                  <button type="button" [disabled]="busy()" (click)="credsConfirm = ''">{{ t('cancel') }}</button>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="credentials() as credential" class="alert secret" role="status">
+              <label><span>{{ t('secretOnce') }}</span><input dir="ltr" readonly [value]="credential.secret" autocomplete="off"></label>
+              <div class="actions">
+                <button type="button" (click)="copyValue(credential.secret)">{{ t('copy') }}</button>
+                <button type="button" (click)="credentials.set(null)">{{ t('hide') }}</button>
+              </div>
+            </div>
+          </section>
+        </ng-container>
+        <ng-template #chooseOperation><p class="hint">{{ t('chooseOperation') }}</p></ng-template>
+      </section>
+    </div>
+  </ng-container>
+</main>

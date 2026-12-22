@@ -94,6 +94,11 @@ export const routes: Routes = [
                 loadComponent: () => import('./features/swagger-sync/swagger-sync.component').then(m => m.SwaggerSyncComponent)
             },
             {
+                path: 'mock-environments',
+                data: { permission: 'environments.manage', effect: 'Mutation' },
+                loadComponent: () => import('./features/mock-environments/mock-environments.component').then(m => m.MockEnvironmentsComponent)
+            },
+            {
                 path: 'auth-profiles',
                 data: { permission: 'authprofiles.view' },
                 loadComponent: () => import('./features/auth-profiles/auth-profiles.component').then(m => m.AuthProfilesComponent)

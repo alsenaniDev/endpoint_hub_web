@@ -1,0 +1,90 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { environment } from '../../../environments/environment';
+import { ApiResponse } from '../../core/models/models';
+
+export interface Pagination {
+  items: string; totalCount?: string; pageNumber?: string; pageSize?: string; totalPages?: string;
+  pageParameter: string; sizeParameter: string; totalRecords: number; defaultPage: number;
+  defaultPageSize: number; itemSchemaPointer?: string;
+}
+export interface MockScenario {
+  statusCode: number; source: 'Generated' | 'ContractExample' | 'CustomJson'; mediaType?: string;
+  customJson?: string; arrayItems?: number; delayMilliseconds: number; pagination?: Pagination;
+}
+export interface MockNamedScenario {
+  method: string; path: string; scenario: MockScenario; name: string; isActive: boolean;
+}
+export interface MockRevision {
+  revision: number; operationCount: number; createdAtUtc: string;
+}
+export interface MockRequestLog {
+  method: string; pathTemplate: string; statusCode: number; durationMilliseconds: number;
+  validationIssueCount: number; occurredAtUtc: string;
+}
+export interface MockUsage {
+  featureEnabled: boolean; reason?: string | null; limit?: number | null; reserved: number;
+  remaining?: number | null; resetsAtUtc?: string | null;
+}
+
+export interface MockScheme { name: string; kind: string; location: string; parameterName: string; }
+export interface MockOperation {
+  method: string; path: string; summary?: string; documentedStatuses: string[];
+  securitySchemes: MockScheme[]; allowsAnonymous: boolean; scenario?: MockScenario | null; scenarios?: MockNamedScenario[];
+}
+export interface MockEnvironment {
+  id: string; systemId: string; name: string; isEnabled: boolean; revision: number;
+  operationCount: number; baseUrl?: string | null; contractUrl?: string | null; allowAnonymous?: boolean; allowedOrigins?: string[];
+  operations?: MockOperation[];
+}
+
+@Injectable({ providedIn: 'root' })
+export class MockApi {
+  private readonly http = inject(HttpClient);
+  private readonly base = `${environment.apiUrl}/mock-environments`;
+  list() { return this.http.get<ApiResponse<MockEnvironment[]>>(this.base); }
+  get(id: string) { return this.http.get<ApiResponse<MockEnvironment>>(this.url(id)); }
+  create(systemId: string, name: string, document: File) {
+    const payload = new FormData();
+    payload.append('systemId', systemId); payload.append('name', name); payload.append('document', document, document.name);
+    return this.http.post<ApiResponse<MockEnvironment>>(this.base, payload);
+  }
+  scenario(id: string, operation: Pick<MockOperation, 'method' | 'path'>, scenario: MockScenario, name?: string, activate?: boolean) {
+    return this.http.put<ApiResponse<MockEnvironment>>(`${this.url(id)}/scenario`, { method: operation.method, path: operation.path, scenario, ...(name ? {name, activate: activate ?? true} : {}) });
+  }
+  activateScenario(id: string, operation: Pick<MockOperation, 'method' | 'path'>, name: string) {
+    return this.http.put<ApiResponse<MockEnvironment>>(`${this.url(id)}/scenario/activate`, { method: operation.method, path: operation.path, name });
+  }
+  deleteScenario(id: string, operation: Pick<MockOperation, 'method' | 'path'>, name: string) {
+    return this.http.delete<ApiResponse<MockEnvironment>>(`${this.url(id)}/scenario`, { params: {method: operation.method, path: operation.path, name} });
+  }
+  revisions(id: string) {
+    return this.http.get<ApiResponse<MockRevision[]>>(`${this.url(id)}/revisions`);
+  }
+  addRevision(id: string, document: File) {
+    const payload = new FormData();
+    payload.append('document', document, document.name);
+    return this.http.post<ApiResponse<MockEnvironment>>(`${this.url(id)}/revisions`, payload);
+  }
+  selectRevision(id: string, revision: number) {
+    return this.http.put<ApiResponse<MockEnvironment>>(`${this.url(id)}/revisions/${revision}/select`, {});
+  }
+  logs(id: string) {
+    return this.http.get<ApiResponse<MockRequestLog[]>>(`${this.url(id)}/logs`);
+  }
+  usage() {
+    return this.http.get<ApiResponse<MockUsage>>(`${this.base}/usage`);
+  }
+
+  activation(id: string, enabled: boolean, allowAnonymous: boolean, allowedOrigins: string[]) {
+    return this.http.put<ApiResponse<MockEnvironment>>(`${this.url(id)}/activation`, { enabled, allowAnonymous, allowedOrigins });
+  }
+  credential(id: string, schemeName: string) {
+    return this.http.post<ApiResponse<{schemeName: string; secret: string}>>(`${this.url(id)}/credentials`, { schemeName });
+  }
+  contract(id: string) {
+    return this.http.get(`${this.url(id)}/contract`, {responseType: 'blob'});
+  }
+  remove(id: string) { return this.http.delete<ApiResponse<unknown>>(this.url(id)); }
+  private url(id: string) { return `${this.base}/${encodeURIComponent(id)}`; }
+}

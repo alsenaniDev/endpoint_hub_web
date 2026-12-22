@@ -1,4 +1,5 @@
 {
+  "workbench.nav.mockServer": "خادم المحاكاة",
   "setupTour.viewResponse": "شاهد مثال الاستجابة",
   "endpoints.detail.documentedResponseHint": "هذا مثال من التوثيق. لم يُرسَل طلب إلى الـ API.",
   "endpoints.detail.responseExample": "مثال الاستجابة",

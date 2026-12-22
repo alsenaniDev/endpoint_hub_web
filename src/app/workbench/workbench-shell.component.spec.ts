@@ -29,6 +29,7 @@ const labels: Record<'en' | 'ar', Record<string, string>> = {
     'workbench.nav.environments': 'Environments',
     'workbench.nav.endpoints': 'Endpoints',
     'workbench.nav.swagger': 'Swagger',
+    'workbench.nav.mockServer': 'Mock Server',
     'workbench.nav.authProfiles': 'Auth Profiles',
     'workbench.nav.governance': 'Endpoint Standards',
     'workbench.nav.notifications': 'Notifications',
@@ -61,6 +62,7 @@ const labels: Record<'en' | 'ar', Record<string, string>> = {
     'workbench.nav.environments': 'البيئات',
     'workbench.nav.endpoints': 'نقاط النهاية',
     'workbench.nav.swagger': 'Swagger',
+    'workbench.nav.mockServer': 'خادم المحاكاة',
     'workbench.nav.authProfiles': 'ملفات المصادقة',
     'workbench.nav.governance': 'الحوكمة',
     'workbench.nav.notifications': 'الإشعارات',
@@ -211,7 +213,7 @@ describe('WorkbenchShellComponent localization', () => {
       .map(link => link.textContent?.trim().replace(/\s+/g, ' '));
     expect(links).toEqual([
       'Overview', 'Teams', 'Systems', 'Environments', 'Endpoints',
-      'Swagger', 'Auth Profiles', 'Endpoint Standards', 'Notifications', 'Settings', 'Subscription'
+      'Swagger', 'Mock Server', 'Auth Profiles', 'Endpoint Standards', 'Notifications', 'Settings', 'Subscription'
     ]);
     expect((fixture.nativeElement as HTMLElement).querySelector('.menu-button')?.getAttribute('aria-label'))
       .toBe('Toggle navigation');
@@ -314,7 +316,7 @@ describe('WorkbenchShellComponent localization', () => {
     expect([...element.querySelectorAll('.primary-nav .nav-link')]
       .map(link => link.textContent?.trim().replace(/\s+/g, ' '))).toEqual([
         'نظرة عامة', 'الفرق', 'الأنظمة', 'البيئات', 'نقاط النهاية',
-        'Swagger', 'ملفات المصادقة', 'الحوكمة', 'الإشعارات', 'الإعدادات', 'الاشتراك'
+        'Swagger', 'خادم المحاكاة', 'ملفات المصادقة', 'الحوكمة', 'الإشعارات', 'الإعدادات', 'الاشتراك'
       ]);
     expect(element.querySelector('.primary-nav')?.getAttribute('aria-label')).toBe('مساحة عمل المؤسسة');
     expect(element.querySelector('.menu-button')?.getAttribute('aria-label')).toBe('فتح أو إغلاق قائمة التنقل');

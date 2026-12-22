@@ -12,6 +12,9 @@ const DAILY_TEST_REQUESTS = 'test-requests.daily.max';
 const MAX_DAILY_TEST_REQUESTS = 1000;
 
 const QUOTAS = [
+  ['mock-environments.max', 'بيئات المحاكاة', 'Mock environments'],
+  ['mock-requests.daily.max', 'طلبات المحاكاة اليومية', 'Daily mock requests'],
+  ['mock-operations.max', 'عمليات المحاكاة لكل عقد', 'Mock operations per contract'],
   [DAILY_TEST_REQUESTS, 'طلبات الاختبار اليومية', 'Daily test requests'],
   ['members.max', 'الأعضاء', 'Members'],
   ['invitations.pending.max', 'الدعوات المعلقة', 'Pending invitations'],
@@ -34,13 +37,30 @@ export function applyManualSyncSetting(entitlements: readonly PlatformPlanEntitl
   return [...values.values()];
 }
 
+
+const MOCK_SERVER = 'mock-server';
+const FINITE_QUOTA_MAX: Readonly<Record<string, number>> = {
+  [DAILY_TEST_REQUESTS]: MAX_DAILY_TEST_REQUESTS,
+  'mock-environments.max': 1000,
+  'mock-requests.daily.max': 1000,
+  'mock-operations.max': 500
+};
+
+export function applyMockServerSetting(entitlements: readonly PlatformPlanEntitlement[], setting: ManualSyncSetting): PlatformPlanEntitlement[] {
+  const values = new Map(entitlements.map(item => [item.key, item]));
+  if (setting === 'inherit') values.delete(MOCK_SERVER);
+  else values.set(MOCK_SERVER, { key: MOCK_SERVER, enabled: setting === 'enabled', quotaState: 'Unconfigured', limit: null });
+  return [...values.values()];
+}
+
 interface QuotaRow { key: string; ar: string; en: string; state: PlatformQuotaState; limit: number | null; }
 
 export function applyPlatformQuotaEdits(baseline: readonly PlatformPlanEntitlement[], rows: readonly QuotaRow[]): PlatformPlanEntitlement[] {
   const values = new Map(baseline.map(item => [item.key, item]));
   for (const row of rows) {
-    if (row.key === DAILY_TEST_REQUESTS && (row.state === 'Unlimited' ||
-        (row.state === 'Limited' && (row.limit ?? 0) > MAX_DAILY_TEST_REQUESTS))) throw new Error('Invalid daily request limit');
+    const max = FINITE_QUOTA_MAX[row.key];
+    if (max !== undefined && (row.state === 'Unlimited' ||
+        (row.state === 'Limited' && (row.limit ?? 0) > max))) throw new Error('Invalid finite quota');
     if (!QUOTAS.some(([key]) => key === row.key)) throw new Error('Unknown plan quota');
     const previous = values.get(row.key);
     if (row.state === 'Unconfigured' && !previous) continue;
@@ -77,24 +97,29 @@ export class PlatformPlanLimitsComponent implements OnInit {
   readonly notice = signal('');
   readonly confirm = signal(false);
   readonly manualSync = signal<ManualSyncSetting>('inherit');
+  readonly mockServer = signal<ManualSyncSetting>('inherit');
   readonly inheritedManualSync = computed(() =>
     this.model()?.entitlements.find(item => item.key === 'swagger-sync')?.enabled === true);
   private readonly original = signal('');
   readonly dirty = computed(() => this.original() !== this.editorState());
 
-  private editorState(): string { return JSON.stringify([this.rows(), this.manualSync()]); }
+  private editorState(): string { return JSON.stringify([this.rows(), this.manualSync(), this.mockServer()]); }
 
   setManualSync(setting: ManualSyncSetting): void {
     this.confirm.set(false);
     this.notice.set('');
     this.manualSync.set(setting);
   }
+  setMockServer(setting: ManualSyncSetting): void {
+    this.confirm.set(false);
+    this.notice.set('');
+    this.mockServer.set(setting);
+  }
+  quotaMax(key: string): number | null { return FINITE_QUOTA_MAX[key] ?? null; }
   readonly invalid = computed(() => this.rows().some(row =>
     row.state === 'Limited' && (row.limit === null || !Number.isSafeInteger(row.limit) || row.limit < 1 ||
-      (row.key === DAILY_TEST_REQUESTS && row.limit > MAX_DAILY_TEST_REQUESTS)) ||
-    row.key === DAILY_TEST_REQUESTS && row.state === 'Unlimited'));
-  readonly maxDailyTestRequests = MAX_DAILY_TEST_REQUESTS;
-  readonly dailyTestRequestsKey = DAILY_TEST_REQUESTS;
+      row.limit > (FINITE_QUOTA_MAX[row.key] ?? Number.MAX_SAFE_INTEGER)) ||
+    this.quotaMax(row.key) !== null && row.state === 'Unlimited'));
   readonly publishReady = computed(() => !!this.model() && !this.model()!.isPublished &&
     !this.model()!.isArchived && !this.dirty() && !this.invalid() && !!this.published);
 
@@ -107,7 +132,7 @@ export class PlatformPlanLimitsComponent implements OnInit {
     return this.arabic ? this.statesArabic : this.statesEnglish;
   }
   statesFor(key: string): { value: PlatformQuotaState; label: string }[] {
-    return key === DAILY_TEST_REQUESTS ? this.states.filter(option => option.value !== 'Unlimited') : this.states;
+    return this.quotaMax(key) !== null ? this.states.filter(option => option.value !== 'Unlimited') : this.states;
   }
   private buildStates(arabic: boolean): { value: PlatformQuotaState; label: string }[] {
     return [
@@ -142,7 +167,7 @@ export class PlatformPlanLimitsComponent implements OnInit {
   save(): void {
     const plan = this.model();
     if (!plan || this.busy() || !this.dirty() || this.invalid() || plan.isArchived) return;
-    const entitlements = applyManualSyncSetting(applyPlatformQuotaEdits(plan.entitlements, this.rows()), this.manualSync());
+    const entitlements = applyMockServerSetting(applyManualSyncSetting(applyPlatformQuotaEdits(plan.entitlements, this.rows()), this.manualSync()), this.mockServer());
     this.error.set(''); this.notice.set(''); this.confirm.set(false); this.busy.set(true);
     const editable: Observable<ApiResponse<PlatformPlanDetails>> = plan.isPublished ? this.api.createPlatformPlanDraft(plan.id)
       : of({ success: true, data: plan });
@@ -188,6 +213,8 @@ export class PlatformPlanLimitsComponent implements OnInit {
     this.rows.set(rows);
     const manual = byKey.get(MANUAL_SYNC);
     this.manualSync.set(!manual ? 'inherit' : manual.enabled ? 'enabled' : 'disabled');
+    const mock = byKey.get(MOCK_SERVER);
+    this.mockServer.set(!mock ? 'inherit' : mock.enabled ? 'enabled' : 'disabled');
     this.original.set(this.editorState());
   }
 

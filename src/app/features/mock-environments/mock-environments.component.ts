@@ -1,0 +1,494 @@
+import { CommonModule } from '@angular/common';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { firstValueFrom, forkJoin, of, Subject, takeUntil } from 'rxjs';
+import { ApiService } from '../../core/services/api.service';
+import { LangService } from '../../core/services/lang.service';
+import { OrganizationContextService } from '../../core/services/organization-context.service';
+import { ApiResponse, SystemDto } from '../../core/models/models';
+import { MockApi, MockEnvironment, MockNamedScenario, MockOperation, MockRequestLog, MockRevision, MockScenario, MockUsage, Pagination } from './mock-api.service';
+import { copy } from './mock-labels';
+
+const pageDefaults = (): Pagination => ({
+  items: '', pageParameter: '', sizeParameter: '', totalRecords: 30,
+  defaultPage: 1, defaultPageSize: 10, itemSchemaPointer: ''
+});
+const MAX_FILE = 2 * 1024 * 1024;
+const valueOf = <T>(response: ApiResponse<T>): T => {
+  if (!response.success || response.data == null) throw new Error('Invalid response');
+  return response.data;
+};
+
+@Component({
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './mock-environments.component.html',
+  styleUrls: ['./mock-environments.component.scss']
+})
+export class MockEnvironmentsComponent implements OnInit {
+  private readonly api = inject(MockApi);
+  private readonly directory = inject(ApiService);
+  private readonly org = inject(OrganizationContextService);
+  private readonly lang = inject(LangService);
+  private readonly destroy = inject(DestroyRef);
+  private readonly cancel = new Subject<void>();
+  private generation = 0;
+  private loadedScope: string | null = null;
+  private fileTicket = 0;
+
+  readonly revisions = signal<MockRevision[]>([]);
+  readonly logs = signal<MockRequestLog[]>([]);
+  readonly usage = signal<MockUsage | null>(null);
+  panel: 'operations' | 'revisions' | 'logs' = 'operations';
+  usageOpen = false;
+  revisionFileName = signal('');
+  selectedRevision: number | null = null;
+  editingScenario = '';
+  newScenario = false;
+  newScenarioName = '';
+  activateNewScenario = false;
+  confirmDeleteScenario = false;
+  confirmRevisionUpload = false;
+  private revisionUpload: File | null = null;
+
+  readonly systems = signal<SystemDto[]>([]);
+  readonly environments = signal<MockEnvironment[]>([]);
+  readonly details = signal<MockEnvironment | null>(null);
+  readonly operation = signal<MockOperation | null>(null);
+  readonly credentials = signal<{schemeName: string; secret: string} | null>(null);
+  readonly error = signal<keyof typeof copy | null>(null);
+  readonly notice = signal<keyof typeof copy | null>(null);
+  readonly busy = signal(false);
+  readonly loading = signal(false);
+  readonly fileName = signal('');
+  filterSystem = '';
+  selectedId = '';
+  newSystem = '';
+  newName = '';
+  showCreate = false;
+  search = '';
+  publicConsent = false;
+  origins = '';
+  confirmDelete = false;
+  credsConfirm = '';
+  scenario: MockScenario | null = null;
+  usePagination = false;
+  pagination = pageDefaults();
+  private upload: File | null = null;
+
+  t(key: keyof typeof copy): string { return copy[key][this.lang.lang() === 'ar' ? 1 : 0]; }
+
+  ngOnInit(): void {
+    this.org.scopeChanges$.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => this.resetScope());
+    this.org.changes$.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => this.loadScope());
+    this.destroy.onDestroy(() => this.resetScope());
+    this.loadScope();
+  }
+
+  private allowed(): boolean {
+    return this.org.ready() && this.org.canMutate() && this.org.hasPermission('environments.manage');
+  }
+
+  private loadScope(): void {
+    const id = this.org.activeOrganizationId();
+    if (!this.allowed() || !id || id === this.loadedScope) return;
+    this.loadedScope = id;
+    void this.load();
+  }
+
+  private resetScope(): void {
+    this.generation++;
+    this.fileTicket++;
+    this.cancel.next();
+    this.loadedScope = null;
+    this.details.set(null); this.operation.set(null);
+    this.environments.set([]); this.systems.set([]);
+    this.credentials.set(null); this.error.set(null); this.notice.set(null);
+    this.loading.set(false); this.busy.set(false);
+    this.resetDetailPanels(); this.usage.set(null); this.usageOpen = false;
+    this.editingScenario = ''; this.newScenario = false; this.newScenarioName = ''; this.confirmDeleteScenario = false;
+    this.filterSystem = ''; this.selectedId = ''; this.search = '';
+    this.newSystem = ''; this.newName = ''; this.fileName.set(''); this.upload = null;
+    this.showCreate = false; this.confirmDelete = false; this.credsConfirm = '';
+    this.publicConsent = false; this.origins = '';
+    this.scenario = null; this.usePagination = false; this.pagination = pageDefaults();
+  }
+
+  async load(): Promise<void> {
+    if (!this.allowed() || this.loading() || this.busy()) return;
+    const current = this.generation;
+    this.loading.set(true); this.error.set(null);
+    try {
+      const [systems, environments] = await firstValueFrom(forkJoin([
+        this.org.hasPermission('systems.view')
+          ? this.directory.getSystems(undefined, undefined, 1, 100)
+          : of({success: true, data: {items: [] as SystemDto[]}}), this.api.list()
+      ]).pipe(takeUntil(this.cancel), takeUntilDestroyed(this.destroy)));
+      if (current !== this.generation) return;
+      this.systems.set(valueOf(systems).items);
+      this.environments.set(valueOf(environments));
+    } catch {
+      if (current === this.generation) this.error.set('loadError');
+    } finally {
+      if (current === this.generation) this.loading.set(false);
+    }
+  }
+
+  async select(id: string): Promise<void> {
+    if (this.busy() || !this.allowed()) return;
+    this.selectedId = id; this.details.set(null); this.search = ''; this.resetDetailPanels();
+    this.pickOperation(null); this.confirmDelete = false;
+    if (!id) return;
+    await this.submit('loadError', async (current) => {
+      const result = valueOf(await this.scoped(this.api.get(id)));
+      if (current !== this.generation) return;
+      this.showDetails(result);
+    });
+  }
+
+  toggleCreate(): void {
+    this.showCreate = !this.showCreate;
+    this.fileTicket++;
+    this.upload = null;
+    this.fileName.set('');
+    this.error.set(null);
+  }
+
+  filterChanged(): void { void this.select(''); }
+  systemName(id: string): string { return this.systems().find(system => system.id === id)?.name ?? this.t('system'); }
+  shownEnvironments(): MockEnvironment[] {
+    return this.environments().filter(item => !this.filterSystem || item.systemId === this.filterSystem);
+  }
+  shownOperations(): MockOperation[] {
+    const query = this.search.trim().toLocaleLowerCase();
+    return (this.details()?.operations ?? []).filter(op =>
+      !query || `${op.method} ${op.path} ${op.summary ?? ''}`.toLocaleLowerCase().includes(query));
+  }
+
+  async selectFile(event: Event, revision = false): Promise<void> {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    const ticket = ++this.fileTicket;
+    this.error.set(null);
+    if (revision) { this.revisionUpload = null; this.revisionFileName.set(''); this.confirmRevisionUpload = false; }
+    else { this.upload = null; this.fileName.set(''); }
+    if (!file) return;
+    if (!/\.json$/i.test(file.name) || !file.size || file.size > MAX_FILE) { this.error.set('invalidFile'); return; }
+    try {
+      const data = JSON.parse(await file.text());
+      if (ticket !== this.fileTicket) return;
+      if (!data || Array.isArray(data) || (!data.openapi && data.swagger !== '2.0') ||
+          !data.paths || typeof data.paths !== 'object' || Array.isArray(data.paths)) throw new Error('Not OpenAPI');
+      if (revision) { this.revisionUpload = file; this.revisionFileName.set(file.name); }
+      else { this.upload = file; this.fileName.set(file.name); }
+    } catch { if (ticket === this.fileTicket) this.error.set('invalidFile'); }
+  }
+
+  validCreate(): boolean {
+    return !!this.upload && this.newName.trim().length > 0 && this.newName.trim().length <= 120 &&
+      this.systems().some(system => system.id === this.newSystem);
+  }
+
+  async create(): Promise<void> {
+    const file = this.upload;
+    if (!file || !this.validCreate()) return;
+    await this.submit('createError', async (current) => {
+      const result = valueOf(await this.scoped(this.api.create(this.newSystem, this.newName.trim(), file)));
+      if (current !== this.generation) return;
+      this.environments.update(items => [...items, result]);
+      this.showCreate = false; this.newName = ''; this.upload = null; this.fileName.set('');
+      this.filterSystem = '';
+      this.selectedId = result.id; this.resetDetailPanels(); this.pickOperation(null);
+      this.notice.set('created');
+      const detail = Array.isArray(result.operations) ? result : valueOf(await this.scoped(this.api.get(result.id)));
+      if (current === this.generation) this.showDetails(detail);
+    });
+  }
+
+  pickOperation(op: MockOperation | null): void {
+    this.operation.set(op); this.credentials.set(null); this.credsConfirm = '';
+    this.chooseScenario(op?.scenarios?.find(item => item.isActive)?.name ?? '');
+  }
+
+  chooseScenario(name: string): void {
+    this.editingScenario = name;
+    this.newScenario = false; this.newScenarioName = ''; this.activateNewScenario = false;
+    this.confirmDeleteScenario = false;
+    const op = this.operation();
+    const selected = op?.scenarios?.find(item => item.name === name);
+    this.setScenarioDraft(op, selected?.scenario ?? op?.scenario);
+  }
+
+  startScenario(): void {
+    const op = this.operation();
+    if (!op || (op.scenarios?.length ?? 0) >= 10) return;
+    this.chooseScenario('');
+    this.newScenario = true;
+  }
+
+  namedScenario(): MockNamedScenario | undefined {
+    return this.operation()?.scenarios?.find(item => item.name === this.editingScenario);
+  }
+
+  private setScenarioDraft(op: MockOperation | null, scenario?: MockScenario | null): void {
+    const first = op ? this.statusOptions(op)[0] : undefined;
+    this.scenario = op ? { statusCode: first ?? 0, source: 'Generated', delayMilliseconds: 0, ...scenario } : null;
+    this.usePagination = !!scenario?.pagination;
+    this.pagination = this.usePagination ? { ...scenario!.pagination! } : pageDefaults();
+  }
+
+  async switchScenario(action: 'activate' | 'delete'): Promise<void> {
+    const m = this.details(), op = this.operation(), selected = this.namedScenario();
+    if (!m || !op || !selected || (action === 'activate' && selected.isActive) ||
+        (action === 'delete' && !this.confirmDeleteScenario)) return;
+    await this.submit('scenarioActionError', async current => {
+      const response = await this.scoped(action === 'activate'
+        ? this.api.activateScenario(m.id, op, selected.name) : this.api.deleteScenario(m.id, op, selected.name));
+      if (current !== this.generation) return;
+      this.updateOperation(valueOf(response), op, action === 'activate' ? selected.name : undefined);
+      this.notice.set(action === 'activate' ? 'scenarioActivated' : 'scenarioDeleted');
+    });
+  }
+
+  private updateOperation(env: MockEnvironment, operation: MockOperation, name?: string): void {
+    this.details.set(env);
+    const current = env.operations?.find(item => item.method === operation.method && item.path === operation.path) ?? null;
+    this.pickOperation(current);
+    if (name && current?.scenarios?.some(item => item.name === name)) this.chooseScenario(name);
+  }
+  statusOptions(op: MockOperation): number[] {
+    const statuses = op.documentedStatuses ?? [];
+    const accepted = Array.from({length: 400}, (_, i) => i + 200)
+      .filter(code => statuses.some(item => item === String(code) || item.toUpperCase() === `${Math.floor(code / 100)}XX` || item.toLowerCase() === 'default'));
+    return [...accepted.filter(code => statuses.includes(String(code))), ...accepted.filter(code => !statuses.includes(String(code)))];
+  }
+
+  validScenario(): boolean {
+    const s = this.scenario, op = this.operation();
+    if (!s || !op || !this.statusOptions(op).includes(s.statusCode) ||
+        !Number.isInteger(s.delayMilliseconds) || s.delayMilliseconds < 0 || s.delayMilliseconds > 60000) return false;
+    if (this.newScenario) {
+      const name = this.newScenarioName.trim();
+      if (!name || name.length > 80 || /[\u0000-\u001f\u007f]/.test(name) || (op.scenarios?.length ?? 0) >= 10 ||
+          op.scenarios?.some(item => item.name.toLowerCase() === name.toLowerCase())) return false;
+    }
+    if (s.source === 'CustomJson') {
+      if (!s.customJson || s.customJson.length > 262144) return false;
+      try { JSON.parse(s.customJson); } catch { return false; }
+    }
+    if (s.source === 'Generated' && !this.usePagination && s.arrayItems != null &&
+      (!Number.isInteger(s.arrayItems) || s.arrayItems < 0 || s.arrayItems > 100)) return false;
+    if (s.source === 'Generated' && this.usePagination) {
+      const p = this.pagination;
+      if (!p.items.startsWith('/') || (p.itemSchemaPointer && !p.itemSchemaPointer.startsWith('#/')) || !p.pageParameter.trim() || !p.sizeParameter.trim() ||
+          p.pageParameter.trim() === p.sizeParameter.trim() ||
+          !Number.isInteger(p.totalRecords) || p.totalRecords < 0 || p.totalRecords > 10000 ||
+          !Number.isInteger(p.defaultPage) || p.defaultPage < 1 ||
+          !Number.isInteger(p.defaultPageSize) || p.defaultPageSize < 1 || p.defaultPageSize > 100) return false;
+      if ([p.totalCount, p.pageNumber, p.pageSize, p.totalPages].some(value => value && !value.startsWith('/'))) return false;
+    }
+    return true;
+  }
+
+  async saveScenario(): Promise<void> {
+    const m = this.details(), op = this.operation(), s = this.scenario;
+    if (!m || !op || !s || !this.validScenario()) return;
+    const p = this.pagination;
+    const payload: MockScenario = {
+      statusCode: s.statusCode, source: s.source, delayMilliseconds: s.delayMilliseconds,
+      mediaType: s.mediaType?.trim() || undefined,
+      customJson: s.source === 'CustomJson' ? s.customJson : undefined,
+      arrayItems: s.source === 'Generated' && !this.usePagination ? s.arrayItems ?? undefined : undefined,
+      pagination: s.source === 'Generated' && this.usePagination ? {
+        ...p, pageParameter: p.pageParameter.trim(), sizeParameter: p.sizeParameter.trim(),
+        totalCount: p.totalCount?.trim() || undefined, pageNumber: p.pageNumber?.trim() || undefined,
+        pageSize: p.pageSize?.trim() || undefined, totalPages: p.totalPages?.trim() || undefined
+      } : undefined
+    };
+    const named = this.namedScenario();
+    const name = this.newScenario ? this.newScenarioName.trim() : named?.name;
+    const activate = this.newScenario ? this.activateNewScenario : named?.isActive ?? true;
+    await this.submit('saveError', async (current) => {
+      const result = await this.scoped(this.api.scenario(m.id, op, payload, name, activate));
+      if (!result.success) throw new Error('Failed');
+      if (current !== this.generation) return;
+      if (result.data && Array.isArray(result.data.operations)) {
+        this.updateOperation(result.data, op, name);
+      } else if (!name) {
+        this.updateOperation({ ...m, operations: m.operations?.map(item => item === op ? { ...item, scenario: payload } : item) }, op);
+      } else throw new Error('Scenario response is missing operation details.');
+      this.notice.set('saved');
+    });
+  }
+
+  hasAnonymousOperation(): boolean {
+    return this.details()?.operations?.some(operation => operation.allowsAnonymous) ?? false;
+  }
+
+  allowedOrigins(): string[] | null {
+    const values = [...new Set(this.origins.split(/\r?\n/).map(line => line.trim()).filter(Boolean))];
+    if (values.length > 5) return null;
+    try {
+      return values.every(value => {
+        const url = new URL(value);
+        return url.origin === value && !url.username && !url.password &&
+          (url.protocol === 'https:' || (url.protocol === 'http:' && url.hostname === 'localhost' && !!url.port));
+      }) ? values : null;
+    } catch { return null; }
+  }
+
+  async setEnabled(enabled: boolean): Promise<void> {
+    const m = this.details();
+    const allowedOrigins = this.allowedOrigins();
+    if (!m || (enabled && (!allowedOrigins || !this.canActivate()))) return;
+    await this.submit('activationError', async (current) => {
+      const allowAnonymous = enabled && this.hasAnonymousOperation() && this.publicConsent;
+      const result = await this.scoped(this.api.activation(m.id, enabled, allowAnonymous, enabled ? allowedOrigins! : m.allowedOrigins ?? []));
+      if (!result.success) throw new Error('Failed');
+      if (current !== this.generation) return;
+      const updated = { ...m, ...(result.data ?? {}), isEnabled: enabled, allowAnonymous, allowedOrigins: enabled ? allowedOrigins! : m.allowedOrigins ?? [], baseUrl: enabled ? result.data?.baseUrl ?? m.baseUrl : null };
+      this.details.set(updated);
+      this.environments.update(items => items.map(item => item.id === m.id ? updated : item));
+      this.publicConsent = false;
+      this.notice.set(enabled ? 'enabledNotice' : 'disabledNotice');
+    });
+  }
+
+  canActivate(): boolean {
+    return this.allowedOrigins() !== null && (!this.hasAnonymousOperation() || this.publicConsent);
+  }
+
+  async generateCredential(scheme: string): Promise<void> {
+    const m = this.details();
+    if (!m || this.credsConfirm !== scheme) return;
+    this.credentials.set(null); this.credsConfirm = '';
+    await this.submit('credentialError', async (current) => {
+      const result = valueOf(await this.scoped(this.api.credential(m.id, scheme)));
+      if (current === this.generation) this.credentials.set(result);
+    });
+  }
+
+  async remove(): Promise<void> {
+    const m = this.details();
+    if (!m || !this.confirmDelete) return;
+    await this.submit('deleteError', async (current) => {
+      const result = await this.scoped(this.api.remove(m.id));
+      if (!result.success) throw new Error('Failed');
+      if (current !== this.generation) return;
+      this.environments.update(items => items.filter(item => item.id !== m.id));
+      this.details.set(null); this.selectedId = ''; this.pickOperation(null); this.confirmDelete = false; this.resetDetailPanels();
+      this.notice.set('deleted');
+    });
+  }
+
+  async toggleUsage(): Promise<void> {
+    this.usageOpen = !this.usageOpen;
+    if (!this.usageOpen) return;
+    this.usage.set(null);
+    await this.submit('usageError', async current => {
+      const usage = valueOf(await this.scoped(this.api.usage()));
+      if (current === this.generation) this.usage.set(usage);
+    });
+  }
+
+  async openPanel(panel: 'operations' | 'revisions' | 'logs'): Promise<void> {
+    const m = this.details();
+    if (!m || this.busy()) return;
+    this.panel = panel; this.credentials.set(null); this.credsConfirm = '';
+    this.selectedRevision = null;
+    if (panel === 'operations') return;
+    if (panel === 'revisions') this.revisions.set([]);
+    else this.logs.set([]);
+    await this.submit(panel === 'revisions' ? 'revisionsError' : 'logsError', async current => {
+      if (panel === 'revisions') {
+        const records = valueOf(await this.scoped(this.api.revisions(m.id)));
+        if (current === this.generation) this.revisions.set(records);
+      } else {
+        const records = valueOf(await this.scoped(this.api.logs(m.id)));
+        if (current === this.generation) this.logs.set(records);
+      }
+    });
+  }
+
+  async saveRevision(): Promise<void> {
+    const m = this.details(), upload = this.revisionUpload;
+    if (!m || !upload || !this.confirmRevisionUpload) return;
+    await this.submit('revisionUploadError', async current => {
+      const updated = valueOf(await this.scoped(this.api.addRevision(m.id, upload)));
+      if (current !== this.generation) return;
+      this.showDetails(updated); this.pickOperation(null); this.revisionUpload = null; this.revisionFileName.set(''); this.confirmRevisionUpload = false;
+      this.notice.set('revisionUploaded');
+      const records = valueOf(await this.scoped(this.api.revisions(m.id)));
+      if (current === this.generation) this.revisions.set(records);
+    });
+  }
+
+  async selectRevision(): Promise<void> {
+    const m = this.details(), revision = this.selectedRevision;
+    if (!m || revision === null || revision === m.revision ||
+        !this.revisions().some(row => row.revision === revision)) return;
+    await this.submit('revisionSelectError', async current => {
+      const updated = valueOf(await this.scoped(this.api.selectRevision(m.id, revision)));
+      if (current !== this.generation) return;
+      this.showDetails(updated); this.pickOperation(null); this.selectedRevision = null;
+      this.notice.set('revisionSelected');
+    });
+  }
+
+  private resetDetailPanels(): void {
+    this.panel = 'operations'; this.revisions.set([]); this.logs.set([]); this.selectedRevision = null;
+    this.revisionUpload = null; this.revisionFileName.set(''); this.confirmRevisionUpload = false; this.fileTicket++;
+  }
+
+
+  async downloadContract(): Promise<void> {
+    const m = this.details();
+    if (!m?.isEnabled) return;
+    await this.submit('contractError', async (current) => {
+      const blob = await this.scoped(this.api.contract(m.id));
+      if (current !== this.generation) return;
+      const url = URL.createObjectURL(blob);
+      try {
+        const link = document.createElement('a');
+        link.href = url; link.download = 'mock-openapi.json'; link.rel = 'noopener';
+        link.click();
+      } finally {
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    });
+  }
+
+  usableUrl(url?: string | null): string | null {
+    if (!url) return null;
+    try { const parsed = new URL(url); return ['https:', 'http:'].includes(parsed.protocol) && !parsed.username && !parsed.password ? url : null; }
+    catch { return null; }
+  }
+
+  async copyValue(value: string): Promise<void> {
+    const current = this.generation;
+    try {
+      await navigator.clipboard.writeText(value);
+      if (current === this.generation) this.notice.set('copied');
+    } catch {
+      if (current === this.generation) this.error.set('copyError');
+    }
+  }
+
+  private scoped<T>(stream: import('rxjs').Observable<T>): Promise<T> {
+    return firstValueFrom(stream.pipe(takeUntil(this.cancel), takeUntilDestroyed(this.destroy)));
+  }
+
+  private showDetails(details: MockEnvironment): void {
+    this.details.set(details); this.publicConsent = false;
+    this.origins = (details.allowedOrigins ?? []).join('\n');
+  }
+
+  private async submit(errorKey: keyof typeof copy, work: (current: number) => Promise<void>): Promise<void> {
+    if (!this.allowed() || this.busy()) return;
+    const current = this.generation;
+    this.busy.set(true); this.error.set(null); this.notice.set(null);
+    try { await work(current); }
+    catch { if (current === this.generation) this.error.set(errorKey); }
+    finally { if (current === this.generation) this.busy.set(false); }
+  }
+}

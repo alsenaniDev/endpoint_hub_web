@@ -1,4 +1,5 @@
 {
+  "workbench.nav.mockServer": "Mock Server",
   "setupTour.viewResponse": "View the response example",
   "endpoints.detail.documentedResponseHint": "This is documentation. No request was sent to the API.",
   "endpoints.detail.responseExample": "Response example",
