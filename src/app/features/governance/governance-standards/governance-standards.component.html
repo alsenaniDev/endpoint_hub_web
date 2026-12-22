@@ -95,11 +95,7 @@
           <input type="search" [attr.aria-label]="'gov.search' | t" [placeholder]="'gov.search' | t" [value]="search" (input)="onSearch($event)">
         </label>
         <label class="gov-filter wb-resource-filter-field">{{ 'gov.status' | t }}
-          <select class="wb-filter-select" [value]="statusFilter === undefined ? '' : statusFilter" (change)="onStatusChange($event)">
-            <option value="">{{ 'gov.allStatuses' | t }}</option>
-            <option value="true">{{ 'gov.active' | t }}</option>
-            <option value="false">{{ 'gov.inactive' | t }}</option>
-          </select>
+          <p-dropdown [autoDisplayFirst]="false" [ngModel]="statusFilter === undefined ? '' : (statusFilter ? 'true' : 'false')" (ngModelChange)="onStatusChange($event)" [options]="[{label: ('gov.allStatuses' | t),value:''},{label: ('gov.active' | t),value:'true'},{label: ('gov.inactive' | t),value:'false'}]" optionLabel="label" optionValue="value" [placeholder]="'gov.allStatuses' | t" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="'gov.status' | t"></p-dropdown>
         </label>
         </div>
         <div class="gov-explorer-label">{{ 'gov.standards' | t }}</div>

@@ -1,3 +1,4 @@
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Subject } from 'rxjs';
@@ -24,7 +25,7 @@ describe('MockEnvironmentsComponent', () => {
   beforeEach(async () => {
     scope = new Subject(); changes = new Subject(); org = 'tenant-1'; allowed = true;
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, MockEnvironmentsComponent],
+      imports: [NoopAnimationsModule, HttpClientTestingModule, MockEnvironmentsComponent],
       providers: [
         { provide: OrganizationContextService, useValue: {
           activeOrganizationId: () => org, ready: () => true, canMutate: () => allowed, hasPermission: () => allowed,
@@ -52,6 +53,22 @@ describe('MockEnvironmentsComponent', () => {
     await pending;
     fixture.detectChanges();
   }
+
+  it('keeps the operation list and scenario editor side by side on desktop and stacks them on a narrow RTL view', async () => {
+    await loadAndSelect();
+    const page = fixture.nativeElement.querySelector('.mock-page') as HTMLElement;
+    const grid = page.querySelector('.workspace') as HTMLElement;
+    page.style.width = '1050px';
+    expect(getComputedStyle(grid).gridTemplateColumns.split(' ').length).toBe(2);
+    const header = page.querySelector('.page-heading') as HTMLElement;
+    const actions = header.querySelector('.header-actions') as HTMLElement;
+    expect(Math.abs(header.getBoundingClientRect().right - actions.getBoundingClientRect().right)).toBeLessThan(2);
+    page.dir = 'rtl';
+    expect(Math.abs(header.getBoundingClientRect().left - actions.getBoundingClientRect().left)).toBeLessThan(2);
+    page.style.width = '360px';
+    expect(getComputedStyle(grid).gridTemplateColumns.split(' ').length).toBe(1);
+    expect((page.querySelector('.selection p-dropdown') as HTMLElement).getBoundingClientRect().width).toBeLessThanOrEqual(360);
+  });
 
   it('displays disabled feature before the user can enter a contract', async()=>{
     fixture.detectChanges();http.expectOne(base).flush({success:true,data:[]});
@@ -112,8 +129,11 @@ describe('MockEnvironmentsComponent', () => {
     flushList(http);
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Orders QA');
-    expect(fixture.nativeElement.textContent).not.toContain('mock1');
+    const dropdown=fixture.nativeElement.querySelector('.selection p-dropdown .p-dropdown') as HTMLElement;
+    dropdown.click(); fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
+    expect(Array.from(document.querySelectorAll('.p-dropdown-item')).some(item=>item.textContent?.includes('Orders QA'))).toBeTrue();
+    expect(dropdown.textContent).not.toContain('mock1');
+    http.expectNone(base+'/mock1');
   });
 
   it('requires mutation access before any management request', () => {
@@ -191,13 +211,15 @@ describe('MockEnvironmentsComponent', () => {
     mappingRequest().flush({success:true,data:mapping});
     await fixture.whenStable();fixture.detectChanges();
     for(const name of ['items','pageParameter','sizeParameter']){
-      const field=fixture.nativeElement.querySelector('select[name="'+name+'"]') as HTMLSelectElement;
-      expect(field.required).toBeTrue();
+      const field=fixture.nativeElement.querySelector('p-dropdown[name="'+name+'"]') as HTMLElement;
+      expect(field.hasAttribute('required')).toBeTrue();
       expect(field.closest('label')?.querySelector('.required-marker')?.textContent).toBe('*');
     }
     expect(view.pagination.items).toBe('/items');
     expect(view.pagination.pageParameter).toBe('pageNumber');
     expect(view.pagination.sizeParameter).toBe('pageSize');
+    expect(view.paginationQueryChoices('pageSize').find(option=>option.value==='pageSize')?.disabled).toBeTrue();
+    expect(view.paginationQueryChoices('pageSize').find(option=>option.value==='pageNumber')?.disabled).toBeFalse();
     expect(view.pagination.totalCount).toBe('/totalCount');
     view.pagination.pageSize='/data/pageSize';
     fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
@@ -222,7 +244,7 @@ describe('MockEnvironmentsComponent', () => {
     await fixture.whenStable();fixture.detectChanges();
     expect(view.paginationMessage()).toBe('paginationMissingParameters');
     expect(fixture.nativeElement.textContent).toContain('fewer than two documented query parameters');
-    expect(fixture.nativeElement.querySelector('select[name="items"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('p-dropdown[name="items"]')).toBeNull();
     expect(view.validScenario()).toBeFalse();await view.saveScenario();
     http.expectNone(base+'/mock1/scenario');
     view.setPagination(false);fixture.detectChanges();
@@ -438,10 +460,10 @@ describe('MockEnvironmentsComponent', () => {
     scenario.flush({success:false});
     await pending;
     http.expectNone(base+'/mock1/activation');
-    mappingRequest().flush({success:true,data:{...mapping,queryParameters:['p','size'],listFields:['/records']}});
-    await fixture.whenStable();
+    http.expectNone(req=>req.url===base+'/mock1/pagination-options');
     expect(view.error()).toBe('initialScenarioError');
-    expect(view.pagination.totalRecords).toBe(75);
+    expect(view.independentScenario).toBeTrue();
+    expect(view.scenarioVisual.count).toBe(75);
   });
 
   it('rejects duplicate keys, bad typed values and duplicate pagination mappings', async () => {
@@ -464,10 +486,11 @@ describe('MockEnvironmentsComponent', () => {
     view.primaryScenarioName='Success';
     view.addResponse(); view.selectedResponseStatus=404; view.selectedScenarioName='Not found';
     view.responseEditor.response=[{...newField('message'),value:'User not found'}];
+    view.responseEditor.requestBody=true;view.responseEditor.body=[newField('missingId','integer')];
     view.addResponse(); view.selectedResponseStatus=500; view.selectedScenarioName='Server error';
     view.responseEditor.response=[{...newField('error'),value:'Server unavailable'}]; view.responseEditor.delay=5000;
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Add response');
+    expect(fixture.nativeElement.textContent).toContain('Add scenario');
     expect(view.validCreate()).toBeTrue();
     const pending=view.create();
     const request=http.expectOne(base);
@@ -487,6 +510,9 @@ describe('MockEnvironmentsComponent', () => {
     await Promise.resolve(); await Promise.resolve();
     const notFound=http.expectOne(base+'/mock1/scenario');
     expect(notFound.request.body).toEqual(jasmine.objectContaining({name:'Not found',activate:false,scenario:jasmine.objectContaining({statusCode:404,delayMilliseconds:0})}));
+    expect(notFound.request.body.contract.requestBody.content['application/json'].schema.required).toEqual(['missingId']);
+    expect(notFound.request.body.contract.responses['200']).toBeUndefined();
+    expect(notFound.request.body.contract.parameters).toEqual([]);
     notFound.flush({success:true,data:current});
     await Promise.resolve(); await Promise.resolve();
     const serverError=http.expectOne(base+'/mock1/scenario');
@@ -499,10 +525,10 @@ describe('MockEnvironmentsComponent', () => {
     expect(view.details()?.isEnabled).toBeTrue();
   });
 
-  it('rejects duplicate response codes and names, supports bodyless responses, and leaves the primary editor intact', async () => {
+  it('accepts same-status scenarios with unique names, supports bodyless responses, and leaves the primary editor intact', async () => {
     fixture.detectChanges(); flushList(http, []); await fixture.whenStable();
     const view=fixture.componentInstance; view.newName='Multiple responses'; view.primaryScenarioName='Success';
-    view.addResponse(); view.selectedResponseStatus=200; expect(view.validCreate()).toBeFalse();
+    view.addResponse(); view.selectedResponseStatus=200; expect(view.validCreate()).toBeTrue();
     view.selectedResponseStatus=204; view.selectedScenarioName='success'; expect(view.validCreate()).toBeFalse();
     view.selectedScenarioName='No content'; view.responseEditor.delay=1000; expect(view.validCreate()).toBeTrue();
     expect(view.hasResponseBody()).toBeFalse();
@@ -544,6 +570,66 @@ describe('MockEnvironmentsComponent', () => {
     expect(req.request.body.get('systemId')).toBeNull();
     expect(JSON.parse(await (req.request.body.get('document') as File).text()).paths['/orders'].get.responses['200'].description).toBe('OK');
     req.flush({success:true,data:sample}); await pending;
+  });
+
+  it('creates and reopens an independent scenario with a different request and response at the same method and status',async()=>{
+    await loadAndSelect();
+    const view=fixture.componentInstance;
+    const op=sample.operations![0];
+    const details={...sample,contractVersion:'3.1.0',operations:[op]};
+    view.details.set(details);view.pickOperation(op);view.startScenario();
+    expect(view.independentScenario).toBeTrue();
+    view.newScenarioName='Different 200';
+    view.scenarioVisual.requestBody=true;view.scenarioVisual.body=[newField('amount','integer')];
+    view.scenarioVisual.response=[newField('total','integer'),{...newField('items','array'),itemType:'object',children:[newField('sku')]}];
+    view.scenarioVisual.shape='list';view.scenarioVisual.count=12;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Scenario request and response');
+    expect(view.validScenario()).toBeTrue();
+    const save=view.saveScenario();
+    const req=http.expectOne(base+'/mock1/scenario');
+    const payload=req.request.body;
+    expect(payload.method).toBe('GET');expect(payload.path).toBe('/orders');expect(payload.contract.security).toBeUndefined();
+    expect(payload.contract.requestBody.content['application/json'].schema.required).toEqual(['amount']);
+    const schema=payload.contract.responses['200'].content['application/json'].schema;
+    expect(schema.type).toBe('array');
+    expect(schema.items.properties.items.items.properties.sku.type).toBe('string');
+    const saved={method:op.method,path:op.path,name:payload.name,isActive:false,scenario:payload.scenario,contract:payload.contract};
+    req.flush({success:true,data:{...details,operations:[{...op,scenarios:[saved]}]}});
+    await save;
+    expect(view.independentScenario).toBeTrue();expect(view.scenarioVisual.count).toBe(12);
+    expect(view.scenarioVisual.body[0].type).toBe('integer');
+    view.scenarioVisual.body[0].type='number';
+    const edit=view.saveScenario();
+    const again=http.expectOne(base+'/mock1/scenario');
+    expect(again.request.body.name).toBe('Different 200');expect(again.request.body.activate).toBeFalse();
+    expect(again.request.body.contract.requestBody.content['application/json'].schema.properties.amount.type).toBe('number');
+    again.flush({success:true,data:{...details,operations:[{...op,scenarios:[{...saved,contract:again.request.body.contract}]}]}});
+    await edit;
+  });
+
+  it('reopens the simple base contract for visual editing without requesting a revision',async()=>{
+    await loadAndSelect();
+    const view=fixture.componentInstance;const op={...sample.operations![0],baseContract:{responses:{'200':{description:'Mock response',content:{'application/json':{schema:{type:'object',properties:{name:{type:'string'}},required:['name']}}}}}}};
+    view.details.set({...sample,contractVersion:'3.1.0',operations:[op]});view.pickOperation(op);
+    view.openIndependentScenario();
+    expect(view.independentScenario).toBeTrue();
+    expect(view.scenarioVisual.response[0].key).toBe('name');
+    view.scenarioVisual.response[0].type='integer';
+    const pending=view.saveScenario();const req=http.expectOne(base+'/mock1/scenario');
+    expect(req.request.body.contract.responses['200'].content['application/json'].schema.properties.name.type).toBe('integer');
+    http.expectNone(base+'/mock1/revisions');req.flush({success:true,data:{...sample,contractVersion:'3.1.0',operations:[{...op,scenarios:[{method:'GET',path:'/orders',name:'Default',isActive:true,scenario:req.request.body.scenario,contract:req.request.body.contract}]}]}});
+    await pending;
+  });
+
+  it('preserves the legacy default of one generated array item when editing the base contract',async()=>{
+    await loadAndSelect();
+    const view=fixture.componentInstance;
+    const schema={type:'array',items:{type:'object',properties:{id:{type:'integer'}},required:['id']}};
+    const response={description:'OK',content:{'application/json':{schema}}};
+    const op={...sample.operations![0],baseContract:{responses:{'200':response}}};
+    view.details.set({...sample,contractVersion:'3.1.0',operations:[op]});view.pickOperation(op);view.openIndependentScenario();
+    expect(view.independentScenario).toBeTrue();expect(view.scenarioVisual.count).toBe(1);
   });
 
   it('edits a named inactive scenario without replacing the active response', async () => {

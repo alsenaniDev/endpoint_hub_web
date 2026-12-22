@@ -1,11 +1,12 @@
 <main class="mock-page">
   <header class="page-heading">
-    <div class="page-icon"><i class="pi pi-server" aria-hidden="true"></i></div>
-    <div class="heading-copy"><h1>{{ t('title') }}</h1><p>{{ t('description') }}</p></div>
-    <button type="button" [disabled]="busy() || loading()" [attr.aria-expanded]="usageOpen" (click)="toggleUsage()">{{ t('usage') }}</button>
-    <button type="button" class="primary" [disabled]="busy() || loading() || !canStartCreate()" (click)="toggleCreate()">
-      <i class="pi pi-plus" aria-hidden="true"></i> {{ t('newEnvironment') }}
-    </button>
+    <div class="heading-copy"><div class="mock-eyebrow">{{ b('API workbench','مساحة عمل API') }}</div><h1>{{ t('title') }}</h1><p>{{ t('description') }}</p></div>
+    <div class="header-actions">
+      <button type="button" class="resource-header-action" [disabled]="busy() || loading()" [attr.aria-expanded]="usageOpen" (click)="toggleUsage()">{{ t('usage') }}</button>
+      <button type="button" class="primary resource-header-action" [disabled]="busy() || loading() || !canStartCreate()" (click)="toggleCreate()">
+        <i class="pi pi-plus" aria-hidden="true"></i> {{ t('newEnvironment') }}
+      </button>
+    </div>
   </header>
   <p *ngIf="error() as message" class="alert danger" role="alert">{{ t(message) }}
     <button *ngIf="message === 'loadError'" type="button" [disabled]="busy() || loading()" (click)="load()">{{ t('retry') }}</button>
@@ -41,87 +42,57 @@
     </ng-container>
   </section>
 
-  <form *ngIf="showCreate" class="surface create-form" (ngSubmit)="create()">
-    <h2>{{ t('newEnvironment') }}</h2>
-    <div class="form-grid">
-      <label><span>{{ t('name') }}</span><input name="newName" [(ngModel)]="newName" maxlength="120" [placeholder]="t('nameHint')" [disabled]="busy()" required></label>
-      <label><span>{{ t('contractMode') }}</span>
-        <select name="contractMode" [(ngModel)]="contractMode" [disabled]="busy()">
-          <option value="manual">{{ t('manualEndpoint') }}</option>
-          <option value="paste">{{ t('pasteContract') }}</option>
-          <option value="file">{{ t('uploadContract') }}</option>
-        </select>
-      </label>
-      <ng-container *ngIf="contractMode === 'manual'">
-        <label><span>HTTP Method</span><select name="method" [(ngModel)]="draft.method" [disabled]="busy()">
-          <option *ngFor="let method of methods" [value]="method">{{method}}</option>
-        </select></label>
-        <label><span>{{ t('endpointPath') }}</span><input name="path" [(ngModel)]="draft.path" [disabled]="busy()" dir="ltr" placeholder="/orders/{id}"></label>
-
-        <label><span>{{ t('authentication') }}</span><select name="auth" [(ngModel)]="draft.auth" [disabled]="busy()">
-          <option value="none">{{ t('noAuth') }}</option><option value="bearer">Bearer token</option><option value="basic">Basic</option><option value="apiKey">API key</option>
-        </select></label>
-        <label *ngIf="draft.auth === 'apiKey'"><span>{{ t('apiKeyHeader') }}</span><input name="apiKeyHeader" [(ngModel)]="draft.apiKeyHeader" [disabled]="busy()" dir="ltr"></label>
+  <ng-template #scenarioFields let-v="v" let-hasBody="hasBody">
           <section class="wide builder-section">
-            <header class="detail-heading"><h3>{{ b('Parameters','الباراميترات') }}</h3><button type="button" (click)="addParameter()" [disabled]="busy()">{{ b('Add parameter','إضافة باراميتر') }}</button></header>
+            <header class="detail-heading"><h3>{{ b('Parameters','الباراميترات') }}</h3><button type="button" (click)="addParameter(v)" [disabled]="busy()">{{ b('Add parameter','إضافة باراميتر') }}</button></header>
             <p class="hint">{{ b('Path placeholders are required automatically. Values are optional examples.','باراميترات المسار مطلوبة تلقائياً. القيم أمثلة اختيارية.') }}</p>
-            <div class="builder-row parameter-row" *ngFor="let p of visual.parameters; let i = index">
+            <div class="builder-row parameter-row" *ngFor="let p of v.parameters; let i = index">
               <label><span>{{ b('Key','المفتاح') }}</span><input [(ngModel)]="p.key" [ngModelOptions]="standalone" [disabled]="busy()" dir="ltr" placeholder="id"></label>
-              <label><span>{{ b('Location','الموقع') }}</span><select [(ngModel)]="p.location" [ngModelOptions]="standalone" [disabled]="busy()"><option value="query">Query</option><option value="path">Path</option><option value="header">Header</option></select></label>
-              <label><span>{{ b('Type','النوع') }}</span><select [(ngModel)]="p.type" [ngModelOptions]="standalone" [disabled]="busy()"><option *ngFor="let type of parameterTypes" [value]="type">{{type}}</option></select></label>
+              <label><span>{{ b('Location','الموقع') }}</span><p-dropdown [autoDisplayFirst]="false" [(ngModel)]="p.location" [ngModelOptions]="standalone" [disabled]="busy()" [options]="parameterLocations" optionLabel="label" optionValue="value" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="b('Location','الموقع')"></p-dropdown></label>
+              <label><span>{{ b('Type','النوع') }}</span><p-dropdown [autoDisplayFirst]="false" [(ngModel)]="p.type" [ngModelOptions]="standalone" [disabled]="busy()" [options]="parameterTypes" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="b('Type','النوع')"></p-dropdown></label>
               <label><span>{{ b('Value','القيمة') }}</span><input [(ngModel)]="p.value" [ngModelOptions]="standalone" [disabled]="busy()" dir="ltr" [placeholder]="b('Optional example','مثال اختياري')"></label>
               <label class="check"><input type="checkbox" [(ngModel)]="p.required" [ngModelOptions]="standalone" [disabled]="busy() || p.location === 'path'" [checked]="p.location === 'path' || p.required"> {{ b('Required','مطلوب') }}</label>
-              <button type="button" class="danger-text" [attr.aria-label]="b('Remove parameter','حذف الباراميتر')" (click)="visual.parameters.splice(i,1)" [disabled]="busy()"><i class="pi pi-trash" aria-hidden="true"></i></button>
+              <button type="button" class="danger-text" [attr.aria-label]="b('Remove parameter','حذف الباراميتر')" (click)="v.parameters.splice(i,1)" [disabled]="busy()"><i class="pi pi-trash" aria-hidden="true"></i></button>
             </div>
           </section>
           <section class="wide builder-section">
-            <header class="detail-heading"><h3>{{ b('Request Body','محتوى الطلب') }}</h3><label class="check"><input type="checkbox" [(ngModel)]="visual.requestBody" [ngModelOptions]="standalone" [disabled]="busy()"> {{ b('Include JSON body','يتضمن Body') }}</label></header>
-            <ng-container *ngIf="visual.requestBody" [ngTemplateOutlet]="fieldRows" [ngTemplateOutletContext]="{fields:visual.body,level:0,response:false}"></ng-container>
+            <header class="detail-heading"><h3>{{ b('Request Body','محتوى الطلب') }}</h3><label class="check"><input type="checkbox" [(ngModel)]="v.requestBody" [ngModelOptions]="standalone" [disabled]="busy()"> {{ b('Include JSON body','يتضمن Body') }}</label></header>
+            <ng-container *ngIf="v.requestBody" [ngTemplateOutlet]="fieldRows" [ngTemplateOutletContext]="{fields:v.body,level:0,response:false}"></ng-container>
           </section>
           <section class="wide builder-section">
-            <header class="detail-heading"><h3>{{ b('Responses & scenarios','الاستجابات والسيناريوهات') }}</h3><button type="button" (click)="addResponse()" [disabled]="busy() || additionalResponses.length >= 9"><i class="pi pi-plus" aria-hidden="true"></i> {{ b('Add response','إضافة استجابة') }}</button></header>
-            <div class="panel-tabs" role="group" [attr.aria-label]="b('Response status codes','أكواد الاستجابة')">
-              <button type="button" [attr.aria-pressed]="responseIndex === 0" [disabled]="busy()" (click)="responseIndex=0">{{ draft.responseStatus }} · {{ b('Default','افتراضي') }}</button>
-              <button type="button" *ngFor="let entry of additionalResponses; let i=index" [attr.aria-pressed]="responseIndex === i+1" [disabled]="busy()" (click)="responseIndex=i+1">{{ entry.status }}<ng-container *ngIf="entry.name"> · {{entry.name}}</ng-container></button>
-            </div>
-            <p class="hint" *ngIf="additionalResponses.length">{{ b('Each status has a separate response and saved scenario. The first is active by default.','لكل كود استجابة وسيناريو مستقل، ويكون الأول مفعلاً افتراضياً.') }}</p>
+            <h3>{{ b('Response body','جسم الاستجابة') }}</h3>
+            <ng-container *ngIf="hasBody; else noManualResponseBody">
             <div class="form-grid">
-              <label><span>{{ t('responseStatus') }}</span><input name="responseStatus" type="number" min="200" max="599" [(ngModel)]="selectedResponseStatus" [disabled]="busy()"></label>
-              <label *ngIf="additionalResponses.length"><span>{{ b('Scenario name (optional)','اسم السيناريو (اختياري)') }}</span><input [(ngModel)]="selectedScenarioName" [ngModelOptions]="standalone" maxlength="80" [placeholder]="'HTTP '+selectedResponseStatus" [disabled]="busy()"></label>
-              <label><span>{{ b('Response delay (seconds)','تأخير الاستجابة (ثوانٍ)') }}</span><input type="number" min="0" max="60" step="0.001" [ngModel]="responseEditor.delay / 1000" (ngModelChange)="responseEditor.delay = MathRoundDelay($event)" [ngModelOptions]="standalone" [disabled]="busy()"></label>
-              <button type="button" *ngIf="responseIndex > 0" class="danger-text" (click)="removeResponse()" [disabled]="busy()">{{ b('Remove response','حذف الاستجابة') }}</button>
-            </div>
-            <ng-container *ngIf="hasResponseBody(); else noManualResponseBody">
-            <div class="form-grid">
-              <label><span>{{ b('Response shape','شكل الاستجابة') }}</span><select [(ngModel)]="responseEditor.shape" [ngModelOptions]="standalone" [disabled]="busy()"><option value="object">{{ b('Single object','عنصر واحد') }}</option><option value="list">{{ b('List','قائمة') }}</option><option value="paginated">{{ b('Paginated list','قائمة مع Pagination') }}</option></select></label>
-              <label *ngIf="responseEditor.shape !== 'object'"><span>{{ b('Number of records','عدد السجلات') }}</span><input type="number" min="0" [max]="responseEditor.shape === 'paginated' ? 10000 : 100" [(ngModel)]="responseEditor.count" [ngModelOptions]="standalone" [disabled]="busy()"></label>
-              <ng-container *ngIf="responseEditor.shape === 'paginated'">
-                <label><span>{{ b('Page size','حجم الصفحة') }}</span><input type="number" min="1" max="100" [(ngModel)]="responseEditor.pageSize" [ngModelOptions]="standalone" [disabled]="busy()"></label>
-                <label><span>{{ b('Page query parameter','باراميتر رقم الصفحة') }}</span><input [(ngModel)]="responseEditor.pageParameter" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
-                <label><span>{{ b('Size query parameter','باراميتر حجم الصفحة') }}</span><input [(ngModel)]="responseEditor.sizeParameter" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
+              <label><span>{{ b('Response shape','شكل الاستجابة') }}</span><p-dropdown [autoDisplayFirst]="false" [(ngModel)]="v.shape" [ngModelOptions]="standalone" [disabled]="busy()" [options]="responseShapes()" optionLabel="label" optionValue="value" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="b('Response shape','شكل الاستجابة')"></p-dropdown></label>
+              <label *ngIf="v.shape !== 'object'"><span>{{ b('Number of records','عدد السجلات') }}</span><input type="number" min="0" [max]="v.shape === 'paginated' ? 10000 : 100" [(ngModel)]="v.count" [ngModelOptions]="standalone" [disabled]="busy()"></label>
+              <ng-container *ngIf="v.shape === 'paginated'">
+                <label><span>{{ b('Page size','حجم الصفحة') }}</span><input type="number" min="1" max="100" [(ngModel)]="v.pageSize" [ngModelOptions]="standalone" [disabled]="busy()"></label>
+                <label><span>{{ t('defaultPage') }}</span><input type="number" min="1" [(ngModel)]="v.defaultPage" [ngModelOptions]="standalone" [disabled]="busy()"></label>
+                <label><span>{{ b('Page query parameter','باراميتر رقم الصفحة') }}</span><input [(ngModel)]="v.pageParameter" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
+                <label><span>{{ b('Size query parameter','باراميتر حجم الصفحة') }}</span><input [(ngModel)]="v.sizeParameter" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
                 <details class="wide"><summary>{{ b('Pagination response keys','أسماء حقول Pagination') }}</summary>
                   <div class="form-grid">
-                    <label><span>{{ b('Items','القائمة') }}</span><input [(ngModel)]="responseEditor.itemsKey" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
-                    <label><span>{{ b('Total count','إجمالي السجلات') }}</span><input [(ngModel)]="responseEditor.totalKey" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
-                    <label><span>{{ b('Page number','رقم الصفحة') }}</span><input [(ngModel)]="responseEditor.pageKey" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
-                    <label><span>{{ b('Page size','حجم الصفحة') }}</span><input [(ngModel)]="responseEditor.sizeKey" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
-                    <label><span>{{ b('Total pages','إجمالي الصفحات') }}</span><input [(ngModel)]="responseEditor.pagesKey" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
+                    <label><span>{{ b('Items','القائمة') }}</span><input [(ngModel)]="v.itemsKey" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
+                    <label><span>{{ b('Total count','إجمالي السجلات') }}</span><input [(ngModel)]="v.totalKey" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
+                    <label><span>{{ b('Page number','رقم الصفحة') }}</span><input [(ngModel)]="v.pageKey" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
+                    <label><span>{{ b('Page size','حجم الصفحة') }}</span><input [(ngModel)]="v.sizeKey" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
+                    <label><span>{{ b('Total pages','إجمالي الصفحات') }}</span><input [(ngModel)]="v.pagesKey" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
                   </div>
                 </details>
               </ng-container>
             </div>
             <p class="hint">{{ b('Leave values blank to generate fictional data; enter a value to keep it fixed.','اترك القيمة فارغة لتوليد بيانات وهمية، أو أدخل قيمة لتثبيتها.') }}</p>
-            <ng-container [ngTemplateOutlet]="fieldRows" [ngTemplateOutletContext]="{fields:responseEditor.response,level:0,response:true}"></ng-container>
+            <ng-container [ngTemplateOutlet]="fieldRows" [ngTemplateOutletContext]="{fields:v.response,level:0,response:true}"></ng-container>
             </ng-container>
             <ng-template #noManualResponseBody><p class="hint">{{ b('This status or method has no response body.','هذا الكود أو نوع الطلب لا يحتوي على محتوى استجابة.') }}</p></ng-template>
           </section>
-          <details class="wide"><summary>{{ b('Preview OpenAPI contract','معاينة عقد OpenAPI') }}</summary><pre class="contract-preview" dir="ltr">{{ visualPreview() }}</pre></details>
+  </ng-template>
         <ng-template #fieldRows let-fields="fields" let-level="level" let-response="response">
           <div class="field-node" *ngFor="let field of fields; let i = index">
             <div class="builder-row schema-row">
               <label><span>{{ b('Key','المفتاح') }}</span><input [(ngModel)]="field.key" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()" placeholder="name"></label>
-              <label><span>{{ b('Type','النوع') }}</span><select [(ngModel)]="field.type" [ngModelOptions]="standalone" [disabled]="busy()"><option *ngFor="let type of fieldTypes" [value]="type">{{type}}</option></select></label>
-              <label *ngIf="field.type === 'array'"><span>{{ b('Item type','نوع عنصر القائمة') }}</span><select [(ngModel)]="field.itemType" [ngModelOptions]="standalone" [disabled]="busy()"><option *ngFor="let type of arrayTypes" [value]="type">{{type}}</option></select></label>
+              <label><span>{{ b('Type','النوع') }}</span><p-dropdown [autoDisplayFirst]="false" [(ngModel)]="field.type" [ngModelOptions]="standalone" [disabled]="busy()" [options]="fieldTypes" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="b('Type','النوع')"></p-dropdown></label>
+              <label *ngIf="field.type === 'array'"><span>{{ b('Item type','نوع عنصر القائمة') }}</span><p-dropdown [autoDisplayFirst]="false" [(ngModel)]="field.itemType" [ngModelOptions]="standalone" [disabled]="busy()" [options]="arrayTypes" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="b('Item type','نوع عنصر القائمة')"></p-dropdown></label>
               <label *ngIf="field.type !== 'array' && field.type !== 'object'"><span>{{ b('Value','القيمة') }}</span><input [(ngModel)]="field.value" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()" [placeholder]="response ? b('Auto-generated','تلقائي') : b('Optional example','مثال اختياري')"></label>
               <label class="check"><input type="checkbox" [(ngModel)]="field.required" [ngModelOptions]="standalone" [disabled]="busy()"> {{ b('Required','مطلوب') }}</label>
               <button type="button" class="danger-text" [attr.aria-label]="b('Remove field','حذف الحقل')" (click)="fields.splice(i,1)" [disabled]="busy()"><i class="pi pi-trash" aria-hidden="true"></i></button>
@@ -132,6 +103,37 @@
           </div>
           <button type="button" class="add-field" (click)="addField(fields)" [disabled]="busy() || fields.length >= 100"><i class="pi pi-plus" aria-hidden="true"></i> {{ b('Add field','إضافة حقل') }}</button>
         </ng-template>
+
+  <form *ngIf="showCreate" class="surface create-form" (ngSubmit)="create()">
+    <h2>{{ t('newEnvironment') }}</h2>
+    <div class="form-grid">
+      <label><span>{{ t('name') }}</span><input name="newName" [(ngModel)]="newName" maxlength="120" [placeholder]="t('nameHint')" [disabled]="busy()" required></label>
+      <label><span>{{ t('contractMode') }}</span>
+        <p-dropdown [autoDisplayFirst]="false" name="contractMode" [(ngModel)]="contractMode" [disabled]="busy()" [options]="contractModes()" optionLabel="label" optionValue="value" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="t('contractMode')"></p-dropdown>
+      </label>
+      <ng-container *ngIf="contractMode === 'manual'">
+        <label><span>HTTP Method</span><p-dropdown [autoDisplayFirst]="false" name="method" [(ngModel)]="draft.method" [disabled]="busy()" [options]="methods" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="'HTTP Method'"></p-dropdown></label>
+        <label><span>{{ t('endpointPath') }}</span><input name="path" [(ngModel)]="draft.path" [disabled]="busy()" dir="ltr" placeholder="/orders/{id}"></label>
+
+        <label><span>{{ t('authentication') }}</span><p-dropdown [autoDisplayFirst]="false" name="auth" [(ngModel)]="draft.auth" [disabled]="busy()" [options]="authenticationOptions()" optionLabel="label" optionValue="value" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="t('authentication')"></p-dropdown></label>
+        <label *ngIf="draft.auth === 'apiKey'"><span>{{ t('apiKeyHeader') }}</span><input name="apiKeyHeader" [(ngModel)]="draft.apiKeyHeader" [disabled]="busy()" dir="ltr"></label>
+          <section class="wide scenario-builder">
+            <header class="detail-heading"><h3>{{ t('independentScenarioTitle') }}</h3><button type="button" (click)="addResponse()" [disabled]="busy() || additionalResponses.length >= 9"><i class="pi pi-plus" aria-hidden="true"></i> {{ t('addScenarioContract') }}</button></header>
+            <div class="panel-tabs" role="group" [attr.aria-label]="b('Response status codes','أكواد الاستجابة')">
+              <button type="button" [attr.aria-pressed]="responseIndex === 0" [disabled]="busy()" (click)="responseIndex=0">{{ draft.responseStatus }} · {{ b('Default','افتراضي') }}</button>
+              <button type="button" *ngFor="let entry of additionalResponses; let i=index" [attr.aria-pressed]="responseIndex === i+1" [disabled]="busy()" (click)="responseIndex=i+1">{{ entry.status }}<ng-container *ngIf="entry.name"> · {{entry.name}}</ng-container></button>
+            </div>
+            <p class="hint">{{ t('independentCreationHelp') }}</p>
+            <div class="form-grid">
+              <label><span>{{ t('responseStatus') }}</span><input name="responseStatus" type="number" min="200" max="599" [(ngModel)]="selectedResponseStatus" [disabled]="busy()"></label>
+              <label><span>{{ b('Scenario name (optional)','اسم السيناريو (اختياري)') }}</span><input [(ngModel)]="selectedScenarioName" [ngModelOptions]="standalone" maxlength="80" [placeholder]="'HTTP '+selectedResponseStatus" [disabled]="busy()"></label>
+              <label><span>{{ b('Response delay (seconds)','تأخير الاستجابة (ثوانٍ)') }}</span><input type="number" min="0" max="60" step="0.001" [ngModel]="responseEditor.delay / 1000" (ngModelChange)="responseEditor.delay = MathRoundDelay($event)" [ngModelOptions]="standalone" [disabled]="busy()"></label>
+              <button type="button" *ngIf="responseIndex > 0" class="danger-text" (click)="removeResponse()" [disabled]="busy()">{{ t('removeScenarioContract') }}</button>
+            </div>
+            <ng-container [ngTemplateOutlet]="scenarioFields" [ngTemplateOutletContext]="{v:responseEditor,hasBody:hasResponseBody()}"></ng-container>
+          </section>
+          <details class="wide"><summary>{{ b('Preview OpenAPI contract','معاينة عقد OpenAPI') }}</summary><pre class="contract-preview" dir="ltr">{{ visualPreview() }}</pre></details>
+
       </ng-container>
       <label *ngIf="contractMode === 'paste'" class="wide"><span>{{ t('document') }}</span><textarea name="pastedContract" rows="8" [(ngModel)]="pastedContract" [disabled]="busy()" dir="ltr" placeholder='{"openapi":"3.1.0","paths":{...}}'></textarea></label>
       <label *ngIf="contractMode === 'file'" class="wide"><span>{{ t('document') }}</span>
@@ -151,10 +153,7 @@
 
   <section class="surface selection" [attr.aria-label]="t('environment')">
     <label><span>{{ t('environment') }}</span>
-      <select [ngModel]="selectedId" [disabled]="loading() || busy()" (ngModelChange)="select($event)">
-        <option value="">{{ t('chooseEnvironment') }}</option>
-        <option *ngFor="let env of shownEnvironments()" [value]="env.id">{{ env.name }}</option>
-      </select>
+      <p-dropdown [autoDisplayFirst]="false" [ngModel]="selectedId" [placeholder]="t('chooseEnvironment')" [disabled]="loading() || busy()" (ngModelChange)="select($event)" [options]="serverChoices()" optionLabel="label" optionValue="value" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="t('environment')"></p-dropdown>
     </label>
     <p *ngIf="!loading() && !shownEnvironments().length" class="hint wide">{{ t('noEnvironments') }}</p>
   </section>
@@ -260,7 +259,7 @@
     <div *ngIf="panel === 'operations'" class="workspace">
       <section class="surface operations">
         <h2>{{ t('operations') }}</h2>
-        <label><span>{{ t('search') }}</span><input type="search" [(ngModel)]="search" [placeholder]="t('search')"></label>
+        <label class="wb-filter-search mock-search"><i class="pi pi-search" aria-hidden="true"></i><input type="search" [(ngModel)]="search" [placeholder]="t('search')" [attr.aria-label]="t('search')"></label>
         <p *ngIf="!shownOperations().length" class="hint">{{ t('noOperations') }}</p>
         <ul>
           <li *ngFor="let op of shownOperations()">
@@ -278,10 +277,7 @@
           <div *ngIf="endpointUrl(op) as url" class="url"><label><span>{{ t('endpointUrl') }}</span><input readonly dir="ltr" [value]="url"></label><button type="button" (click)="copyValue(url)">{{ t('copy') }}</button></div>
           <section class="scenario-picker" [attr.aria-label]="t('chooseScenario')">
             <label *ngIf="!newScenario"><span>{{ t('chooseScenario') }}</span>
-              <select [disabled]="busy()" [ngModel]="editingScenario" (ngModelChange)="chooseScenario($event)">
-                <option value="" *ngIf="!op.scenarios?.length || !editingScenario">{{ t('contractFallback') }}</option>
-                <option *ngFor="let item of op.scenarios" [value]="item.name">{{ item.name }}{{ item.isActive ? ' · ' + t('activeScenario') : '' }}</option>
-              </select>
+              <p-dropdown [autoDisplayFirst]="false" [disabled]="busy()" [ngModel]="editingScenario" [placeholder]="t('contractFallback')" (ngModelChange)="chooseScenario($event)" [options]="scenarioChoices()" optionLabel="label" optionValue="value" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="t('scenario')"></p-dropdown>
             </label>
             <button *ngIf="!newScenario" type="button" [disabled]="busy() || (op.scenarios?.length ?? 0) >= 10" (click)="startScenario()">{{ t('newScenario') }}</button>
             <ng-container *ngIf="namedScenario() as saved">
@@ -306,14 +302,24 @@
 
           <form *ngIf="scenario as draft" (ngSubmit)="saveScenario()">
             <fieldset [disabled]="busy()">
+              <div *ngIf="canDefineScenario()" class="actions">
+                <button *ngIf="!independentScenario" type="button" (click)="openIndependentScenario()">{{ t('independentScenarioEdit') }}</button>
+                <button *ngIf="independentScenario && newScenario" type="button" (click)="useExistingScenarioContract()">{{ t('independentScenarioUseExisting') }}</button>
+              </div>
+              <p *ngIf="independentEditorError" class="alert danger" role="alert">{{ t('independentScenarioUnavailable') }}</p>
+              <ng-container *ngIf="independentScenario; else existingContractFields">
+                <h3>{{ t('independentScenarioTitle') }}</h3>
+                <p class="hint">{{ t('independentScenarioHint') }}</p>
+                <div class="form-grid">
+                  <label><span>{{ t('independentScenarioStatus') }} <span class="required-marker" aria-hidden="true">*</span></span><input name="independentStatus" [(ngModel)]="draft.statusCode" type="number" min="200" max="599" required></label>
+                  <label><span>{{ b('Response delay (seconds)','تأخير الاستجابة بالثواني') }}</span><input type="number" min="0" max="60" step="0.001" [ngModel]="scenarioVisual.delay/1000" (ngModelChange)="scenarioVisual.delay=MathRoundDelay($event)" [ngModelOptions]="standalone"></label>
+                  <ng-container [ngTemplateOutlet]="scenarioFields" [ngTemplateOutletContext]="{v:scenarioVisual,hasBody:scenarioHasResponseBody()}"></ng-container>
+                </div>
+              </ng-container>
+              <ng-template #existingContractFields>
               <div class="form-grid">
-                <label><span>{{ t('status') }} <span class="required-marker" aria-hidden="true">*</span></span><select name="status" required [ngModel]="draft.statusCode" (ngModelChange)="scenarioStatusChanged($event)">
-                  <option [ngValue]="0">{{ t('chooseStatus') }}</option>
-                  <option *ngFor="let code of statusOptions(op)" [ngValue]="code">{{ code }}</option>
-                </select></label>
-                <label><span>{{ t('source') }} <span class="required-marker" aria-hidden="true">*</span></span><select name="source" required [ngModel]="draft.source" (ngModelChange)="scenarioSourceChanged($event)">
-                  <option value="Generated">{{ t('generated') }}</option><option value="ContractExample">{{ t('example') }}</option><option value="CustomJson">{{ t('custom') }}</option>
-                </select></label>
+                <label><span>{{ t('status') }} <span class="required-marker" aria-hidden="true">*</span></span><p-dropdown [autoDisplayFirst]="false" name="status" required [disabled]="busy()" [ngModel]="draft.statusCode" [placeholder]="t('chooseStatus')" (ngModelChange)="scenarioStatusChanged($event)" [options]="statusChoices(op)" optionLabel="label" optionValue="value" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="t('status')"></p-dropdown></label>
+                <label><span>{{ t('source') }} <span class="required-marker" aria-hidden="true">*</span></span><p-dropdown [autoDisplayFirst]="false" name="source" required [disabled]="busy()" [ngModel]="draft.source" (ngModelChange)="scenarioSourceChanged($event)" [options]="sourceChoices()" optionLabel="label" optionValue="value" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="t('source')"></p-dropdown></label>
                 <label><span>{{ t('delay') }} <span class="required-marker" aria-hidden="true">*</span></span><input name="delay" type="number" [(ngModel)]="draft.delayMilliseconds" min="0" max="60000" step="1" required></label>
                 <label><span>{{ t('media') }}</span><input name="media" [(ngModel)]="draft.mediaType" (change)="refreshPaginationOptions()" dir="ltr" placeholder="application/json"></label>
                 <label *ngIf="draft.source === 'CustomJson'" class="wide"><span>{{ t('custom') }} <span class="required-marker" aria-hidden="true">*</span></span><textarea name="custom" required [(ngModel)]="draft.customJson" dir="ltr" rows="7" maxlength="262144"></textarea></label>
@@ -328,29 +334,24 @@
                       <button type="button" (click)="setPagination(false)">{{ t('paginationTurnOff') }}</button>
                     </div>
                     <ng-template #paginationFields>
-                    <label><span>{{ t('items') }} <span class="required-marker" aria-hidden="true">*</span></span><select name="items" required [ngModel]="pagination.items" (ngModelChange)="selectPaginationList($event)" dir="ltr">
-                      <option value="">{{ t('paginationChooseList') }}</option><option *ngFor="let field of paginationOptions()?.listFields" [value]="field">{{ paginationFieldLabel(field) }}</option>
-                    </select></label>
-                    <label><span>{{ t('pageParameter') }} <span class="required-marker" aria-hidden="true">*</span></span><select name="pageParameter" required [(ngModel)]="pagination.pageParameter" dir="ltr">
-                      <option value="">{{ t('paginationChooseParameter') }}</option><option *ngFor="let field of paginationOptions()?.queryParameters" [value]="field" [disabled]="field===pagination.sizeParameter">{{field}}</option>
-                    </select></label>
-                    <label><span>{{ t('sizeParameter') }} <span class="required-marker" aria-hidden="true">*</span></span><select name="sizeParameter" required [(ngModel)]="pagination.sizeParameter" dir="ltr">
-                      <option value="">{{ t('paginationChooseParameter') }}</option><option *ngFor="let field of paginationOptions()?.queryParameters" [value]="field" [disabled]="field===pagination.pageParameter">{{field}}</option>
-                    </select></label>
+                    <label><span>{{ t('items') }} <span class="required-marker" aria-hidden="true">*</span></span><p-dropdown [autoDisplayFirst]="false" name="items" required [disabled]="busy()" [ngModel]="pagination.items" [placeholder]="t('paginationChooseList')" (ngModelChange)="selectPaginationList($event)" dir="ltr" [options]="paginationListChoices()" optionLabel="label" optionValue="value" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="t('items')"></p-dropdown></label>
+                    <label><span>{{ t('pageParameter') }} <span class="required-marker" aria-hidden="true">*</span></span><p-dropdown [autoDisplayFirst]="false" name="pageParameter" required [disabled]="busy()" [(ngModel)]="pagination.pageParameter" [placeholder]="t('paginationChooseParameter')" dir="ltr" [options]="paginationQueryChoices(pagination.sizeParameter)" optionLabel="label" optionValue="value" optionDisabled="disabled" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="t('pageParameter')"></p-dropdown></label>
+                    <label><span>{{ t('sizeParameter') }} <span class="required-marker" aria-hidden="true">*</span></span><p-dropdown [autoDisplayFirst]="false" name="sizeParameter" required [disabled]="busy()" [(ngModel)]="pagination.sizeParameter" [placeholder]="t('paginationChooseParameter')" dir="ltr" [options]="paginationQueryChoices(pagination.pageParameter)" optionLabel="label" optionValue="value" optionDisabled="disabled" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="t('sizeParameter')"></p-dropdown></label>
                     <label><span>{{ t('totalRecords') }} <span class="required-marker" aria-hidden="true">*</span></span><input name="totalRecords" required type="number" [(ngModel)]="pagination.totalRecords" min="0" max="10000"><small class="hint">{{ t('paginationRecordsHint') }}</small></label>
                     <label><span>{{ t('defaultPage') }} <span class="required-marker" aria-hidden="true">*</span></span><input name="defaultPage" required type="number" [(ngModel)]="pagination.defaultPage" min="1"></label>
                     <label><span>{{ t('defaultPageSize') }} <span class="required-marker" aria-hidden="true">*</span></span><input name="defaultPageSize" required type="number" [(ngModel)]="pagination.defaultPageSize" min="1" max="100"><small class="hint">{{ t('paginationDefaultsHint') }}</small></label>
                     <ng-container *ngIf="paginationOptions()?.integerFields?.length">
                     <div class="wide pagination-meta"><h3>{{ t('paginationMetadata') }}</h3><p class="hint">{{ t('paginationOptionalHint') }}</p></div>
-                    <label><span>{{ t('totalCount') }}</span><select name="totalCount" [(ngModel)]="pagination.totalCount"><option [ngValue]="undefined">{{ t('paginationNone') }}</option><option *ngFor="let field of paginationOptions()?.integerFields" [ngValue]="field">{{ paginationFieldLabel(field) }}</option></select></label>
-                    <label><span>{{ t('pageNumber') }}</span><select name="pageNumber" [(ngModel)]="pagination.pageNumber"><option [ngValue]="undefined">{{ t('paginationNone') }}</option><option *ngFor="let field of paginationOptions()?.integerFields" [ngValue]="field">{{ paginationFieldLabel(field) }}</option></select></label>
-                    <label><span>{{ t('pageSize') }}</span><select name="pageSize" [(ngModel)]="pagination.pageSize"><option [ngValue]="undefined">{{ t('paginationNone') }}</option><option *ngFor="let field of paginationOptions()?.integerFields" [ngValue]="field">{{ paginationFieldLabel(field) }}</option></select></label>
-                    <label><span>{{ t('totalPages') }}</span><select name="totalPages" [(ngModel)]="pagination.totalPages"><option [ngValue]="undefined">{{ t('paginationNone') }}</option><option *ngFor="let field of paginationOptions()?.integerFields" [ngValue]="field">{{ paginationFieldLabel(field) }}</option></select></label>
+                    <label><span>{{ t('totalCount') }}</span><p-dropdown [autoDisplayFirst]="false" name="totalCount" [disabled]="busy()" [ngModel]="pagination.totalCount ?? ''" [placeholder]="t('paginationNone')" (ngModelChange)="pagination.totalCount=$event || undefined" [options]="paginationMetadataChoices()" optionLabel="label" optionValue="value" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="t('totalCount')"></p-dropdown></label>
+                    <label><span>{{ t('pageNumber') }}</span><p-dropdown [autoDisplayFirst]="false" name="pageNumber" [disabled]="busy()" [ngModel]="pagination.pageNumber ?? ''" [placeholder]="t('paginationNone')" (ngModelChange)="pagination.pageNumber=$event || undefined" [options]="paginationMetadataChoices()" optionLabel="label" optionValue="value" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="t('pageNumber')"></p-dropdown></label>
+                    <label><span>{{ t('pageSize') }}</span><p-dropdown [autoDisplayFirst]="false" name="pageSize" [disabled]="busy()" [ngModel]="pagination.pageSize ?? ''" [placeholder]="t('paginationNone')" (ngModelChange)="pagination.pageSize=$event || undefined" [options]="paginationMetadataChoices()" optionLabel="label" optionValue="value" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="t('pageSize')"></p-dropdown></label>
+                    <label><span>{{ t('totalPages') }}</span><p-dropdown [autoDisplayFirst]="false" name="totalPages" [disabled]="busy()" [ngModel]="pagination.totalPages ?? ''" [placeholder]="t('paginationNone')" (ngModelChange)="pagination.totalPages=$event || undefined" [options]="paginationMetadataChoices()" optionLabel="label" optionValue="value" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="t('totalPages')"></p-dropdown></label>
                     </ng-container>
                     </ng-template>
                   </ng-container>
                 </ng-container>
               </div>
+              </ng-template>
               <div *ngIf="scenarioIssues() as issues" aria-live="polite">
                 <div *ngIf="issues.length" class="alert danger">
                   <p>{{ t('scenarioFixFields') }}</p>

@@ -236,7 +236,7 @@
       </footer>
     </article>
   </div>
-  <div class="auth-state wb-admin-card" *ngIf="!loading() && !loadFailed() && !profiles().length" role="status">
+  <div class="auth-state" *ngIf="!loading() && !loadFailed() && !profiles().length" role="status">
     <i class="pi pi-shield" aria-hidden="true"></i>
     <h2>{{ (selectedSystemId ? 'authProfiles.workspace.noFiltered' : 'authProfiles.noProfiles') | t }}</h2>
     <p>{{ (selectedSystemId ? 'authProfiles.workspace.clearHint' : 'authProfiles.workspace.emptyHint') | t }}</p>

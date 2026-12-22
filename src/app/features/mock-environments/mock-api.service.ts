@@ -16,8 +16,11 @@ export interface MockScenario {
   statusCode: number; source: 'Generated' | 'ContractExample' | 'CustomJson'; mediaType?: string;
   customJson?: string; arrayItems?: number; delayMilliseconds: number; pagination?: Pagination;
 }
+export interface MockScenarioContract {
+  parameters?:unknown[]; requestBody?:Record<string,unknown>; responses:Record<string,unknown>;
+}
 export interface MockNamedScenario {
-  method: string; path: string; scenario: MockScenario; name: string; isActive: boolean;
+  method: string; path: string; scenario: MockScenario; name: string; isActive: boolean; contract?:MockScenarioContract|null;
 }
 export interface MockRevision {
   revision: number; operationCount: number; createdAtUtc: string;
@@ -39,12 +42,12 @@ export interface MockUsage {
 export interface MockScheme { name: string; kind: string; location: string; parameterName: string; }
 export interface MockOperation {
   method: string; path: string; summary?: string; documentedStatuses: string[];
-  securitySchemes: MockScheme[]; allowsAnonymous: boolean; scenario?: MockScenario | null; scenarios?: MockNamedScenario[];
+  securitySchemes: MockScheme[]; allowsAnonymous: boolean; scenario?: MockScenario | null; scenarios?: MockNamedScenario[]; baseContract?:MockScenarioContract|null;
 }
 export interface MockEnvironment {
   id: string; name: string; isEnabled: boolean; revision: number;
   operationCount: number; baseUrl?: string | null; contractUrl?: string | null; allowAnonymous?: boolean; allowedOrigins?: string[];
-  operations?: MockOperation[];
+  operations?: MockOperation[]; contractVersion?:string|null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -59,13 +62,13 @@ export class MockApi {
     payload.append('name', name); payload.append('document', document, document.name);
     return this.http.post<ApiResponse<MockEnvironment>>(this.base, payload);
   }
-  paginationOptions(id:string,operation:Pick<MockOperation,'method'|'path'>,statusCode:number,mediaType?:string) {
+  paginationOptions(id:string,operation:Pick<MockOperation,'method'|'path'>,statusCode:number,mediaType?:string,scenarioName?:string) {
     return this.http.get<ApiResponse<MockPaginationOptions>>(`${this.url(id)}/pagination-options`,{
-      params:{method:operation.method,path:operation.path,statusCode:String(statusCode),...(mediaType?{mediaType}:{})}
+      params:{method:operation.method,path:operation.path,statusCode:String(statusCode),...(mediaType?{mediaType}:{}),...(scenarioName?{scenarioName}:{})}
     });
   }
-  scenario(id: string, operation: Pick<MockOperation, 'method' | 'path'>, scenario: MockScenario, name?: string, activate?: boolean) {
-    return this.http.put<ApiResponse<MockEnvironment>>(`${this.url(id)}/scenario`, { method: operation.method, path: operation.path, scenario, ...(name ? {name, activate: activate ?? true} : {}) });
+  scenario(id: string, operation: Pick<MockOperation, 'method' | 'path'>, scenario: MockScenario, name?: string, activate?: boolean, contract?:MockScenarioContract) {
+    return this.http.put<ApiResponse<MockEnvironment>>(`${this.url(id)}/scenario`, { method: operation.method, path: operation.path, scenario, ...(name ? {name, activate: activate ?? true} : {}),...(contract?{contract}:{}) });
   }
   activateScenario(id: string, operation: Pick<MockOperation, 'method' | 'path'>, name: string) {
     return this.http.put<ApiResponse<MockEnvironment>>(`${this.url(id)}/scenario/activate`, { method: operation.method, path: operation.path, name });
