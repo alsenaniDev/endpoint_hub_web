@@ -12,11 +12,12 @@ import { OrganizationContextService } from '../../../core/services/organization-
 import { apiErrorKey } from '../../../core/models/organization';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { GovernanceDetailComponent } from '../governance-detail/governance-detail.component';
+import { StandardDocumentImportComponent } from '../standard-document-import/standard-document-import.component';
 
 @Component({
   selector: 'app-governance-standards',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe, GovernanceDetailComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe, GovernanceDetailComponent, StandardDocumentImportComponent],
   templateUrl: './governance-standards.component.html',
   styleUrls: ['./governance-standards.component.scss', '../governance-workspace.scss']
 })
@@ -38,6 +39,7 @@ export class GovernanceStandardsComponent implements OnInit {
   loading = signal(true);
   saving = signal(false);
   showForm = false;
+  showImport = false;
   editingId: string | null = null;
   search = '';
   totalCount = 0;
@@ -80,8 +82,17 @@ export class GovernanceStandardsComponent implements OnInit {
     this.reload.next();
   }
 
+  openImport(): void {
+    if(!this.organization.requireMutation('governance.manage'))return;
+    this.closeForm();this.showImport=true;
+  }
+  importedStandard(standard:ApiStandardDto): void {
+    this.showImport=false;this.search='';this.statusFilter=undefined;this.page=1;
+    this.selectedId.set(standard.id);this.load();
+  }
   openForm(std?: ApiStandardDto): void {
     if (!this.organization.requireMutation('governance.manage')) return;
+    this.showImport=false;
     this.editingId = std?.id ?? null;
     this.form.reset({ name: std?.name ?? '', description: std?.description ?? '', isActive: std?.isActive ?? true });
     this.showForm = true;

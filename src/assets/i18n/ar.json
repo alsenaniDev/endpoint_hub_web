@@ -150,6 +150,7 @@
   "gov.subtitle": "السياسات وقواعد التحقق والأدلة المسجلة لموارد واجهات API.",
   "gov.refresh": "تحديث",
   "gov.retry": "إعادة المحاولة",
+  "gov.importPdf": "استيراد PDF",
   "gov.newStandard": "معيار جديد",
   "gov.editStandard": "تعديل المعيار",
   "gov.deleteStandard": "حذف المعيار",
