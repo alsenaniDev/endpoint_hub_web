@@ -1,5 +1,5 @@
-<div class="page" [class.governance-workspace]="workbench">
-<div class="back-nav">
+<div class="page" [class.governance-workspace]="workbench" [class.gov-report-page]="workbench">
+<div class="back-nav" *ngIf="!workbench">
   <a [routerLink]="baseRoute" class="back-link eh-action-link"><i class="pi pi-arrow-left eh-icon-directional" aria-hidden="true"></i> Back to Standards</a>
 </div>
 
@@ -110,31 +110,56 @@
   </div>
   </ng-container>
   <ng-template #findingsWorkspace>
-    <header class="gov-header"><div><nav class="gov-breadcrumb">{{ structuralOnly() ? ('common.restrictedLabel' | t) : organization.activeOrganization()?.name }} / {{ 'gov.title' | t }} / {{ 'gov.results' | t }}</nav><h1>{{ 'gov.findings' | t }}</h1><p>{{ structuralOnly() ? ('common.restrictedLabel' | t) : report()!.standardName }} · {{ report()!.runDate | date:'short' }}</p></div><a class="btn-secondary" [routerLink]="[baseRoute, 'standards', report()!.standardId]">{{ 'gov.viewStandard' | t }}</a></header>
-    <div class="gov-result-line"><span>{{ 'gov.score' | t }} <strong>{{ hasEvaluatedRules ? ((report()!.overallScore | number:'1.0-1') + '%') : ('gov.notEvaluated' | t) }}</strong></span><span>{{ report()!.totalEndpoints }} {{ 'gov.endpoints' | t }}</span><span>{{ report()!.passedEndpoints }} {{ 'gov.passed' | t }}</span><span>{{ report()!.failedEndpoints }} {{ 'gov.failed' | t }}</span><span *ngIf="report()!.totalEndpoints > report()!.passedEndpoints + report()!.failedEndpoints">{{ report()!.totalEndpoints - report()!.passedEndpoints - report()!.failedEndpoints }} {{ 'gov.unverifiedEndpoints' | t }}</span><span *ngFor="let severity of report()!.severityBreakdown">{{ severity.severity }}: {{ severity.failedCount }}</span></div>
-    <p class="gov-notice" role="note" *ngIf="hasSkippedRules">{{ 'gov.skippedWarning' | t }}</p>
-    <div class="gov-findings-filter">
-      <label class="gov-search wb-filter-search" *ngIf="!structuralOnly()"><span class="pi pi-search" aria-hidden="true"></span><input type="search" [(ngModel)]="searchPath" [attr.aria-label]="'gov.searchEndpoints' | t" [placeholder]="'gov.searchEndpoints' | t"></label>
-      <select class="wb-filter-select" [(ngModel)]="filterSeverity" [attr.aria-label]="'gov.severity' | t"><option value="">{{ 'gov.allSeverities' | t }}</option><option *ngFor="let s of severities" [value]="s">{{ s }}</option></select><span>{{ filteredSummaries.length }} {{ 'gov.endpoints' | t }}</span>
-    </div>
-    <section class="gov-panel">
-      <div class="gov-section-heading"><h2>{{ 'gov.endpointFindings' | t }}</h2><span>{{ 'gov.recordedResults' | t }}</span></div>
-      <div class="gov-state" *ngIf="!filteredSummaries.length">{{ 'gov.noMatches' | t }}</div>
-      <article class="gov-finding" *ngFor="let ep of filteredSummaries">
-        <button (click)="toggleEndpoint(ep.endpointId)" [attr.aria-expanded]="isExpanded(ep.endpointId)">
-          <span><span class="method-badge method-{{ep.method.toLowerCase()}}">{{ ep.method }}</span> <code>{{ structuralOnly() ? ('common.restrictedLabel' | t) : ep.path }}</code></span>
-          <span>{{ ep.failedRules }} {{ 'gov.failed' | t }} · {{ ep.complianceScore != null && ep.passedRules + ep.failedRules > 0 ? ((ep.complianceScore | number:'1.0-1') + '%') : ('gov.notEvaluated' | t) }}</span>
-        </button>
-        <div *ngIf="isExpanded(ep.endpointId)">
-          <p class="gov-description" *ngIf="ep.passedRules > 0 && ep.failedRules === 0 && ep.skippedRules === 0">{{ 'gov.allRulesPassed' | t }}</p>
-          <p class="gov-action-note" *ngIf="ep.skippedRules > 0">{{ 'gov.skippedWarning' | t }}</p>
-          <div class="gov-finding" *ngFor="let v of ep.violations">
-            <div class="gov-actions"><span class="badge" [ngClass]="severityClass(v.severity)">{{ v.severity }}</span><strong>{{ structuralOnly() ? ('common.restrictedLabel' | t) : v.ruleName }}</strong><small>{{ v.ruleType }} · {{ v.status }}</small></div>
-            <p class="gov-description" *ngIf="!structuralOnly() && v.message">{{ v.message }}</p>
-            <p class="gov-description" *ngIf="!structuralOnly() && v.suggestedFix">{{ 'gov.suggestedFix' | t }}: {{ v.suggestedFix }}</p>
-          </div>
+    <header class="gov-header gov-modern-header"><div><nav class="gov-breadcrumb">{{ structuralOnly() ? ('common.restrictedLabel' | t) : organization.activeOrganization()?.name }} / {{ 'gov.title' | t }} / {{ 'gov.results' | t }}</nav><h1>{{ 'gov.findings' | t }}</h1><p>{{ structuralOnly() ? ('common.restrictedLabel' | t) : report()!.standardName }} · {{report()!.runDate | date:'short'}}</p></div>
+      <div class="gov-actions"><a class="btn-secondary" [routerLink]="[baseRoute,'standards',report()!.standardId]">{{'gov.viewStandard'|t}}</a><a *ngIf="organization.canMutate() && organization.hasPermission('governance.run')" class="btn-primary" [routerLink]="[baseRoute,'validate']" [queryParams]="{standardId:report()!.standardId}"><i class="pi pi-play"></i>{{'gov.evaluate'|t}}</a></div>
+    </header>
+    <section class="gov-metrics" aria-label="Compliance summary">
+      <article class="gov-metric"><span class="pi pi-shield gov-metric-icon"></span><span>{{'gov.score'|t}}</span><strong>{{hasEvaluatedRules?((report()!.overallScore|number:'1.0-1')+'%'):('gov.notEvaluated'|t)}}</strong><small>{{report()!.passedEndpoints}} / {{report()!.totalEndpoints}} {{'gov.compliant'|t}}</small></article>
+      <article class="gov-metric success"><span class="pi pi-check-circle gov-metric-icon"></span><span>{{'gov.compliant'|t}}</span><strong>{{report()!.passedEndpoints}}</strong><small>{{'gov.allRulesPassed'|t}}</small></article>
+      <article class="gov-metric danger"><span class="pi pi-times-circle gov-metric-icon"></span><span>{{b('With violations','تحتوي مخالفات')}}</span><strong>{{report()!.failedEndpoints}}</strong><small>{{b('Endpoints need attention','نقاط نهاية تحتاج معالجة')}}</small></article>
+      <article class="gov-metric warning"><span class="pi pi-exclamation-triangle gov-metric-icon"></span><span>{{'gov.unverifiedEndpoints'|t}}</span><strong>{{unverifiedCount}}</strong><small>{{b('No confirmed pass or failure','لم يتأكد نجاحها أو فشلها')}}</small></article>
+    </section>
+    <section class="gov-panel gov-coverage">
+      <div><h3>{{b('Evaluation coverage','اكتمال الفحص')}}</h3><small>{{verifiedCount}} / {{report()!.totalEndpoints}} {{b('endpoints fully verified','نقطة نهاية اكتمل فحصها')}}</small></div>
+      <div class="gov-coverage-track"><i [style.width.%]="coverage"></i></div><strong>{{coverage|number:'1.0-1'}}%</strong>
+      <span class="gov-action-note"><i class="pi pi-info-circle"></i> {{b('Skipped ≠ passed','التجاوز لا يعني النجاح')}}</span>
+    </section>
+    <p class="gov-notice" role="note" *ngIf="hasSkippedRules">{{'gov.skippedWarning'|t}}</p>
+    <section class="gov-panel gov-findings-panel">
+      <nav class="gov-tabs" [attr.aria-label]="b('Filter findings','تصفية النتائج')"><button type="button" *ngFor="let tab of findingTabs" [class.active]="findingFilter===tab.key" [attr.aria-pressed]="findingFilter===tab.key" (click)="selectFilter(tab.key)">{{b(tab.en,tab.ar)}} ({{tabCount(tab.key)}})</button></nav>
+      <div class="gov-findings-filter">
+        <label class="gov-search wb-filter-search" *ngIf="!structuralOnly()"><i class="pi pi-search"></i><input type="search" [(ngModel)]="searchPath" [attr.aria-label]="'gov.searchEndpoints'|t" [placeholder]="b('Search endpoint, path or rule','ابحث بنقطة النهاية أو القاعدة')"></label>
+        <p-dropdown [autoDisplayFirst]="false" [(ngModel)]="filterSeverity" [options]="severityOptions" appendTo="body" [disabled]="findingFilter==='passed'||findingFilter==='unverified'" styleClass="wb-toolbar-dropdown" [ariaLabel]="'gov.severity'|t"><ng-template pTemplate="selectedItem" let-x>{{x||('gov.allSeverities'|t)}}</ng-template><ng-template pTemplate="item" let-x>{{x||('gov.allSeverities'|t)}}</ng-template></p-dropdown>
+        <p-dropdown [autoDisplayFirst]="false" [(ngModel)]="methodFilter" [options]="methodOptions" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="b('HTTP method','نوع الطلب')"><ng-template pTemplate="selectedItem" let-x>{{x||b('All HTTP methods','كل أنواع الطلبات')}}</ng-template><ng-template pTemplate="item" let-x>{{x||b('All HTTP methods','كل أنواع الطلبات')}}</ng-template></p-dropdown>
+        <span>{{filteredSummaries.length}} {{'gov.results'|t}}</span>
+      </div>
+      <div class="gov-state" *ngIf="!filteredSummaries.length">{{'gov.noMatches'|t}}</div>
+      <div class="gov-findings-layout" *ngIf="filteredSummaries.length">
+        <div class="gov-table-scroll">
+          <table class="gov-policy-table gov-findings-table"><thead><tr><th>{{b('Endpoint','نقطة النهاية')}}</th><th>{{'gov.severity'|t}}</th><th>{{b('Failed rules','القواعد المخالفة')}}</th><th>{{b('Details','التفاصيل')}}</th></tr></thead><tbody>
+            <tr *ngFor="let ep of filteredSummaries" class="gov-finding" [class.selected]="selectedFinding?.endpointId===ep.endpointId"><td><button class="gov-policy-select" (click)="selectFinding(ep.endpointId)" [attr.aria-pressed]="selectedFinding?.endpointId===ep.endpointId"><span class="method-badge method-{{ep.method.toLowerCase()}}">{{ ep.method }}</span> <code>{{structuralOnly()?('common.restrictedLabel'|t):ep.path}}</code></button><small *ngIf="!structuralOnly()&&ep.tag">{{ep.tag}}</small></td>
+              <td><span class="badge" *ngIf="highestSeverity(ep) as sev;else noSeverity" [ngClass]="severityClass($any(sev))">{{sev}}</span><ng-template #noSeverity><span>—</span></ng-template></td><td><strong [class.gov-failure-count]="ep.failedRules>0">{{ep.failedRules}}</strong></td><td><button type="button" (click)="selectFinding(ep.endpointId)" class="btn-secondary" [attr.aria-label]="b('View findings','عرض المخالفات')"><i class="pi pi-arrow-right eh-icon-directional"></i></button></td></tr>
+          </tbody></table>
         </div>
-      </article>
+        <aside class="gov-finding-inspector" *ngIf="selectedFinding as ep">
+          <div class="gov-section-heading"><div><span class="method-badge method-{{ep.method.toLowerCase()}}">{{ep.method}}</span> <strong>{{structuralOnly()?('common.restrictedLabel'|t):ep.path}}</strong></div><span class="gov-badge" [class.muted]="category(ep)!=='passed'">{{ep.failedRules}} {{'gov.failed'|t}}</span></div>
+          <h3>{{b('What needs to be fixed','ما يحتاج إلى إصلاح')}}</h3>
+          <div class="gov-finding-detail" *ngFor="let v of ep.violations">
+            <div class="gov-actions"><span class="badge" [ngClass]="severityClass(v.severity)">{{v.severity}}</span><strong>{{structuralOnly()?('common.restrictedLabel'|t):v.ruleName}}</strong></div>
+            <p class="gov-description" *ngIf="!structuralOnly() && v.message">{{v.message}}</p>
+            <p class="gov-description" *ngIf="!structuralOnly() && v.suggestedFix"><b>{{'gov.suggestedFix'|t}}:</b> {{v.suggestedFix}}</p>
+          </div>
+          <p *ngIf="category(ep)==='passed'" class="gov-description">{{'gov.allRulesPassed'|t}}</p>
+          <p class="gov-notice" *ngIf="ep.skippedRules">{{'gov.skippedWarning'|t}} ({{ep.skippedRules}})</p>
+          <div class="gov-finding-detail" *ngFor="let v of ep.skippedDetails||[]">
+            <strong>{{structuralOnly()?('common.restrictedLabel'|t):v.ruleName}}</strong><p *ngIf="!structuralOnly()" class="gov-description">{{v.message}}</p>
+          </div>
+          <p class="gov-action-note" *ngIf="ep.notApplicableRules">{{ep.notApplicableRules}} {{b('rules not applicable','قواعد غير منطبقة')}}</p>
+          <p *ngIf="category(ep)==='unverified' && !ep.skippedRules">{{b('No applicable rule was evaluated.','لم يتم تقييم قاعدة منطبقة.')}}</p>
+          <a class="btn-secondary gov-endpoint-link" *ngIf="!structuralOnly() && organization.hasPermission('endpoints.view')" [routerLink]="['/workbench/endpoints',ep.endpointId]"><i class="pi pi-arrow-right eh-icon-directional"></i>{{b('Open endpoint details','فتح تفاصيل نقطة النهاية')}}</a>
+        </aside>
+      </div>
+      <p class="gov-action-note" *ngIf="report()!.endpointSummaries.length < report()!.totalEndpoints">{{b('Some historical endpoint details are no longer available. Counts retain recorded run scope.','بعض تفاصيل النقاط القديمة غير متاحة؛ الأعداد تحتفظ بنطاق الفحص المسجل.')}}</p>
     </section>
   </ng-template>
 </ng-container>

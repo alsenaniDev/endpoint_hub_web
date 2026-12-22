@@ -22,7 +22,7 @@ import {
   ApiStandardDto, CreateStandardRequest,
   ApiStandardRuleDto, CreateRuleRequest,
   ApiStandardAssignmentDto, CreateAssignmentRequest,
-  ValidationRunDto, RunValidationRequest,
+  ValidationRunDto, RunValidationRequest, GovernanceOverviewDto, ValidationPreviewDto,
   ValidationResultDto, ValidationStatus, ValidationSeverity,
   ComplianceReportDto, EndpointComplianceDto,
   OrganizationSubscription, SubscriptionUsage, AssignSubscriptionRequest,
@@ -413,6 +413,14 @@ export class ApiService {
   }
 
   // ── Governance: Standards ─────────────────────────────────────────────────
+  getGovernanceOverview(): Observable<ApiResponse<GovernanceOverviewDto>> {
+    return this.http.get<ApiResponse<GovernanceOverviewDto>>(`${this.base}/governance/overview`);
+  }
+
+  previewValidation(payload:RunValidationRequest): Observable<ApiResponse<ValidationPreviewDto>> {
+    return this.http.post<ApiResponse<ValidationPreviewDto>>(`${this.base}/governance/validate/preview`,payload);
+  }
+
   getStandards(search?: string, isActive?: boolean, page = 1, pageSize = 20): Observable<ApiResponse<PagedResult<ApiStandardDto>>> {
     let params = new HttpParams().set('page', page).set('pageSize', pageSize);
     if (search) params = params.set('search', search);

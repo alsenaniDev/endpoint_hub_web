@@ -105,6 +105,7 @@ describe('Real shell destroys tenant feature caches across A to B', () => {
         totalCount: 1, pageNumber: 1, pageSize: 20, totalPages: 1,
         hasNextPage: false, hasPreviousPage: false
       };
+      else if (url.endsWith('/governance/overview')) data = {standards:1,activeStandards:1,activeRules:1,assignedEndpoints:1,latestComplianceScore:null,latestTotalEndpoints:null,latestPassedEndpoints:null};
       else if (url.endsWith('/standards')) data = { items: [{
         id: label, name: label, isActive: true, ruleCount: 0, assignmentCount: 0
       }], totalCount: 1 };

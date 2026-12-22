@@ -6,7 +6,7 @@ import { DropdownModule } from 'primeng/dropdown';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
-import { ApiStandardDto } from '../../../core/models/models';
+import { ApiStandardDto, GovernanceOverviewDto } from '../../../core/models/models';
 import { LoadingComponent } from '../../../shared/components/loading/loading.component';
 import { PermissionDirective } from '../../../core/directives/permission.directive';
 import { OrganizationContextService } from '../../../core/services/organization-context.service';
@@ -40,6 +40,14 @@ export class GovernanceStandardsComponent implements OnInit {
   statusFilter: boolean | undefined;
 
   standards = signal<ApiStandardDto[]>([]);
+  overview = signal<GovernanceOverviewDto|null>(null);
+  statusOptions = [{label:'gov.allStatuses',value:''},{label:'gov.active',value:'true'},{label:'gov.inactive',value:'false'}];
+  refreshOverview():void {
+    if(!this.workbench)return;
+    this.api.getGovernanceOverview().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next:r=>this.overview.set(r.success?r.data??null:null),error:()=>this.overview.set(null)
+    });
+  }
   loading = signal(true);
   saving = signal(false);
   showForm = false;
@@ -79,11 +87,13 @@ export class GovernanceStandardsComponent implements OnInit {
     this.loading.set(true);
     this.errorKey.set(null);
     this.reload.next();
+    this.refreshOverview();
   }
 
   refreshList(): void {
     this.errorKey.set(null);
     this.reload.next();
+    this.refreshOverview();
   }
 
   openImport(): void {

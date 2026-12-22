@@ -1356,5 +1356,11 @@
   "authProfiles.workspace.type.ApiKey": "مفتاح API",
   "authProfiles.workspace.type.BasicAuth": "مصادقة أساسية",
   "authProfiles.workspace.type.CustomHeader": "ترويسة مخصصة",
-  "authProfiles.workspace.type.AutoLoginToken": "دخول تلقائي"
+  "authProfiles.workspace.type.AutoLoginToken": "دخول تلقائي",
+  "gov.latestCompliance": "آخر نسبة امتثال",
+  "gov.compliant": "مطابقة",
+  "gov.activeStandards": "ضمن المعايير المفعلة",
+  "gov.assignedResources": "الموارد المخصصة",
+  "gov.assignedEndpoints": "نقاط النهاية المخصصة",
+  "gov.activeRules": "القواعد المفعلة"
 }
