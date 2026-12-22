@@ -30,6 +30,9 @@ export class GovernanceStandardsComponent implements OnInit {
   readonly workbench = inject(Router).url.startsWith('/workbench');
   readonly structuralOnly = this.organization.structuralOnly;
   readonly canManage = computed(() => this.organization.canMutate() && this.organization.hasPermission('governance.manage'));
+  // Paused until assisted document analysis is ready. Keep the existing importer intact.
+  readonly pdfImportEnabled: boolean = false;
+  readonly canImportPdf = computed(() => this.pdfImportEnabled && this.canManage());
   errorKey = signal<string | null>(null);
   selectedId = signal<string | null>(null);
   selectedStandards = computed(() => this.standards().filter(s => s.id === this.selectedId()));
@@ -83,7 +86,7 @@ export class GovernanceStandardsComponent implements OnInit {
   }
 
   openImport(): void {
-    if(!this.organization.requireMutation('governance.manage'))return;
+    if(!this.canImportPdf() || !this.organization.requireMutation('governance.manage'))return;
     this.closeForm();this.showImport=true;
   }
   importedStandard(standard:ApiStandardDto): void {

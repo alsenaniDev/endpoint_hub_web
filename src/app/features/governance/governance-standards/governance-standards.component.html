@@ -1,6 +1,6 @@
 <div class="page" [class.governance-workspace]="workbench" [class.governance-catalog]="workbench">
-  <app-standard-document-import *ngIf="showImport && canManage()" (closed)="showImport=false" (imported)="importedStandard($event)"></app-standard-document-import>
-  <ng-container *ngIf="!showImport || !canManage()">
+  <app-standard-document-import *ngIf="showImport && canImportPdf()" (closed)="showImport=false" (imported)="importedStandard($event)"></app-standard-document-import>
+  <ng-container *ngIf="!showImport || !canImportPdf()">
   <ng-container *ngIf="!workbench; else workspace">
   <div class="page-header">
     <div>
@@ -8,7 +8,7 @@
       <p class="page-subtitle">Define standards and validate your APIs for compliance</p>
     </div>
     <div class="gov-actions">
-      <button *ngIf="canManage()" class="btn-secondary" (click)="openImport()">{{ 'gov.importPdf' | t }}</button>
+      <button *ngIf="canImportPdf()" class="btn-secondary" (click)="openImport()">{{ 'gov.importPdf' | t }}</button>
       <button *appPermission="'governance.manage'" class="btn-primary" (click)="openForm()">+ New Standard</button>
     </div>
   </div>
@@ -68,7 +68,7 @@
       </div>
       <div class="gov-actions">
         <button class="btn-secondary" (click)="load()">{{ 'gov.refresh' | t }}</button>
-        <button *ngIf="canManage()" class="btn-secondary" (click)="openImport()">{{ 'gov.importPdf' | t }}</button>
+        <button *ngIf="canImportPdf()" class="btn-secondary" (click)="openImport()">{{ 'gov.importPdf' | t }}</button>
         <button *ngIf="canManage()" class="btn-primary" (click)="openForm()">{{ 'gov.newStandard' | t }}</button>
       </div>
     </header>
@@ -123,7 +123,7 @@
         <div class="gov-state" *ngIf="loading()" role="status"><app-loading></app-loading>{{ 'gov.loading' | t }}</div>
         <div class="gov-state" *ngIf="!loading() && !standards().length">
           <span class="pi pi-shield" aria-hidden="true"></span><h2>{{ 'gov.emptyTitle' | t }}</h2><p>{{ 'gov.emptyText' | t }}</p>
-          <button *ngIf="canManage()" class="btn-secondary" (click)="openImport()">{{ 'gov.importPdf' | t }}</button>
+          <button *ngIf="canImportPdf()" class="btn-secondary" (click)="openImport()">{{ 'gov.importPdf' | t }}</button>
         <button *ngIf="canManage()" class="btn-primary" (click)="openForm()">{{ 'gov.newStandard' | t }}</button>
         </div>
         <ng-container *ngIf="!loading()">
