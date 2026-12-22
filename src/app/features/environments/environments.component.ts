@@ -101,18 +101,49 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
     { value: 'Production', label: this.translate.t('environments.type.production') }
   ]);
 
-  swaggerUrlValidator = (control: AbstractControl): ValidationErrors | null => {
-    const url: string = control.value ?? '';
-    if (!url) return null;
-    return url.toLowerCase().endsWith('.json') ? null : { swaggerJson: true };
+  publicUrlValidator = (control: AbstractControl): ValidationErrors | null => {
+    const value = String(control.value ?? '').trim();
+    if (!value) return null;
+    if (!/^https:\/\//i.test(value) || value.length > 500) return { publicUrl: true };
+    try {
+      const url = new URL(value);
+      const host = url.hostname.toLowerCase().replace(/\.+$/, '');
+      if (url.protocol !== 'https:' || url.port && url.port !== '443' || url.username || url.password ||
+          url.search || url.hash || !host || host === 'endpointshub.com' || host.endsWith('.endpointshub.com') ||
+          host === 'web-staging-b9846788.up.railway.app' || host === 'localhost' ||
+          host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal') ||
+          /^(?:0|10|127)\.|^192\.168\.|^169\.254\.|^172\.(?:1[6-9]|2\d|3[01])\./.test(host)) return { publicUrl: true };
+      return null;
+    } catch { return { publicUrl: true }; }
   };
+
+  swaggerUrlValidator = (control: AbstractControl): ValidationErrors | null => {
+    const invalid = this.publicUrlValidator(control);
+    if (invalid) return invalid;
+    const url: string = (control.value ?? '').trim();
+    return !url || url.toLowerCase().endsWith('.json') ? null : { swaggerJson: true };
+  };
+
+  // Ignore hidden legacy single-version fields while editing version-specific sources.
+  singleBaseUrlValidator = (control: AbstractControl): ValidationErrors | null =>
+    this.activeTab() === 'single' ? this.publicUrlValidator(control) : null;
+
+  singleSwaggerUrlValidator = (control: AbstractControl): ValidationErrors | null =>
+    this.activeTab() === 'single' ? this.swaggerUrlValidator(control) : null;
+
+  selectConnectivityTab(tab: 'single' | 'multi'): void {
+    this.activeTab.set(tab);
+    this.form.controls.swaggerUrl.updateValueAndValidity();
+    this.form.controls.baseUrl.updateValueAndValidity();
+    this.form.updateValueAndValidity();
+  }
 
   form = this.fb.group({
     systemId: ['', Validators.required],
     name: ['', Validators.required],
     environmentType: ['Development', Validators.required],
-    swaggerUrl: ['', [this.swaggerUrlValidator]],
-    baseUrl: [''],
+    swaggerUrl: ['', [this.singleSwaggerUrlValidator]],
+    baseUrl: ['', [this.singleBaseUrlValidator]],
     isActive: [true],
     sources: this.fb.array([])
   }, {
@@ -128,7 +159,7 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
       id: [s?.id ?? null],
       label: [s?.label ?? '', Validators.required],
       url: [s?.url ?? '', [Validators.required, this.swaggerUrlValidator]],
-      baseUrl: [s?.baseUrl ?? '', Validators.required],
+      baseUrl: [s?.baseUrl ?? '', [Validators.required, this.publicUrlValidator]],
       isActive: [s?.isActive ?? true]
     });
   }
@@ -259,7 +290,7 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
         if (res.success && res.data && res.data.length > 0) {
           this.existingSourceIds.set(res.data.map(s => s.id));
           res.data.forEach(s => this.sourcesArray.push(this.newSourceGroup(s)));
-          this.activeTab.set('multi');
+          this.selectConnectivityTab('multi');
         }
       });
     }
@@ -286,7 +317,10 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
 
   submit(): void {
     if (!this.organization.requireMutation('environments.manage')) return;
-    if (this.form.invalid) return;
+    this.form.controls.swaggerUrl.updateValueAndValidity();
+    this.form.controls.baseUrl.updateValueAndValidity();
+    this.form.updateValueAndValidity();
+    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     const tourStep = !this.editingId && this.isWorkbench ? this.tour.capture('environment') : null;
     this.saving.set(true);
     this.mutationError.set(null);
@@ -294,7 +328,7 @@ export class EnvironmentsComponent implements OnInit, OnDestroy {
     // In multi-version mode, clear the legacy swaggerUrl since sources take over
     if (this.activeTab() === 'multi') {
       envPayload.swaggerUrl = null;
-      envPayload.baseUrl = envPayload.baseUrl || '';
+      envPayload.baseUrl = '';
     }
     const obs = this.editingId ? this.api.updateEnvironment(this.editingId, envPayload) : this.api.createEnvironment(envPayload);
     obs.subscribe({

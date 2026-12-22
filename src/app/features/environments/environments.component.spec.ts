@@ -272,6 +272,39 @@ describe('Workbench environments workspace', () => {
     expect(component.pendingDeleteId()).toBeNull();
   });
 
+  it('blocks missing HTTPS in Base URL before saving and accepts the corrected URL', () => {
+    const fixture = createWorkspace();
+    respondToWorkspace(fixture, [system()], []);
+    const component = fixture.componentInstance;
+    component.openForm();
+    component.form.patchValue({ systemId: 'system-a', name: 'Testing Env', environmentType: 'Staging',
+      swaggerUrl: 'https://petstore.swagger.io/v2/swagger.json', baseUrl: 'petstore.swagger.io/v2' });
+    component.form.controls.baseUrl.markAsTouched();
+    fixture.detectChanges();
+    expect(component.form.invalid).toBeTrue();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('environments.form.publicUrlInvalid');
+    component.submit();
+    http.expectNone(`${apiBase}/environments`);
+    component.form.controls.baseUrl.setValue('https://petstore.swagger.io/v2');
+    expect(component.form.valid).toBeTrue();
+  });
+
+  it('checks the version-specific Swagger and Base URLs too', () => {
+    const fixture = createWorkspace();
+    respondToWorkspace(fixture, [system()], []);
+    const component = fixture.componentInstance;
+    component.openForm();
+    component.form.patchValue({systemId:'system-a',name:'Multi'});
+    component.selectConnectivityTab('multi');
+    component.addSource();
+    const src = component.sourcesArray.at(0);
+    src.patchValue({label:'v1',url:'https://api.endpointshub.com/openapi.json',baseUrl:'api.example.invalid'});
+    expect(src.get('url')?.hasError('publicUrl')).toBeTrue();
+    expect(src.get('baseUrl')?.hasError('publicUrl')).toBeTrue();
+    src.patchValue({url:'https://api.example.invalid/swagger.json',baseUrl:'https://api.example.invalid'});
+    expect(component.form.valid).toBeTrue();
+  });
+
   it('keeps the environment form and shows the quota message after a rejected creation', () => {
     const fixture = createWorkspace();
     respondToWorkspace(fixture, [system()], []);
@@ -279,7 +312,7 @@ describe('Workbench environments workspace', () => {
     component.openForm();
     component.form.patchValue({
       systemId: 'system-a', name: 'Staging', environmentType: 'Staging',
-      swaggerUrl: 'http://127.0.0.1:7777/openapi.json', baseUrl: 'http://127.0.0.1:7777', isActive: true
+      swaggerUrl: 'https://api.example.invalid/openapi.json', baseUrl: 'https://api.example.invalid', isActive: true
     });
     expect(component.form.valid).toBeTrue();
     component.submit();
