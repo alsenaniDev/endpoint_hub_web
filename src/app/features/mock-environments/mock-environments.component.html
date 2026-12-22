@@ -1,4 +1,4 @@
-<main class="mock-page">
+<main class="mock-page" *ngIf="canManage(); else readOnlyCatalogue">
   <header class="page-heading">
     <div class="heading-copy"><div class="mock-eyebrow">{{ b('API workbench','مساحة عمل API') }}</div><h1>{{ t('title') }}</h1><p>{{ t('description') }}</p></div>
     <div class="header-actions">
@@ -413,3 +413,24 @@
     </ng-container>
   </ng-container>
 </main>
+<ng-template #readOnlyCatalogue>
+  <main class="mock-page" *ngIf="canView()">
+    <header class="page-heading">
+      <div class="heading-copy"><h1>{{ t('title') }}</h1>
+        <p>{{ b('You have read-only access to the mock server catalogue.','صلاحيتك تقتصر على عرض قائمة خوادم المحاكاة.') }}</p></div>
+      <div class="header-actions"><button type="button" class="resource-header-action" [disabled]="loading()" (click)="load()">{{ b('Refresh','تحديث') }}</button></div>
+    </header>
+    <p *ngIf="error() as message" class="alert danger" role="alert">{{t(message)}}</p>
+    <p *ngIf="loading()" class="hint" role="status">{{t('loading')}}</p>
+    <section *ngIf="!loading()" class="surface mock-readonly-list">
+      <p *ngIf="!environments().length" class="hint">{{t('noEnvironments')}}</p>
+      <div class="detail-heading" *ngFor="let server of environments(); index as i">
+        <div><h3>{{server.name === '[restricted]' ? b('Mock server','خادم محاكاة') + ' ' + (i+1) : server.name}}</h3>
+          <p class="hint">{{server.operationCount}} {{b('endpoints','نقطة نهاية')}} · {{b('Revision','الإصدار')}} {{server.revision}}</p>
+          <input *ngIf="server.baseUrl && server.baseUrl !== '[restricted]'" readonly dir="ltr" [value]="server.baseUrl" [attr.aria-label]="b('Mock base URL','رابط خادم المحاكاة')">
+        </div>
+        <span class="badge" [class.active]="server.isEnabled">{{server.isEnabled ? b('Active','نشط') : b('Inactive','غير نشط')}}</span>
+      </div>
+    </section>
+  </main>
+</ng-template>

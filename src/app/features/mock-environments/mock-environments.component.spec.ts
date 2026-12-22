@@ -21,14 +21,14 @@ describe('MockEnvironmentsComponent', () => {
     }]
   };
   let http: HttpTestingController, fixture: ComponentFixture<MockEnvironmentsComponent>;
-  let scope: Subject<void>, changes: Subject<void>, org: string, allowed: boolean;
+  let scope: Subject<void>, changes: Subject<void>, org: string, allowed: boolean, viewOnly: boolean;
   beforeEach(async () => {
-    scope = new Subject(); changes = new Subject(); org = 'tenant-1'; allowed = true;
+    scope = new Subject(); changes = new Subject(); org = 'tenant-1'; allowed = true; viewOnly = false;
     await TestBed.configureTestingModule({
       imports: [NoopAnimationsModule, HttpClientTestingModule, MockEnvironmentsComponent],
       providers: [
         { provide: OrganizationContextService, useValue: {
-          activeOrganizationId: () => org, ready: () => true, canMutate: () => allowed, hasPermission: () => allowed,
+          activeOrganizationId: () => org, ready: () => true, canMutate: () => allowed && !viewOnly, hasPermission: (key:string) => allowed && (!viewOnly || key === 'mock.view'),
           scopeChanges$: scope, changes$: changes
         } },
         { provide: LangService, useValue: {lang: () => 'en'} }
@@ -151,9 +151,23 @@ describe('MockEnvironmentsComponent', () => {
     fixture.detectChanges();
     http.expectNone(base);
     const entry = routes.find(route => route.path === 'workbench')?.children?.find(route => route.path === 'mock-environments');
-    expect(entry?.data).toEqual({permission: 'environments.manage', effect: 'Mutation'});
+    expect(entry?.data).toEqual({permission: 'mock.view'});
     const item = workbenchNavigation.find(nav => nav.route.endsWith('/mock-environments'))!;
-    expect(isWorkbenchItemAvailable(item, () => true, false)).toBeFalse();
+        expect(isWorkbenchItemAvailable(item, key=>key==='mock.view', false)).toBeTrue();
+    expect(isWorkbenchItemAvailable(item, key=>key==='environments.manage', true)).toBeFalse();
+  });
+
+  it('shows only the read-only catalogue without management permission', async()=>{
+    viewOnly=true;
+    fixture.detectChanges();
+    http.expectOne(base).flush({success:true,data:[{...sample,operations:undefined}]});
+    http.expectNone(base+'/creation-availability');
+    await new Promise(resolve=>setTimeout(resolve,0));await fixture.whenStable();fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Orders QA');
+    expect(fixture.nativeElement.querySelector('.mock-readonly-list')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.primary')).toBeNull();
+    await fixture.componentInstance.select('mock1');
+    http.expectNone(base+'/mock1');
   });
 
   it('requires explicit anonymous consent and rejects wildcard CORS origins', async () => {

@@ -24,7 +24,9 @@ export const organizationAssignablePermissionOptions = [
     { key: 'export.view', label: 'org.customRolePermissions.exportView' },
     { key: 'governance.view', label: 'org.customRolePermissions.governanceView' },
     { key: 'governance.manage', label: 'org.customRolePermissions.governanceManage' },
-    { key: 'governance.run', label: 'org.customRolePermissions.governanceRun' }
+    { key: 'governance.run', label: 'org.customRolePermissions.governanceRun' },
+    { key: 'mock.view', label: 'org.customRolePermissions.mockView' },
+    { key: 'mock.manage', label: 'org.customRolePermissions.mockManage' }
   ] as const;
 
 @Component({
@@ -164,6 +166,12 @@ export class OrganizationCustomRolesComponent implements OnInit, OnDestroy {
   hasPermission(key: string): boolean { return this.draftPermissionKeys.includes(key); }
 
   togglePermission(key: string, checked: boolean): void {
+    if (key === 'mock.manage' && checked) {
+      this.draftPermissionKeys = [...new Set([...this.draftPermissionKeys, 'mock.view'])];
+    }
+    if (key === 'mock.view' && !checked) {
+      this.draftPermissionKeys = this.draftPermissionKeys.filter(value => value !== 'mock.manage');
+    }
     this.draftPermissionKeys = checked
       ? [...new Set([...this.draftPermissionKeys, key])]
       : this.draftPermissionKeys.filter(value => value !== key);
