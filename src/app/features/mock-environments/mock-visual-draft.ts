@@ -1,5 +1,5 @@
-import { MockScenario } from './mock-api.service';
-import { MockContractDraft, buildMockContract } from './mock-contract-draft';
+import { MockScenario, MockScenarioContract } from './mock-api.service';
+import { MockContractDraft, buildMockContract, newMockContractDraft } from './mock-contract-draft';
 
 export type ScalarType = 'string' | 'integer' | 'number' | 'boolean' | 'null';
 export type FieldType = ScalarType | 'object' | 'array';
@@ -14,7 +14,7 @@ export interface VisualParameter {
 export interface VisualDraft {
   parameters: VisualParameter[]; requestBody: boolean; body: VisualField[];
   shape: 'object' | 'list' | 'paginated'; response: VisualField[]; count: number;
-  delay: number; pageParameter: string; sizeParameter: string; pageSize: number;
+  delay: number; pageParameter: string; sizeParameter: string; pageSize: number; defaultPage:number;
   itemsKey: string; totalKey: string; pageKey: string; sizeKey: string; pagesKey: string;
 }
 export const newField = (key = '', type: FieldType = 'string'): VisualField =>
@@ -24,7 +24,7 @@ export const newParameter = (): VisualParameter =>
 export const newVisualDraft = (): VisualDraft => ({
   parameters:[],requestBody:false,body:[],shape:'object',
   response:[newField('id','integer'),newField('name')],count:30,delay:0,
-  pageParameter:'page',sizeParameter:'pageSize',pageSize:10,
+  pageParameter:'page',sizeParameter:'pageSize',pageSize:10,defaultPage:1,
   itemsKey:'items',totalKey:'totalCount',pageKey:'pageNumber',sizeKey:'pageSize',pagesKey:'totalPages'
 });
 const scalars = ['string','integer','number','boolean','null'];
@@ -116,7 +116,7 @@ export function buildVisualMock(name:string, operation:MockContractDraft, visual
         const [items,totalKey,pageKey,sizeKey,pagesKey]=names;
         const properties = Object.fromEntries(names.map((key,index) => [key,index===0 ? {type:'array',items:item} : {type:'integer'}]));
         schema={type:'object',properties,required:names};
-        scenario.pagination={items:ptr(items),totalCount:ptr(totalKey),pageNumber:ptr(pageKey),pageSize:ptr(sizeKey),totalPages:ptr(pagesKey),pageParameter:page,sizeParameter:size,totalRecords,defaultPage:1,defaultPageSize:pageSize};
+        scenario.pagination={items:ptr(items),totalCount:ptr(totalKey),pageNumber:ptr(pageKey),pageSize:ptr(sizeKey),totalPages:ptr(pagesKey),pageParameter:page,sizeParameter:size,totalRecords,defaultPage:integer(visual.defaultPage,1,2147483647),defaultPageSize:pageSize};
         break;
       }
       default: throw new Error('Invalid response shape');
@@ -127,49 +127,138 @@ export function buildVisualMock(name:string, operation:MockContractDraft, visual
   return {contract:buildMockContract(name,draft),scenario};
 }
 
-// A manual operation has one request contract and one or more documented response codes.
-// Every response uses its own independently configurable scenario; only the first starts active.
+// Keep the endpoint route and security in the base document; each named scenario owns its data contract.
 export interface AdditionalVisualResponse { status: number; name: string; visual: VisualDraft; }
-export interface InitialVisualScenario { scenario: MockScenario; name?: string; activate?: boolean; }
-
+export interface InitialVisualScenario { scenario: MockScenario; name?: string; activate?: boolean; contract?:MockScenarioContract; }
+type Operation = {responses:Record<string,unknown>; parameters?:unknown[]; requestBody?:Record<string,unknown>};
+function operationOf(c:Record<string,unknown>,method:string,path:string):Operation{
+  return (c['paths'] as Record<string,Record<string,Operation>>)[path.trim()][method.toLowerCase()];
+}
+function extractContract(op:Operation):MockScenarioContract {
+  return {responses:structuredClone(op.responses),...(op.parameters?{parameters:structuredClone(op.parameters)}:{}),
+    ...(op.requestBody?{requestBody:structuredClone(op.requestBody)}:{})};
+}
+export function buildIndependentScenario(method:string,path:string,status:number,visual:VisualDraft):{scenario:MockScenario;contract:MockScenarioContract}{
+  const draft={...newMockContractDraft(),method,path,responseStatus:status};
+  const built=buildVisualMock('Scenario',draft,visual);
+  return {scenario:built.scenario??{statusCode:status,source:'Generated',delayMilliseconds:0},contract:extractContract(operationOf(built.contract,method,path))};
+}
 export function buildVisualResponses(name:string, operation:MockContractDraft, primary:VisualDraft,
     additional:AdditionalVisualResponse[], primaryName=''): {contract:Record<string,unknown>; initial:InitialVisualScenario[]} {
-  const first = buildVisualMock(name,operation,primary);
-  if (!additional.length) return {contract:first.contract,initial:first.scenario ? [{scenario:first.scenario}] : []};
-  if (additional.length > 9) throw new Error('Too many response scenarios');
-  const contract = first.contract;
-  type Operation = {responses:Record<string,unknown>; parameters?:Record<string,unknown>[]};
-  const opOf = (c:Record<string,unknown>) => (c['paths'] as Record<string,Record<string,Operation>>)[operation.path.trim()][operation.method.toLowerCase()];
-  const target = opOf(contract);
-  const statuses = new Set<number>([Number(operation.responseStatus)]);
-  const names = new Set<string>();
-  const initial:InitialVisualScenario[]=[];
-  const addInitial=(status:number, label:string, result:ReturnType<typeof buildVisualMock>, activate:boolean) => {
-    const scenarioName=label.trim() || 'HTTP '+status;
-    if(scenarioName.length>80 || /[\u0000-\u001f\u007f]/.test(scenarioName) || names.has(scenarioName.toLowerCase())) throw new Error('Duplicate or invalid scenario name');
+  const first=buildVisualMock(name,operation,primary);
+  const contract=first.contract,target=operationOf(contract,operation.method,operation.path);
+  const firstContract=extractContract(target);
+  if(!additional.length && !first.scenario && !primaryName.trim())return {contract,initial:[]};
+  if(additional.length>9)throw new Error('Too many response scenarios');
+  const initial:InitialVisualScenario[]=[], names=new Set<string>();
+  const add=(status:number,label:string,result:ReturnType<typeof buildIndependentScenario>,activate:boolean)=>{
+    let scenarioName=label.trim()||'HTTP '+status;
+    if(!label.trim())for(let n=2;names.has(scenarioName.toLowerCase());n++)scenarioName='HTTP '+status+' ('+n+')';
+    if(scenarioName.length>80||/[\u0000-\u001f\u007f]/.test(scenarioName)||names.has(scenarioName.toLowerCase()))throw new Error('Duplicate or invalid scenario name');
     names.add(scenarioName.toLowerCase());
-    initial.push({scenario:result.scenario ?? {statusCode:status,source:'Generated',delayMilliseconds:0},name:scenarioName,activate});
+    initial.push({scenario:result.scenario,contract:result.contract,name:scenarioName,activate});
   };
-  addInitial(Number(operation.responseStatus),primaryName,first,true);
-  for(const item of additional) {
-    const status=Number(item.status);
-    if(statuses.has(status)) throw new Error('Duplicate response status');
-    statuses.add(status);
-    const result=buildVisualMock(name,{...operation,responseStatus:status},{...item.visual,parameters:primary.parameters,requestBody:primary.requestBody,body:primary.body});
-    const op=opOf(result.contract);
-    target.responses[String(status)]=op.responses[String(status)];
-    // Pagination introduces documented query parameters. Unite them without allowing incompatible definitions.
-    for(const parameter of op.parameters ?? []) {
-      const current=target.parameters?.find(p=>p['in']===parameter['in'] && p['name']===parameter['name']);
-      if(!current) { (target.parameters ??= []).push(parameter); continue; }
-      const a=current['schema'] as Record<string,unknown>, b=parameter['schema'] as Record<string,unknown>;
-      if(a['type']!==b['type'] || current['required']!==parameter['required']) throw new Error('Conflicting response query parameters');
-      for(const key of ['minimum','maximum']) {
-        if(a[key]!==undefined && b[key]!==undefined && a[key]!==b[key]) throw new Error('Conflicting pagination parameters');
-        if(a[key]===undefined && b[key]!==undefined) a[key]=b[key];
-      }
-    }
-    addInitial(status,item.name,result,false);
+  add(Number(operation.responseStatus),primaryName,{scenario:first.scenario??{statusCode:Number(operation.responseStatus),source:'Generated',delayMilliseconds:0},contract:firstContract},true);
+  for(const item of additional){
+    const status=Number(item.status),result=buildIndependentScenario(operation.method,operation.path,status,item.visual);
+    // The base contract remains backward compatible for status discovery. The active scenario
+    // replaces its request and response fields rather than merging its parameters with others.
+    if(!Object.prototype.hasOwnProperty.call(target.responses,String(status)))target.responses[String(status)]=structuredClone(result.contract.responses[String(status)]);
+    add(status,item.name,result,false);
   }
   return {contract,initial};
+}
+
+// Re-open the visual editor only for representable inline schemas. Never silently drop
+// constraints/references from an advanced imported contract.
+export function visualFromScenarioContract(contract:MockScenarioContract, scenario:MockScenario):VisualDraft|null {
+  try{
+    if(scenario.source!=='Generated')return null;
+    const visual=newVisualDraft();visual.response=[];visual.delay=scenario.delayMilliseconds;
+    const obj=(value:unknown):Record<string,any>=>{
+      if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('Expected object');
+      return value as Record<string,any>;
+    };
+    const keys=(value:Record<string,any>,allowed:string[])=>{
+      if(Object.keys(value).some(key=>!allowed.includes(key)))throw new Error('Advanced schema');
+    };
+    const scalar=(schema:Record<string,any>,response:boolean):string=>{
+      keys(schema,['type',response?'const':'example']);
+      const value=schema[response?'const':'example'];
+      if(value===undefined)return '';
+      if(typeof value==='object'&&value!==null)throw new Error('Invalid scalar');
+      if(value==='')throw new Error('Fixed empty value is not editable');
+      return String(value);
+    };
+    const fields=(schema:Record<string,any>,response:boolean,depth=0):VisualField[]=>{
+      if(depth>8||schema['type']!=='object')throw new Error('Unsupported object');
+      keys(schema,['type','properties','required']);
+      const properties=obj(schema['properties']??{});
+      const required=Array.isArray(schema['required'])?schema['required']:[];
+      return Object.entries(properties).map(([key,raw])=>{
+        const fieldSchema=obj(raw);
+        if(!schemaTypes.includes(fieldSchema['type']))throw new Error('Unsupported type');
+        const item=newField(key,fieldSchema['type']);item.required=required.includes(key);
+        if(item.type==='object')item.children=fields(fieldSchema,response,depth+1);
+        else if(item.type==='array'){
+          keys(fieldSchema,['type','items']);
+          const itemSchema=obj(fieldSchema['items']);
+          if(itemSchema['type']==='object'){item.itemType='object';item.children=fields(itemSchema,response,depth+1);}
+          else{keys(itemSchema,['type']);if(!scalars.includes(itemSchema['type']))throw new Error('Advanced array');item.itemType=itemSchema['type'];}
+        }else item.value=scalar(fieldSchema,response);
+        return item;
+      });
+    };
+    const rootField=(pointer:string|undefined):string=>{
+      if(!pointer||!pointer.startsWith('/')||pointer.slice(1).includes('/'))throw new Error('Advanced pagination mapping');
+      return pointer.slice(1).replace(/~1/g,'/').replace(/~0/g,'~');
+    };
+    const pagination=scenario.pagination;
+    for(const raw of contract.parameters??[]){
+      const parameter=obj(raw);keys(parameter,['name','in','required','schema','example']);
+      if(!['query','header','path'].includes(parameter['in'])||typeof parameter['name']!=='string')throw new Error('Advanced parameter');
+      const schema=obj(parameter['schema']);
+      const paging=pagination&&parameter['in']==='query'&&[pagination.pageParameter,pagination.sizeParameter].includes(parameter['name']);
+      if(paging){
+        keys(schema,['type','minimum','maximum']);
+        if(schema['type']!=='integer'||schema['minimum']!==1||schema['maximum']!==(parameter['name']===pagination!.pageParameter?2147483647:100))throw new Error('Advanced paging constraint');
+      }else keys(schema,['type']);
+      if(!['string','integer','number','boolean'].includes(schema['type']))throw new Error('Advanced parameter type');
+      visual.parameters.push({key:parameter['name'],location:parameter['in'],type:schema['type'],value:parameter['example']===undefined?'':String(parameter['example']),required:!!parameter['required']});
+    }
+    if(contract.requestBody){
+      const body=obj(contract.requestBody);keys(body,['required','content']);
+      if(body['required']!==true)throw new Error('Optional request body is not editable');
+      const content=obj(body['content']);keys(content,['application/json']);
+      const media=obj(content['application/json']);keys(media,['schema']);
+      visual.requestBody=true;visual.body=fields(obj(media['schema']),false);
+    }
+    const response=obj(contract.responses[String(scenario.statusCode)]);
+    keys(response,['description','content']);
+    if(response['content']===undefined)return visual;
+    const content=obj(response['content']);keys(content,['application/json']);
+    const media=obj(content['application/json']);keys(media,['schema']);
+    const schema=obj(media['schema']);
+    if(pagination){
+      if(pagination.itemSchemaPointer)throw new Error('Advanced pagination mapping');
+      keys(schema,['type','properties','required']);
+      if(schema['type']!=='object')throw new Error('Expected paginated object');
+      const props=obj(schema['properties']);
+      visual.shape='paginated';visual.count=pagination.totalRecords;visual.pageSize=pagination.defaultPageSize;visual.defaultPage=pagination.defaultPage;
+      visual.pageParameter=pagination.pageParameter;visual.sizeParameter=pagination.sizeParameter;
+      visual.itemsKey=rootField(pagination.items);visual.totalKey=rootField(pagination.totalCount);visual.pageKey=rootField(pagination.pageNumber);
+      visual.sizeKey=rootField(pagination.pageSize);visual.pagesKey=rootField(pagination.totalPages);
+      const names=[visual.itemsKey,visual.totalKey,visual.pageKey,visual.sizeKey,visual.pagesKey];
+      if(Object.keys(props).length!==names.length||!Array.isArray(schema['required'])||names.some(k=>!schema['required'].includes(k)))throw new Error('Advanced pagination fields');
+      const array=obj(props[visual.itemsKey]);keys(array,['type','items']);
+      if(array['type']!=='array')throw new Error('Expected array');
+      names.slice(1).forEach(k=>{const field=obj(props[k]);keys(field,['type']);if(field['type']!=='integer')throw new Error('Advanced metadata');});
+      visual.response=fields(obj(array['items']),true);
+    }else if(schema['type']==='array'){
+      keys(schema,['type','items']);visual.shape='list';visual.count=scenario.arrayItems??30;visual.response=fields(obj(schema['items']),true);
+    }else{
+      visual.shape='object';visual.response=fields(schema,true);
+    }
+    return visual;
+  }catch{return null;}
 }

@@ -6,10 +6,10 @@ import { firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { LangService } from '../../core/services/lang.service';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
 import { ApiResponse } from '../../core/models/models';
-import { MockApi, MockEnvironment, MockNamedScenario, MockOperation, MockRequestLog, MockRevision, MockScenario, MockUsage, MockCreationAvailability, MockPaginationOptions, Pagination } from './mock-api.service';
+import { MockApi, MockEnvironment, MockNamedScenario, MockOperation, MockRequestLog, MockRevision, MockScenario, MockUsage, MockCreationAvailability, MockPaginationOptions, MockScenarioContract, Pagination } from './mock-api.service';
 import { copy } from './mock-labels';
 import { newMockContractDraft } from './mock-contract-draft';
-import { buildVisualResponses, newField, newParameter, newVisualDraft, VisualField, AdditionalVisualResponse } from './mock-visual-draft';
+import { buildVisualResponses, buildIndependentScenario, visualFromScenarioContract, newField, newParameter, newVisualDraft, VisualField, VisualDraft, AdditionalVisualResponse } from './mock-visual-draft';
 
 const pageDefaults = (): Pagination => ({
   items: '', pageParameter: '', sizeParameter: '', totalRecords: 30,
@@ -106,6 +106,10 @@ export class MockEnvironmentsComponent implements OnInit {
   confirmDelete = false;
   credsConfirm = '';
   scenario: MockScenario | null = null;
+  independentScenario = false;
+  scenarioVisual = newVisualDraft();
+  private selectedScenarioContract:MockScenarioContract|null=null;
+  independentEditorError=false;
   usePagination = false;
   pagination = pageDefaults();
   readonly paginationOptions = signal<MockPaginationOptions|null>(null);
@@ -120,7 +124,7 @@ export class MockEnvironmentsComponent implements OnInit {
 
   b(en:string, ar:string):string { return this.lang.lang() === 'ar' ? ar : en; }
   MathRoundDelay(seconds:number):number { return Math.round(seconds*1000); }
-  addParameter():void { if (this.visual.parameters.length < 100) this.visual.parameters.push(newParameter()); }
+  addParameter(visual:VisualDraft=this.responseEditor):void { if (visual.parameters.length < 100) visual.parameters.push(newParameter()); }
   addField(fields:VisualField[]):void { if(fields.length < 100) fields.push(newField()); }
   hasResponseBody():boolean { return this.draft.method !== 'HEAD' && ![204,205,304].includes(Number(this.selectedResponseStatus)); }
   visualPreview():string {
@@ -240,6 +244,7 @@ export class MockEnvironmentsComponent implements OnInit {
     this.showCreate = false; this.confirmDelete = false; this.credsConfirm = '';
     this.publicConsent = false; this.origins = '';
     this.scenario = null; this.usePagination = false; this.pagination = pageDefaults(); this.scenarioSaveIssue.set(null);
+    this.independentScenario=false;this.scenarioVisual=newVisualDraft();this.selectedScenarioContract=null;this.independentEditorError=false;
     this.clearPaginationOptions();
   }
 
@@ -356,7 +361,7 @@ export class MockEnvironmentsComponent implements OnInit {
         for(const entry of initial) {
           if (current !== this.generation) return;
           try {
-            const configured = valueOf(await this.scoped(this.api.scenario(detail.id,op,entry.scenario,entry.name,entry.activate)));
+            const configured = valueOf(await this.scoped(this.api.scenario(detail.id,op,entry.scenario,entry.name,entry.activate,entry.contract)));
             if (current !== this.generation) return;
             this.environments.update(items => items.map(item => item.id === configured.id ? configured : item));
             this.showDetails(configured);
@@ -364,7 +369,7 @@ export class MockEnvironmentsComponent implements OnInit {
           } catch {
             if (current === this.generation) {
               this.error.set('initialScenarioError');
-              this.setScenarioDraft(op,entry.scenario);
+              this.setScenarioDraft(op,entry.scenario,entry.contract);
               if(entry.name) {
                 this.newScenario=true; this.newScenarioName=entry.name; this.activateNewScenario=entry.activate ?? true;
               }
@@ -397,7 +402,7 @@ export class MockEnvironmentsComponent implements OnInit {
     this.confirmDeleteScenario = false;
     const op = this.operation();
     const selected = op?.scenarios?.find(item => item.name === name);
-    this.setScenarioDraft(op, selected?.scenario ?? op?.scenario);
+    this.setScenarioDraft(op, selected?.scenario ?? op?.scenario,selected?.contract);
   }
 
   startScenario(): void {
@@ -405,21 +410,57 @@ export class MockEnvironmentsComponent implements OnInit {
     if (!op || (op.scenarios?.length ?? 0) >= 10) return;
     this.chooseScenario('');
     this.newScenario = true;
+    if(this.canDefineScenario())this.openIndependentScenario();
   }
 
   namedScenario(): MockNamedScenario | undefined {
     return this.operation()?.scenarios?.find(item => item.name === this.editingScenario);
   }
 
-  private setScenarioDraft(op: MockOperation | null, scenario?: MockScenario | null): void {
-    this.scenarioSaveIssue.set(null);
-    const first = op ? this.statusOptions(op)[0] : undefined;
-    this.scenario = op ? { statusCode: first ?? 0, source: 'Generated', delayMilliseconds: 0, ...scenario } : null;
-    this.usePagination = !!scenario?.pagination;
-    this.pagination = this.usePagination ? { ...scenario!.pagination! } : pageDefaults();
+  private setScenarioDraft(op: MockOperation | null, scenario?: MockScenario | null,contract?:MockScenarioContract|null): void {
+    this.scenarioSaveIssue.set(null);this.independentEditorError=false;
+    this.selectedScenarioContract=contract??null;
+    const first=op?this.statusOptions(op)[0]:undefined;
+    this.scenario=op?{statusCode:first??0,source:'Generated',delayMilliseconds:0,...scenario}:null;
+    this.usePagination=!!scenario?.pagination;
+    this.pagination=this.usePagination?{...scenario!.pagination!}:pageDefaults();
     this.paginationAutoDefaults=false;
-    if(this.usePagination) void this.refreshPaginationOptions();
-    else if(this.paginationLoading()) this.clearPaginationOptions();
+    const visual=contract&&this.scenario?visualFromScenarioContract(contract,this.scenario):null;
+    this.independentScenario=!!visual;this.scenarioVisual=visual??newVisualDraft();
+    if(this.independentScenario)this.clearPaginationOptions();
+    else if(this.usePagination)void this.refreshPaginationOptions();
+    else if(this.paginationLoading())this.clearPaginationOptions();
+  }
+
+  canDefineScenario():boolean {
+    return this.details()?.contractVersion?.startsWith('3.')===true;
+  }
+  openIndependentScenario():void {
+    if(!this.canDefineScenario()||!this.scenario||!this.operation())return;
+    this.independentEditorError=false;this.scenarioSaveIssue.set(null);
+    if(this.newScenario){
+      this.scenarioVisual=newVisualDraft();
+      if(this.scenario.statusCode===0)this.scenario.statusCode=200;
+    }else{
+      const contract=this.selectedScenarioContract??this.operation()?.baseContract;
+      const visual=contract?visualFromScenarioContract(contract,this.scenario):null;
+      if(!visual){this.independentEditorError=true;return;}
+      this.scenarioVisual=visual;
+    }
+    this.independentScenario=true;this.clearPaginationOptions();
+  }
+  useExistingScenarioContract():void{
+    if(!this.newScenario)return;
+    this.independentScenario=false;this.independentEditorError=false;
+    const op=this.operation();
+    if(op&&!this.statusOptions(op).includes(this.scenario?.statusCode??0)&&this.scenario)this.scenario.statusCode=this.statusOptions(op)[0]??0;
+    if(this.usePagination)void this.refreshPaginationOptions();
+  }
+  scenarioHasResponseBody():boolean{return this.operation()?.method!=='HEAD'&&![204,205,304].includes(Number(this.scenario?.statusCode));}
+  private buildCurrentIndependentScenario():ReturnType<typeof buildIndependentScenario>{
+    const op=this.operation(),scenario=this.scenario;
+    if(!op||!scenario)throw new Error('No endpoint');
+    return buildIndependentScenario(op.method,op.path,Number(scenario.statusCode),this.scenarioVisual);
   }
 
   async switchScenario(action: 'activate' | 'delete'): Promise<void> {
@@ -442,7 +483,7 @@ export class MockEnvironmentsComponent implements OnInit {
     if (name && current?.scenarios?.some(item => item.name === name)) this.chooseScenario(name);
   }
   statusOptions(op: MockOperation): number[] {
-    const statuses = op.documentedStatuses ?? [];
+    const statuses = this.selectedScenarioContract?Object.keys(this.selectedScenarioContract.responses):(op.documentedStatuses??[]);
     const accepted = Array.from({length: 400}, (_, i) => i + 200)
       .filter(code => statuses.some(item => item === String(code) || item.toUpperCase() === `${Math.floor(code / 100)}XX` || item.toLowerCase() === 'default'));
     return [...accepted.filter(code => statuses.includes(String(code))), ...accepted.filter(code => !statuses.includes(String(code)))];
@@ -455,7 +496,7 @@ export class MockEnvironmentsComponent implements OnInit {
   }
   private paginationContextKey():string|null {
     const m=this.details(),op=this.operation(),s=this.scenario;
-    return m&&op&&s?JSON.stringify([m.id,m.revision,op.method,op.path,s.statusCode,s.mediaType?.trim()||'']):null;
+    return m&&op&&s?JSON.stringify([m.id,m.revision,op.method,op.path,s.statusCode,s.mediaType?.trim()||'',this.editingScenario]):null;
   }
   setPagination(enabled:boolean):void {
     this.paginationAutoDefaults=enabled&&!this.usePagination;
@@ -490,7 +531,7 @@ export class MockEnvironmentsComponent implements OnInit {
   }
   async refreshPaginationOptions(force=false):Promise<void> {
     const m=this.details(),op=this.operation(),s=this.scenario,key=this.paginationContextKey();
-    if(!m||!op||!s||!key||!this.usePagination||s.source!=='Generated'||!this.allowed())return;
+    if(!m||!op||!s||!key||this.independentScenario||!this.usePagination||s.source!=='Generated'||!this.allowed())return;
     if(!force&&key===this.paginationContext){
       if(this.paginationLoading())return;
       const cached=this.paginationOptions();
@@ -499,7 +540,7 @@ export class MockEnvironmentsComponent implements OnInit {
     const current=this.generation,request=++this.paginationRequest;
     this.paginationContext=key;this.paginationOptions.set(null);this.paginationLoading.set(true);this.paginationLoadFailed.set(false);
     try{
-      const options=valueOf(await this.scoped(this.api.paginationOptions(m.id,op,s.statusCode,s.mediaType?.trim()||undefined)));
+      const options=valueOf(await this.scoped(this.api.paginationOptions(m.id,op,s.statusCode,s.mediaType?.trim()||undefined,this.editingScenario||undefined)));
       if(current!==this.generation||request!==this.paginationRequest||key!==this.paginationContextKey())return;
       if(options.revision!==m.revision||!Array.isArray(options.queryParameters)||!Array.isArray(options.listFields)||!Array.isArray(options.integerFields))throw new Error('Contract revision changed');
       this.paginationOptions.set(options);this.applyPaginationOptions(options);
@@ -553,9 +594,6 @@ export class MockEnvironmentsComponent implements OnInit {
     const issues: Array<{field: keyof typeof copy; reason: keyof typeof copy}> = [];
     const add = (field: keyof typeof copy, reason: keyof typeof copy) => issues.push({field, reason});
     if (!s || !op) return [{field: 'status', reason: 'scenarioStatusError'}];
-    if (!this.statusOptions(op).includes(s.statusCode)) add('status', 'scenarioStatusError');
-    if (!Number.isInteger(s.delayMilliseconds) || s.delayMilliseconds < 0 || s.delayMilliseconds > 60000)
-      add('delay', 'scenarioDelayError');
     if (this.newScenario) {
       const name = this.newScenarioName.trim();
       if (!name || name.length > 80 || /[\u0000-\u001f\u007f]/.test(name))
@@ -563,6 +601,13 @@ export class MockEnvironmentsComponent implements OnInit {
       else if ((op.scenarios?.length ?? 0) >= 10 || op.scenarios?.some(item => item.name.toLowerCase() === name.toLowerCase()))
         add('scenarioName', 'scenarioNameConflict');
     }
+    if(this.independentScenario){
+      try{this.buildCurrentIndependentScenario();}catch{add('scenario','independentScenarioInvalid');}
+      return issues;
+    }
+    if (!this.statusOptions(op).includes(s.statusCode)) add('status', 'scenarioStatusError');
+    if (!Number.isInteger(s.delayMilliseconds) || s.delayMilliseconds < 0 || s.delayMilliseconds > 60000)
+      add('delay', 'scenarioDelayError');
     if (s.source === 'CustomJson') {
       if (!s.customJson || s.customJson.length > 262144) add('custom', 'scenarioJsonError');
       else { try { JSON.parse(s.customJson); } catch { add('custom', 'scenarioJsonError'); } }
@@ -599,7 +644,8 @@ export class MockEnvironmentsComponent implements OnInit {
     const m = this.details(), op = this.operation(), s = this.scenario;
     if (!m || !op || !s || !this.validScenario()) return;
     const p = this.pagination;
-    const payload: MockScenario = {
+    const independent=this.independentScenario?this.buildCurrentIndependentScenario():null;
+    const payload: MockScenario = independent?.scenario ?? {
       statusCode: s.statusCode, source: s.source, delayMilliseconds: s.delayMilliseconds,
       mediaType: s.mediaType?.trim() || undefined,
       customJson: s.source === 'CustomJson' ? s.customJson : undefined,
@@ -617,7 +663,7 @@ export class MockEnvironmentsComponent implements OnInit {
     this.scenarioSaveIssue.set(null);
     await this.submit('saveError', async (current) => {
       let result: ApiResponse<MockEnvironment>;
-      try { result = await this.scoped(this.api.scenario(m.id, op, payload, name, activate)); }
+      try { result = await this.scoped(this.api.scenario(m.id, op, payload, name, activate,independent?.contract)); }
       catch (err: any) {
         if (current !== this.generation) return;
         if (err?.status === 400 && payload.pagination && typeof err.error?.message === 'string') {
@@ -635,6 +681,7 @@ export class MockEnvironmentsComponent implements OnInit {
       if (result.data && Array.isArray(result.data.operations)) {
         this.updateOperation(result.data, op, name);
       } else if (!name) {
+        if(independent)throw new Error('Scenario response is missing contract details.');
         this.updateOperation({ ...m, operations: m.operations?.map(item => item === op ? { ...item, scenario: payload } : item) }, op);
       } else throw new Error('Scenario response is missing operation details.');
       this.notice.set('saved');
