@@ -8,6 +8,10 @@ export interface Pagination {
   pageParameter: string; sizeParameter: string; totalRecords: number; defaultPage: number;
   defaultPageSize: number; itemSchemaPointer?: string;
 }
+export interface MockPaginationOptions {
+  revision:number; queryParameters:string[]; listFields:string[]; integerFields:string[];
+  unavailableReason?: 'query-parameters-required'|'response-list-required'|'response-object-required'|'status-not-documented'|'contract-too-complex'|null;
+}
 export interface MockScenario {
   statusCode: number; source: 'Generated' | 'ContractExample' | 'CustomJson'; mediaType?: string;
   customJson?: string; arrayItems?: number; delayMilliseconds: number; pagination?: Pagination;
@@ -54,6 +58,11 @@ export class MockApi {
     const payload = new FormData();
     payload.append('name', name); payload.append('document', document, document.name);
     return this.http.post<ApiResponse<MockEnvironment>>(this.base, payload);
+  }
+  paginationOptions(id:string,operation:Pick<MockOperation,'method'|'path'>,statusCode:number,mediaType?:string) {
+    return this.http.get<ApiResponse<MockPaginationOptions>>(`${this.url(id)}/pagination-options`,{
+      params:{method:operation.method,path:operation.path,statusCode:String(statusCode),...(mediaType?{mediaType}:{})}
+    });
   }
   scenario(id: string, operation: Pick<MockOperation, 'method' | 'path'>, scenario: MockScenario, name?: string, activate?: boolean) {
     return this.http.put<ApiResponse<MockEnvironment>>(`${this.url(id)}/scenario`, { method: operation.method, path: operation.path, scenario, ...(name ? {name, activate: activate ?? true} : {}) });

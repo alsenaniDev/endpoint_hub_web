@@ -166,76 +166,101 @@ describe('MockEnvironmentsComponent', () => {
     expect(view.notice()).toBe('saved');
   });
 
-  it('exposes pagination required fields and saves bare response field names as JSON pointers', async () => {
+  const mapping={revision:1,queryParameters:['pageNumber','pageSize'],listFields:['/items'],integerFields:['/totalCount','/data/pageSize'],unavailableReason:null};
+  const mappingRequest=()=>http.expectOne(req=>req.url===base+'/mock1/pagination-options');
+  async function enableMapping():Promise<void>{
+    const view=fixture.componentInstance;
+    view.setPagination(true);
+    const request=mappingRequest();
+    expect(request.request.params.get('path')).toBe('/orders');
+    expect(request.request.params.get('statusCode')).toBe('200');
+    request.flush({success:true,data:mapping});
+    await fixture.whenStable();fixture.detectChanges();
+  }
+
+  it('offers documented pagination fields as required choices and uses sensible defaults', async () => {
     await loadAndSelect();
-    const view = fixture.componentInstance;
+    const view=fixture.componentInstance;
     view.pickOperation(view.details()!.operations![0]);
-    fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
-    const checkbox = fixture.nativeElement.querySelector('input[name="paginate"]') as HTMLInputElement;
-    checkbox.checked = true;
-    checkbox.dispatchEvent(new Event('change', {bubbles:true}));
+    fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
+    const checkbox=fixture.nativeElement.querySelector('input[name="paginate"]') as HTMLInputElement;
+    checkbox.checked=true;checkbox.dispatchEvent(new Event('change',{bubbles:true}));
     fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    const button = fixture.nativeElement.querySelector('form button[type="submit"]') as HTMLButtonElement;
+    const button=fixture.nativeElement.querySelector('form button[type="submit"]') as HTMLButtonElement;
     expect(button.disabled).toBeTrue();
-    expect(fixture.nativeElement.textContent).toContain('List field in response:');
-    expect(fixture.nativeElement.textContent).toContain('Page parameter name:');
-    for (const name of ['items','pageParameter','sizeParameter','totalRecords','defaultPage','defaultPageSize']) {
-      const field = fixture.nativeElement.querySelector('input[name="'+name+'"]') as HTMLInputElement;
+    mappingRequest().flush({success:true,data:mapping});
+    await fixture.whenStable();fixture.detectChanges();
+    for(const name of ['items','pageParameter','sizeParameter']){
+      const field=fixture.nativeElement.querySelector('select[name="'+name+'"]') as HTMLSelectElement;
       expect(field.required).toBeTrue();
       expect(field.closest('label')?.querySelector('.required-marker')?.textContent).toBe('*');
     }
-    expect(fixture.nativeElement.querySelector('input[name="itemSchema"]').required).toBeFalse();
-    const enter = (name: string, value: string) => {
-      const input = fixture.nativeElement.querySelector('input[name="'+name+'"]') as HTMLInputElement;
-      input.value = value;
-      input.dispatchEvent(new Event('input'));
-    };
-    enter('items','items'); enter('pageParameter','pageNumber'); enter('sizeParameter','pageSize');
-    enter('totalCount','totalCount'); enter('pageSize','/data/pageSize');
-    fixture.detectChanges();
-    await fixture.whenStable(); fixture.detectChanges();
-    expect(view.validScenario()).toBeTrue();
+    expect(view.pagination.items).toBe('/items');
+    expect(view.pagination.pageParameter).toBe('pageNumber');
+    expect(view.pagination.sizeParameter).toBe('pageSize');
+    expect(view.pagination.totalCount).toBe('/totalCount');
+    view.pagination.pageSize='/data/pageSize';
+    fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
     expect(button.disabled).toBeFalse();
     button.click();
-    const req = http.expectOne(base + '/mock1/scenario');
+    const req=http.expectOne(base+'/mock1/scenario');
     expect(req.request.body.scenario.pagination).toEqual(jasmine.objectContaining({
-      items:'/items', pageParameter:'pageNumber', sizeParameter:'pageSize',
-      totalCount:'/totalCount', pageSize:'/data/pageSize', totalRecords:30,defaultPage:1,defaultPageSize:10
+      items:'/items',pageParameter:'pageNumber',sizeParameter:'pageSize',totalCount:'/totalCount',pageSize:'/data/pageSize',
+      totalRecords:30,defaultPage:1,defaultPageSize:10
     }));
     req.flush({success:true});
     await fixture.whenStable();
   });
 
-  it('names the invalid pagination field and rejects duplicate query names', async () => {
+  it('blocks unsupported pagination before any save and lets the user turn it off',async()=>{
     await loadAndSelect();
-    const view = fixture.componentInstance;
-    view.pickOperation(view.details()!.operations![0]);
-    view.usePagination=true;
-    view.pagination.items='data/items';
-    view.pagination.pageParameter='page';
-    view.pagination.sizeParameter='page';
-    view.pagination.defaultPageSize=0;
-    expect(view.scenarioIssues().map(issue => issue.field)).toEqual(['items','sizeParameter','defaultPageSize']);
-    await view.saveScenario();
-    http.expectNone(base + '/mock1/scenario');
+    const view=fixture.componentInstance;view.pickOperation(view.details()!.operations![0]);
+    fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
+    const checkbox=fixture.nativeElement.querySelector('input[name="paginate"]') as HTMLInputElement;
+    checkbox.checked=true;checkbox.dispatchEvent(new Event('change',{bubbles:true}));fixture.detectChanges();
+    mappingRequest().flush({success:true,data:{...mapping,queryParameters:[],listFields:[],unavailableReason:'query-parameters-required'}});
+    await fixture.whenStable();fixture.detectChanges();
+    expect(view.paginationMessage()).toBe('paginationMissingParameters');
+    expect(fixture.nativeElement.textContent).toContain('fewer than two documented query parameters');
+    expect(fixture.nativeElement.querySelector('select[name="items"]')).toBeNull();
+    expect(view.validScenario()).toBeFalse();await view.saveScenario();
+    http.expectNone(base+'/mock1/scenario');
+    view.setPagination(false);fixture.detectChanges();
+    expect(view.validScenario()).toBeTrue();
   });
 
-  it('explains contract query parameter mismatch beside the save button', async () => {
+  it('names invalid pagination fields and rejects guessed or duplicate query names', async () => {
     await loadAndSelect();
-    const view = fixture.componentInstance;
-    view.pickOperation(view.details()!.operations![0]);
-    view.usePagination = true;
-    view.pagination.items = 'items';
-    view.pagination.pageParameter = 'pageNumber';
-    view.pagination.sizeParameter = '10';
-    const pending = view.saveScenario();
-    http.expectOne(base + '/mock1/scenario').flush({success:false,message:'The scenario is not compatible with the contract: Page and size mappings must refer to distinct documented query parameters.'},{status:400,statusText:'Bad request'});
-    await pending; fixture.detectChanges();
+    const view=fixture.componentInstance;view.pickOperation(view.details()!.operations![0]);
+    await enableMapping();
+    view.pagination.items='data/items';
+    view.pagination.pageParameter='pageNumber';view.pagination.sizeParameter='pageNumber';
+    view.pagination.defaultPageSize=0;
+    expect(view.scenarioIssues().map(issue=>issue.field)).toEqual(['items','sizeParameter','defaultPageSize']);
+    view.pagination.sizeParameter='10';
+    expect(view.scenarioIssues().some(issue=>issue.field==='sizeParameter')).toBeTrue();
+    await view.saveScenario();http.expectNone(base+'/mock1/scenario');
+  });
+
+  it('explains a contract rejection if definitions change after the choices loaded', async () => {
+    await loadAndSelect();
+    const view=fixture.componentInstance;view.pickOperation(view.details()!.operations![0]);
+    await enableMapping();
+    const pending=view.saveScenario();
+    http.expectOne(base+'/mock1/scenario').flush({success:false,message:'The scenario is not compatible with the contract: Page and size mappings must refer to distinct documented query parameters.'},{status:400,statusText:'Bad request'});
+    await pending;fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Enter names like pageNumber and pageSize, not 1 and 10.');
-    expect(view.pagination.sizeParameter).toBe('10');
-    expect(view.error()).toBeNull();
+    expect(view.pagination.sizeParameter).toBe('pageSize');expect(view.error()).toBeNull();
+  });
+
+  it('cancels pagination metadata on organization switch',async()=>{
+    await loadAndSelect();
+    const view=fixture.componentInstance;view.pickOperation(view.details()!.operations![0]);
+    view.setPagination(true);const request=mappingRequest();
+    org='tenant-2';scope.next();
+    expect(request.cancelled).toBeTrue();
+    expect(view.paginationOptions()).toBeNull();
+    expect(view.scenario).toBeNull();
   });
 
   it('clears the one-time credential and all tenant data on switch', async () => {
@@ -413,6 +438,8 @@ describe('MockEnvironmentsComponent', () => {
     scenario.flush({success:false});
     await pending;
     http.expectNone(base+'/mock1/activation');
+    mappingRequest().flush({success:true,data:{...mapping,queryParameters:['p','size'],listFields:['/records']}});
+    await fixture.whenStable();
     expect(view.error()).toBe('initialScenarioError');
     expect(view.pagination.totalRecords).toBe(75);
   });

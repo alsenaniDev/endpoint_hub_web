@@ -6,7 +6,7 @@ import { firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { LangService } from '../../core/services/lang.service';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
 import { ApiResponse } from '../../core/models/models';
-import { MockApi, MockEnvironment, MockNamedScenario, MockOperation, MockRequestLog, MockRevision, MockScenario, MockUsage, MockCreationAvailability, Pagination } from './mock-api.service';
+import { MockApi, MockEnvironment, MockNamedScenario, MockOperation, MockRequestLog, MockRevision, MockScenario, MockUsage, MockCreationAvailability, MockPaginationOptions, Pagination } from './mock-api.service';
 import { copy } from './mock-labels';
 import { newMockContractDraft } from './mock-contract-draft';
 import { buildVisualResponses, newField, newParameter, newVisualDraft, VisualField, AdditionalVisualResponse } from './mock-visual-draft';
@@ -108,6 +108,12 @@ export class MockEnvironmentsComponent implements OnInit {
   scenario: MockScenario | null = null;
   usePagination = false;
   pagination = pageDefaults();
+  readonly paginationOptions = signal<MockPaginationOptions|null>(null);
+  readonly paginationLoading = signal(false);
+  readonly paginationLoadFailed = signal(false);
+  private paginationRequest = 0;
+  private paginationAutoDefaults = false;
+  private paginationContext: string|null = null;
   private upload: File | null = null;
 
   t(key: keyof typeof copy): string { return copy[key][this.lang.lang() === 'ar' ? 1 : 0]; }
@@ -234,6 +240,7 @@ export class MockEnvironmentsComponent implements OnInit {
     this.showCreate = false; this.confirmDelete = false; this.credsConfirm = '';
     this.publicConsent = false; this.origins = '';
     this.scenario = null; this.usePagination = false; this.pagination = pageDefaults(); this.scenarioSaveIssue.set(null);
+    this.clearPaginationOptions();
   }
 
   async load(): Promise<void> {
@@ -410,6 +417,9 @@ export class MockEnvironmentsComponent implements OnInit {
     this.scenario = op ? { statusCode: first ?? 0, source: 'Generated', delayMilliseconds: 0, ...scenario } : null;
     this.usePagination = !!scenario?.pagination;
     this.pagination = this.usePagination ? { ...scenario!.pagination! } : pageDefaults();
+    this.paginationAutoDefaults=false;
+    if(this.usePagination) void this.refreshPaginationOptions();
+    else if(this.paginationLoading()) this.clearPaginationOptions();
   }
 
   async switchScenario(action: 'activate' | 'delete'): Promise<void> {
@@ -436,6 +446,98 @@ export class MockEnvironmentsComponent implements OnInit {
     const accepted = Array.from({length: 400}, (_, i) => i + 200)
       .filter(code => statuses.some(item => item === String(code) || item.toUpperCase() === `${Math.floor(code / 100)}XX` || item.toLowerCase() === 'default'));
     return [...accepted.filter(code => statuses.includes(String(code))), ...accepted.filter(code => !statuses.includes(String(code)))];
+  }
+
+  private clearPaginationOptions():void {
+    this.paginationRequest++;
+    this.paginationContext=null;
+    this.paginationOptions.set(null);this.paginationLoading.set(false);this.paginationLoadFailed.set(false);
+  }
+  private paginationContextKey():string|null {
+    const m=this.details(),op=this.operation(),s=this.scenario;
+    return m&&op&&s?JSON.stringify([m.id,m.revision,op.method,op.path,s.statusCode,s.mediaType?.trim()||'']):null;
+  }
+  setPagination(enabled:boolean):void {
+    this.paginationAutoDefaults=enabled&&!this.usePagination;
+    this.usePagination=enabled;this.scenarioSaveIssue.set(null);
+    if(enabled)void this.refreshPaginationOptions();
+    else if(this.paginationLoading())this.clearPaginationOptions();
+  }
+  scenarioStatusChanged(status:number):void {
+    if(!this.scenario)return;
+    this.scenario.statusCode=status;
+    this.scenarioSaveIssue.set(null);
+    if(this.usePagination&&this.scenario.source==='Generated')void this.refreshPaginationOptions();
+  }
+  scenarioSourceChanged(source:MockScenario['source']):void {
+    if(!this.scenario)return;
+    this.scenario.source=source;
+    this.scenarioSaveIssue.set(null);
+    if(source==='Generated'&&this.usePagination)void this.refreshPaginationOptions();
+  }
+  paginationMessage():keyof typeof copy|null {
+    if(this.paginationLoading())return 'paginationLoadingOptions';
+    if(this.paginationLoadFailed())return 'paginationOptionsFailed';
+    if(this.paginationContext!==this.paginationContextKey()||!this.paginationOptions())return 'paginationLoadingOptions';
+    switch(this.paginationOptions()?.unavailableReason){
+      case 'query-parameters-required':return 'paginationMissingParameters';
+      case 'response-list-required':
+      case 'response-object-required':
+      case 'status-not-documented':return 'paginationMissingList';
+      case 'contract-too-complex':return 'paginationComplexContract';
+      default:return null;
+    }
+  }
+  async refreshPaginationOptions(force=false):Promise<void> {
+    const m=this.details(),op=this.operation(),s=this.scenario,key=this.paginationContextKey();
+    if(!m||!op||!s||!key||!this.usePagination||s.source!=='Generated'||!this.allowed())return;
+    if(!force&&key===this.paginationContext){
+      if(this.paginationLoading())return;
+      const cached=this.paginationOptions();
+      if(cached){this.applyPaginationOptions(cached);return;}
+    }
+    const current=this.generation,request=++this.paginationRequest;
+    this.paginationContext=key;this.paginationOptions.set(null);this.paginationLoading.set(true);this.paginationLoadFailed.set(false);
+    try{
+      const options=valueOf(await this.scoped(this.api.paginationOptions(m.id,op,s.statusCode,s.mediaType?.trim()||undefined)));
+      if(current!==this.generation||request!==this.paginationRequest||key!==this.paginationContextKey())return;
+      if(options.revision!==m.revision||!Array.isArray(options.queryParameters)||!Array.isArray(options.listFields)||!Array.isArray(options.integerFields))throw new Error('Contract revision changed');
+      this.paginationOptions.set(options);this.applyPaginationOptions(options);
+    }catch{
+      if(current===this.generation&&request===this.paginationRequest)this.paginationLoadFailed.set(true);
+    }finally{
+      if(current===this.generation&&request===this.paginationRequest)this.paginationLoading.set(false);
+    }
+  }
+  private applyPaginationOptions(options:MockPaginationOptions):void {
+    const p=this.pagination;
+    const choose=(values:string[],current:string|undefined,preferred:string[]):string=>{
+      if(current&&values.includes(current))return current;
+      for(const name of preferred){
+        const matches=values.filter(value=>value.toLowerCase()===name.toLowerCase());
+        if(matches.length===1)return matches[0];
+      }
+      return '';
+    };
+    const oldItems=this.responsePointer(p.items);
+    p.items=choose(options.listFields,oldItems,options.listFields.length===1?options.listFields:['/items','/data','/records','/results']);
+    p.itemSchemaPointer=undefined; // Derived by the backend from the selected response array.
+    p.pageParameter=choose(options.queryParameters,p.pageParameter,['pageNumber','page']);
+    p.sizeParameter=choose(options.queryParameters,p.sizeParameter,['pageSize','size','limit']);
+    if(p.pageParameter===p.sizeParameter&&p.pageParameter)p.sizeParameter='';
+    const used=new Set<string>();
+    for(const [field,names] of [
+      ['totalCount',['/totalCount','/totalRecords','/total']],['pageNumber',['/pageNumber','/page']],
+      ['pageSize',['/pageSize','/size']],['totalPages',['/totalPages']]
+    ] as const){
+      const value=choose(options.integerFields.filter(item=>!used.has(item)),this.responsePointer(p[field]),this.paginationAutoDefaults?[...names]:[]);
+      p[field]=value||undefined;if(value)used.add(value);
+    }
+    this.paginationAutoDefaults=false;
+  }
+  selectPaginationList(value:string):void {this.pagination.items=value;this.pagination.itemSchemaPointer=undefined;}
+  paginationFieldLabel(pointer:string):string {
+    return pointer.slice(1).split('/').map(part=>part.replace(/~1/g,'/').replace(/~0/g,'~')).join(' / ');
   }
 
   private responsePointer(value?: string): string | undefined {
@@ -468,18 +570,25 @@ export class MockEnvironmentsComponent implements OnInit {
     if (s.source === 'Generated' && !this.usePagination && s.arrayItems != null &&
       (!Number.isInteger(s.arrayItems) || s.arrayItems < 0 || s.arrayItems > 100)) add('count', 'scenarioCountError');
     if (s.source === 'Generated' && this.usePagination) {
+      const blocker=this.paginationMessage();
+      const options=this.paginationOptions();
+      if(blocker||!options){add('paginate',blocker||'paginationOptionsFailed');return issues;}
       const p = this.pagination;
-      if (!this.responsePointer(p.items)) add('items', 'scenarioPointerError');
-      if (p.itemSchemaPointer?.trim() && !p.itemSchemaPointer.trim().startsWith('#/')) add('itemSchema', 'scenarioSchemaPointerError');
+      if(!options.listFields.includes(this.responsePointer(p.items)??''))add('items','paginationChooseList');
+      if(!options.queryParameters.includes(p.pageParameter.trim()))add('pageParameter','paginationChooseParameter');
+      if(!options.queryParameters.includes(p.sizeParameter.trim()))add('sizeParameter','paginationChooseParameter');
       const page = p.pageParameter.trim(), size = p.sizeParameter.trim();
-      if (!page) add('pageParameter', 'scenarioQueryError');
-      if (!size) add('sizeParameter', 'scenarioQueryError');
       if (page && page === size) add('sizeParameter', 'scenarioDistinctQueryError');
       if (!Number.isInteger(p.totalRecords) || p.totalRecords < 0 || p.totalRecords > 10000) add('totalRecords', 'scenarioRecordsError');
       if (!Number.isInteger(p.defaultPage) || p.defaultPage < 1) add('defaultPage', 'scenarioPageError');
       if (!Number.isInteger(p.defaultPageSize) || p.defaultPageSize < 1 || p.defaultPageSize > 100) add('defaultPageSize', 'scenarioSizeError');
-      for (const field of ['totalCount', 'pageNumber', 'pageSize', 'totalPages'] as const)
-        if (p[field]?.trim() && !this.responsePointer(p[field])) add(field, 'scenarioPointerError');
+      const selectedFields=new Set<string>();
+      for (const field of ['totalCount', 'pageNumber', 'pageSize', 'totalPages'] as const) {
+        const pointer=this.responsePointer(p[field]);
+        if(p[field]?.trim() && (!pointer||!options.integerFields.includes(pointer)||selectedFields.has(pointer)))
+          add(field,'paginationChooseMetadata');
+        if(pointer)selectedFields.add(pointer);
+      }
     }
     return issues;
   }
