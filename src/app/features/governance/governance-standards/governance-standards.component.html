@@ -1,11 +1,16 @@
 <div class="page" [class.governance-workspace]="workbench" [class.governance-catalog]="workbench">
+  <app-standard-document-import *ngIf="showImport && canManage()" (closed)="showImport=false" (imported)="importedStandard($event)"></app-standard-document-import>
+  <ng-container *ngIf="!showImport || !canManage()">
   <ng-container *ngIf="!workbench; else workspace">
   <div class="page-header">
     <div>
       <h1 class="page-title">API Standards</h1>
       <p class="page-subtitle">Define standards and validate your APIs for compliance</p>
     </div>
-    <button *appPermission="'governance.manage'" class="btn-primary" (click)="openForm()">+ New Standard</button>
+    <div class="gov-actions">
+      <button *ngIf="canManage()" class="btn-secondary" (click)="openImport()">{{ 'gov.importPdf' | t }}</button>
+      <button *appPermission="'governance.manage'" class="btn-primary" (click)="openForm()">+ New Standard</button>
+    </div>
   </div>
 
   <p *ngIf="structuralOnly()" role="note">{{ 'org.structuralOnly' | t }}</p>
@@ -63,6 +68,7 @@
       </div>
       <div class="gov-actions">
         <button class="btn-secondary" (click)="load()">{{ 'gov.refresh' | t }}</button>
+        <button *ngIf="canManage()" class="btn-secondary" (click)="openImport()">{{ 'gov.importPdf' | t }}</button>
         <button *ngIf="canManage()" class="btn-primary" (click)="openForm()">{{ 'gov.newStandard' | t }}</button>
       </div>
     </header>
@@ -117,7 +123,8 @@
         <div class="gov-state" *ngIf="loading()" role="status"><app-loading></app-loading>{{ 'gov.loading' | t }}</div>
         <div class="gov-state" *ngIf="!loading() && !standards().length">
           <span class="pi pi-shield" aria-hidden="true"></span><h2>{{ 'gov.emptyTitle' | t }}</h2><p>{{ 'gov.emptyText' | t }}</p>
-          <button *ngIf="canManage()" class="btn-primary" (click)="openForm()">{{ 'gov.newStandard' | t }}</button>
+          <button *ngIf="canManage()" class="btn-secondary" (click)="openImport()">{{ 'gov.importPdf' | t }}</button>
+        <button *ngIf="canManage()" class="btn-primary" (click)="openForm()">{{ 'gov.newStandard' | t }}</button>
         </div>
         <ng-container *ngIf="!loading()">
           <div *ngFor="let std of selectedStandards(); trackBy: trackStandard">
@@ -131,6 +138,7 @@
       </section>
     </div>
   </ng-template>
+
 
   <!-- Create/Edit Modal -->
   <div class="modal-overlay" [class.gov-drawer-overlay]="workbench" *ngIf="canManage() && showForm" (click)="closeForm()" (keydown.escape)="closeForm()">
@@ -159,4 +167,5 @@
       </form>
     </div>
   </div>
+  </ng-container>
 </div>

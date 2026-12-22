@@ -1,0 +1,53 @@
+<section class="import-panel" role="region" [attr.aria-label]="b('Import API standards','استيراد معايير API')">
+  <header class="import-head">
+    <div><h2>{{ b('Import organization standards','استيراد معايير المؤسسة') }}</h2>
+      <p>{{ b('Upload a textual PDF. Review suggestions based on supported rule patterns, then approve selected rules. No external AI or automatic activation of rules on systems.','ارفع ملف PDF نصيًا. راجع الاقتراحات المبنية على الأنماط المدعومة ثم اعتمد القواعد المختارة. لا نستخدم AI خارجيًا ولا نربط القواعد بالأنظمة تلقائيًا.') }}</p></div>
+    <button type="button" class="btn-secondary" (click)="close()" [disabled]="busy">{{ b('Close','إغلاق') }}</button>
+  </header>
+  <label class="upload"><strong>{{ b('PDF document','ملف PDF') }}</strong><input type="file" accept="application/pdf,.pdf" (change)="chooseFile($event)" [disabled]="busy">
+    <small>{{ b('Up to 2 MB and 40 pages. Scanned images need OCR before upload.','حتى 2 ميجابايت و40 صفحة. الملفات المصوّرة تحتاج OCR قبل الرفع.') }}</small></label>
+  <p *ngIf="busy" role="status">{{b('Processing…','جارٍ المعالجة…')}}</p>
+  <p *ngIf="error" class="import-error" role="alert">{{error}}</p>
+  <ng-container *ngIf="preview">
+    <div class="import-summary">
+      <span><strong>{{preview.pageCount}}</strong> {{b('pages','صفحات')}}</span><span><strong>{{suggestedCount}}</strong> {{b('suggested','اقتراحات')}}</span>
+      <span><strong>{{rows.length-suggestedCount}}</strong> {{b('need review','تحتاج مراجعة')}}</span>
+      <span><strong>{{selectedCount}}</strong> {{b('selected','مختارة')}}</span>
+    </div>
+    <p *ngIf="preview.emptyPages.length" class="import-warning">{{b('No text was found on pages:','لم يتم العثور على نص في الصفحات:')}} {{preview.emptyPages.join(', ')}}</p>
+    <p class="import-warning">{{b('Suggestions can be incomplete or incorrect. Review every selected rule against the original document. Unrecognized passages remain unselected.','قد تكون الاقتراحات ناقصة أو غير دقيقة. راجع كل قاعدة مختارة مقابل المستند الأصلي. المقاطع غير المصنفة لا تعتمد تلقائيًا.')}}</p>
+    <div class="fields">
+      <label><strong>{{b('New standard name','اسم المعيار الجديد')}}</strong><input [(ngModel)]="name" maxlength="200" [disabled]="busy"></label>
+      <label><strong>{{b('Description (optional)','الوصف (اختياري)')}}</strong><input [(ngModel)]="description" maxlength="1000" [disabled]="busy"></label>
+      <label class="check"><input type="checkbox" [(ngModel)]="active" [disabled]="busy">{{b('Create active standard (ready for assignment)','إنشاء معيار نشط (جاهز للتعيين)')}}</label>
+    </div>
+    <div class="import-head"><h3>{{b('Review rules','مراجعة القواعد')}}</h3><div class="buttons"><button class="btn-secondary" type="button" (click)="toggleSuggested(true)" [disabled]="busy">{{b('Select suggestions','تحديد الاقتراحات')}}</button><button class="btn-secondary" type="button" (click)="toggleSuggested(false)" [disabled]="busy">{{b('Clear suggestions','إلغاء تحديد الاقتراحات')}}</button></div></div>
+    <div class="buttons filters" role="group" [attr.aria-label]="b('Review filters','تصفية المراجعة')">
+      <button type="button" class="btn-secondary" [attr.aria-pressed]="filter==='all'" (click)="filter='all'">{{b('All passages','جميع المقاطع')}}</button>
+      <button type="button" class="btn-secondary" [attr.aria-pressed]="filter==='suggested'" (click)="filter='suggested'">{{b('Suggested rules','القواعد المقترحة')}}</button>
+      <button type="button" class="btn-secondary" [attr.aria-pressed]="filter==='review'" (click)="filter='review'">{{b('Needs review','تحتاج مراجعة')}}</button>
+    </div>
+    <p *ngIf="!visibleRows.length" class="muted">{{b('No passages in this filter.','لا توجد مقاطع ضمن هذا التصنيف.')}}</p>
+    <article class="candidate" *ngFor="let row of visibleRows">
+      <div class="import-head"><label class="check"><input type="checkbox" [(ngModel)]="row.selected" [disabled]="busy||!row.configured"><strong>{{row.configured?(row.name||b('New rule','قاعدة جديدة')):b('Needs review','تحتاج مراجعة')}}</strong></label><span class="pill">{{b('Page','صفحة')}} {{row.candidate.page}}</span></div>
+      <blockquote dir="auto">{{row.candidate.source}}</blockquote>
+      <div *ngIf="!row.configured" class="import-head"><span class="muted">{{b('No exact supported pattern was recognized.','لم يتم التعرف على نمط مدعوم بدقة.')}}</span><button type="button" class="btn-secondary" (click)="configure(row)" [disabled]="busy">{{b('Configure rule','تعريف القاعدة')}}</button></div>
+      <ng-container *ngIf="row.configured">
+        <div class="pill-row"><span class="pill">{{row.type}}</span><span class="pill">{{row.target}}</span><span class="pill">{{row.severity}}</span><code *ngIf="row.config" dir="ltr">{{row.config}}</code></div>
+        <details [open]="!row.candidate.ruleType"><summary>{{b('Review / edit configuration','مراجعة / تعديل الإعدادات')}}</summary>
+          <div class="fields">
+            <label><strong>{{b('Rule name','اسم القاعدة')}}</strong><input [(ngModel)]="row.name" maxlength="200" [disabled]="busy"></label>
+            <label><strong>{{b('Rule type','نوع القاعدة')}}</strong><select [(ngModel)]="row.type" (ngModelChange)="changeType(row)" [disabled]="busy"><option *ngFor="let type of types" [ngValue]="type">{{type}}</option></select></label>
+            <label><strong>{{b('Target','الحقل المستهدف')}}</strong><select [(ngModel)]="row.target" [disabled]="busy"><option *ngFor="let target of targets(row.type)" [ngValue]="target">{{target}}</option></select></label>
+            <label *ngIf="row.type==='HttpMethod'"><strong>HTTP Method</strong><select [(ngModel)]="row.method" [disabled]="busy"><option *ngFor="let method of ['GET','POST','PUT','PATCH','DELETE','HEAD','OPTIONS','TRACE']" [ngValue]="method">{{method}}</option></select><small>{{b('This rule applies only to the selected method; others are skipped.','تنطبق القاعدة على نوع الطلب المحدد فقط، ويتم تخطي الأنواع الأخرى.')}}</small></label>
+            <label><strong>{{b('Severity','الشدة')}}</strong><select [(ngModel)]="row.severity" [disabled]="busy"><option *ngFor="let severity of severities" [ngValue]="severity">{{severity}}</option></select></label>
+            <label *ngIf="row.type!=='RequiredField'"><strong>{{row.type==='Regex'?b('Regular expression','التعبير النمطي'):b('Required values (comma separated)','القيم المطلوبة (مفصولة بفاصلة)')}}</strong><input [(ngModel)]="row.config" maxlength="2000" [disabled]="busy" dir="ltr"><small *ngIf="row.type==='Regex'">{{b('Pattern must use supported bounded regex syntax.','استخدم صيغة Regex مدعومة وآمنة.') }}</small></label>
+            <label><strong>{{b('Violation message','رسالة المخالفة')}}</strong><input [(ngModel)]="row.error" maxlength="1000" [disabled]="busy"></label>
+            <label><strong>{{b('Suggested fix','الإصلاح المقترح')}}</strong><input [(ngModel)]="row.fix" maxlength="2000" [disabled]="busy"></label>
+          </div>
+        </details>
+      </ng-container>
+    </article>
+    <footer class="import-head"><small>{{b('Only selected and reviewed rules will be saved. No assignment is created automatically.','سيتم حفظ القواعد المختارة والمراجعة فقط. لا يُنشأ تعيين للأنظمة تلقائيًا.')}}</small><button type="button" class="btn-primary" (click)="approve()" [disabled]="busy||!valid()">{{b('Approve and import','اعتماد واستيراد')}} ({{selectedCount}})</button></footer>
+  </ng-container>
+</section>

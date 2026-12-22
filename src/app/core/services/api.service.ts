@@ -216,6 +216,9 @@ export class ApiService {
   createOpenApiIngestCredential(environmentId: string, label: string): Observable<ApiResponse<OpenApiIngestCredential>> {
     return this.http.post<ApiResponse<OpenApiIngestCredential>>(`${this.base}/openapi-imports/ci-credentials`, { environmentId, label });
   }
+  createOpenApiStandardsCheckKey(id:string): Observable<ApiResponse<{secret:string;expiresAtUtc:string}>> {
+    return this.http.post<ApiResponse<{secret:string;expiresAtUtc:string}>>(`${this.base}/openapi-imports/ci-credentials/${encodeURIComponent(id)}/standards-key`, {});
+  }
   rotateOpenApiIngestCredential(id: string): Observable<ApiResponse<OpenApiIngestCredential>> {
     return this.http.post<ApiResponse<OpenApiIngestCredential>>(`${this.base}/openapi-imports/ci-credentials/${id}/rotate`, {});
   }
