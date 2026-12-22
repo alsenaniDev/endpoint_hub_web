@@ -127,6 +127,31 @@ describe('Governance policy presentation migration', () => {
     expect(api.getStandard).not.toHaveBeenCalled();
   });
 
+  it('temporarily hides PDF import for an authorized owner while preserving manual governance', async () => {
+    permissions.add('governance.manage');
+    const { harness, element } = await render();
+    expect(element.textContent).not.toContain('gov.importPdf');
+    expect(element.textContent).toContain('gov.newStandard');
+    const component = harness.routeDebugElement!.componentInstance as GovernanceStandardsComponent;
+    component.openImport();
+    harness.detectChanges();
+    expect(component.showImport).toBeFalse();
+    expect(element.querySelector('app-standard-document-import')).toBeNull();
+    component.showImport = true;
+    harness.detectChanges();
+    expect(element.querySelector('app-standard-document-import')).toBeNull();
+    expect(element.querySelector('.gov-explorer')).not.toBeNull();
+    api.getStandards.and.returnValue(of({success:true,data:paged([])}));
+    component.load();
+    harness.detectChanges();
+    expect(element.textContent).not.toContain('gov.importPdf');
+    expect(element.querySelector('.gov-state .btn-primary')).not.toBeNull();
+    await harness.navigateByUrl('/governance');
+    harness.detectChanges();
+    expect(harness.routeNativeElement!.textContent).not.toContain('gov.importPdf');
+    expect(harness.routeNativeElement!.textContent).toContain('New Standard');
+  });
+
   it('selects another standard using the same scoped detail component', async () => {
     const { harness, element } = await render();
     (element.querySelectorAll('.gov-resource')[1] as HTMLButtonElement).click();
