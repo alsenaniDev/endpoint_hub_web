@@ -332,14 +332,26 @@ export class MockEnvironmentsComponent implements OnInit {
     this.loadScope();
   }
 
-  private allowed(): boolean {
-    return this.org.ready() && this.org.canMutate() && this.org.hasPermission('environments.manage');
+  canView(): boolean {
+    return this.org.ready() && this.org.hasPermission('mock.view');
   }
+
+  canManage(): boolean {
+    return this.canView() && this.org.canMutate() && this.org.hasPermission('mock.manage');
+  }
+
+  private allowed(): boolean { return this.canManage(); }
 
   private loadScope(): void {
     const id = this.org.activeOrganizationId();
-    if (!this.allowed() || !id || id === this.loadedScope) return;
-    this.loadedScope = id;
+    if (!this.canView() || !id) {
+      if(this.loadedScope) this.resetScope();
+      return;
+    }
+    const scopeKey = id + ':' + this.canManage();
+    if(scopeKey === this.loadedScope) return;
+    if(this.loadedScope) this.resetScope();
+    this.loadedScope = scopeKey;
     void this.load();
   }
 
@@ -364,9 +376,9 @@ export class MockEnvironmentsComponent implements OnInit {
   }
 
   async load(): Promise<void> {
-    if (!this.allowed() || this.loading() || this.busy()) return;
+    if (!this.canView() || this.loading() || this.busy()) return;
     const current = this.generation;
-    this.loading.set(true); this.error.set(null); void this.refreshCreationAvailability();
+    this.loading.set(true); this.error.set(null); if(this.canManage()) void this.refreshCreationAvailability();
     try {
       const environments = await firstValueFrom(this.api.list().pipe(takeUntil(this.cancel), takeUntilDestroyed(this.destroy)));
       if (current !== this.generation) return;

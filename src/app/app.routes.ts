@@ -95,7 +95,7 @@ export const routes: Routes = [
             },
             {
                 path: 'mock-environments',
-                data: { permission: 'environments.manage', effect: 'Mutation' },
+                data: { permission: 'mock.view' },
                 loadComponent: () => import('./features/mock-environments/mock-environments.component').then(m => m.MockEnvironmentsComponent)
             },
             {

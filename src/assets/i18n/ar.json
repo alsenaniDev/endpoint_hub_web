@@ -1212,6 +1212,8 @@
   "org.customRolePermissions.governanceView": "عرض الحوكمة",
   "org.customRolePermissions.governanceManage": "إدارة الحوكمة",
   "org.customRolePermissions.governanceRun": "تنفيذ إجراءات الحوكمة",
+  "org.customRolePermissions.mockView": "عرض خوادم المحاكاة",
+  "org.customRolePermissions.mockManage": "إنشاء وتعديل وتفعيل وحذف خوادم المحاكاة",
   "org.customRoleReservedName": "لا يمكن استخدام أسماء الأدوار الأساسية (Owner وAdmin وDeveloper وViewer) للأدوار المخصصة.",
   "org.dangerZone": "منطقة خطرة",
   "org.deleteOrganization": "حذف المؤسسة",

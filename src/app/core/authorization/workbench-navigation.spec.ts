@@ -9,7 +9,9 @@ describe('workbench navigation', () => {
   it('keeps resource management commands out of primary navigation while exposing authorized Mock Server', () => {
     expect(availableLabels([
       'teams.manage', 'systems.manage', 'environments.manage', 'endpoints.manage'
-    ], true)).toEqual(['Mock Server']);
+    ], true)).toEqual([]);
+    expect(availableLabels(['mock.view'], false)).toEqual(['Mock Server']);
+    expect(workbenchLandingRoute(false, permissions('mock.view'))).toBe('/workbench/mock-environments');
     expect(workbenchLandingRoute(true, permissions(
       'teams.manage', 'systems.manage', 'environments.manage', 'endpoints.manage'
     ))).toBe('/workbench/settings/management');
