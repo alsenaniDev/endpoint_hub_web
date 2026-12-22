@@ -150,7 +150,7 @@ describe('EndpointListComponent resource workspace', () => {
   it('serializes JSON for a metered POST and displays its write warning', async () => {
     api.getApprovedRequestAllowance.and.callFake(id => of(id === second.id ? {
       limit: 50, remaining: 49, resetsAtUtc: '2026-12-22T21:00:00Z',
-      isDaily: true, allowsJsonBody: true, mayChangeData: true
+      isDaily: true, allowsJsonBody: true, mayChangeData: true, confirmationDestination: 'https://example.invalid/orders'
     } : null));
     api.sendApprovedRequest.and.returnValue(of({ outcome: 'response', statusCode: 201 }));
     const { harness, element, component } = await render();
@@ -160,9 +160,14 @@ describe('EndpointListComponent resource workspace', () => {
     expect(element.querySelector('#qa-json-body')).not.toBeNull();
     expect(element.querySelector('.approved-request [role=note]')).not.toBeNull();
     component.approvedJsonBody.set('{"synthetic":true}');
+    expect(element.querySelector<HTMLButtonElement>('.approved-request .qa-send')!.disabled).toBeTrue();
+    component.sendApproved();
+    expect(api.sendApprovedRequest).not.toHaveBeenCalled();
+    component.approvedWriteConsent.set(true);
+    harness.detectChanges();
     element.querySelector<HTMLButtonElement>('.approved-request .qa-send')!.click();
     harness.detectChanges();
-    expect(api.sendApprovedRequest).toHaveBeenCalledOnceWith(second.id, undefined, '{"synthetic":true}');
+    expect(api.sendApprovedRequest).toHaveBeenCalledOnceWith(second.id, undefined, '{"synthetic":true}', 'https://example.invalid/orders');
     expect(element.querySelector('.approved-request')?.textContent).toContain('201');
     component.selectEndpoint(first);
     harness.detectChanges();
