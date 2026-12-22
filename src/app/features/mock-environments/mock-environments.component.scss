@@ -66,3 +66,15 @@ a { color: var(--wb-accent); }
 .record-list li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; padding: .7rem 0; border-block-end: 1px solid var(--wb-border); }
 .record-list li > div { min-width: 0; }
 .record-list li:last-child { border-block-end: 0; }
+
+.builder-section { display:grid; gap:.7rem; border:1px solid var(--wb-border); border-radius:.75rem; padding:1rem; min-width:0; }
+.builder-row { display:grid; gap:.5rem; align-items:end; padding:.55rem; border-radius:.55rem; background:var(--wb-canvas); }
+.parameter-row { grid-template-columns: minmax(0,1fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.2fr) auto auto; }
+.schema-row { grid-template-columns: minmax(0,1fr) minmax(0,.8fr) minmax(0,1.2fr) auto auto; }
+.field-node { display:grid; gap:.4rem; min-width:0; }
+.nested-fields { border-inline-start:2px solid var(--wb-border); padding-inline-start:.7rem; margin-inline-start:.6rem; display:grid; gap:.4rem; min-width:0; }
+.add-field { justify-self:start; }
+.contract-preview { max-height:26rem; overflow:auto; white-space:pre; background:var(--wb-canvas); border-radius:.55rem; padding:.8rem; font-size:.8rem; }
+
+@media (max-width: 950px) { .parameter-row,.schema-row { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width: 440px) { .parameter-row,.schema-row { grid-template-columns:minmax(0,1fr); } }

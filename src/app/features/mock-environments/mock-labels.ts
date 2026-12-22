@@ -1,4 +1,5 @@
 export const copy = {
+  "initialScenarioError": ["Server created but response settings could not be saved. Review and save the scenario before activation.","تم إنشاء الخادم، لكن تعذر حفظ إعدادات الاستجابة. راجع السيناريو واحفظه قبل التفعيل."],
   "quickActivate": ["Create and activate an unauthenticated public mock (synthetic data only)", "إنشاء وتفعيل خادم محاكاة عام بدون مصادقة (بيانات وهمية فقط)"],
   "quickActivationError": ["Server created, but activation failed. Review access settings and activate again.", "تم إنشاء الخادم لكن تعذر تفعيله. راجع إعدادات الوصول وأعد المحاولة."],
   "endpointUrl": ["Endpoint URL", "رابط نقطة النهاية"],

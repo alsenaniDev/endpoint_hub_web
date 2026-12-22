@@ -49,15 +49,63 @@
           <option value="none">{{ t('noAuth') }}</option><option value="bearer">Bearer token</option><option value="basic">Basic</option><option value="apiKey">API key</option>
         </select></label>
         <label *ngIf="draft.auth === 'apiKey'"><span>{{ t('apiKeyHeader') }}</span><input name="apiKeyHeader" [(ngModel)]="draft.apiKeyHeader" [disabled]="busy()" dir="ltr"></label>
-        <details class="wide">
-          <summary>{{ t('requestDetails') }}</summary>
-          <label><span>{{ t('parameterSchema') }}</span><textarea rows="4" name="parameters" [(ngModel)]="draft.parameters" [disabled]="busy()" dir="ltr" placeholder='[{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}]'></textarea></label>
-          <label><span>{{ t('requestSchema') }}</span><textarea rows="4" name="requestSchema" [(ngModel)]="draft.requestSchema" [disabled]="busy()" dir="ltr" placeholder='{"type":"object"}'></textarea></label>
-        </details>
-        <ng-container *ngIf="draft.method !== 'HEAD' && draft.responseStatus !== 204 && draft.responseStatus !== 205 && draft.responseStatus !== 304">
-          <label class="wide"><span>{{ t('responseSchema') }}</span><textarea rows="5" name="responseSchema" [(ngModel)]="draft.responseSchema" [disabled]="busy()" dir="ltr"></textarea></label>
-          <label class="wide"><span>{{ t('responseExample') }}</span><textarea rows="3" name="responseExample" [(ngModel)]="draft.responseExample" [disabled]="busy()" dir="ltr"></textarea></label>
-        </ng-container>
+          <section class="wide builder-section">
+            <header class="detail-heading"><h3>{{ b('Parameters','الباراميترات') }}</h3><button type="button" (click)="addParameter()" [disabled]="busy()">{{ b('Add parameter','إضافة باراميتر') }}</button></header>
+            <p class="hint">{{ b('Path placeholders are required automatically. Values are optional examples.','باراميترات المسار مطلوبة تلقائياً. القيم أمثلة اختيارية.') }}</p>
+            <div class="builder-row parameter-row" *ngFor="let p of visual.parameters; let i = index">
+              <label><span>{{ b('Key','المفتاح') }}</span><input [(ngModel)]="p.key" [ngModelOptions]="standalone" [disabled]="busy()" dir="ltr" placeholder="id"></label>
+              <label><span>{{ b('Location','الموقع') }}</span><select [(ngModel)]="p.location" [ngModelOptions]="standalone" [disabled]="busy()"><option value="query">Query</option><option value="path">Path</option><option value="header">Header</option></select></label>
+              <label><span>{{ b('Type','النوع') }}</span><select [(ngModel)]="p.type" [ngModelOptions]="standalone" [disabled]="busy()"><option *ngFor="let type of parameterTypes" [value]="type">{{type}}</option></select></label>
+              <label><span>{{ b('Value','القيمة') }}</span><input [(ngModel)]="p.value" [ngModelOptions]="standalone" [disabled]="busy()" dir="ltr" [placeholder]="b('Optional example','مثال اختياري')"></label>
+              <label class="check"><input type="checkbox" [(ngModel)]="p.required" [ngModelOptions]="standalone" [disabled]="busy() || p.location === 'path'" [checked]="p.location === 'path' || p.required"> {{ b('Required','مطلوب') }}</label>
+              <button type="button" class="danger-text" [attr.aria-label]="b('Remove parameter','حذف الباراميتر')" (click)="visual.parameters.splice(i,1)" [disabled]="busy()"><i class="pi pi-trash" aria-hidden="true"></i></button>
+            </div>
+          </section>
+          <section class="wide builder-section">
+            <header class="detail-heading"><h3>{{ b('Request Body','محتوى الطلب') }}</h3><label class="check"><input type="checkbox" [(ngModel)]="visual.requestBody" [ngModelOptions]="standalone" [disabled]="busy()"> {{ b('Include JSON body','يتضمن Body') }}</label></header>
+            <ng-container *ngIf="visual.requestBody" [ngTemplateOutlet]="fieldRows" [ngTemplateOutletContext]="{fields:visual.body,level:0,response:false}"></ng-container>
+          </section>
+          <section class="wide builder-section" *ngIf="hasResponseBody()">
+            <header class="detail-heading"><h3>{{ b('Response','الاستجابة') }}</h3></header>
+            <div class="form-grid">
+              <label><span>{{ b('Response shape','شكل الاستجابة') }}</span><select [(ngModel)]="visual.shape" [ngModelOptions]="standalone" [disabled]="busy()"><option value="object">{{ b('Single object','عنصر واحد') }}</option><option value="list">{{ b('List','قائمة') }}</option><option value="paginated">{{ b('Paginated list','قائمة مع Pagination') }}</option></select></label>
+              <label><span>{{ b('Response delay (seconds)','تأخير الاستجابة (ثوانٍ)') }}</span><input type="number" min="0" max="60" step="0.001" [ngModel]="visual.delay / 1000" (ngModelChange)="visual.delay = $event * 1000" [ngModelOptions]="standalone" [disabled]="busy()"></label>
+              <label *ngIf="visual.shape !== 'object'"><span>{{ b('Number of records','عدد السجلات') }}</span><input type="number" min="0" [max]="visual.shape === 'paginated' ? 10000 : 100" [(ngModel)]="visual.count" [ngModelOptions]="standalone" [disabled]="busy()"></label>
+              <ng-container *ngIf="visual.shape === 'paginated'">
+                <label><span>{{ b('Page size','حجم الصفحة') }}</span><input type="number" min="1" max="100" [(ngModel)]="visual.pageSize" [ngModelOptions]="standalone" [disabled]="busy()"></label>
+                <label><span>{{ b('Page query parameter','باراميتر رقم الصفحة') }}</span><input [(ngModel)]="visual.pageParameter" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
+                <label><span>{{ b('Size query parameter','باراميتر حجم الصفحة') }}</span><input [(ngModel)]="visual.sizeParameter" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
+                <details class="wide"><summary>{{ b('Pagination response keys','أسماء حقول Pagination') }}</summary>
+                  <div class="form-grid">
+                    <label><span>{{ b('Items','القائمة') }}</span><input [(ngModel)]="visual.itemsKey" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
+                    <label><span>{{ b('Total count','إجمالي السجلات') }}</span><input [(ngModel)]="visual.totalKey" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
+                    <label><span>{{ b('Page number','رقم الصفحة') }}</span><input [(ngModel)]="visual.pageKey" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
+                    <label><span>{{ b('Page size','حجم الصفحة') }}</span><input [(ngModel)]="visual.sizeKey" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
+                    <label><span>{{ b('Total pages','إجمالي الصفحات') }}</span><input [(ngModel)]="visual.pagesKey" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()"></label>
+                  </div>
+                </details>
+              </ng-container>
+            </div>
+            <p class="hint">{{ b('Leave values blank to generate fictional data; enter a value to keep it fixed.','اترك القيمة فارغة لتوليد بيانات وهمية، أو أدخل قيمة لتثبيتها.') }}</p>
+            <ng-container [ngTemplateOutlet]="fieldRows" [ngTemplateOutletContext]="{fields:visual.response,level:0,response:true}"></ng-container>
+          </section>
+          <details class="wide"><summary>{{ b('Preview OpenAPI contract','معاينة عقد OpenAPI') }}</summary><pre class="contract-preview" dir="ltr">{{ visualPreview() }}</pre></details>
+        <ng-template #fieldRows let-fields="fields" let-level="level" let-response="response">
+          <div class="field-node" *ngFor="let field of fields; let i = index">
+            <div class="builder-row schema-row">
+              <label><span>{{ b('Key','المفتاح') }}</span><input [(ngModel)]="field.key" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()" placeholder="name"></label>
+              <label><span>{{ b('Type','النوع') }}</span><select [(ngModel)]="field.type" [ngModelOptions]="standalone" [disabled]="busy()"><option *ngFor="let type of fieldTypes" [value]="type">{{type}}</option></select></label>
+              <label *ngIf="field.type === 'array'"><span>{{ b('Item type','نوع عنصر القائمة') }}</span><select [(ngModel)]="field.itemType" [ngModelOptions]="standalone" [disabled]="busy()"><option *ngFor="let type of arrayTypes" [value]="type">{{type}}</option></select></label>
+              <label *ngIf="field.type !== 'array' && field.type !== 'object'"><span>{{ b('Value','القيمة') }}</span><input [(ngModel)]="field.value" [ngModelOptions]="standalone" dir="ltr" [disabled]="busy()" [placeholder]="response ? b('Auto-generated','تلقائي') : b('Optional example','مثال اختياري')"></label>
+              <label class="check"><input type="checkbox" [(ngModel)]="field.required" [ngModelOptions]="standalone" [disabled]="busy()"> {{ b('Required','مطلوب') }}</label>
+              <button type="button" class="danger-text" [attr.aria-label]="b('Remove field','حذف الحقل')" (click)="fields.splice(i,1)" [disabled]="busy()"><i class="pi pi-trash" aria-hidden="true"></i></button>
+            </div>
+            <div class="nested-fields" *ngIf="level < 8 && (field.type === 'object' || (field.type === 'array' && field.itemType === 'object'))">
+              <ng-container [ngTemplateOutlet]="fieldRows" [ngTemplateOutletContext]="{fields:field.children,level:level+1,response:response}"></ng-container>
+            </div>
+          </div>
+          <button type="button" class="add-field" (click)="addField(fields)" [disabled]="busy() || fields.length >= 100"><i class="pi pi-plus" aria-hidden="true"></i> {{ b('Add field','إضافة حقل') }}</button>
+        </ng-template>
       </ng-container>
       <label *ngIf="contractMode === 'paste'" class="wide"><span>{{ t('document') }}</span><textarea name="pastedContract" rows="8" [(ngModel)]="pastedContract" [disabled]="busy()" dir="ltr" placeholder='{"openapi":"3.1.0","paths":{...}}'></textarea></label>
       <label *ngIf="contractMode === 'file'" class="wide"><span>{{ t('document') }}</span>
@@ -65,7 +113,7 @@
         <small class="hint" id="mock-upload-hint">{{ t('uploadHint') }}</small>
       </label>
       <label *ngIf="contractMode === 'manual' && draft.auth === 'none'" class="check wide public-notice"><input type="checkbox" name="quickActivate" [(ngModel)]="quickActivate" [disabled]="busy()"> {{ t('quickActivate') }}</label>
-      <small *ngIf="newName.trim() && contractMode !== 'file' && !validCreate()" class="hint wide">{{ t('invalidDraft') }}</small>
+      <small *ngIf="newName.trim() && contractMode !== 'file' && !validCreate()" class="hint wide">{{ contractMode === 'manual' ? b('Check required fields, unique keys, matching data types and count limits.','تأكد من الحقول المطلوبة، وعدم تكرار المفاتيح، وتوافق القيم مع الأنواع والحدود.') : t('invalidDraft') }}</small>
 
     </div>
     <div class="actions">
