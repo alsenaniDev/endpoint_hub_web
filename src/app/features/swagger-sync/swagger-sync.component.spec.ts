@@ -109,6 +109,35 @@ describe('Swagger source documentation workspace', () => {
     expect(element.querySelector('app-endpoint-runner')).toBeNull();
   });
 
+  it('aligns workspace and source actions at the logical trailing edge in LTR and RTL', async () => {
+    permissions.add('environments.manage');
+    permissions.add('swaggersync.run');
+    permissions.add('swaggersync.manageschedule');
+    const { element } = await render();
+    const page = element.querySelector<HTMLElement>('.swagger-workspace')!;
+    page.style.width = '1100px';
+    const assertEdge = (parentSelector:string, actionsSelector:string, direction:'ltr'|'rtl') => {
+      const parent=page.querySelector<HTMLElement>(parentSelector)!;
+      const actions=parent.querySelector<HTMLElement>(actionsSelector)!;
+      const parentRect=parent.getBoundingClientRect();
+      const actionRects=Array.from(actions.querySelectorAll<HTMLElement>('.api-button')).map(button=>button.getBoundingClientRect());
+      expect(actionRects.length).toBeGreaterThan(0);
+      const edge=direction==='ltr'?Math.max(...actionRects.map(rect=>rect.right)):Math.min(...actionRects.map(rect=>rect.left));
+      expect(Math.abs(edge-(direction==='ltr'?parentRect.right:parentRect.left))).withContext(parentSelector+' '+direction).toBeLessThan(2);
+    };
+    for(const direction of ['ltr','rtl'] as const) {
+      page.dir=direction;
+      assertEdge('.api-workspace-header','.api-header-actions',direction);
+      assertEdge('.api-source-title','.api-source-actions',direction);
+    }
+    page.style.width='360px';
+    for(const direction of ['ltr','rtl'] as const) {
+      page.dir=direction;
+      assertEdge('.api-workspace-header','.api-header-actions',direction);
+      assertEdge('.api-source-title','.api-source-actions',direction);
+    }
+  });
+
   it('renders each visible Workbench Swagger action with one semantic icon', async () => {
     permissions.add('swaggersync.run');
     permissions.add('swaggersync.manageschedule');
