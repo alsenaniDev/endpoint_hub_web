@@ -302,6 +302,80 @@ describe('MockEnvironmentsComponent', () => {
     view.visual.itemsKey='items'; expect(view.validCreate()).toBeTrue();
   });
 
+  it('builds multiple manual response contracts and saves each named scenario before activation', async () => {
+    fixture.detectChanges(); flushList(http, []); await fixture.whenStable();
+    const view=fixture.componentInstance;
+    view.toggleCreate(); view.newName='Users'; view.draft.path='/users'; view.quickActivate=true;
+    view.visual.shape='paginated'; view.visual.count=100; view.visual.pageSize=20;
+    view.primaryScenarioName='Success';
+    view.addResponse(); view.selectedResponseStatus=404; view.selectedScenarioName='Not found';
+    view.responseEditor.response=[{...newField('message'),value:'User not found'}];
+    view.addResponse(); view.selectedResponseStatus=500; view.selectedScenarioName='Server error';
+    view.responseEditor.response=[{...newField('error'),value:'Server unavailable'}]; view.responseEditor.delay=5000;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Add response');
+    expect(view.validCreate()).toBeTrue();
+    const pending=view.create();
+    const request=http.expectOne(base);
+    const contract=JSON.parse(await (request.request.body.get('document') as File).text());
+    const op=contract.paths['/users'].get;
+    expect(Object.keys(op.responses)).toEqual(['200','404','500']);
+    expect(op.responses['200'].content['application/json'].schema.properties.items.type).toBe('array');
+    expect(op.responses['404'].content['application/json'].schema.properties.message.const).toBe('User not found');
+    expect(op.responses['500'].content['application/json'].schema.properties.error.const).toBe('Server unavailable');
+    expect(op.parameters.map((p:any)=>p.name)).toEqual(['page','pageSize']);
+    const current={...sample,operations:[{...sample.operations![0],path:'/users',documentedStatuses:['200','404','500']}]};
+    request.flush({success:true,data:current});
+    await Promise.resolve(); await Promise.resolve();
+    const success=http.expectOne(base+'/mock1/scenario');
+    expect(success.request.body).toEqual(jasmine.objectContaining({name:'Success',activate:true,scenario:jasmine.objectContaining({statusCode:200,pagination:jasmine.objectContaining({totalRecords:100,defaultPageSize:20})})}));
+    success.flush({success:true,data:current});
+    await Promise.resolve(); await Promise.resolve();
+    const notFound=http.expectOne(base+'/mock1/scenario');
+    expect(notFound.request.body).toEqual(jasmine.objectContaining({name:'Not found',activate:false,scenario:jasmine.objectContaining({statusCode:404,delayMilliseconds:0})}));
+    notFound.flush({success:true,data:current});
+    await Promise.resolve(); await Promise.resolve();
+    const serverError=http.expectOne(base+'/mock1/scenario');
+    expect(serverError.request.body).toEqual(jasmine.objectContaining({name:'Server error',activate:false,scenario:jasmine.objectContaining({statusCode:500,delayMilliseconds:5000})}));
+    http.expectNone(base+'/mock1/activation');
+    serverError.flush({success:true,data:current});
+    await Promise.resolve(); await Promise.resolve();
+    http.expectOne(base+'/mock1/activation').flush({success:true,data:{...current,isEnabled:true,baseUrl:'https://api.example.test/mock/mock1'}});
+    await pending;
+    expect(view.details()?.isEnabled).toBeTrue();
+  });
+
+  it('rejects duplicate response codes and names, supports bodyless responses, and leaves the primary editor intact', async () => {
+    fixture.detectChanges(); flushList(http, []); await fixture.whenStable();
+    const view=fixture.componentInstance; view.newName='Multiple responses'; view.primaryScenarioName='Success';
+    view.addResponse(); view.selectedResponseStatus=200; expect(view.validCreate()).toBeFalse();
+    view.selectedResponseStatus=204; view.selectedScenarioName='success'; expect(view.validCreate()).toBeFalse();
+    view.selectedScenarioName='No content'; view.responseEditor.delay=1000; expect(view.validCreate()).toBeTrue();
+    expect(view.hasResponseBody()).toBeFalse();
+    const preview=JSON.parse(view.visualPreview());
+    expect(preview.paths['/example'].get.responses['204'].content).toBeUndefined();
+    view.removeResponse();
+    expect(view.responseIndex).toBe(0); expect(view.draft.responseStatus).toBe(200);
+    expect(view.visual.response.length).toBe(2);
+    expect(view.validCreate()).toBeTrue();
+  });
+
+  it('does not activate a multi-response mock after a scenario save fails', async () => {
+    fixture.detectChanges(); flushList(http, []); await fixture.whenStable();
+    const view=fixture.componentInstance; view.newName='Failure'; view.quickActivate=true;
+    view.addResponse(); view.selectedResponseStatus=500;
+    const pending=view.create();
+    const request=http.expectOne(base); request.flush({success:true,data:sample});
+    await Promise.resolve(); await Promise.resolve();
+    http.expectOne(base+'/mock1/scenario').flush({success:true,data:sample});
+    await Promise.resolve(); await Promise.resolve();
+    http.expectOne(base+'/mock1/scenario').flush({success:false});
+    await pending;
+    http.expectNone(base+'/mock1/activation');
+    expect(view.error()).toBe('initialScenarioError');
+    expect(view.newScenarioName).toBe('HTTP 500'); expect(view.scenario?.statusCode).toBe(500);
+  });
+
   it('accepts pasted OpenAPI and rejects an invalid path in manual mode', async () => {
     fixture.detectChanges(); flushList(http, []); await fixture.whenStable();
     const view = fixture.componentInstance;
