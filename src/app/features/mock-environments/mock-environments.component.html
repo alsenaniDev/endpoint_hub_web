@@ -298,7 +298,7 @@
               </div>
             </ng-container>
             <ng-container *ngIf="newScenario">
-              <label><span>{{ t('scenarioName') }}</span><input [(ngModel)]="newScenarioName" maxlength="80" [disabled]="busy()"></label>
+              <label><span>{{ t('scenarioName') }} <span class="required-marker" aria-hidden="true">*</span></span><input [(ngModel)]="newScenarioName" maxlength="80" required [disabled]="busy()"></label>
               <label class="check"><input type="checkbox" [(ngModel)]="activateNewScenario" [disabled]="busy()"> {{ t('activateOnSave') }}</label>
               <div class="actions"><button type="button" [disabled]="busy()" (click)="pickOperation(op)">{{ t('cancel') }}</button></div>
             </ng-container>
@@ -307,36 +307,43 @@
           <form *ngIf="scenario as draft" (ngSubmit)="saveScenario()">
             <fieldset [disabled]="busy()">
               <div class="form-grid">
-                <label><span>{{ t('status') }}</span><select name="status" [(ngModel)]="draft.statusCode">
+                <label><span>{{ t('status') }} <span class="required-marker" aria-hidden="true">*</span></span><select name="status" required [(ngModel)]="draft.statusCode">
                   <option [ngValue]="0">{{ t('chooseStatus') }}</option>
                   <option *ngFor="let code of statusOptions(op)" [ngValue]="code">{{ code }}</option>
                 </select></label>
-                <label><span>{{ t('source') }}</span><select name="source" [(ngModel)]="draft.source">
+                <label><span>{{ t('source') }} <span class="required-marker" aria-hidden="true">*</span></span><select name="source" required [(ngModel)]="draft.source">
                   <option value="Generated">{{ t('generated') }}</option><option value="ContractExample">{{ t('example') }}</option><option value="CustomJson">{{ t('custom') }}</option>
                 </select></label>
-                <label><span>{{ t('delay') }}</span><input name="delay" type="number" [(ngModel)]="draft.delayMilliseconds" min="0" max="60000" step="1" required></label>
+                <label><span>{{ t('delay') }} <span class="required-marker" aria-hidden="true">*</span></span><input name="delay" type="number" [(ngModel)]="draft.delayMilliseconds" min="0" max="60000" step="1" required></label>
                 <label><span>{{ t('media') }}</span><input name="media" [(ngModel)]="draft.mediaType" dir="ltr" placeholder="application/json"></label>
-                <label *ngIf="draft.source === 'CustomJson'" class="wide"><span>{{ t('custom') }}</span><textarea name="custom" [(ngModel)]="draft.customJson" dir="ltr" rows="7" maxlength="262144"></textarea></label>
+                <label *ngIf="draft.source === 'CustomJson'" class="wide"><span>{{ t('custom') }} <span class="required-marker" aria-hidden="true">*</span></span><textarea name="custom" required [(ngModel)]="draft.customJson" dir="ltr" rows="7" maxlength="262144"></textarea></label>
                 <ng-container *ngIf="draft.source === 'Generated'">
                   <label class="wide check"><input type="checkbox" name="paginate" [(ngModel)]="usePagination"> {{ t('paginate') }}</label>
                   <label *ngIf="!usePagination" class="wide"><span>{{ t('count') }}</span><input name="count" type="number" [(ngModel)]="draft.arrayItems" min="0" max="100" step="1"><small class="hint">{{ t('countHint') }}</small></label>
                   <ng-container *ngIf="usePagination">
                     <p class="wide hint">{{ t('paginationHint') }}</p>
-                    <label><span>{{ t('items') }}</span><input name="items" [(ngModel)]="pagination.items" dir="ltr" placeholder="/data/items"></label>
-                    <label><span>{{ t('itemSchema') }}</span><input name="itemSchema" [(ngModel)]="pagination.itemSchemaPointer" dir="ltr" placeholder="#/components/schemas/Item"></label>
-                    <label><span>{{ t('pageParameter') }}</span><input name="pageParameter" [(ngModel)]="pagination.pageParameter" dir="ltr" placeholder="pageNumber"></label>
-                    <label><span>{{ t('sizeParameter') }}</span><input name="sizeParameter" [(ngModel)]="pagination.sizeParameter" dir="ltr" placeholder="pageSize"></label>
-                    <label><span>{{ t('totalRecords') }}</span><input name="totalRecords" type="number" [(ngModel)]="pagination.totalRecords" min="0" max="10000"></label>
-                    <label><span>{{ t('defaultPage') }}</span><input name="defaultPage" type="number" [(ngModel)]="pagination.defaultPage" min="1"></label>
-                    <label><span>{{ t('defaultPageSize') }}</span><input name="defaultPageSize" type="number" [(ngModel)]="pagination.defaultPageSize" min="1" max="100"></label>
-                    <label><span>{{ t('totalCount') }}</span><input name="totalCount" [(ngModel)]="pagination.totalCount" dir="ltr" placeholder="/totalCount"></label>
-                    <label><span>{{ t('pageNumber') }}</span><input name="pageNumber" [(ngModel)]="pagination.pageNumber" dir="ltr" placeholder="/pageNumber"></label>
-                    <label><span>{{ t('pageSize') }}</span><input name="pageSize" [(ngModel)]="pagination.pageSize" dir="ltr" placeholder="/pageSize"></label>
-                    <label><span>{{ t('totalPages') }}</span><input name="totalPages" [(ngModel)]="pagination.totalPages" dir="ltr" placeholder="/totalPages"></label>
+                    <label><span>{{ t('items') }} <span class="required-marker" aria-hidden="true">*</span></span><input name="items" required [(ngModel)]="pagination.items" dir="ltr" placeholder="items"><small class="hint">{{ t('paginationResponseHint') }}</small></label>
+                    <label><span>{{ t('pageParameter') }} <span class="required-marker" aria-hidden="true">*</span></span><input name="pageParameter" required [(ngModel)]="pagination.pageParameter" dir="ltr" placeholder="pageNumber"><small class="hint">{{ t('paginationPageHint') }}</small></label>
+                    <label><span>{{ t('sizeParameter') }} <span class="required-marker" aria-hidden="true">*</span></span><input name="sizeParameter" required [(ngModel)]="pagination.sizeParameter" dir="ltr" placeholder="pageSize"><small class="hint">{{ t('paginationSizeHint') }}</small></label>
+                    <label><span>{{ t('totalRecords') }} <span class="required-marker" aria-hidden="true">*</span></span><input name="totalRecords" required type="number" [(ngModel)]="pagination.totalRecords" min="0" max="10000"><small class="hint">{{ t('paginationRecordsHint') }}</small></label>
+                    <label><span>{{ t('defaultPage') }} <span class="required-marker" aria-hidden="true">*</span></span><input name="defaultPage" required type="number" [(ngModel)]="pagination.defaultPage" min="1"></label>
+                    <label><span>{{ t('defaultPageSize') }} <span class="required-marker" aria-hidden="true">*</span></span><input name="defaultPageSize" required type="number" [(ngModel)]="pagination.defaultPageSize" min="1" max="100"><small class="hint">{{ t('paginationDefaultsHint') }}</small></label>
+                    <div class="wide pagination-meta"><h3>{{ t('paginationMetadata') }}</h3><p class="hint">{{ t('paginationMetadataHint') }}</p></div>
+                    <label><span>{{ t('totalCount') }}</span><input name="totalCount" [(ngModel)]="pagination.totalCount" dir="ltr" placeholder="totalCount"></label>
+                    <label><span>{{ t('pageNumber') }}</span><input name="pageNumber" [(ngModel)]="pagination.pageNumber" dir="ltr" placeholder="pageNumber"></label>
+                    <label><span>{{ t('pageSize') }}</span><input name="pageSize" [(ngModel)]="pagination.pageSize" dir="ltr" placeholder="pageSize"></label>
+                    <label><span>{{ t('totalPages') }}</span><input name="totalPages" [(ngModel)]="pagination.totalPages" dir="ltr" placeholder="totalPages"></label>
+                    <label class="wide"><span>{{ t('itemSchema') }}</span><input name="itemSchema" [(ngModel)]="pagination.itemSchemaPointer" dir="ltr" placeholder="#/components/schemas/Item"><small class="hint">{{ t('paginationSchemaHint') }}</small></label>
                   </ng-container>
                 </ng-container>
               </div>
-              <p *ngIf="!validScenario()" class="hint">{{ t('invalidScenario') }}</p>
+              <div *ngIf="scenarioIssues() as issues" aria-live="polite">
+                <div *ngIf="issues.length" class="alert danger">
+                  <p>{{ t('scenarioFixFields') }}</p>
+                  <ul class="scenario-issues"><li *ngFor="let issue of issues"><strong>{{ t(issue.field) }}:</strong> {{ t(issue.reason) }}</li></ul>
+                </div>
+              </div>
+              <p *ngIf="scenarioSaveIssue() as issue" class="alert danger" role="alert">{{ t(issue) }}</p>
               <div class="actions"><button class="primary" type="submit" [disabled]="busy() || !validScenario()">{{ t('save') }}</button></div>
             </fieldset>
           </form>
