@@ -7,7 +7,7 @@ import { ApiService } from '../../core/services/api.service';
 import { LangService } from '../../core/services/lang.service';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
 import { ApiResponse, SystemDto } from '../../core/models/models';
-import { MockApi, MockEnvironment, MockOperation, MockScenario, Pagination } from './mock-api.service';
+import { MockApi, MockEnvironment, MockNamedScenario, MockOperation, MockRequestLog, MockRevision, MockScenario, MockUsage, Pagination } from './mock-api.service';
 import { copy } from './mock-labels';
 
 const pageDefaults = (): Pagination => ({
@@ -36,6 +36,21 @@ export class MockEnvironmentsComponent implements OnInit {
   private generation = 0;
   private loadedScope: string | null = null;
   private fileTicket = 0;
+
+  readonly revisions = signal<MockRevision[]>([]);
+  readonly logs = signal<MockRequestLog[]>([]);
+  readonly usage = signal<MockUsage | null>(null);
+  panel: 'operations' | 'revisions' | 'logs' = 'operations';
+  usageOpen = false;
+  revisionFileName = signal('');
+  selectedRevision: number | null = null;
+  editingScenario = '';
+  newScenario = false;
+  newScenarioName = '';
+  activateNewScenario = false;
+  confirmDeleteScenario = false;
+  confirmRevisionUpload = false;
+  private revisionUpload: File | null = null;
 
   readonly systems = signal<SystemDto[]>([]);
   readonly environments = signal<MockEnvironment[]>([]);
@@ -91,6 +106,8 @@ export class MockEnvironmentsComponent implements OnInit {
     this.environments.set([]); this.systems.set([]);
     this.credentials.set(null); this.error.set(null); this.notice.set(null);
     this.loading.set(false); this.busy.set(false);
+    this.resetDetailPanels(); this.usage.set(null); this.usageOpen = false;
+    this.editingScenario = ''; this.newScenario = false; this.newScenarioName = ''; this.confirmDeleteScenario = false;
     this.filterSystem = ''; this.selectedId = ''; this.search = '';
     this.newSystem = ''; this.newName = ''; this.fileName.set(''); this.upload = null;
     this.showCreate = false; this.confirmDelete = false; this.credsConfirm = '';
@@ -120,7 +137,7 @@ export class MockEnvironmentsComponent implements OnInit {
 
   async select(id: string): Promise<void> {
     if (this.busy() || !this.allowed()) return;
-    this.selectedId = id; this.details.set(null); this.search = '';
+    this.selectedId = id; this.details.set(null); this.search = ''; this.resetDetailPanels();
     this.pickOperation(null); this.confirmDelete = false;
     if (!id) return;
     await this.submit('loadError', async (current) => {
@@ -149,10 +166,12 @@ export class MockEnvironmentsComponent implements OnInit {
       !query || `${op.method} ${op.path} ${op.summary ?? ''}`.toLocaleLowerCase().includes(query));
   }
 
-  async selectFile(event: Event): Promise<void> {
+  async selectFile(event: Event, revision = false): Promise<void> {
     const file = (event.target as HTMLInputElement).files?.[0];
     const ticket = ++this.fileTicket;
-    this.upload = null; this.fileName.set(''); this.error.set(null);
+    this.error.set(null);
+    if (revision) { this.revisionUpload = null; this.revisionFileName.set(''); this.confirmRevisionUpload = false; }
+    else { this.upload = null; this.fileName.set(''); }
     if (!file) return;
     if (!/\.json$/i.test(file.name) || !file.size || file.size > MAX_FILE) { this.error.set('invalidFile'); return; }
     try {
@@ -160,7 +179,8 @@ export class MockEnvironmentsComponent implements OnInit {
       if (ticket !== this.fileTicket) return;
       if (!data || Array.isArray(data) || (!data.openapi && data.swagger !== '2.0') ||
           !data.paths || typeof data.paths !== 'object' || Array.isArray(data.paths)) throw new Error('Not OpenAPI');
-      this.upload = file; this.fileName.set(file.name);
+      if (revision) { this.revisionUpload = file; this.revisionFileName.set(file.name); }
+      else { this.upload = file; this.fileName.set(file.name); }
     } catch { if (ticket === this.fileTicket) this.error.set('invalidFile'); }
   }
 
@@ -178,7 +198,7 @@ export class MockEnvironmentsComponent implements OnInit {
       this.environments.update(items => [...items, result]);
       this.showCreate = false; this.newName = ''; this.upload = null; this.fileName.set('');
       this.filterSystem = '';
-      this.selectedId = result.id;
+      this.selectedId = result.id; this.resetDetailPanels(); this.pickOperation(null);
       this.notice.set('created');
       const detail = Array.isArray(result.operations) ? result : valueOf(await this.scoped(this.api.get(result.id)));
       if (current === this.generation) this.showDetails(detail);
@@ -187,12 +207,55 @@ export class MockEnvironmentsComponent implements OnInit {
 
   pickOperation(op: MockOperation | null): void {
     this.operation.set(op); this.credentials.set(null); this.credsConfirm = '';
-    const first = op ? this.statusOptions(op)[0] : undefined;
-    this.scenario = op ? { statusCode: first ?? 0, source: 'Generated', delayMilliseconds: 0, ...op.scenario } : null;
-    this.usePagination = !!op?.scenario?.pagination;
-    this.pagination = this.usePagination ? { ...op!.scenario!.pagination! } : pageDefaults();
+    this.chooseScenario(op?.scenarios?.find(item => item.isActive)?.name ?? '');
   }
 
+  chooseScenario(name: string): void {
+    this.editingScenario = name;
+    this.newScenario = false; this.newScenarioName = ''; this.activateNewScenario = false;
+    this.confirmDeleteScenario = false;
+    const op = this.operation();
+    const selected = op?.scenarios?.find(item => item.name === name);
+    this.setScenarioDraft(op, selected?.scenario ?? op?.scenario);
+  }
+
+  startScenario(): void {
+    const op = this.operation();
+    if (!op || (op.scenarios?.length ?? 0) >= 10) return;
+    this.chooseScenario('');
+    this.newScenario = true;
+  }
+
+  namedScenario(): MockNamedScenario | undefined {
+    return this.operation()?.scenarios?.find(item => item.name === this.editingScenario);
+  }
+
+  private setScenarioDraft(op: MockOperation | null, scenario?: MockScenario | null): void {
+    const first = op ? this.statusOptions(op)[0] : undefined;
+    this.scenario = op ? { statusCode: first ?? 0, source: 'Generated', delayMilliseconds: 0, ...scenario } : null;
+    this.usePagination = !!scenario?.pagination;
+    this.pagination = this.usePagination ? { ...scenario!.pagination! } : pageDefaults();
+  }
+
+  async switchScenario(action: 'activate' | 'delete'): Promise<void> {
+    const m = this.details(), op = this.operation(), selected = this.namedScenario();
+    if (!m || !op || !selected || (action === 'activate' && selected.isActive) ||
+        (action === 'delete' && !this.confirmDeleteScenario)) return;
+    await this.submit('scenarioActionError', async current => {
+      const response = await this.scoped(action === 'activate'
+        ? this.api.activateScenario(m.id, op, selected.name) : this.api.deleteScenario(m.id, op, selected.name));
+      if (current !== this.generation) return;
+      this.updateOperation(valueOf(response), op, action === 'activate' ? selected.name : undefined);
+      this.notice.set(action === 'activate' ? 'scenarioActivated' : 'scenarioDeleted');
+    });
+  }
+
+  private updateOperation(env: MockEnvironment, operation: MockOperation, name?: string): void {
+    this.details.set(env);
+    const current = env.operations?.find(item => item.method === operation.method && item.path === operation.path) ?? null;
+    this.pickOperation(current);
+    if (name && current?.scenarios?.some(item => item.name === name)) this.chooseScenario(name);
+  }
   statusOptions(op: MockOperation): number[] {
     const statuses = op.documentedStatuses ?? [];
     const accepted = Array.from({length: 400}, (_, i) => i + 200)
@@ -204,6 +267,11 @@ export class MockEnvironmentsComponent implements OnInit {
     const s = this.scenario, op = this.operation();
     if (!s || !op || !this.statusOptions(op).includes(s.statusCode) ||
         !Number.isInteger(s.delayMilliseconds) || s.delayMilliseconds < 0 || s.delayMilliseconds > 60000) return false;
+    if (this.newScenario) {
+      const name = this.newScenarioName.trim();
+      if (!name || name.length > 80 || /[\u0000-\u001f\u007f]/.test(name) || (op.scenarios?.length ?? 0) >= 10 ||
+          op.scenarios?.some(item => item.name.toLowerCase() === name.toLowerCase())) return false;
+    }
     if (s.source === 'CustomJson') {
       if (!s.customJson || s.customJson.length > 262144) return false;
       try { JSON.parse(s.customJson); } catch { return false; }
@@ -237,13 +305,18 @@ export class MockEnvironmentsComponent implements OnInit {
         pageSize: p.pageSize?.trim() || undefined, totalPages: p.totalPages?.trim() || undefined
       } : undefined
     };
+    const named = this.namedScenario();
+    const name = this.newScenario ? this.newScenarioName.trim() : named?.name;
+    const activate = this.newScenario ? this.activateNewScenario : named?.isActive ?? true;
     await this.submit('saveError', async (current) => {
-      const result = await this.scoped(this.api.scenario(m.id, op, payload));
+      const result = await this.scoped(this.api.scenario(m.id, op, payload, name, activate));
       if (!result.success) throw new Error('Failed');
       if (current !== this.generation) return;
-      this.details.set(result.data && Array.isArray(result.data.operations) ? result.data :
-        { ...m, operations: m.operations?.map(item => item === op ? { ...item, scenario: payload } : item) });
-      this.pickOperation(this.details()?.operations?.find(item => item.method === op.method && item.path === op.path) ?? null);
+      if (result.data && Array.isArray(result.data.operations)) {
+        this.updateOperation(result.data, op, name);
+      } else if (!name) {
+        this.updateOperation({ ...m, operations: m.operations?.map(item => item === op ? { ...item, scenario: payload } : item) }, op);
+      } else throw new Error('Scenario response is missing operation details.');
       this.notice.set('saved');
     });
   }
@@ -303,10 +376,70 @@ export class MockEnvironmentsComponent implements OnInit {
       if (!result.success) throw new Error('Failed');
       if (current !== this.generation) return;
       this.environments.update(items => items.filter(item => item.id !== m.id));
-      this.details.set(null); this.selectedId = ''; this.pickOperation(null); this.confirmDelete = false;
+      this.details.set(null); this.selectedId = ''; this.pickOperation(null); this.confirmDelete = false; this.resetDetailPanels();
       this.notice.set('deleted');
     });
   }
+
+  async toggleUsage(): Promise<void> {
+    this.usageOpen = !this.usageOpen;
+    if (!this.usageOpen) return;
+    this.usage.set(null);
+    await this.submit('usageError', async current => {
+      const usage = valueOf(await this.scoped(this.api.usage()));
+      if (current === this.generation) this.usage.set(usage);
+    });
+  }
+
+  async openPanel(panel: 'operations' | 'revisions' | 'logs'): Promise<void> {
+    const m = this.details();
+    if (!m || this.busy()) return;
+    this.panel = panel; this.credentials.set(null); this.credsConfirm = '';
+    this.selectedRevision = null;
+    if (panel === 'operations') return;
+    if (panel === 'revisions') this.revisions.set([]);
+    else this.logs.set([]);
+    await this.submit(panel === 'revisions' ? 'revisionsError' : 'logsError', async current => {
+      if (panel === 'revisions') {
+        const records = valueOf(await this.scoped(this.api.revisions(m.id)));
+        if (current === this.generation) this.revisions.set(records);
+      } else {
+        const records = valueOf(await this.scoped(this.api.logs(m.id)));
+        if (current === this.generation) this.logs.set(records);
+      }
+    });
+  }
+
+  async saveRevision(): Promise<void> {
+    const m = this.details(), upload = this.revisionUpload;
+    if (!m || !upload || !this.confirmRevisionUpload) return;
+    await this.submit('revisionUploadError', async current => {
+      const updated = valueOf(await this.scoped(this.api.addRevision(m.id, upload)));
+      if (current !== this.generation) return;
+      this.showDetails(updated); this.pickOperation(null); this.revisionUpload = null; this.revisionFileName.set(''); this.confirmRevisionUpload = false;
+      this.notice.set('revisionUploaded');
+      const records = valueOf(await this.scoped(this.api.revisions(m.id)));
+      if (current === this.generation) this.revisions.set(records);
+    });
+  }
+
+  async selectRevision(): Promise<void> {
+    const m = this.details(), revision = this.selectedRevision;
+    if (!m || revision === null || revision === m.revision ||
+        !this.revisions().some(row => row.revision === revision)) return;
+    await this.submit('revisionSelectError', async current => {
+      const updated = valueOf(await this.scoped(this.api.selectRevision(m.id, revision)));
+      if (current !== this.generation) return;
+      this.showDetails(updated); this.pickOperation(null); this.selectedRevision = null;
+      this.notice.set('revisionSelected');
+    });
+  }
+
+  private resetDetailPanels(): void {
+    this.panel = 'operations'; this.revisions.set([]); this.logs.set([]); this.selectedRevision = null;
+    this.revisionUpload = null; this.revisionFileName.set(''); this.confirmRevisionUpload = false; this.fileTicket++;
+  }
+
 
   async downloadContract(): Promise<void> {
     const m = this.details();

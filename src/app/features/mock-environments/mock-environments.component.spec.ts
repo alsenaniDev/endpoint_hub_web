@@ -192,4 +192,127 @@ describe('MockEnvironmentsComponent', () => {
     expect(view.details()?.name).toBe('Orders QA');
   });
 
+
+  it('edits a named inactive scenario without replacing the active response', async () => {
+    await loadAndSelect();
+    const view = fixture.componentInstance;
+    const op = sample.operations![0];
+    const fast = {name: 'Fast', method: op.method, path: op.path, isActive: true,
+      scenario: {statusCode: 200, source: 'Generated' as const, delayMilliseconds: 0, arrayItems: 1}};
+    const slow = {...fast, name: 'Slow', isActive: false, scenario: {...fast.scenario, delayMilliseconds: 1000}};
+    const details = {...sample, operations: [{...op, scenario: fast.scenario, scenarios: [fast, slow]}]};
+    view.details.set(details);
+    view.pickOperation(details.operations[0]);
+    expect(view.editingScenario).toBe('Fast');
+    view.chooseScenario('Slow');
+    view.scenario!.delayMilliseconds = 2500;
+    const pending = view.saveScenario();
+    const req = http.expectOne(base + '/mock1/scenario');
+    expect(req.request.body).toEqual(jasmine.objectContaining({name: 'Slow', activate: false}));
+    req.flush({success: true, data: {...sample, operations: [{...details.operations[0], scenarios: [
+      fast, {...slow, scenario: {...slow.scenario, delayMilliseconds: 2500}}
+    ]}]}});
+    await pending;
+    expect(view.editingScenario).toBe('Slow');
+    expect(view.scenario?.delayMilliseconds).toBe(2500);
+    expect(view.operation()?.scenarios?.find(row => row.isActive)?.name).toBe('Fast');
+  });
+
+  it('activates another named scenario and requires confirmation before deleting it', async () => {
+    await loadAndSelect();
+    const view = fixture.componentInstance;
+    const op = sample.operations![0];
+    const saved = {name: 'Draft & slow', method: op.method, path: op.path, isActive: false,
+      scenario: {statusCode: 200, source: 'Generated' as const, delayMilliseconds: 1500}};
+    view.pickOperation({...op, scenarios: [saved]});
+    view.chooseScenario(saved.name);
+    const activation = view.switchScenario('activate');
+    const req = http.expectOne(base + '/mock1/scenario/activate');
+    expect(req.request.body).toEqual({name: saved.name, method: 'GET', path: '/orders'});
+    req.flush({success: true, data: {...sample, operations: [{...op, scenario: saved.scenario, scenarios: [{...saved, isActive: true}]}]}});
+    await activation;
+    expect(view.namedScenario()?.isActive).toBeTrue();
+    await view.switchScenario('delete');
+    http.expectNone(base + '/mock1/scenario');
+    view.confirmDeleteScenario = true;
+    const deletion = view.switchScenario('delete');
+    const deleteReq = http.expectOne(response => response.url === base + '/mock1/scenario');
+    expect(deleteReq.request.method).toBe('DELETE');
+    expect(deleteReq.request.params.get('name')).toBe(saved.name);
+    expect(deleteReq.request.params.get('path')).toBe('/orders');
+    deleteReq.flush({success: true, data: sample});
+    await deletion;
+    expect(view.namedScenario()).toBeUndefined();
+  });
+
+  it('loads revisions on demand and only switches a confirmed revision', async () => {
+    await loadAndSelect();
+    const view = fixture.componentInstance;
+    http.expectNone(base + '/mock1/revisions');
+    const loading = view.openPanel('revisions');
+    http.expectOne(base + '/mock1/revisions').flush({success: true, data: [
+      {revision: 1, operationCount: 1, createdAtUtc: '2026-12-22T08:00:00Z'},
+      {revision: 2, operationCount: 2, createdAtUtc: '2026-12-22T08:30:00Z'}
+    ]});
+    await loading;
+    await view.selectRevision();
+    http.expectNone(base + '/mock1/revisions/2/select');
+    view.selectedRevision = 2;
+    const selecting = view.selectRevision();
+    const req = http.expectOne(base + '/mock1/revisions/2/select');
+    expect(req.request.method).toBe('PUT');
+    req.flush({success: true, data: {...sample, revision: 2, isEnabled: false, baseUrl: null}});
+    await selecting;
+    expect(view.details()?.revision).toBe(2);
+    expect(view.details()?.isEnabled).toBeFalse();
+    expect(view.selectedRevision).toBeNull();
+  });
+
+  it('uploads a contract revision after confirmation and shows the server-selected revision', async () => {
+    await loadAndSelect();
+    const view = fixture.componentInstance;
+    const file = new File(['{"openapi":"3.1.0","paths":{}}'], 'revision.json', {type: 'application/json'});
+    await view.selectFile({target: {files: [file]}} as unknown as Event, true);
+    expect(view.revisionFileName()).toBe('revision.json');
+    await view.saveRevision();
+    http.expectNone(base + '/mock1/revisions');
+    view.confirmRevisionUpload = true;
+    const upload = view.saveRevision();
+    const req = http.expectOne(base + '/mock1/revisions');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body.get('document').name).toBe('revision.json');
+    req.flush({success: true, data: {...sample, revision: 2, isEnabled: false, baseUrl: null}});
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
+    http.expectOne(base + '/mock1/revisions').flush({success: true, data: [
+      {revision: 2, operationCount: 2, createdAtUtc: '2026-12-22T08:30:00Z'}
+    ]});
+    await upload;
+    expect(view.revisions()[0].revision).toBe(2);
+    expect(view.details()?.revision).toBe(2);
+    expect(view.revisionFileName()).toBe('');
+  });
+
+  it('has opt-in metadata logs and quota usage and clears both at the organization boundary', async () => {
+    await loadAndSelect();
+    const view = fixture.componentInstance;
+    const logs = view.openPanel('logs');
+    http.expectOne(base + '/mock1/logs').flush({success: true, data: [
+      {method: 'GET', pathTemplate: '/orders/{id}', statusCode: 200, durationMilliseconds: 4,
+        validationIssueCount: 0, occurredAtUtc: '2026-12-22T08:00:00Z'}
+    ]});
+    await logs;
+    const quota = view.toggleUsage();
+    http.expectOne(base + '/usage').flush({success: true, data: {
+      featureEnabled: true, limit: 100, reserved: 8, remaining: 92, resetsAtUtc: '2026-12-23T00:00:00Z'
+    }});
+    await quota;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('/orders/{id}');
+    expect(view.usage()?.remaining).toBe(92);
+    org = 'tenant-2'; scope.next();
+    expect(view.logs()).toEqual([]);
+    expect(view.revisions()).toEqual([]);
+    expect(view.usage()).toBeNull();
+  });
+
 });

@@ -12,10 +12,25 @@ export interface MockScenario {
   statusCode: number; source: 'Generated' | 'ContractExample' | 'CustomJson'; mediaType?: string;
   customJson?: string; arrayItems?: number; delayMilliseconds: number; pagination?: Pagination;
 }
+export interface MockNamedScenario {
+  method: string; path: string; scenario: MockScenario; name: string; isActive: boolean;
+}
+export interface MockRevision {
+  revision: number; operationCount: number; createdAtUtc: string;
+}
+export interface MockRequestLog {
+  method: string; pathTemplate: string; statusCode: number; durationMilliseconds: number;
+  validationIssueCount: number; occurredAtUtc: string;
+}
+export interface MockUsage {
+  featureEnabled: boolean; reason?: string | null; limit?: number | null; reserved: number;
+  remaining?: number | null; resetsAtUtc?: string | null;
+}
+
 export interface MockScheme { name: string; kind: string; location: string; parameterName: string; }
 export interface MockOperation {
   method: string; path: string; summary?: string; documentedStatuses: string[];
-  securitySchemes: MockScheme[]; allowsAnonymous: boolean; scenario?: MockScenario | null;
+  securitySchemes: MockScheme[]; allowsAnonymous: boolean; scenario?: MockScenario | null; scenarios?: MockNamedScenario[];
 }
 export interface MockEnvironment {
   id: string; systemId: string; name: string; isEnabled: boolean; revision: number;
@@ -34,9 +49,33 @@ export class MockApi {
     payload.append('systemId', systemId); payload.append('name', name); payload.append('document', document, document.name);
     return this.http.post<ApiResponse<MockEnvironment>>(this.base, payload);
   }
-  scenario(id: string, operation: Pick<MockOperation, 'method' | 'path'>, scenario: MockScenario) {
-    return this.http.put<ApiResponse<MockEnvironment>>(`${this.url(id)}/scenario`, { method: operation.method, path: operation.path, scenario });
+  scenario(id: string, operation: Pick<MockOperation, 'method' | 'path'>, scenario: MockScenario, name?: string, activate?: boolean) {
+    return this.http.put<ApiResponse<MockEnvironment>>(`${this.url(id)}/scenario`, { method: operation.method, path: operation.path, scenario, ...(name ? {name, activate: activate ?? true} : {}) });
   }
+  activateScenario(id: string, operation: Pick<MockOperation, 'method' | 'path'>, name: string) {
+    return this.http.put<ApiResponse<MockEnvironment>>(`${this.url(id)}/scenario/activate`, { method: operation.method, path: operation.path, name });
+  }
+  deleteScenario(id: string, operation: Pick<MockOperation, 'method' | 'path'>, name: string) {
+    return this.http.delete<ApiResponse<MockEnvironment>>(`${this.url(id)}/scenario`, { params: {method: operation.method, path: operation.path, name} });
+  }
+  revisions(id: string) {
+    return this.http.get<ApiResponse<MockRevision[]>>(`${this.url(id)}/revisions`);
+  }
+  addRevision(id: string, document: File) {
+    const payload = new FormData();
+    payload.append('document', document, document.name);
+    return this.http.post<ApiResponse<MockEnvironment>>(`${this.url(id)}/revisions`, payload);
+  }
+  selectRevision(id: string, revision: number) {
+    return this.http.put<ApiResponse<MockEnvironment>>(`${this.url(id)}/revisions/${revision}/select`, {});
+  }
+  logs(id: string) {
+    return this.http.get<ApiResponse<MockRequestLog[]>>(`${this.url(id)}/logs`);
+  }
+  usage() {
+    return this.http.get<ApiResponse<MockUsage>>(`${this.base}/usage`);
+  }
+
   activation(id: string, enabled: boolean, allowAnonymous: boolean, allowedOrigins: string[]) {
     return this.http.put<ApiResponse<MockEnvironment>>(`${this.url(id)}/activation`, { enabled, allowAnonymous, allowedOrigins });
   }

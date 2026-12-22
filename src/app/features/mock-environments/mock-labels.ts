@@ -204,8 +204,8 @@ export const copy = {
     "اختر عملية لتعديل استجابتها الافتراضية."
   ],
   "scenario": [
-    "Default response scenario",
-    "سيناريو الاستجابة الافتراضي"
+    "Response scenarios",
+    "سيناريوهات الاستجابة"
   ],
   "status": [
     "Documented HTTP status",
@@ -312,8 +312,8 @@ export const copy = {
     "أدخل حالة موثّقة وقيمًا صالحة للسيناريو."
   ],
   "saved": [
-    "Default scenario saved.",
-    "حُفظ السيناريو الافتراضي."
+    "Scenario saved.",
+    "حُفظ السيناريو."
   ],
   "auth": [
     "Contract authentication",
@@ -350,5 +350,182 @@ export const copy = {
   "credentialError": [
     "Could not generate the test credential.",
     "تعذّر إنشاء بيانات اعتماد الاختبار."
+  ],
+
+  "usage": [
+    "Plan usage",
+    "استخدام الباقة"
+  ],
+  "working": [
+    "Working…",
+    "جارٍ التنفيذ…"
+  ],
+  "planDisabled": [
+    "Mock Server is not enabled for this plan.",
+    "خادم المحاكاة غير مفعّل في هذه الباقة."
+  ],
+  "reserved": [
+    "Used today",
+    "المستخدم اليوم"
+  ],
+  "remaining": [
+    "Remaining",
+    "المتبقي"
+  ],
+  "dailyLimit": [
+    "Daily allowance",
+    "الحد اليومي"
+  ],
+  "resetsAt": [
+    "Next reset",
+    "التجديد التالي"
+  ],
+  "quotaMissing": [
+    "No daily mock allowance is configured.",
+    "لم يُضبط حد طلبات المحاكاة اليومي."
+  ],
+  "usageError": [
+    "Could not load mock plan usage.",
+    "تعذّر تحميل استخدام باقة المحاكاة."
+  ],
+  "environmentSections": [
+    "Environment sections",
+    "أقسام البيئة"
+  ],
+  "revisions": [
+    "Contract revisions",
+    "إصدارات العقد"
+  ],
+  "revisionsHelp": [
+    "Revisions are immutable. Upload a new JSON contract or choose an earlier revision.",
+    "الإصدارات لا تُعدّل. ارفع عقد JSON جديدًا أو اختر إصدارًا سابقًا."
+  ],
+  "refresh": [
+    "Refresh",
+    "تحديث"
+  ],
+  "selectedRevision": [
+    "Selected revision",
+    "الإصدار المحدّد"
+  ],
+  "chooseRevision": [
+    "Choose this revision",
+    "اختيار هذا الإصدار"
+  ],
+  "confirmRevision": [
+    "Confirm revision switch",
+    "تأكيد تغيير الإصدار"
+  ],
+  "revisionWarning": [
+    "Switching the contract disables this mock and clears response scenarios and test credentials. The environment ID and URL stay the same after reactivation.",
+    "يؤدي تغيير العقد إلى تعطيل المحاكاة ومسح سيناريوهات الاستجابة وبيانات اعتماد الاختبار. يبقى معرّف البيئة ورابطها بعد إعادة التفعيل."
+  ],
+  "newRevision": [
+    "New contract JSON",
+    "عقد JSON جديد"
+  ],
+  "revisionFileHint": [
+    "JSON only, up to 2 MiB. Uploading creates and selects a new immutable revision.",
+    "JSON فقط، حتى 2 ميبيبايت. يؤدي الرفع إلى إنشاء إصدار جديد لا يُعدّل واختياره."
+  ],
+  "uploadRevision": [
+    "Upload revision",
+    "رفع الإصدار"
+  ],
+  "noRevisions": [
+    "No revisions to display.",
+    "لا توجد إصدارات للعرض."
+  ],
+  "revisionsError": [
+    "Could not load contract revisions.",
+    "تعذّر تحميل إصدارات العقد."
+  ],
+  "revisionUploadError": [
+    "Could not upload the revision. Check the JSON contract and plan limits.",
+    "تعذّر رفع الإصدار. تحقق من عقد JSON وحدود الباقة."
+  ],
+  "revisionSelectError": [
+    "Could not select the revision. Refresh and try again.",
+    "تعذّر اختيار الإصدار. حدّث القائمة وحاول مجددًا."
+  ],
+  "revisionUploaded": [
+    "Revision saved.",
+    "حُفظ الإصدار."
+  ],
+  "revisionSelected": [
+    "Revision selected. The environment is disabled until reactivated.",
+    "حُدّد الإصدار. البيئة معطّلة حتى تعيد تفعيلها."
+  ],
+  "logs": [
+    "Recent request logs",
+    "سجل الطلبات الأخير"
+  ],
+  "logsHelp": [
+    "Only route templates, status, duration, and validation counts are shown. No request bodies or credentials are stored here.",
+    "يُعرض قالب المسار والحالة والمدة وعدد أخطاء التحقق فقط، دون أجسام الطلبات أو بيانات الاعتماد."
+  ],
+  "logsError": [
+    "Could not load mock request logs.",
+    "تعذّر تحميل سجل طلبات المحاكاة."
+  ],
+  "noLogs": [
+    "No requests have been recorded.",
+    "لم تُسجّل أي طلبات."
+  ],
+  "validationIssues": [
+    "Validation issues",
+    "أخطاء التحقق"
+  ],
+  "chooseScenario": [
+    "Saved scenarios",
+    "السيناريوهات المحفوظة"
+  ],
+  "contractFallback": [
+    "Contract fallback",
+    "الاستجابة الافتراضية للعقد"
+  ],
+  "activeScenario": [
+    "Active",
+    "نشط"
+  ],
+  "newScenario": [
+    "New scenario",
+    "سيناريو جديد"
+  ],
+  "activateScenario": [
+    "Activate scenario",
+    "تفعيل السيناريو"
+  ],
+  "deleteScenario": [
+    "Delete scenario",
+    "حذف السيناريو"
+  ],
+  "deleteScenarioWarning": [
+    "Delete this scenario? If it is active, the contract fallback will serve responses.",
+    "هل تريد حذف هذا السيناريو؟ إذا كان نشطًا، ستُستخدم الاستجابة الافتراضية للعقد."
+  ],
+  "scenarioName": [
+    "Scenario name",
+    "اسم السيناريو"
+  ],
+  "activateOnSave": [
+    "Activate after saving",
+    "التفعيل بعد الحفظ"
+  ],
+  "scenarioActionError": [
+    "Could not change the scenario. Refresh and try again.",
+    "تعذّر تغيير السيناريو. حدّث وحاول مجددًا."
+  ],
+  "scenarioActivated": [
+    "Scenario activated.",
+    "فُعّل السيناريو."
+  ],
+  "scenarioDeleted": [
+    "Scenario deleted.",
+    "حُذف السيناريو."
+  ],
+  "confirmRevisionUpload": [
+    "I understand the mock will be disabled and its scenarios and test credentials cleared.",
+    "أفهم أنه سيتم تعطيل المحاكاة ومسح السيناريوهات وبيانات اعتماد الاختبار."
   ]
 } as const;

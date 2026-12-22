@@ -55,3 +55,14 @@ a { color: var(--wb-accent); }
 .scheme > p { overflow-wrap: anywhere; }
 .secret { background: var(--wb-accent-soft); }
 @media (max-width: 720px) { .workspace, .selection, .form-grid { grid-template-columns: minmax(0,1fr); } }
+
+.panel-tabs { display: flex; gap: .45rem; flex-wrap: wrap; }
+.panel-tabs button[aria-pressed=true] { border-color: var(--wb-accent); background: var(--wb-accent-soft); color: var(--wb-accent); }
+.scenario-picker { display: grid; gap: .55rem; justify-items: start; border-block-end: 1px solid var(--wb-border); padding-block-end: .7rem; }
+.scenario-picker label:not(.check) { inline-size: 100%; }
+.panel-footer { border-block-start: 1px solid var(--wb-border); padding-block-start: .75rem; display: flex; gap: .7rem; flex-wrap: wrap; align-items: end; }
+.panel-footer .alert { flex-basis: 100%; }
+.record-list { list-style: none; padding: 0; margin: 0; }
+.record-list li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; padding: .7rem 0; border-block-end: 1px solid var(--wb-border); }
+.record-list li > div { min-width: 0; }
+.record-list li:last-child { border-block-end: 0; }
