@@ -2,7 +2,7 @@
   <header class="page-heading">
     <div class="page-icon"><i class="pi pi-server" aria-hidden="true"></i></div>
     <div class="heading-copy"><h1>{{ t('title') }}</h1><p>{{ t('description') }}</p></div>
-    <button type="button" class="primary" [disabled]="busy() || loading()" (click)="showCreate = !showCreate">
+    <button type="button" class="primary" [disabled]="busy() || loading()" (click)="toggleCreate()">
       <i class="pi pi-plus" aria-hidden="true"></i> {{ t('newEnvironment') }}
     </button>
   </header>
@@ -29,7 +29,7 @@
     </div>
     <div class="actions">
       <button class="primary" type="submit" [disabled]="busy() || !validCreate()">{{ t('create') }}</button>
-      <button type="button" [disabled]="busy()" (click)="showCreate = false">{{ t('cancel') }}</button>
+      <button type="button" [disabled]="busy()" (click)="toggleCreate()">{{ t('cancel') }}</button>
     </div>
   </form>
 
@@ -56,12 +56,14 @@
         <span class="badge" [class.active]="env.isEnabled">{{ t(env.isEnabled ? 'enabled' : 'disabled') }}</span>
       </header>
       <div class="meta"><span>{{ t('revision') }} <strong>{{ env.revision }}</strong></span><span>{{ t('operations') }} <strong>{{ env.operationCount }}</strong></span></div>
-      <div *ngIf="usableUrl(env.baseUrl) as url; else noBase" class="url">
+      <div *ngIf="(env.isEnabled && usableUrl(env.baseUrl)) as url; else noBase" class="url">
         <label><span>{{ t('baseUrl') }}</span><input type="text" readonly dir="ltr" [value]="url"></label>
         <button type="button" (click)="copyValue(url)"><i class="pi pi-copy" aria-hidden="true"></i> {{ t('copy') }}</button>
       </div>
       <ng-template #noBase><p class="hint">{{ t('noUrl') }}</p></ng-template>
-      <a *ngIf="usableUrl(env.contractUrl) as contractUrl" [href]="contractUrl" target="_blank" rel="noopener noreferrer">{{ t('contract') }}</a>
+      <div class="actions" *ngIf="env.isEnabled">
+        <button type="button" [disabled]="busy()" (click)="downloadContract()"><i class="pi pi-download" aria-hidden="true"></i> {{ t('contract') }}</button>
+      </div>
       <details class="access">
         <summary>{{ t('activation') }}</summary>
         <label class="origin-field"><span>{{ t('origins') }}</span>
@@ -123,6 +125,7 @@
                   <label class="wide check"><input type="checkbox" name="paginate" [(ngModel)]="usePagination"> {{ t('paginate') }}</label>
                   <label *ngIf="!usePagination" class="wide"><span>{{ t('count') }}</span><input name="count" type="number" [(ngModel)]="draft.arrayItems" min="0" max="100" step="1"><small class="hint">{{ t('countHint') }}</small></label>
                   <ng-container *ngIf="usePagination">
+                    <p class="wide hint">{{ t('paginationHint') }}</p>
                     <label><span>{{ t('items') }}</span><input name="items" [(ngModel)]="pagination.items" dir="ltr" placeholder="/data/items"></label>
                     <label><span>{{ t('itemSchema') }}</span><input name="itemSchema" [(ngModel)]="pagination.itemSchemaPointer" dir="ltr" placeholder="#/components/schemas/Item"></label>
                     <label><span>{{ t('pageParameter') }}</span><input name="pageParameter" [(ngModel)]="pagination.pageParameter" dir="ltr" placeholder="pageNumber"></label>

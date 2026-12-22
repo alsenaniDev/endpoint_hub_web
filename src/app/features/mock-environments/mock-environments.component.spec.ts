@@ -146,4 +146,50 @@ describe('MockEnvironmentsComponent', () => {
     expect(view.details()).toBeNull();
     expect(view.error()).toBeNull();
   });
+
+  it('downloads only enabled mock contracts using a scoped authenticated API request', async () => {
+    await loadAndSelect();
+    const view = fixture.componentInstance;
+    await view.downloadContract();
+    http.expectNone(base + '/mock1/contract');
+    view.details.set({...sample, isEnabled: true});
+    spyOn(URL, 'createObjectURL').and.returnValue('blob:mock-contract');
+    spyOn(URL, 'revokeObjectURL');
+    const click = spyOn(HTMLAnchorElement.prototype, 'click');
+    const pending = view.downloadContract();
+    const req = http.expectOne(base + '/mock1/contract');
+    expect(req.request.method).toBe('GET');
+    expect(req.request.responseType).toBe('blob');
+    req.flush(new Blob(['{}'], {type: 'application/json'}));
+    await pending;
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(URL.createObjectURL).toHaveBeenCalled();
+  });
+
+  it('rejects files over the limit and sends valid contracts as multipart', async () => {
+    fixture.detectChanges();
+    flushList(http, []);
+    await fixture.whenStable();
+    const view = fixture.componentInstance;
+    view.newSystem = 'system1';
+    view.newName = '  Orders QA  ';
+    const selectFile = (file: File) => view.selectFile({target: {files: [file]}} as unknown as Event);
+    await selectFile(new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'large.json'));
+    expect(view.validCreate()).toBeFalse();
+    expect(view.error()).toBe('invalidFile');
+    await selectFile(new File(['{"openapi":"3.0.0","paths":{"/orders":{"get":{}}}}'], 'orders.json', {type: 'application/json'}));
+    expect(view.validCreate()).toBeTrue();
+    const pending = view.create();
+    const req = http.expectOne(base);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body instanceof FormData).toBeTrue();
+    expect(req.request.body.get('name')).toBe('Orders QA');
+    expect(req.request.body.get('systemId')).toBe('system1');
+    expect(req.request.body.get('document').name).toBe('orders.json');
+    req.flush({success: true, data: sample});
+    await pending;
+    http.expectNone(base + '/mock1');
+    expect(view.details()?.name).toBe('Orders QA');
+  });
+
 });

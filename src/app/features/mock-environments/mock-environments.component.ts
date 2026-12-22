@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { firstValueFrom, forkJoin, Subject, takeUntil } from 'rxjs';
+import { firstValueFrom, forkJoin, of, Subject, takeUntil } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
 import { LangService } from '../../core/services/lang.service';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
@@ -104,7 +104,9 @@ export class MockEnvironmentsComponent implements OnInit {
     this.loading.set(true); this.error.set(null);
     try {
       const [systems, environments] = await firstValueFrom(forkJoin([
-        this.directory.getSystems(undefined, undefined, 1, 100), this.api.list()
+        this.org.hasPermission('systems.view')
+          ? this.directory.getSystems(undefined, undefined, 1, 100)
+          : of({success: true, data: {items: [] as SystemDto[]}}), this.api.list()
       ]).pipe(takeUntil(this.cancel), takeUntilDestroyed(this.destroy)));
       if (current !== this.generation) return;
       this.systems.set(valueOf(systems).items);
@@ -126,6 +128,14 @@ export class MockEnvironmentsComponent implements OnInit {
       if (current !== this.generation) return;
       this.showDetails(result);
     });
+  }
+
+  toggleCreate(): void {
+    this.showCreate = !this.showCreate;
+    this.fileTicket++;
+    this.upload = null;
+    this.fileName.set('');
+    this.error.set(null);
   }
 
   filterChanged(): void { void this.select(''); }
@@ -170,7 +180,7 @@ export class MockEnvironmentsComponent implements OnInit {
       this.filterSystem = '';
       this.selectedId = result.id;
       this.notice.set('created');
-      const detail = valueOf(await this.scoped(this.api.get(result.id)));
+      const detail = Array.isArray(result.operations) ? result : valueOf(await this.scoped(this.api.get(result.id)));
       if (current === this.generation) this.showDetails(detail);
     });
   }
@@ -231,7 +241,8 @@ export class MockEnvironmentsComponent implements OnInit {
       const result = await this.scoped(this.api.scenario(m.id, op, payload));
       if (!result.success) throw new Error('Failed');
       if (current !== this.generation) return;
-      this.details.set({ ...m, operations: m.operations?.map(item => item === op ? { ...item, scenario: payload } : item) });
+      this.details.set(result.data && Array.isArray(result.data.operations) ? result.data :
+        { ...m, operations: m.operations?.map(item => item === op ? { ...item, scenario: payload } : item) });
       this.pickOperation(this.details()?.operations?.find(item => item.method === op.method && item.path === op.path) ?? null);
       this.notice.set('saved');
     });
@@ -262,7 +273,7 @@ export class MockEnvironmentsComponent implements OnInit {
       const result = await this.scoped(this.api.activation(m.id, enabled, allowAnonymous, enabled ? allowedOrigins! : m.allowedOrigins ?? []));
       if (!result.success) throw new Error('Failed');
       if (current !== this.generation) return;
-      const updated = { ...m, ...(result.data ?? {}), isEnabled: enabled, allowAnonymous, allowedOrigins: enabled ? allowedOrigins! : m.allowedOrigins ?? [] };
+      const updated = { ...m, ...(result.data ?? {}), isEnabled: enabled, allowAnonymous, allowedOrigins: enabled ? allowedOrigins! : m.allowedOrigins ?? [], baseUrl: enabled ? result.data?.baseUrl ?? m.baseUrl : null };
       this.details.set(updated);
       this.environments.update(items => items.map(item => item.id === m.id ? updated : item));
       this.publicConsent = false;
@@ -294,6 +305,23 @@ export class MockEnvironmentsComponent implements OnInit {
       this.environments.update(items => items.filter(item => item.id !== m.id));
       this.details.set(null); this.selectedId = ''; this.pickOperation(null); this.confirmDelete = false;
       this.notice.set('deleted');
+    });
+  }
+
+  async downloadContract(): Promise<void> {
+    const m = this.details();
+    if (!m?.isEnabled) return;
+    await this.submit('contractError', async (current) => {
+      const blob = await this.scoped(this.api.contract(m.id));
+      if (current !== this.generation) return;
+      const url = URL.createObjectURL(blob);
+      try {
+        const link = document.createElement('a');
+        link.href = url; link.download = 'mock-openapi.json'; link.rel = 'noopener';
+        link.click();
+      } finally {
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
     });
   }
 

@@ -4,8 +4,8 @@ export const copy = {
     "بيئات المحاكاة"
   ],
   "description": [
-    "Serve predictable contract-based responses without accessing a real backend.",
-    "قدّم استجابات متوقعة مبنية على العقد دون الاتصال بخادم فعلي."
+    "Serve contract-based responses without accessing a real backend. Use synthetic data only, including in examples and custom JSON.",
+    "قدّم استجابات مبنية على العقد دون الاتصال بخادم فعلي. استخدم بيانات اصطناعية فقط في الأمثلة وملفات JSON المخصّصة."
   ],
   "system": [
     "System",
@@ -116,8 +116,12 @@ export const copy = {
     "تعذّر النسخ. حدد القيمة وانسخها يدويًا."
   ],
   "contract": [
-    "Open mock contract",
-    "فتح عقد المحاكاة"
+    "Download mock contract",
+    "تنزيل عقد المحاكاة"
+  ],
+  "contractError": [
+    "Could not download the mock contract.",
+    "تعذّر تنزيل عقد المحاكاة."
   ],
   "noUrl": [
     "The server has not supplied a base URL for this environment.",
@@ -246,6 +250,10 @@ export const copy = {
   "paginate": [
     "Configure generated pagination",
     "إعداد تقسيم الصفحات المولّدة"
+  ],
+  "paginationHint": [
+    "Map the exact query parameter names and response fields from your contract. This mode supports page-and-size pagination.",
+    "طابق أسماء معاملات الاستعلام وحقول الاستجابة مع العقد. يدعم هذا الوضع رقم الصفحة وحجمها."
   ],
   "items": [
     "Items JSON pointer",
