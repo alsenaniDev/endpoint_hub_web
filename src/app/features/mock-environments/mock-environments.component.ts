@@ -8,7 +8,8 @@ import { OrganizationContextService } from '../../core/services/organization-con
 import { ApiResponse } from '../../core/models/models';
 import { MockApi, MockEnvironment, MockNamedScenario, MockOperation, MockRequestLog, MockRevision, MockScenario, MockUsage, Pagination } from './mock-api.service';
 import { copy } from './mock-labels';
-import { buildMockContract, newMockContractDraft } from './mock-contract-draft';
+import { newMockContractDraft } from './mock-contract-draft';
+import { buildVisualMock, newField, newParameter, newVisualDraft, VisualField } from './mock-visual-draft';
 
 const pageDefaults = (): Pagination => ({
   items: '', pageParameter: '', sizeParameter: '', totalRecords: 30,
@@ -63,6 +64,11 @@ export class MockEnvironmentsComponent implements OnInit {
   selectedId = '';
   contractMode: 'manual' | 'paste' | 'file' = 'manual';
   draft = newMockContractDraft();
+  visual = newVisualDraft();
+  readonly standalone = {standalone:true};
+  readonly parameterTypes = ['string','integer','number','boolean'];
+  readonly fieldTypes = ['string','integer','number','boolean','null','object','array'];
+  readonly arrayTypes = ['string','integer','number','boolean','null','object'];
   pastedContract = '';
   quickActivate = false;
   readonly methods = ['GET','POST','PUT','PATCH','DELETE','HEAD','OPTIONS','TRACE'];
@@ -80,6 +86,14 @@ export class MockEnvironmentsComponent implements OnInit {
 
   t(key: keyof typeof copy): string { return copy[key][this.lang.lang() === 'ar' ? 1 : 0]; }
 
+  b(en:string, ar:string):string { return this.lang.lang() === 'ar' ? ar : en; }
+  addParameter():void { if (this.visual.parameters.length < 100) this.visual.parameters.push(newParameter()); }
+  addField(fields:VisualField[]):void { if(fields.length < 100) fields.push(newField()); }
+  hasResponseBody():boolean { return this.draft.method !== 'HEAD' && ![204,205,304].includes(Number(this.draft.responseStatus)); }
+  visualPreview():string {
+    try { return JSON.stringify(buildVisualMock(this.newName,this.draft,this.visual).contract,null,2); }
+    catch { return this.b('Complete or correct the fields to preview.','أكمل الحقول أو صححها لعرض العقد.'); }
+  }
   ngOnInit(): void {
     this.org.scopeChanges$.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => this.resetScope());
     this.org.changes$.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => this.loadScope());
@@ -153,7 +167,7 @@ export class MockEnvironmentsComponent implements OnInit {
 
   shownEnvironments(): MockEnvironment[] { return this.environments(); }
   private resetCreateDraft(): void {
-    this.contractMode = 'manual'; this.draft = newMockContractDraft(); this.pastedContract = ''; this.quickActivate = false;
+    this.contractMode = 'manual'; this.draft = newMockContractDraft(); this.visual = newVisualDraft(); this.pastedContract = ''; this.quickActivate = false;
     this.upload = null; this.fileName.set('');
   }
   shownOperations(): MockOperation[] {
@@ -185,7 +199,7 @@ export class MockEnvironmentsComponent implements OnInit {
     try {
       if (this.pastedContract.length > MAX_FILE) return null;
       const json = this.contractMode === 'manual'
-        ? JSON.stringify(buildMockContract(this.newName, this.draft))
+        ? JSON.stringify(buildVisualMock(this.newName,this.draft,this.visual).contract)
         : this.pastedContract.trim();
       const file = new File([json], 'contract.json', {type: 'application/json'});
       if (!file.size || file.size > MAX_FILE) return null;
@@ -203,6 +217,8 @@ export class MockEnvironmentsComponent implements OnInit {
   async create(): Promise<void> {
     const file = this.createDocument();
     if (!file || !this.validCreate()) return;
+    const initial = this.contractMode === 'manual'
+      ? buildVisualMock(this.newName,this.draft,this.visual).scenario : undefined;
     const quick = this.contractMode === 'manual' && this.draft.auth === 'none' && this.quickActivate;
     await this.submit('createError', async (current) => {
       const result = valueOf(await this.scoped(this.api.create(this.newName.trim(), file)));
@@ -215,6 +231,23 @@ export class MockEnvironmentsComponent implements OnInit {
       if (current !== this.generation) return;
       this.showDetails(detail);
       if (detail.operations?.length === 1) this.pickOperation(detail.operations[0]);
+      if (initial) {
+        const op = detail.operations?.[0];
+        if (!op || detail.operations?.length !== 1) { this.error.set('initialScenarioError'); return; }
+        try {
+          const configured = valueOf(await this.scoped(this.api.scenario(detail.id,op,initial)));
+          if (current !== this.generation) return;
+          this.environments.update(items => items.map(item => item.id === configured.id ? configured : item));
+          this.showDetails(configured);
+          if(configured.operations?.length === 1) this.pickOperation(configured.operations[0]);
+        } catch {
+          if (current === this.generation) {
+            this.error.set('initialScenarioError');
+            this.setScenarioDraft(op,initial);
+          }
+          return;
+        }
+      }
       if (quick) {
         try {
           const active = valueOf(await this.scoped(this.api.activation(detail.id,true,true,[])));

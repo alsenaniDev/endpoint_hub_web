@@ -8,6 +8,7 @@ import { routes } from '../../app.routes';
 import { isWorkbenchItemAvailable, workbenchNavigation } from '../../core/authorization/workbench-navigation';
 import { MockEnvironmentsComponent } from './mock-environments.component';
 import { MockEnvironment } from './mock-api.service';
+import { newField } from './mock-visual-draft';
 
 describe('MockEnvironmentsComponent', () => {
   const base = environment.apiUrl + '/mock-environments';
@@ -198,9 +199,9 @@ describe('MockEnvironmentsComponent', () => {
     const view = fixture.componentInstance;
     view.toggleCreate(); view.newName = 'Direct contract';
     view.draft.method = 'POST'; view.draft.path = '/orders/{id}';
-    view.draft.parameters = '[{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}]';
-    view.draft.requestSchema = '{"type":"object","required":["name"],"properties":{"name":{"type":"string"}}}';
-    view.draft.responseStatus = 201; view.draft.responseSchema = '{"type":"array","items":{"type":"integer"}}';
+    view.visual.parameters.push({key:'id',location:'path',required:true,type:'integer',value:''});
+    view.visual.requestBody=true; view.visual.body=[newField('name')];
+    view.draft.responseStatus=201; view.visual.shape='object';
     view.draft.auth = 'bearer';
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[name="newSystem"]')).toBeNull();
@@ -212,7 +213,7 @@ describe('MockEnvironmentsComponent', () => {
     const op = generated.paths['/orders/{id}'].post;
     expect(op.parameters[0].name).toBe('id');
     expect(op.requestBody.content['application/json'].schema.required).toEqual(['name']);
-    expect(op.responses['201'].content['application/json'].schema.type).toBe('array');
+    expect(op.responses['201'].content['application/json'].schema.type).toBe('object');
     expect(op.security).toEqual([{MockAuth: []}]);
     req.flush({success: true, data: sample});
     await pending;
@@ -231,6 +232,74 @@ describe('MockEnvironmentsComponent', () => {
     activation.flush({success:true,data:{...sample,isEnabled:true,baseUrl:'https://api.example.test/mock/mock1'}});
     await pending;
     expect(view.endpointUrl(sample.operations![0])).toBe('https://api.example.test/mock/mock1/orders');
+  });
+
+  it('creates typed visual parameters and nested bodies with generated list settings before activation', async () => {
+    fixture.detectChanges(); flushList(http, []); await fixture.whenStable();
+    const view = fixture.componentInstance;
+    view.toggleCreate(); view.newName='Visual orders'; view.draft.path='/orders/{id}'; view.draft.method='POST';
+    view.visual.parameters.push({key:'id',location:'path',type:'integer',value:'3',required:false});
+    view.visual.requestBody=true;
+    view.visual.body.push({...newField('customer','object'),children:[{...newField('active','boolean'),value:'true'}]});
+    view.visual.shape='list'; view.visual.count=20; view.visual.delay=1000;
+    view.visual.response=[newField('id','integer'),{...newField('label'),value:'test'}];
+    view.quickActivate=true;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Add parameter');
+    expect(view.validCreate()).toBeTrue();
+    const pending=view.create();
+    const request=http.expectOne(base);
+    const contract=JSON.parse(await (request.request.body.get('document') as File).text());
+    const op=contract.paths['/orders/{id}'].post;
+    expect(op.parameters).toEqual([{name:'id',in:'path',required:true,schema:{type:'integer'},example:3}]);
+    expect(op.requestBody.content['application/json'].schema.properties.customer.properties.active).toEqual({type:'boolean',example:true});
+    expect(op.responses['200'].content['application/json'].schema).toEqual({type:'array',items:{type:'object',properties:{id:{type:'integer'},label:{type:'string',const:'test'}},required:['id','label']}});
+    const current={...sample,operations:[{...sample.operations![0],method:'POST',path:'/orders/{id}'}]};
+    request.flush({success:true,data:current});
+    await Promise.resolve(); await Promise.resolve();
+    http.expectNone(base+'/mock1/activation');
+    const scenario=http.expectOne(base+'/mock1/scenario');
+    expect(scenario.request.body.scenario).toEqual({statusCode:200,source:'Generated',delayMilliseconds:1000,arrayItems:20});
+    scenario.flush({success:true,data:current});
+    await Promise.resolve(); await Promise.resolve();
+    http.expectOne(base+'/mock1/activation').flush({success:true,data:{...current,isEnabled:true,baseUrl:'https://api.example.test/mock/mock1'}});
+    await pending;
+    expect(view.details()?.isEnabled).toBeTrue();
+  });
+
+  it('creates documented pagination and does not activate when response settings fail', async () => {
+    fixture.detectChanges(); flushList(http, []); await fixture.whenStable();
+    const view=fixture.componentInstance;
+    view.newName='Page orders'; view.draft.path='/orders'; view.quickActivate=true;
+    view.visual.shape='paginated'; view.visual.count=75; view.visual.pageSize=15;
+    view.visual.itemsKey='records'; view.visual.pageParameter='p'; view.visual.sizeParameter='size';
+    const pending=view.create();
+    const request=http.expectOne(base);
+    const contract=JSON.parse(await (request.request.body.get('document') as File).text());
+    const op=contract.paths['/orders'].get;
+    expect(op.parameters.map((p:any)=>p.name)).toEqual(['p','size']);
+    expect(op.responses['200'].content['application/json'].schema.properties.records.type).toBe('array');
+    request.flush({success:true,data:sample});
+    await Promise.resolve(); await Promise.resolve();
+    const scenario=http.expectOne(base+'/mock1/scenario');
+    expect(scenario.request.body.scenario.pagination).toEqual(jasmine.objectContaining({items:'/records',totalRecords:75,defaultPageSize:15,pageParameter:'p',sizeParameter:'size'}));
+    scenario.flush({success:false});
+    await pending;
+    http.expectNone(base+'/mock1/activation');
+    expect(view.error()).toBe('initialScenarioError');
+    expect(view.pagination.totalRecords).toBe(75);
+  });
+
+  it('rejects duplicate keys, bad typed values and duplicate pagination mappings', async () => {
+    fixture.detectChanges(); flushList(http, []); await fixture.whenStable();
+    const view=fixture.componentInstance; view.newName='Invalid contract';
+    view.visual.response=[newField('id'),newField('id')];
+    expect(view.validCreate()).toBeFalse();
+    view.visual.response=[{...newField('id','integer'),value:'abc'}];
+    expect(view.validCreate()).toBeFalse();
+    view.visual.response=[newField('id','integer')]; view.visual.shape='paginated'; view.visual.itemsKey='totalCount';
+    expect(view.validCreate()).toBeFalse();
+    view.visual.itemsKey='items'; expect(view.validCreate()).toBeTrue();
   });
 
   it('accepts pasted OpenAPI and rejects an invalid path in manual mode', async () => {
