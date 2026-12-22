@@ -191,6 +191,64 @@ describe('MockEnvironmentsComponent', () => {
   });
 
 
+  it('creates an authenticated endpoint directly with zero catalogue dependencies', async () => {
+    fixture.detectChanges();
+    flushList(http, []);
+    await fixture.whenStable();
+    const view = fixture.componentInstance;
+    view.toggleCreate(); view.newName = 'Direct contract';
+    view.draft.method = 'POST'; view.draft.path = '/orders/{id}';
+    view.draft.parameters = '[{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}]';
+    view.draft.requestSchema = '{"type":"object","required":["name"],"properties":{"name":{"type":"string"}}}';
+    view.draft.responseStatus = 201; view.draft.responseSchema = '{"type":"array","items":{"type":"integer"}}';
+    view.draft.auth = 'bearer';
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[name="newSystem"]')).toBeNull();
+    expect(view.validCreate()).toBeTrue();
+    const pending = view.create();
+    const req = http.expectOne(base);
+    expect(req.request.body.get('systemId')).toBeNull();
+    const generated = JSON.parse(await (req.request.body.get('document') as File).text());
+    const op = generated.paths['/orders/{id}'].post;
+    expect(op.parameters[0].name).toBe('id');
+    expect(op.requestBody.content['application/json'].schema.required).toEqual(['name']);
+    expect(op.responses['201'].content['application/json'].schema.type).toBe('array');
+    expect(op.security).toEqual([{MockAuth: []}]);
+    req.flush({success: true, data: sample});
+    await pending;
+    expect(view.details()?.name).toBe(sample.name);
+  });
+
+  it('allows explicit public creation and activation in one flow and exposes full URL', async () => {
+    fixture.detectChanges(); flushList(http, []); await fixture.whenStable();
+    const view = fixture.componentInstance;
+    view.newName = 'Quick mock'; view.quickActivate = true;
+    const pending = view.create();
+    http.expectOne(base).flush({success:true,data:sample});
+    await Promise.resolve(); await Promise.resolve();
+    const activation = http.expectOne(base + '/mock1/activation');
+    expect(activation.request.body).toEqual({enabled:true,allowAnonymous:true,allowedOrigins:[]});
+    activation.flush({success:true,data:{...sample,isEnabled:true,baseUrl:'https://api.example.test/mock/mock1'}});
+    await pending;
+    expect(view.endpointUrl(sample.operations![0])).toBe('https://api.example.test/mock/mock1/orders');
+  });
+
+  it('accepts pasted OpenAPI and rejects an invalid path in manual mode', async () => {
+    fixture.detectChanges(); flushList(http, []); await fixture.whenStable();
+    const view = fixture.componentInstance;
+    view.newName = 'Pasted contract';
+    view.draft.path = 'https://real.example.test/path';
+    expect(view.validCreate()).toBeFalse();
+    view.contractMode = 'paste';
+    view.pastedContract = '{"openapi":"3.1.0","paths":{"/orders":{"get":{"responses":{"200":{"description":"OK"}}}}}}';
+    expect(view.validCreate()).toBeTrue();
+    const pending = view.create();
+    const req = http.expectOne(base);
+    expect(req.request.body.get('systemId')).toBeNull();
+    expect(JSON.parse(await (req.request.body.get('document') as File).text()).paths['/orders'].get.responses['200'].description).toBe('OK');
+    req.flush({success:true,data:sample}); await pending;
+  });
+
   it('edits a named inactive scenario without replacing the active response', async () => {
     await loadAndSelect();
     const view = fixture.componentInstance;

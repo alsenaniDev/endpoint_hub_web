@@ -64,6 +64,7 @@ export class MockEnvironmentsComponent implements OnInit {
   contractMode: 'manual' | 'paste' | 'file' = 'manual';
   draft = newMockContractDraft();
   pastedContract = '';
+  quickActivate = false;
   readonly methods = ['GET','POST','PUT','PATCH','DELETE','HEAD','OPTIONS','TRACE'];
   newName = '';
   showCreate = false;
@@ -152,7 +153,7 @@ export class MockEnvironmentsComponent implements OnInit {
 
   shownEnvironments(): MockEnvironment[] { return this.environments(); }
   private resetCreateDraft(): void {
-    this.contractMode = 'manual'; this.draft = newMockContractDraft(); this.pastedContract = '';
+    this.contractMode = 'manual'; this.draft = newMockContractDraft(); this.pastedContract = ''; this.quickActivate = false;
     this.upload = null; this.fileName.set('');
   }
   shownOperations(): MockOperation[] {
@@ -202,6 +203,7 @@ export class MockEnvironmentsComponent implements OnInit {
   async create(): Promise<void> {
     const file = this.createDocument();
     if (!file || !this.validCreate()) return;
+    const quick = this.contractMode === 'manual' && this.draft.auth === 'none' && this.quickActivate;
     await this.submit('createError', async (current) => {
       const result = valueOf(await this.scoped(this.api.create(this.newName.trim(), file)));
       if (current !== this.generation) return;
@@ -210,7 +212,19 @@ export class MockEnvironmentsComponent implements OnInit {
       this.selectedId = result.id; this.resetDetailPanels(); this.pickOperation(null);
       this.notice.set('created');
       const detail = Array.isArray(result.operations) ? result : valueOf(await this.scoped(this.api.get(result.id)));
-      if (current === this.generation) this.showDetails(detail);
+      if (current !== this.generation) return;
+      this.showDetails(detail);
+      if (detail.operations?.length === 1) this.pickOperation(detail.operations[0]);
+      if (quick) {
+        try {
+          const active = valueOf(await this.scoped(this.api.activation(detail.id,true,true,[])));
+          if (current !== this.generation) return;
+          this.environments.update(items => items.map(item => item.id === active.id ? active : item));
+          this.showDetails(active);
+          if (active.operations?.length === 1) this.pickOperation(active.operations[0]);
+          this.notice.set('enabledNotice');
+        } catch { if (current === this.generation) this.error.set('quickActivationError'); }
+      }
     });
   }
 
@@ -465,6 +479,12 @@ export class MockEnvironmentsComponent implements OnInit {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
     });
+  }
+
+  endpointUrl(op: MockOperation): string | null {
+    const env = this.details();
+    const base = env?.isEnabled ? this.usableUrl(env.baseUrl) : null;
+    return base && op.path.startsWith('/') ? base.replace(/\/$/, '') + op.path : null;
   }
 
   usableUrl(url?: string | null): string | null {

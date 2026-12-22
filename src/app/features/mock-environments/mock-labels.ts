@@ -1,4 +1,7 @@
 export const copy = {
+  "quickActivate": ["Create and activate an unauthenticated public mock (synthetic data only)", "إنشاء وتفعيل خادم محاكاة عام بدون مصادقة (بيانات وهمية فقط)"],
+  "quickActivationError": ["Server created, but activation failed. Review access settings and activate again.", "تم إنشاء الخادم لكن تعذر تفعيله. راجع إعدادات الوصول وأعد المحاولة."],
+  "endpointUrl": ["Endpoint URL", "رابط نقطة النهاية"],
   "contractMode": ["Contract source","مصدر العقد"],
   "manualEndpoint": ["Define endpoint manually","تعريف نقطة نهاية يدويًا"],
   "pasteContract": ["Paste OpenAPI JSON","لصق عقد OpenAPI"],
@@ -16,7 +19,7 @@ export const copy = {
   "invalidDraft": ["Check the method, path and JSON contract details.","تحقق من الطريقة والمسار وتفاصيل عقد JSON."],
   "title": [
     "Mock Servers",
-    "بيئات المحاكاة"
+    "خوادم المحاكاة"
   ],
   "description": [
     "Serve contract-based responses without accessing a real backend. Use synthetic data only, including in examples and custom JSON.",
@@ -36,15 +39,15 @@ export const copy = {
   ],
   "chooseEnvironment": [
     "Select a mock server",
-    "اختر بيئة"
+    "اختر خادم المحاكاة"
   ],
   "loading": [
     "Loading mock environments…",
-    "جارٍ تحميل بيئات المحاكاة…"
+    "جارٍ تحميل خوادم المحاكاة."
   ],
   "loadError": [
     "Could not load mock environments. Check access and try again.",
-    "تعذّر تحميل بيئات المحاكاة. تحقق من الصلاحية وحاول مجددًا."
+    "تعذر تحميل خوادم المحاكاة. تحقق من صلاحياتك وحاول مجددًا."
   ],
   "retry": [
     "Retry",
@@ -52,11 +55,11 @@ export const copy = {
   ],
   "newEnvironment": [
     "New mock server",
-    "بيئة محاكاة جديدة"
+    "خادم Mock جديد"
   ],
   "environment": [
     "Mock server",
-    "بيئة المحاكاة"
+    "خادم المحاكاة"
   ],
   "name": [
     "Name",
@@ -80,7 +83,7 @@ export const copy = {
   ],
   "create": [
     "Create mock server",
-    "إنشاء بيئة معطلة"
+    "إنشاء خادم المحاكاة"
   ],
   "cancel": [
     "Cancel",
@@ -88,15 +91,15 @@ export const copy = {
   ],
   "createError": [
     "Could not create the environment. Check the contract and plan limits.",
-    "تعذّر إنشاء البيئة. تحقق من العقد والنظام وحدود الباقة."
+    "تعذر إنشاء الخادم. تحقق من العقد وحدود الباقة."
   ],
   "created": [
     "Mock server created. Activate it to use its URL.",
-    "أُنشئت البيئة."
+    "تم إنشاء الخادم. فعّله لاستخدام الرابط."
   ],
   "noEnvironments": [
     "No mock servers yet.",
-    "لا توجد بيئات محاكاة مطابقة لهذا الاختيار."
+    "لا توجد خوادم محاكاة بعد."
   ],
   "revision": [
     "Revision",

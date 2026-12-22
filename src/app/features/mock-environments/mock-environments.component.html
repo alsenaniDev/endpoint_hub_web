@@ -64,6 +64,7 @@
         <input type="file" accept=".json,application/json" [disabled]="busy()" (change)="selectFile($event)" aria-describedby="mock-upload-hint">
         <small class="hint" id="mock-upload-hint">{{ t('uploadHint') }}</small>
       </label>
+      <label *ngIf="contractMode === 'manual' && draft.auth === 'none'" class="check wide public-notice"><input type="checkbox" name="quickActivate" [(ngModel)]="quickActivate" [disabled]="busy()"> {{ t('quickActivate') }}</label>
       <small *ngIf="newName.trim() && contractMode !== 'file' && !validCreate()" class="hint wide">{{ t('invalidDraft') }}</small>
 
     </div>
@@ -199,6 +200,7 @@
         <ng-container *ngIf="operation() as op; else chooseOperation">
           <h2>{{ t('scenario') }}</h2>
           <p class="route" dir="ltr"><strong>{{ op.method }}</strong><code>{{ op.path }}</code></p>
+          <div *ngIf="endpointUrl(op) as url" class="url"><label><span>{{ t('endpointUrl') }}</span><input readonly dir="ltr" [value]="url"></label><button type="button" (click)="copyValue(url)">{{ t('copy') }}</button></div>
           <section class="scenario-picker" [attr.aria-label]="t('chooseScenario')">
             <label *ngIf="!newScenario"><span>{{ t('chooseScenario') }}</span>
               <select [disabled]="busy()" [ngModel]="editingScenario" (ngModelChange)="chooseScenario($event)">
