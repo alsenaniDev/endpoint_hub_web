@@ -1,6 +1,7 @@
 import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
+import { DropdownModule } from 'primeng/dropdown';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -19,7 +20,7 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 @Component({
   selector: 'app-governance-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe],
+  imports: [CommonModule, DropdownModule, FormsModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe],
   templateUrl: './governance-detail.component.html',
   styleUrls: ['./governance-detail.component.scss', '../governance-workspace.scss']
 })
@@ -192,8 +193,7 @@ export class GovernanceDetailComponent implements OnInit {
 
   closeAssignmentForm(): void { this.showAssignmentForm = false; }
 
-  onScopeChange(e: Event): void {
-    const scope = (e.target as HTMLSelectElement).value as AssignmentScope;
+  onScopeChange(scope: AssignmentScope): void {
     this.assignmentForm.patchValue({ scopeId: '' });
     this.updateScopeOptions(scope);
   }

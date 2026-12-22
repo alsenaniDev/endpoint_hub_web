@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { DropdownModule } from 'primeng/dropdown';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom, Subject, takeUntil } from 'rxjs';
@@ -23,7 +24,7 @@ const valueOf = <T>(response: ApiResponse<T>): T => {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, DropdownModule],
   templateUrl: './mock-environments.component.html',
   styleUrls: ['./mock-environments.component.scss']
 })
@@ -92,6 +93,17 @@ export class MockEnvironmentsComponent implements OnInit {
     this.responseIndex=0;
   }
   readonly standalone = {standalone:true};
+  readonly parameterLocations = [{label:'Query',value:'query'},{label:'Path',value:'path'},{label:'Header',value:'header'}];
+  contractModes() { return [{label:this.t('manualEndpoint'),value:'manual'},{label:this.t('pasteContract'),value:'paste'},{label:this.t('uploadContract'),value:'file'}]; }
+  authenticationOptions() { return [{label:this.t('noAuth'),value:'none'},{label:'Bearer token',value:'bearer'},{label:'Basic',value:'basic'},{label:'API key',value:'apiKey'}]; }
+  responseShapes() { return [{label:this.b('Single object','عنصر واحد'),value:'object'},{label:this.b('List','قائمة'),value:'list'},{label:this.b('Paginated list','قائمة مع Pagination'),value:'paginated'}]; }
+  serverChoices() { return [{label:this.t('chooseEnvironment'),value:''},...this.shownEnvironments().map(env=>({label:env.name,value:env.id}))]; }
+  scenarioChoices() { const op=this.operation(); return [...(!op?.scenarios?.length || !this.editingScenario ? [{label:this.t('contractFallback'),value:''}] : []),...(op?.scenarios??[]).map(item=>({label:item.name+(item.isActive?' · '+this.t('activeScenario'):''),value:item.name}))]; }
+  statusChoices(op:MockOperation) { return [{label:this.t('chooseStatus'),value:0},...this.statusOptions(op).map(code=>({label:String(code),value:code}))]; }
+  sourceChoices() { return [{label:this.t('generated'),value:'Generated'},{label:this.t('example'),value:'ContractExample'},{label:this.t('custom'),value:'CustomJson'}]; }
+  paginationListChoices() { return [{label:this.t('paginationChooseList'),value:''},...(this.paginationOptions()?.listFields??[]).map(field=>({label:this.paginationFieldLabel(field),value:field}))]; }
+  paginationQueryChoices(other:string) { return [{label:this.t('paginationChooseParameter'),value:'',disabled:false},...(this.paginationOptions()?.queryParameters??[]).map(field=>({label:field,value:field,disabled:field===other}))]; }
+  paginationMetadataChoices() { return [{label:this.t('paginationNone'),value:''},...(this.paginationOptions()?.integerFields??[]).map(field=>({label:this.paginationFieldLabel(field),value:field}))]; }
   readonly parameterTypes = ['string','integer','number','boolean'];
   readonly fieldTypes = ['string','integer','number','boolean','null','object','array'];
   readonly arrayTypes = ['string','integer','number','boolean','null','object'];

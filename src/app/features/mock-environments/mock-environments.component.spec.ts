@@ -1,3 +1,4 @@
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Subject } from 'rxjs';
@@ -24,7 +25,7 @@ describe('MockEnvironmentsComponent', () => {
   beforeEach(async () => {
     scope = new Subject(); changes = new Subject(); org = 'tenant-1'; allowed = true;
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, MockEnvironmentsComponent],
+      imports: [NoopAnimationsModule, HttpClientTestingModule, MockEnvironmentsComponent],
       providers: [
         { provide: OrganizationContextService, useValue: {
           activeOrganizationId: () => org, ready: () => true, canMutate: () => allowed, hasPermission: () => allowed,
@@ -52,6 +53,22 @@ describe('MockEnvironmentsComponent', () => {
     await pending;
     fixture.detectChanges();
   }
+
+  it('keeps the operation list and scenario editor side by side on desktop and stacks them on a narrow RTL view', async () => {
+    await loadAndSelect();
+    const page = fixture.nativeElement.querySelector('.mock-page') as HTMLElement;
+    const grid = page.querySelector('.workspace') as HTMLElement;
+    page.style.width = '1050px';
+    expect(getComputedStyle(grid).gridTemplateColumns.split(' ').length).toBe(2);
+    const header = page.querySelector('.page-heading') as HTMLElement;
+    const actions = header.querySelector('.header-actions') as HTMLElement;
+    expect(Math.abs(header.getBoundingClientRect().right - actions.getBoundingClientRect().right)).toBeLessThan(2);
+    page.dir = 'rtl';
+    expect(Math.abs(header.getBoundingClientRect().left - actions.getBoundingClientRect().left)).toBeLessThan(2);
+    page.style.width = '360px';
+    expect(getComputedStyle(grid).gridTemplateColumns.split(' ').length).toBe(1);
+    expect((page.querySelector('.selection p-dropdown') as HTMLElement).getBoundingClientRect().width).toBeLessThanOrEqual(360);
+  });
 
   it('displays disabled feature before the user can enter a contract', async()=>{
     fixture.detectChanges();http.expectOne(base).flush({success:true,data:[]});
@@ -112,8 +129,11 @@ describe('MockEnvironmentsComponent', () => {
     flushList(http);
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Orders QA');
-    expect(fixture.nativeElement.textContent).not.toContain('mock1');
+    const dropdown=fixture.nativeElement.querySelector('.selection p-dropdown .p-dropdown') as HTMLElement;
+    dropdown.click(); fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
+    expect(Array.from(document.querySelectorAll('.p-dropdown-item')).some(item=>item.textContent?.includes('Orders QA'))).toBeTrue();
+    expect(dropdown.textContent).not.toContain('mock1');
+    http.expectNone(base+'/mock1');
   });
 
   it('requires mutation access before any management request', () => {
@@ -191,13 +211,15 @@ describe('MockEnvironmentsComponent', () => {
     mappingRequest().flush({success:true,data:mapping});
     await fixture.whenStable();fixture.detectChanges();
     for(const name of ['items','pageParameter','sizeParameter']){
-      const field=fixture.nativeElement.querySelector('select[name="'+name+'"]') as HTMLSelectElement;
-      expect(field.required).toBeTrue();
+      const field=fixture.nativeElement.querySelector('p-dropdown[name="'+name+'"]') as HTMLElement;
+      expect(field.hasAttribute('required')).toBeTrue();
       expect(field.closest('label')?.querySelector('.required-marker')?.textContent).toBe('*');
     }
     expect(view.pagination.items).toBe('/items');
     expect(view.pagination.pageParameter).toBe('pageNumber');
     expect(view.pagination.sizeParameter).toBe('pageSize');
+    expect(view.paginationQueryChoices('pageSize').find(option=>option.value==='pageSize')?.disabled).toBeTrue();
+    expect(view.paginationQueryChoices('pageSize').find(option=>option.value==='pageNumber')?.disabled).toBeFalse();
     expect(view.pagination.totalCount).toBe('/totalCount');
     view.pagination.pageSize='/data/pageSize';
     fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
@@ -222,7 +244,7 @@ describe('MockEnvironmentsComponent', () => {
     await fixture.whenStable();fixture.detectChanges();
     expect(view.paginationMessage()).toBe('paginationMissingParameters');
     expect(fixture.nativeElement.textContent).toContain('fewer than two documented query parameters');
-    expect(fixture.nativeElement.querySelector('select[name="items"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('p-dropdown[name="items"]')).toBeNull();
     expect(view.validScenario()).toBeFalse();await view.saveScenario();
     http.expectNone(base+'/mock1/scenario');
     view.setPagination(false);fixture.detectChanges();
@@ -598,6 +620,16 @@ describe('MockEnvironmentsComponent', () => {
     expect(req.request.body.contract.responses['200'].content['application/json'].schema.properties.name.type).toBe('integer');
     http.expectNone(base+'/mock1/revisions');req.flush({success:true,data:{...sample,contractVersion:'3.1.0',operations:[{...op,scenarios:[{method:'GET',path:'/orders',name:'Default',isActive:true,scenario:req.request.body.scenario,contract:req.request.body.contract}]}]}});
     await pending;
+  });
+
+  it('preserves the legacy default of one generated array item when editing the base contract',async()=>{
+    await loadAndSelect();
+    const view=fixture.componentInstance;
+    const schema={type:'array',items:{type:'object',properties:{id:{type:'integer'}},required:['id']}};
+    const response={description:'OK',content:{'application/json':{schema}}};
+    const op={...sample.operations![0],baseContract:{responses:{'200':response}}};
+    view.details.set({...sample,contractVersion:'3.1.0',operations:[op]});view.pickOperation(op);view.openIndependentScenario();
+    expect(view.independentScenario).toBeTrue();expect(view.scenarioVisual.count).toBe(1);
   });
 
   it('edits a named inactive scenario without replacing the active response', async () => {

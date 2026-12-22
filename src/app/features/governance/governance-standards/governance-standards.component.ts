@@ -2,7 +2,8 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, switchMap, Subject } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { DropdownModule } from 'primeng/dropdown';
+import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
 import { ApiStandardDto } from '../../../core/models/models';
@@ -17,7 +18,7 @@ import { StandardDocumentImportComponent } from '../standard-document-import/sta
 @Component({
   selector: 'app-governance-standards',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe, GovernanceDetailComponent, StandardDocumentImportComponent],
+  imports: [CommonModule, FormsModule, DropdownModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe, GovernanceDetailComponent, StandardDocumentImportComponent],
   templateUrl: './governance-standards.component.html',
   styleUrls: ['./governance-standards.component.scss', '../governance-workspace.scss']
 })
@@ -132,8 +133,7 @@ export class GovernanceStandardsComponent implements OnInit {
     this.saving.set(false);
   }
 
-  onStatusChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
+  onStatusChange(value: string): void {
     this.statusFilter = value === '' ? undefined : value === 'true';
     this.page = 1;
     this.load();

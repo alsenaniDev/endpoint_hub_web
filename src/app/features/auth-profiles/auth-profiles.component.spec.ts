@@ -102,6 +102,21 @@ describe('AuthProfilesComponent granular authorization', () => {
     fixture.detectChanges();
   });
 
+  it('keeps the system filter and a single outer card for the empty directory', () => {
+    component.profiles.set([]);
+    fixture.detectChanges();
+    const directory = fixture.nativeElement.querySelector('.auth-directory') as HTMLElement;
+    const empty = directory.querySelector('.auth-state[role="status"]') as HTMLElement;
+    expect(directory.querySelector('.auth-tools p-dropdown')).not.toBeNull();
+    expect(empty).not.toBeNull();
+    expect(empty.classList.contains('wb-admin-card')).toBeFalse();
+    expect(getComputedStyle(empty).borderTopWidth).toBe('0px');
+    component.profiles.set([profile]);
+    fixture.detectChanges();
+    expect(directory.querySelector('.profile-card')).not.toBeNull();
+    expect(directory.querySelector('.auth-state')).toBeNull();
+  });
+
   it('uses separate create, update, delete and test permissions in the UI', () => {
     grantPermission('authprofiles.test');
     fixture.detectChanges();

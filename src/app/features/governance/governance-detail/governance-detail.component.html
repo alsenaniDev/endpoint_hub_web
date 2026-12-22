@@ -160,7 +160,7 @@
       </div>
       <div class="gov-table-tools">
         <label class="gov-search wb-filter-search" *ngIf="!structuralOnly()"><span class="pi pi-search" aria-hidden="true"></span><input type="search" [(ngModel)]="policySearch" [placeholder]="'gov.searchPolicies' | t" [attr.aria-label]="'gov.searchPolicies' | t"></label>
-        <select class="wb-filter-select" [(ngModel)]="policyStatus" [attr.aria-label]="'gov.status' | t"><option value="">{{ 'gov.allStatuses' | t }}</option><option value="active">{{ 'gov.active' | t }}</option><option value="inactive">{{ 'gov.inactive' | t }}</option></select>
+        <p-dropdown [autoDisplayFirst]="false" [(ngModel)]="policyStatus" [options]="[{label: ('gov.allStatuses' | t),value:''},{label: ('gov.active' | t),value:'active'},{label: ('gov.inactive' | t),value:'inactive'}]" optionLabel="label" optionValue="value" [placeholder]="'gov.allStatuses' | t" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="'gov.status' | t"></p-dropdown>
       </div>
       <div class="gov-table-scroll">
         <table class="gov-policy-table" *ngIf="filteredRules.length; else noRules">
@@ -231,9 +231,7 @@
         </div>
         <div class="form-group">
           <label>Severity <span class="required">*</span></label>
-          <select formControlName="severity">
-            <option *ngFor="let s of severities" [value]="s">{{ s }}</option>
-          </select>
+          <p-dropdown [autoDisplayFirst]="false" formControlName="severity" [options]="severities" appendTo="body" [baseZIndex]="1100" styleClass="wb-toolbar-dropdown" [ariaLabel]="'severity'"></p-dropdown>
         </div>
       </div>
       <div class="form-group">
@@ -243,15 +241,11 @@
       <div class="form-row">
         <div class="form-group">
           <label>Rule Type <span class="required">*</span></label>
-          <select formControlName="ruleType">
-            <option *ngFor="let t of ruleTypes" [value]="t">{{ t }}</option>
-          </select>
+          <p-dropdown [autoDisplayFirst]="false" formControlName="ruleType" [options]="ruleTypes" appendTo="body" [baseZIndex]="1100" styleClass="wb-toolbar-dropdown" [ariaLabel]="'ruleType'"></p-dropdown>
         </div>
         <div class="form-group">
           <label>Target <span class="required">*</span></label>
-          <select formControlName="target">
-            <option *ngFor="let t of ruleTargets" [value]="t">{{ t }}</option>
-          </select>
+          <p-dropdown [autoDisplayFirst]="false" formControlName="target" [options]="ruleTargets" appendTo="body" [baseZIndex]="1100" styleClass="wb-toolbar-dropdown" [ariaLabel]="'target'"></p-dropdown>
         </div>
       </div>
       <div class="form-group">
@@ -292,16 +286,11 @@
     <form [formGroup]="assignmentForm" (ngSubmit)="submitAssignment()">
       <div class="form-group">
         <label>Scope Type <span class="required">*</span></label>
-        <select formControlName="scope" (change)="onScopeChange($event)">
-          <option *ngFor="let s of scopes" [value]="s">{{ s }}</option>
-        </select>
+        <p-dropdown [autoDisplayFirst]="false" formControlName="scope" [options]="scopes" (onChange)="onScopeChange($event.value)" appendTo="body" [baseZIndex]="1100" styleClass="wb-toolbar-dropdown" [ariaLabel]="'scope'"></p-dropdown>
       </div>
       <div class="form-group">
         <label>{{ assignmentForm.value.scope }} <span class="required">*</span></label>
-        <select formControlName="scopeId">
-          <option value="">Select...</option>
-          <option *ngFor="let opt of scopeOptions" [value]="opt.id">{{ opt.name }}</option>
-        </select>
+        <p-dropdown [autoDisplayFirst]="false" formControlName="scopeId" [options]="scopeOptions" optionLabel="name" optionValue="id" placeholder="Select..." appendTo="body" [baseZIndex]="1100" styleClass="wb-toolbar-dropdown" [ariaLabel]="'scopeId'"></p-dropdown>
       </div>
       <div class="form-actions">
         <button type="button" class="btn-secondary" (click)="closeAssignmentForm()">Cancel</button>

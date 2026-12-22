@@ -1,3 +1,4 @@
+@use '../../shared/styles/resource-page-header' as resourceHeader;
 :host { display: block; color: var(--wb-ink); }
 .mock-page { max-inline-size: 1320px; margin-inline: auto; padding: clamp(1rem, 2.5vw, 2rem); display: grid; gap: 1rem; }
 .page-heading, .detail-heading, .actions, .meta, .url { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
@@ -82,3 +83,23 @@ a { color: var(--wb-accent); }
 .scenario-issues { margin: .4rem 0 0; padding-inline-start: 1.2rem; display: grid; gap: .25rem; }
 
 .pagination-meta { display: grid; gap: .35rem; border-block-start: 1px solid var(--wb-border); padding-block-start: .65rem; }
+
+.mock-page { max-inline-size: 1480px; min-inline-size: 0; padding: 0; gap: 12px; container-type: inline-size; }
+@include resourceHeader.layout('.page-heading', '.mock-eyebrow');
+.page-heading { margin-block-end: 0; }
+.page-heading .header-actions { display:flex; flex:0 1 auto; flex-wrap:wrap; gap:8px; align-items:center; justify-content:flex-end; margin-inline-start:auto; }
+.header-actions button { min-block-size:44px; max-inline-size:100%; }
+.surface { border-radius:var(--eh-card-radius); padding:14px; gap:12px; }
+.selection { grid-template-columns:minmax(0,32rem); }
+.workspace { grid-template-columns:minmax(220px,.82fr) minmax(0,1.5fr); gap:12px; }
+h2 { font-size:1rem; }
+h3 { font-size:.9rem; }
+label { font-size:.8rem; }
+p-dropdown { display:block; width:100%; min-inline-size:0; }
+input:not([type=checkbox]), textarea { min-block-size: var(--eh-filter-height); border-radius: var(--eh-filter-radius); }
+@container (max-width: 950px) { .parameter-row,.schema-row { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@container (max-width: 720px) { .workspace,.selection,.form-grid { grid-template-columns:minmax(0,1fr); } }
+@container (max-width: 440px) { .parameter-row,.schema-row { grid-template-columns:minmax(0,1fr); } }
+@media (max-width: 768px) { input:not([type=checkbox]),textarea { font-size:16px; } .page-heading .header-actions { flex: 1 1 100%; } }
+
+.scenario-builder { display:grid; gap:.85rem; align-content:start; min-inline-size:0; }

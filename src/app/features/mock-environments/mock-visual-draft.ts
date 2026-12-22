@@ -255,7 +255,7 @@ export function visualFromScenarioContract(contract:MockScenarioContract, scenar
       names.slice(1).forEach(k=>{const field=obj(props[k]);keys(field,['type']);if(field['type']!=='integer')throw new Error('Advanced metadata');});
       visual.response=fields(obj(array['items']),true);
     }else if(schema['type']==='array'){
-      keys(schema,['type','items']);visual.shape='list';visual.count=scenario.arrayItems??30;visual.response=fields(obj(schema['items']),true);
+      keys(schema,['type','items']);visual.shape='list';visual.count=scenario.arrayItems??1;visual.response=fields(obj(schema['items']),true);
     }else{
       visual.shape='object';visual.response=fields(schema,true);
     }

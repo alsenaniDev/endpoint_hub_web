@@ -150,3 +150,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   .form-row { grid-template-columns: 1fr; }
   .modal { padding: 20px; }
 }
+
+:host p-dropdown { display:block; width:100%; min-inline-size:0; }
+:host .gov-table-tools p-dropdown { flex:0 1 12rem; }
+@media(max-width:720px) { :host .gov-table-tools p-dropdown { flex:1 1 100%; } }

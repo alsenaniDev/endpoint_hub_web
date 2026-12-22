@@ -1,3 +1,4 @@
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -84,7 +85,7 @@ describe('Governance policy presentation migration', () => {
     api.deleteValidationRun.and.returnValue(of({ success: true }));
     api.runValidation.and.returnValue(of({ success: true, data: run }));
     await TestBed.configureTestingModule({
-      imports: [GovernanceStandardsComponent, GovernanceDetailComponent, ValidationRunnerComponent, ComplianceReportComponent],
+      imports: [NoopAnimationsModule, GovernanceStandardsComponent, GovernanceDetailComponent, ValidationRunnerComponent, ComplianceReportComponent],
       providers: [provideRouter([
         ...['governance', 'workbench/governance'].flatMap(path => [
           { path, component: GovernanceStandardsComponent },
@@ -173,6 +174,22 @@ describe('Governance policy presentation migration', () => {
     expect(api.runValidation).not.toHaveBeenCalled();
   });
 
+  it('keeps the standards panels side by side on laptop widths and stacks them on narrow RTL layouts', async () => {
+    const { element } = await render();
+    const page = element.querySelector('.governance-catalog') as HTMLElement;
+    const grid = page.querySelector('.gov-layout') as HTMLElement;
+    page.style.width = '1050px';
+    expect(getComputedStyle(grid).gridTemplateColumns.split(' ').length).toBe(2);
+    const header = page.querySelector('.gov-header') as HTMLElement;
+    const actions = header.querySelector('.gov-actions') as HTMLElement;
+    expect(Math.abs(header.getBoundingClientRect().right - actions.getBoundingClientRect().right)).toBeLessThan(2);
+    page.dir = 'rtl';
+    expect(Math.abs(header.getBoundingClientRect().left - actions.getBoundingClientRect().left)).toBeLessThan(2);
+    page.style.width = '360px';
+    expect(getComputedStyle(grid).gridTemplateColumns.split(' ').length).toBe(1);
+    expect((grid.querySelector('.gov-explorer p-dropdown') as HTMLElement).getBoundingClientRect().width).toBeLessThanOrEqual(360);
+  });
+
   it('applies the existing server search and status filters while resetting pagination', async () => {
     const { harness, element } = await render();
     const component = harness.routeDebugElement!.componentInstance as GovernanceStandardsComponent;
@@ -181,9 +198,12 @@ describe('Governance policy presentation migration', () => {
     search.value = 'API';
     search.dispatchEvent(new Event('input'));
     expect(api.getStandards).toHaveBeenCalledWith('API', undefined, 1, 20);
-    const select = element.querySelector('.gov-explorer select') as HTMLSelectElement;
-    select.value = 'true';
-    select.dispatchEvent(new Event('change'));
+    const statusDropdown = element.querySelector('.gov-explorer p-dropdown .p-dropdown') as HTMLElement;
+    statusDropdown.click();
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    (Array.from(document.querySelectorAll('.p-dropdown-item'))[1] as HTMLElement).click();
+    harness.detectChanges();
     expect(api.getStandards).toHaveBeenCalledWith('API', true, 1, 20);
   });
 

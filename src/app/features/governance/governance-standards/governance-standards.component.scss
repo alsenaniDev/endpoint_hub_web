@@ -218,6 +218,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
     background: transparent;
     border: 0;
     .gov-breadcrumb { margin-block: 0 .25rem; flex-wrap: wrap; }
+    .gov-actions { flex:0 1 auto; margin-inline-start:auto; justify-content:flex-end; }
     .gov-actions > button {
       display: inline-flex;
       align-items: center;
@@ -240,21 +241,12 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 .governance-workspace.page.governance-catalog {
-  .gov-quick-guide { margin-inline: 0; }
-  .gov-layout {
-    border: 1px solid var(--wb-border);
-    border-radius: var(--eh-card-radius);
-  }
-  .gov-explorer {
-    border-start-start-radius: calc(var(--eh-card-radius) - 1px);
-    border-end-start-radius: calc(var(--eh-card-radius) - 1px);
-  }
-  @media (max-width: 720px) {
-    .gov-explorer {
-      border-end-start-radius: 0;
-      border-start-end-radius: calc(var(--eh-card-radius) - 1px);
-    }
-  }
+  max-inline-size:1480px; margin-inline:auto; min-inline-size:0; container-type:inline-size;
+  .gov-quick-guide { margin-inline:0; }
+  .gov-layout { grid-template-columns:minmax(230px,.82fr) minmax(0,2fr); min-height:0; border:0; gap:12px; align-items:start; }
+  .gov-explorer, .gov-content { border:1px solid var(--wb-border); background:var(--wb-surface); border-radius:var(--eh-card-radius); box-shadow:var(--wb-shadow); min-inline-size:0; }
+  p-dropdown { display:block; min-inline-size:0; width:100%; }
+  @container(max-width:760px) { .gov-layout { grid-template-columns:minmax(0,1fr); } }
 }
 
 .governance-workspace.page.governance-catalog {
@@ -264,4 +256,4 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .governance-workspace.page.governance-catalog .gov-explorer-filters .gov-filter { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 4px; margin: 0; }
 
-.governance-workspace.page.governance-catalog .gov-explorer-filters .gov-filter > select { inline-size: 100%; justify-self: stretch; }
+.governance-workspace.page.governance-catalog .gov-explorer-filters .gov-filter > p-dropdown { inline-size: 100%; justify-self: stretch; }
