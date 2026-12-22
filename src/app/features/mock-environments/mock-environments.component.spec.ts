@@ -212,7 +212,7 @@ describe('MockEnvironmentsComponent', () => {
     await fixture.whenStable();fixture.detectChanges();
     for(const name of ['items','pageParameter','sizeParameter']){
       const field=fixture.nativeElement.querySelector('p-dropdown[name="'+name+'"]') as HTMLElement;
-      expect(field.hasAttribute('required')).toBeTrue();
+      expect(field.getAttribute('aria-required')).toBe('true');
       expect(field.closest('label')?.querySelector('.required-marker')?.textContent).toBe('*');
     }
     expect(view.pagination.items).toBe('/items');
