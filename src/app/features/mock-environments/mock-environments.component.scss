@@ -78,3 +78,7 @@ a { color: var(--wb-accent); }
 
 @media (max-width: 950px) { .parameter-row,.schema-row { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width: 440px) { .parameter-row,.schema-row { grid-template-columns:minmax(0,1fr); } }
+.required-marker { color: var(--wb-danger); }
+.scenario-issues { margin: .4rem 0 0; padding-inline-start: 1.2rem; display: grid; gap: .25rem; }
+
+.pagination-meta { display: grid; gap: .35rem; border-block-start: 1px solid var(--wb-border); padding-block-start: .65rem; }

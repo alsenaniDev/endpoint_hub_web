@@ -61,6 +61,7 @@ export class MockEnvironmentsComponent implements OnInit {
   readonly operation = signal<MockOperation | null>(null);
   readonly credentials = signal<{schemeName: string; secret: string} | null>(null);
   readonly error = signal<keyof typeof copy | null>(null);
+  readonly scenarioSaveIssue = signal<keyof typeof copy | null>(null);
   readonly notice = signal<keyof typeof copy | null>(null);
   readonly busy = signal(false);
   readonly loading = signal(false);
@@ -232,7 +233,7 @@ export class MockEnvironmentsComponent implements OnInit {
     this.resetCreateDraft(); this.newName = ''; this.fileName.set(''); this.upload = null;
     this.showCreate = false; this.confirmDelete = false; this.credsConfirm = '';
     this.publicConsent = false; this.origins = '';
-    this.scenario = null; this.usePagination = false; this.pagination = pageDefaults();
+    this.scenario = null; this.usePagination = false; this.pagination = pageDefaults(); this.scenarioSaveIssue.set(null);
   }
 
   async load(): Promise<void> {
@@ -404,6 +405,7 @@ export class MockEnvironmentsComponent implements OnInit {
   }
 
   private setScenarioDraft(op: MockOperation | null, scenario?: MockScenario | null): void {
+    this.scenarioSaveIssue.set(null);
     const first = op ? this.statusOptions(op)[0] : undefined;
     this.scenario = op ? { statusCode: first ?? 0, source: 'Generated', delayMilliseconds: 0, ...scenario } : null;
     this.usePagination = !!scenario?.pagination;
@@ -436,32 +438,53 @@ export class MockEnvironmentsComponent implements OnInit {
     return [...accepted.filter(code => statuses.includes(String(code))), ...accepted.filter(code => !statuses.includes(String(code)))];
   }
 
-  validScenario(): boolean {
+  private responsePointer(value?: string): string | undefined {
+    const text = value?.trim();
+    if (!text) return undefined;
+    // A simple root-level field name is equivalent to its JSON pointer.
+    if (/^[\p{L}\p{N}_][\p{L}\p{N}_.-]*$/u.test(text)) return '/' + text;
+    return text.startsWith('/') ? text : undefined;
+  }
+
+  scenarioIssues(): Array<{field: keyof typeof copy; reason: keyof typeof copy}> {
     const s = this.scenario, op = this.operation();
-    if (!s || !op || !this.statusOptions(op).includes(s.statusCode) ||
-        !Number.isInteger(s.delayMilliseconds) || s.delayMilliseconds < 0 || s.delayMilliseconds > 60000) return false;
+    const issues: Array<{field: keyof typeof copy; reason: keyof typeof copy}> = [];
+    const add = (field: keyof typeof copy, reason: keyof typeof copy) => issues.push({field, reason});
+    if (!s || !op) return [{field: 'status', reason: 'scenarioStatusError'}];
+    if (!this.statusOptions(op).includes(s.statusCode)) add('status', 'scenarioStatusError');
+    if (!Number.isInteger(s.delayMilliseconds) || s.delayMilliseconds < 0 || s.delayMilliseconds > 60000)
+      add('delay', 'scenarioDelayError');
     if (this.newScenario) {
       const name = this.newScenarioName.trim();
-      if (!name || name.length > 80 || /[\u0000-\u001f\u007f]/.test(name) || (op.scenarios?.length ?? 0) >= 10 ||
-          op.scenarios?.some(item => item.name.toLowerCase() === name.toLowerCase())) return false;
+      if (!name || name.length > 80 || /[\u0000-\u001f\u007f]/.test(name))
+        add('scenarioName', 'scenarioNameError');
+      else if ((op.scenarios?.length ?? 0) >= 10 || op.scenarios?.some(item => item.name.toLowerCase() === name.toLowerCase()))
+        add('scenarioName', 'scenarioNameConflict');
     }
     if (s.source === 'CustomJson') {
-      if (!s.customJson || s.customJson.length > 262144) return false;
-      try { JSON.parse(s.customJson); } catch { return false; }
+      if (!s.customJson || s.customJson.length > 262144) add('custom', 'scenarioJsonError');
+      else { try { JSON.parse(s.customJson); } catch { add('custom', 'scenarioJsonError'); } }
     }
     if (s.source === 'Generated' && !this.usePagination && s.arrayItems != null &&
-      (!Number.isInteger(s.arrayItems) || s.arrayItems < 0 || s.arrayItems > 100)) return false;
+      (!Number.isInteger(s.arrayItems) || s.arrayItems < 0 || s.arrayItems > 100)) add('count', 'scenarioCountError');
     if (s.source === 'Generated' && this.usePagination) {
       const p = this.pagination;
-      if (!p.items.startsWith('/') || (p.itemSchemaPointer && !p.itemSchemaPointer.startsWith('#/')) || !p.pageParameter.trim() || !p.sizeParameter.trim() ||
-          p.pageParameter.trim() === p.sizeParameter.trim() ||
-          !Number.isInteger(p.totalRecords) || p.totalRecords < 0 || p.totalRecords > 10000 ||
-          !Number.isInteger(p.defaultPage) || p.defaultPage < 1 ||
-          !Number.isInteger(p.defaultPageSize) || p.defaultPageSize < 1 || p.defaultPageSize > 100) return false;
-      if ([p.totalCount, p.pageNumber, p.pageSize, p.totalPages].some(value => value && !value.startsWith('/'))) return false;
+      if (!this.responsePointer(p.items)) add('items', 'scenarioPointerError');
+      if (p.itemSchemaPointer?.trim() && !p.itemSchemaPointer.trim().startsWith('#/')) add('itemSchema', 'scenarioSchemaPointerError');
+      const page = p.pageParameter.trim(), size = p.sizeParameter.trim();
+      if (!page) add('pageParameter', 'scenarioQueryError');
+      if (!size) add('sizeParameter', 'scenarioQueryError');
+      if (page && page === size) add('sizeParameter', 'scenarioDistinctQueryError');
+      if (!Number.isInteger(p.totalRecords) || p.totalRecords < 0 || p.totalRecords > 10000) add('totalRecords', 'scenarioRecordsError');
+      if (!Number.isInteger(p.defaultPage) || p.defaultPage < 1) add('defaultPage', 'scenarioPageError');
+      if (!Number.isInteger(p.defaultPageSize) || p.defaultPageSize < 1 || p.defaultPageSize > 100) add('defaultPageSize', 'scenarioSizeError');
+      for (const field of ['totalCount', 'pageNumber', 'pageSize', 'totalPages'] as const)
+        if (p[field]?.trim() && !this.responsePointer(p[field])) add(field, 'scenarioPointerError');
     }
-    return true;
+    return issues;
   }
+
+  validScenario(): boolean { return this.scenarioIssues().length === 0; }
 
   async saveScenario(): Promise<void> {
     const m = this.details(), op = this.operation(), s = this.scenario;
@@ -473,16 +496,31 @@ export class MockEnvironmentsComponent implements OnInit {
       customJson: s.source === 'CustomJson' ? s.customJson : undefined,
       arrayItems: s.source === 'Generated' && !this.usePagination ? s.arrayItems ?? undefined : undefined,
       pagination: s.source === 'Generated' && this.usePagination ? {
-        ...p, pageParameter: p.pageParameter.trim(), sizeParameter: p.sizeParameter.trim(),
-        totalCount: p.totalCount?.trim() || undefined, pageNumber: p.pageNumber?.trim() || undefined,
-        pageSize: p.pageSize?.trim() || undefined, totalPages: p.totalPages?.trim() || undefined
+        ...p, items: this.responsePointer(p.items)!, pageParameter: p.pageParameter.trim(), sizeParameter: p.sizeParameter.trim(),
+        itemSchemaPointer: p.itemSchemaPointer?.trim() || undefined,
+        totalCount: this.responsePointer(p.totalCount), pageNumber: this.responsePointer(p.pageNumber),
+        pageSize: this.responsePointer(p.pageSize), totalPages: this.responsePointer(p.totalPages)
       } : undefined
     };
     const named = this.namedScenario();
     const name = this.newScenario ? this.newScenarioName.trim() : named?.name;
     const activate = this.newScenario ? this.activateNewScenario : named?.isActive ?? true;
+    this.scenarioSaveIssue.set(null);
     await this.submit('saveError', async (current) => {
-      const result = await this.scoped(this.api.scenario(m.id, op, payload, name, activate));
+      let result: ApiResponse<MockEnvironment>;
+      try { result = await this.scoped(this.api.scenario(m.id, op, payload, name, activate)); }
+      catch (err: any) {
+        if (current !== this.generation) return;
+        if (err?.status === 400 && payload.pagination && typeof err.error?.message === 'string') {
+          const message: string = err.error.message;
+          if (message.includes('distinct documented query parameters')) this.scenarioSaveIssue.set('paginationContractQueryError');
+          else if (message.includes('documented array') || message.includes('Pagination items must be a JSON pointer'))
+            this.scenarioSaveIssue.set('paginationContractArrayError');
+          else if (message.includes('documented response object')) this.scenarioSaveIssue.set('paginationContractObjectError');
+          if (this.scenarioSaveIssue()) return;
+        }
+        throw err;
+      }
       if (!result.success) throw new Error('Failed');
       if (current !== this.generation) return;
       if (result.data && Array.isArray(result.data.operations)) {

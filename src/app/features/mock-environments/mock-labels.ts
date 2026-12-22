@@ -1,4 +1,29 @@
 export const copy = {
+  "paginationResponseHint": ["For a response like {\"items\": [...]}, enter items. For a nested list, enter /data/items.", "إذا كانت الاستجابة مثل {\"items\": [...] }، اكتب items. وللقائمة المتداخلة اكتب /data/items."],
+  "paginationPageHint": ["Example: ?pageNumber=1 — enter pageNumber, not 1.", "مثال: ?pageNumber=1 — اكتب pageNumber وليس 1."],
+  "paginationSizeHint": ["Example: ?pageSize=10 — enter pageSize, not 10.", "مثال: ?pageSize=10 — اكتب pageSize وليس 10."],
+  "paginationRecordsHint": ["How many fake records exist in total, across all pages.", "إجمالي البيانات الوهمية في جميع الصفحات."],
+  "paginationDefaultsHint": ["Used when the caller does not include a page or size.", "تُستخدم في حال لم يرسل المستدعي رقم الصفحة أو حجمها."],
+  "paginationMetadata": ["Optional response metadata", "حقول معلومات الصفحات الاختيارية"],
+  "paginationMetadataHint": ["Fill only the fields your response actually contains, using their names. Leave the rest empty.", "أدخل أسماء الحقول الموجودة فعلًا في الاستجابة فقط، واترك الباقي فارغًا."],
+  "paginationSchemaHint": ["Usually leave this empty: the contract supplies the item schema.", "اتركه فارغًا عادةً؛ مخطط العنصر موجود في العقد."],
+  "paginationContractQueryError": ["The page and size parameter names must both exist in your API contract. Enter names like pageNumber and pageSize, not 1 and 10.", "يجب أن يكون اسما باراميتر الصفحة والحجم موجودين في العقد. اكتب مثلًا pageNumber وpageSize، وليس 1 و10."],
+  "paginationContractArrayError": ["The list field does not match an array in the response contract. Check the field name and nesting.", "حقل القائمة لا يطابق مصفوفة في عقد الاستجابة. تحقق من اسمه وموقعه."],
+  "paginationContractObjectError": ["Pagination requires a response object containing a list. Select a response that defines this structure.", "يتطلب ترقيم الصفحات استجابة من نوع كائن يحتوي قائمة. اختر استجابة تحتوي هذا الشكل."],
+  "scenarioFixFields": ["Fix the following fields to save the scenario:", "صحّح الحقول التالية لحفظ السيناريو:"],
+  "scenarioStatusError": ["Select a status documented in the contract.", "اختر رمز حالة معرّفًا في العقد."],
+  "scenarioDelayError": ["Enter a whole number from 0 to 60000.", "أدخل عددًا صحيحًا من 0 إلى 60000."],
+  "scenarioNameError": ["Enter a name of 1 to 80 characters.", "أدخل اسمًا من 1 إلى 80 حرفًا."],
+  "scenarioNameConflict": ["Use a unique name; at most 10 scenarios are allowed.", "استخدم اسمًا غير مكرر؛ الحد الأقصى 10 سيناريوهات."],
+  "scenarioJsonError": ["Enter valid JSON.", "أدخل JSON صالحًا."],
+  "scenarioCountError": ["Enter a whole number from 0 to 100.", "أدخل عددًا صحيحًا من 0 إلى 100."],
+  "scenarioPointerError": ["Enter a field name such as items or a nested path such as /data/items.", "أدخل اسم حقل مثل items أو مسارًا مثل /data/items."],
+  "scenarioSchemaPointerError": ["Use a schema pointer starting with #/ or leave blank.", "أدخل مؤشر مخطط يبدأ بـ #/ أو اتركه فارغًا."],
+  "scenarioQueryError": ["Enter the documented query parameter name, not its value.", "أدخل اسم معامل الاستعلام في العقد، وليس قيمته."],
+  "scenarioDistinctQueryError": ["Page and size must use different query parameter names.", "يجب أن يكون اسما معاملي الصفحة والحجم مختلفين."],
+  "scenarioRecordsError": ["Enter a whole number from 0 to 10000.", "أدخل عددًا صحيحًا من 0 إلى 10000."],
+  "scenarioPageError": ["Enter a whole number of at least 1.", "أدخل عددًا صحيحًا لا يقل عن 1."],
+  "scenarioSizeError": ["Enter a whole number from 1 to 100.", "أدخل عددًا صحيحًا من 1 إلى 100."],
   "createPlanError": ["Your plan does not allow this Mock server creation.", "باقتك لا تسمح بإنشاء خادم Mock بهذا الإعداد."],
   "createForbidden": ["You do not have permission to create this Mock server, or the plan changed. Refresh the plan information.", "لا توجد صلاحية لإنشاء خادم Mock أو تغيرت الباقة. حدّث معلومات الباقة."],
   "createContractError": ["The OpenAPI contract or response configuration is invalid. Review the details below.", "عقد OpenAPI أو إعدادات الاستجابة غير صالحة. راجع التفاصيل أدناه."],
@@ -274,54 +299,18 @@ export const copy = {
     "Configure generated pagination",
     "إعداد تقسيم الصفحات المولّدة"
   ],
-  "paginationHint": [
-    "Map the exact query parameter names and response fields from your contract. This mode supports page-and-size pagination.",
-    "طابق أسماء معاملات الاستعلام وحقول الاستجابة مع العقد. يدعم هذا الوضع رقم الصفحة وحجمها."
-  ],
-  "items": [
-    "Items JSON pointer",
-    "مؤشر JSON للعناصر"
-  ],
-  "itemSchema": [
-    "Item schema pointer (optional)",
-    "مؤشر مخطط العنصر (اختياري)"
-  ],
-  "pageParameter": [
-    "Page query parameter",
-    "معامل الصفحة"
-  ],
-  "sizeParameter": [
-    "Size query parameter",
-    "معامل حجم الصفحة"
-  ],
-  "totalRecords": [
-    "Total records",
-    "إجمالي السجلات"
-  ],
-  "defaultPage": [
-    "Default page",
-    "الصفحة الافتراضية"
-  ],
-  "defaultPageSize": [
-    "Default page size",
-    "حجم الصفحة الافتراضي"
-  ],
-  "totalCount": [
-    "Total-count pointer (optional)",
-    "مؤشر إجمالي السجلات (اختياري)"
-  ],
-  "pageNumber": [
-    "Page-number pointer (optional)",
-    "مؤشر رقم الصفحة (اختياري)"
-  ],
-  "pageSize": [
-    "Page-size pointer (optional)",
-    "مؤشر حجم الصفحة (اختياري)"
-  ],
-  "totalPages": [
-    "Total-pages pointer (optional)",
-    "مؤشر عدد الصفحات (اختياري)"
-  ],
+  "paginationHint": ["Match the request parameters and response fields in your API contract. Fields marked * are required.", "طابق أسماء باراميترات الطلب وحقول الاستجابة مع عقد الـAPI. الحقول المميزة بنجمة * إلزامية."],
+  "items": ["List field in response", "حقل القائمة في الاستجابة"],
+  "itemSchema": ["Custom item schema (optional, advanced)", "مخطط مخصص للعناصر (اختياري، متقدم)"],
+  "pageParameter": ["Page parameter name", "اسم باراميتر رقم الصفحة"],
+  "sizeParameter": ["Page size parameter name", "اسم باراميتر حجم الصفحة"],
+  "totalRecords": ["Total mock records", "إجمالي السجلات الوهمية"],
+  "defaultPage": ["Default page number", "رقم الصفحة الافتراضية"],
+  "defaultPageSize": ["Default records per page", "عدد السجلات في الصفحة افتراضيًا"],
+  "totalCount": ["Total count field (optional)", "حقل إجمالي السجلات (اختياري)"],
+  "pageNumber": ["Page number field (optional)", "حقل رقم الصفحة (اختياري)"],
+  "pageSize": ["Page size field (optional)", "حقل حجم الصفحة (اختياري)"],
+  "totalPages": ["Total pages field (optional)", "حقل إجمالي الصفحات (اختياري)"],
   "save": [
     "Save scenario",
     "حفظ السيناريو"

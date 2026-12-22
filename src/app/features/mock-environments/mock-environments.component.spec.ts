@@ -166,6 +166,78 @@ describe('MockEnvironmentsComponent', () => {
     expect(view.notice()).toBe('saved');
   });
 
+  it('exposes pagination required fields and saves bare response field names as JSON pointers', async () => {
+    await loadAndSelect();
+    const view = fixture.componentInstance;
+    view.pickOperation(view.details()!.operations![0]);
+    fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
+    const checkbox = fixture.nativeElement.querySelector('input[name="paginate"]') as HTMLInputElement;
+    checkbox.checked = true;
+    checkbox.dispatchEvent(new Event('change', {bubbles:true}));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector('form button[type="submit"]') as HTMLButtonElement;
+    expect(button.disabled).toBeTrue();
+    expect(fixture.nativeElement.textContent).toContain('List field in response:');
+    expect(fixture.nativeElement.textContent).toContain('Page parameter name:');
+    for (const name of ['items','pageParameter','sizeParameter','totalRecords','defaultPage','defaultPageSize']) {
+      const field = fixture.nativeElement.querySelector('input[name="'+name+'"]') as HTMLInputElement;
+      expect(field.required).toBeTrue();
+      expect(field.closest('label')?.querySelector('.required-marker')?.textContent).toBe('*');
+    }
+    expect(fixture.nativeElement.querySelector('input[name="itemSchema"]').required).toBeFalse();
+    const enter = (name: string, value: string) => {
+      const input = fixture.nativeElement.querySelector('input[name="'+name+'"]') as HTMLInputElement;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    };
+    enter('items','items'); enter('pageParameter','pageNumber'); enter('sizeParameter','pageSize');
+    enter('totalCount','totalCount'); enter('pageSize','/data/pageSize');
+    fixture.detectChanges();
+    await fixture.whenStable(); fixture.detectChanges();
+    expect(view.validScenario()).toBeTrue();
+    expect(button.disabled).toBeFalse();
+    button.click();
+    const req = http.expectOne(base + '/mock1/scenario');
+    expect(req.request.body.scenario.pagination).toEqual(jasmine.objectContaining({
+      items:'/items', pageParameter:'pageNumber', sizeParameter:'pageSize',
+      totalCount:'/totalCount', pageSize:'/data/pageSize', totalRecords:30,defaultPage:1,defaultPageSize:10
+    }));
+    req.flush({success:true});
+    await fixture.whenStable();
+  });
+
+  it('names the invalid pagination field and rejects duplicate query names', async () => {
+    await loadAndSelect();
+    const view = fixture.componentInstance;
+    view.pickOperation(view.details()!.operations![0]);
+    view.usePagination=true;
+    view.pagination.items='data/items';
+    view.pagination.pageParameter='page';
+    view.pagination.sizeParameter='page';
+    view.pagination.defaultPageSize=0;
+    expect(view.scenarioIssues().map(issue => issue.field)).toEqual(['items','sizeParameter','defaultPageSize']);
+    await view.saveScenario();
+    http.expectNone(base + '/mock1/scenario');
+  });
+
+  it('explains contract query parameter mismatch beside the save button', async () => {
+    await loadAndSelect();
+    const view = fixture.componentInstance;
+    view.pickOperation(view.details()!.operations![0]);
+    view.usePagination = true;
+    view.pagination.items = 'items';
+    view.pagination.pageParameter = 'pageNumber';
+    view.pagination.sizeParameter = '10';
+    const pending = view.saveScenario();
+    http.expectOne(base + '/mock1/scenario').flush({success:false,message:'The scenario is not compatible with the contract: Page and size mappings must refer to distinct documented query parameters.'},{status:400,statusText:'Bad request'});
+    await pending; fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Enter names like pageNumber and pageSize, not 1 and 10.');
+    expect(view.pagination.sizeParameter).toBe('10');
+    expect(view.error()).toBeNull();
+  });
+
   it('clears the one-time credential and all tenant data on switch', async () => {
     await loadAndSelect();
     const view = fixture.componentInstance;
