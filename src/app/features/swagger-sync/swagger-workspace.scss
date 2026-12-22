@@ -44,7 +44,7 @@
   .api-source-context { background: var(--wb-surface); padding: 16px 20px 0; border-bottom: 1px solid var(--wb-border); }
   .api-source-title { display: flex; align-items: center; gap: 9px; margin-top: 12px; flex-wrap: wrap; }
   .api-source-title h2 { font-size: 16px; font-weight: 600; margin: 0; overflow-wrap: anywhere; }
-  .api-source-title .api-button { margin-inline-start: auto; }
+  .api-source-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-inline-start: auto; max-inline-size: 100%; }
   .api-source-icon { display: grid; place-items: center; height: 27px; width: 27px; border-radius: 4px; background: var(--wb-accent-soft); color: var(--wb-accent); }
   .api-status { padding: 3px 6px; font-size: 9px; border-radius: 3px; background: var(--wb-canvas); color: var(--wb-readable-muted); }
   .api-status[data-status="Success"] { color: var(--green-text); }
@@ -172,6 +172,7 @@
     background: transparent;
     border: 0;
     .api-breadcrumb { margin-block: 0 .25rem; flex-wrap: wrap; }
+    > .api-header-actions { flex: 0 1 auto; margin-inline-start: auto; justify-content: flex-end; max-inline-size: 100%; align-self: flex-end; }
     .api-header-actions > button {
       display: inline-flex;
       align-items: center;
@@ -184,9 +185,11 @@
       white-space: normal;
     }
   }
-  @media (max-width: 700px) {
+  @media (max-width: 800px) {
     .api-workspace-header {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      justify-content: stretch;
       gap: 12px;
       .api-header-actions > button { max-inline-size: 100%; }
     }

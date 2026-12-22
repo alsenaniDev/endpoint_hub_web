@@ -344,14 +344,14 @@
                         <span class="api-source-icon"><i class="pi pi-file" aria-hidden="true"></i></span>
                         <h2>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : (sourceMetadata()?.label || source.environmentName) }}</h2>
                         <span class="api-status" [attr.data-status]="source.lastStatus">{{ source.lastStatus || ('swaggerSync.neverSynced' | t) }}</span>
-                        <a *ngIf="canConfigureSources()" class="api-button" routerLink="/workbench/environments" [queryParams]="{configureSwagger: source.environmentId}">{{ 'swaggerWorkspace.manageSources' | t }}</a>
+                        <div class="api-source-actions"><a *ngIf="canConfigureSources()" class="api-button" routerLink="/workbench/environments" [queryParams]="{configureSwagger: source.environmentId}">{{ 'swaggerWorkspace.manageSources' | t }}</a>
                         <button *ngIf="canRun() && isUrlSource(source)" class="api-button" [disabled]="urlActionBusy() || syncingEnvId() === source.environmentId" (click)="openUrlAction(source, 'sync')">
                           <i class="pi pi-sync" aria-hidden="true"></i>{{ (syncingEnvId() === source.environmentId ? 'swaggerSync.running' : 'swaggerWorkspace.syncThisSource') | t }}
                         </button>
                         <button *ngIf="canConfigureSources() && source.swaggerSourceId && isUrlSource(source)" type="button"
                           class="api-button" data-pause-swagger-source [disabled]="urlActionBusy()" (click)="openUrlAction(source, 'pause')">
                           <i class="pi pi-pause" aria-hidden="true"></i>{{ 'swaggerWorkspace.pauseSource' | t }}
-                        </button>
+                        </button></div>
                       </div>
                       <div class="api-source-summary">
                         <span *ngIf="source.totalEndpoints !== undefined">{{ source.totalEndpoints }} {{ 'endpoints.title' | t }}</span>

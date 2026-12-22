@@ -131,9 +131,19 @@ describe('MockEnvironmentsComponent', () => {
     fixture.detectChanges();
     const dropdown=fixture.nativeElement.querySelector('.selection p-dropdown .p-dropdown') as HTMLElement;
     dropdown.click(); fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
-    expect(Array.from(document.querySelectorAll('.p-dropdown-item')).some(item=>item.textContent?.includes('Orders QA'))).toBeTrue();
+    const option = Array.from(document.querySelectorAll<HTMLElement>('.p-dropdown-item')).find(item=>item.textContent?.includes('Orders QA'))!;
+    expect(option).toBeDefined();
+    option.dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+    expect(option.isConnected).withContext('Hover must not replace the option before the user can click it').toBeTrue();
+    option.click();
+    fixture.detectChanges();
+    http.expectOne(base+'/mock1').flush({success:true,data:sample});
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.details()?.id).toBe('mock1');
+    expect(dropdown.textContent).toContain('Orders QA');
     expect(dropdown.textContent).not.toContain('mock1');
-    http.expectNone(base+'/mock1');
   });
 
   it('requires mutation access before any management request', () => {
@@ -218,8 +228,8 @@ describe('MockEnvironmentsComponent', () => {
     expect(view.pagination.items).toBe('/items');
     expect(view.pagination.pageParameter).toBe('pageNumber');
     expect(view.pagination.sizeParameter).toBe('pageSize');
-    expect(view.paginationQueryChoices('pageSize').find(option=>option.value==='pageSize')?.disabled).toBeTrue();
-    expect(view.paginationQueryChoices('pageSize').find(option=>option.value==='pageNumber')?.disabled).toBeFalse();
+    expect(view.paginationQueryChoices('pageSize','page').find(option=>option.value==='pageSize')?.disabled).toBeTrue();
+    expect(view.paginationQueryChoices('pageSize','page').find(option=>option.value==='pageNumber')?.disabled).toBeFalse();
     expect(view.pagination.totalCount).toBe('/totalCount');
     view.pagination.pageSize='/data/pageSize';
     fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
