@@ -122,6 +122,54 @@ export function buildVisualMock(name:string, operation:MockContractDraft, visual
       default: throw new Error('Invalid response shape');
     }
   }
+  if(bodyless && visual.delay !== 0) scenario={statusCode:Number(operation.responseStatus),source:'Generated',delayMilliseconds:integer(visual.delay,0,60000)};
   const draft={...operation,parameters:JSON.stringify(params),requestSchema:visual.requestBody?JSON.stringify(objectSchema(visual.body,false)):'',responseSchema:JSON.stringify(schema),responseExample:''};
   return {contract:buildMockContract(name,draft),scenario};
+}
+
+// A manual operation has one request contract and one or more documented response codes.
+// Every response uses its own independently configurable scenario; only the first starts active.
+export interface AdditionalVisualResponse { status: number; name: string; visual: VisualDraft; }
+export interface InitialVisualScenario { scenario: MockScenario; name?: string; activate?: boolean; }
+
+export function buildVisualResponses(name:string, operation:MockContractDraft, primary:VisualDraft,
+    additional:AdditionalVisualResponse[], primaryName=''): {contract:Record<string,unknown>; initial:InitialVisualScenario[]} {
+  const first = buildVisualMock(name,operation,primary);
+  if (!additional.length) return {contract:first.contract,initial:first.scenario ? [{scenario:first.scenario}] : []};
+  if (additional.length > 9) throw new Error('Too many response scenarios');
+  const contract = first.contract;
+  type Operation = {responses:Record<string,unknown>; parameters?:Record<string,unknown>[]};
+  const opOf = (c:Record<string,unknown>) => (c['paths'] as Record<string,Record<string,Operation>>)[operation.path.trim()][operation.method.toLowerCase()];
+  const target = opOf(contract);
+  const statuses = new Set<number>([Number(operation.responseStatus)]);
+  const names = new Set<string>();
+  const initial:InitialVisualScenario[]=[];
+  const addInitial=(status:number, label:string, result:ReturnType<typeof buildVisualMock>, activate:boolean) => {
+    const scenarioName=label.trim() || 'HTTP '+status;
+    if(scenarioName.length>80 || /[\u0000-\u001f\u007f]/.test(scenarioName) || names.has(scenarioName.toLowerCase())) throw new Error('Duplicate or invalid scenario name');
+    names.add(scenarioName.toLowerCase());
+    initial.push({scenario:result.scenario ?? {statusCode:status,source:'Generated',delayMilliseconds:0},name:scenarioName,activate});
+  };
+  addInitial(Number(operation.responseStatus),primaryName,first,true);
+  for(const item of additional) {
+    const status=Number(item.status);
+    if(statuses.has(status)) throw new Error('Duplicate response status');
+    statuses.add(status);
+    const result=buildVisualMock(name,{...operation,responseStatus:status},{...item.visual,parameters:primary.parameters,requestBody:primary.requestBody,body:primary.body});
+    const op=opOf(result.contract);
+    target.responses[String(status)]=op.responses[String(status)];
+    // Pagination introduces documented query parameters. Unite them without allowing incompatible definitions.
+    for(const parameter of op.parameters ?? []) {
+      const current=target.parameters?.find(p=>p['in']===parameter['in'] && p['name']===parameter['name']);
+      if(!current) { (target.parameters ??= []).push(parameter); continue; }
+      const a=current['schema'] as Record<string,unknown>, b=parameter['schema'] as Record<string,unknown>;
+      if(a['type']!==b['type'] || current['required']!==parameter['required']) throw new Error('Conflicting response query parameters');
+      for(const key of ['minimum','maximum']) {
+        if(a[key]!==undefined && b[key]!==undefined && a[key]!==b[key]) throw new Error('Conflicting pagination parameters');
+        if(a[key]===undefined && b[key]!==undefined) a[key]=b[key];
+      }
+    }
+    addInitial(status,item.name,result,false);
+  }
+  return {contract,initial};
 }
