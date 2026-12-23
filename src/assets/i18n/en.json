@@ -451,6 +451,7 @@
   "org.invitationIssuerUnavailable": "The inviter no longer has permission to invite members.",
   "org.alreadyMember": "This user is already a member of the organization.",
   "org.pendingInvitationExists": "A pending invitation already exists for this email.",
+  "org.cannotChangeOwnRole": "You cannot change your own organization role. Another authorized member must change it.",
   "org.finalOwnerRequired": "Transfer ownership before removing or demoting the last owner.",
   "org.membershipUnavailable": "This membership is no longer valid. Refresh and try again.",
   "org.assignableRoleUnavailable": "That role is not available for this organization.",

@@ -111,11 +111,11 @@ input:not([type=checkbox]), textarea { min-block-size: var(--eh-filter-height); 
 .scenario-card { min-width:0; position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px; border:1px solid var(--wb-border); border-radius:9px; padding:9px; background:var(--wb-surface); }
 .scenario-card.selected { background:var(--wb-accent-soft); border-color:var(--wb-accent); box-shadow:inset 3px 0 var(--wb-accent); }
 :host-context([dir=rtl]) .scenario-card.selected { box-shadow:inset -3px 0 var(--wb-accent); }
-.scenario-select { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 6px; width:100%; min-width:0; padding:3px; text-align:start; background:transparent; border:0; font-size:.85rem; }
+.scenario-select { grid-column:1; grid-row:1/3; align-self:start; display:grid; grid-template-columns:minmax(0,1fr); gap:5px 6px; width:100%; min-width:0; padding:3px; text-align:start; background:transparent; border:0; font-size:.85rem; }
 .scenario-select > span:first-child { overflow-wrap:anywhere; }
 .scenario-select > small { grid-column:1/-1; font-weight:400;color:var(--wb-readable-muted); overflow-wrap:anywhere; }
-.scenario-select .badge { font-size:.72rem; }
-.scenario-card > .badge,.scenario-card .text-action { font-size:.68rem; padding:4px 6px; align-self:end; }
+.scenario-card > .scenario-http-status { grid-column:2; grid-row:1; justify-self:end; align-self:start; font-size:.72rem; }
+.scenario-card > .badge:not(.scenario-http-status),.scenario-card .text-action { grid-column:2; grid-row:2; justify-self:end; font-size:.68rem; padding:4px 6px; align-self:end; }
 .scenario-card .text-action { color:var(--wb-accent); white-space:normal; }
 .new-scenario-button { border:1px dashed var(--wb-border); color:var(--wb-accent); min-height:40px; }
 .scenario-list-note { font-size:.75rem; line-height:1.5; border-block-start:1px solid var(--wb-border); padding-block-start:10px; }

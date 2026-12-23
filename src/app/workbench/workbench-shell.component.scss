@@ -266,7 +266,6 @@
 }
 
 .logout-button,
-.menu-button,
 .drawer-close-button {
   display: grid;
   width: 30px;
@@ -281,6 +280,34 @@
 
   &:hover {
     background: var(--sidebar-hover);
+  }
+}
+
+.menu-button {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--wb-border);
+  border-radius: var(--wb-radius-md);
+  background: var(--wb-surface);
+  color: var(--wb-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { background: var(--wb-canvas); }
+  }
+
+  &:active, &[aria-expanded="true"] {
+    background: var(--wb-accent-soft);
+    color: var(--wb-accent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--wb-accent);
+    outline-offset: 2px;
   }
 }
 
@@ -432,8 +459,6 @@
 
   .menu-button {
     display: grid;
-    border: 1px solid var(--wb-border);
-    color: var(--wb-ink);
   }
 
   .organization-context {
