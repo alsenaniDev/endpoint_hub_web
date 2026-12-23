@@ -13,6 +13,7 @@ import { OrganizationContextService } from '../../../core/services/organization-
 import { apiErrorKey } from '../../../core/models/organization';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { GovernanceDetailComponent } from '../governance-detail/governance-detail.component';
+import { GovernanceEvidenceComponent } from '../governance-evidence/governance-evidence.component';
 import { StandardsLibraryComponent } from '../standards-library/standards-library.component';
 import { LangService } from '../../../core/services/lang.service';
 import { StandardDocumentImportComponent } from '../standard-document-import/standard-document-import.component';
@@ -20,7 +21,7 @@ import { StandardDocumentImportComponent } from '../standard-document-import/sta
 @Component({
   selector: 'app-governance-standards',
   standalone: true,
-  imports: [CommonModule, FormsModule, DropdownModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe, GovernanceDetailComponent, StandardDocumentImportComponent, StandardsLibraryComponent],
+  imports: [CommonModule, FormsModule, DropdownModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe, GovernanceDetailComponent, StandardDocumentImportComponent, StandardsLibraryComponent, GovernanceEvidenceComponent],
   templateUrl: './governance-standards.component.html',
   styleUrls: ['./governance-standards.component.scss', '../governance-workspace.scss']
 })
@@ -56,6 +57,7 @@ export class GovernanceStandardsComponent implements OnInit {
   showForm = false;
   showImport = false;
   showLibrary = false;
+  showEvidence = false;
   private readonly lang = inject(LangService);
   b(en:string,ar:string):string { return this.lang.lang()==="ar"?ar:en; }
   openLibrary():void {

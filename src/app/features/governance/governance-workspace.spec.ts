@@ -57,7 +57,7 @@ describe('Governance policy presentation migration', () => {
     structural = signal(false);
     requireMutation = jasmine.createSpy().and.callFake((key: string) => !structural() && permissions.has(key));
     api = jasmine.createSpyObj<ApiService>('ApiService', [
-      'getGovernanceCatalog','installGovernancePack','getGovernanceOverview','previewBatchValidation','runBatchValidation','previewValidation','getEndpoints','getSwaggerSources','getStandards', 'getStandard', 'getRules', 'getAssignments', 'getValidationRuns', 'getComplianceReport',
+      'getGovernanceCatalog','installGovernancePack','getGovernanceOverview','getGovernanceEvidence','previewBatchValidation','runBatchValidation','previewValidation','getEndpoints','getSwaggerSources','getStandards', 'getStandard', 'getRules', 'getAssignments', 'getValidationRuns', 'getComplianceReport',
       'getTeams', 'getSystems', 'getEnvironments', 'createStandard', 'updateStandard', 'deleteStandard',
       'createRule', 'updateRule', 'deleteRule', 'createAssignment', 'removeAssignment', 'deleteValidationRun', 'runValidation'
     ]);
@@ -114,6 +114,41 @@ describe('Governance policy presentation migration', () => {
     harness.detectChanges();
     return { harness, element: harness.routeNativeElement! };
   }
+
+
+  it('shows independent coverage and compliance and saved report links without treating absent evidence as passed',async()=>{
+    api.getGovernanceEvidence.and.returnValue(of({success:true,data:{
+      asOf:'2026-12-23T12:00:00Z',windowStart:'2026-11-23T12:00:00Z',endpoints:2,uncoveredEndpoints:1,
+      counts:{applicable:10,passed:3,failed:1,missing:3,stale:1,unverified:1,notApplicable:1,verified:4,coverage:50,compliance:75},
+      resources:[{teamId:'team-a',teamName:'Orders team',systemId:'system-a',systemName:'Orders',environmentId:'env-a',environmentName:'QA',endpoints:2,
+        counts:{applicable:10,passed:3,failed:1,missing:3,stale:1,unverified:1,notApplicable:1,verified:4,coverage:50,compliance:75}}],
+      findings:[{runId:'run-a',standardName:'Contract',ruleName:'Status code',path:'/orders',method:'POST',systemName:'Orders',environmentName:'QA',severity:'Error',evaluatedAt:'2026-12-23T12:00:00Z'}],totalFindings:1
+    }}));
+    const {harness,element}=await render();
+    (element.querySelector('.evidence-dashboard-entry') as HTMLButtonElement).click();harness.detectChanges();
+    const dashboard=element.querySelector('.evidence-dashboard')!;
+    expect(dashboard.textContent).toContain('75%');
+    expect(dashboard.textContent).toContain('50%');
+    expect(dashboard.textContent).toContain('3 Missing');
+    expect(dashboard.textContent).toContain('Orders team');
+    expect(dashboard.querySelector('.evidence-finding a')?.getAttribute('href')).toContain('/workbench/governance/runs/run-a/report');
+    expect(api.getGovernanceEvidence).toHaveBeenCalledOnceWith(undefined);
+  });
+
+  it('does not load detailed evidence for structural-only members',async()=>{
+    structural.set(true);
+    const {element}=await render();
+    expect(element.querySelector('.evidence-dashboard-entry')).toBeNull();
+    expect(api.getGovernanceEvidence).not.toHaveBeenCalled();
+  });
+
+  it('shows unavailable evidence instead of an invented zero score',async()=>{
+    api.getGovernanceEvidence.and.returnValue(of({success:false,message:'Too large'}));
+    const {harness,element}=await render();
+    (element.querySelector('.evidence-dashboard-entry') as HTMLButtonElement).click();harness.detectChanges();
+    expect(element.querySelector('.evidence-dashboard [role=alert]')?.textContent).toContain('No partial score');
+    expect(element.querySelector('.evidence-metrics')).toBeNull();
+  });
 
   it('replaces the card grid and statistics cards with explorer, policy table, selected detail and evidence', async () => {
     const { element } = await render();

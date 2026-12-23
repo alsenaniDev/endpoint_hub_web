@@ -1,0 +1,38 @@
+<section class="governance-workspace evidence-dashboard" aria-label="Governance evidence dashboard">
+  <header class="evidence-heading">
+    <div><h2>{{b('Governance evidence','لوحة أدلة الحوكمة')}}</h2><p>{{b('Saved contract checks from the last 30 days. Not a live security scan or a certification.','نتائج فحوص العقود المحفوظة خلال آخر ٣٠ يومًا. ليست فحصًا أمنيًا مباشرًا أو شهادة امتثال.')}}</p></div>
+    <div class="gov-actions"><p-dropdown [options]="systems()" optionLabel="name" optionValue="id" [showClear]="true" [filter]="true" [placeholder]="b('All systems','كل الأنظمة')" [(ngModel)]="systemId" (onChange)="load()" [ariaLabel]="b('System','النظام')"></p-dropdown>
+      <button class="btn-secondary" *ngIf="moreSystems()" (click)="nextSystems()">{{b('More systems','أنظمة أخرى')}}</button>
+      <button type="button" class="btn-secondary" [disabled]="loading()" (click)="load()"><i class="pi pi-refresh"></i> {{b('Refresh','تحديث')}}</button></div>
+  </header>
+  <p class="evidence-notice" *ngIf="loading()" role="status">{{b('Loading saved evidence…','جارٍ تحميل الأدلة المحفوظة…')}}</p>
+  <p class="evidence-notice error" *ngIf="error()" role="alert">{{b('Evidence is unavailable. Choose a smaller system or retry. No partial score is shown.','تعذر عرض الأدلة. اختر نظامًا أصغر أو أعد المحاولة. لن نعرض درجة جزئية.')}}</p>
+  <ng-container *ngIf="data() as d">
+    <div class="evidence-metrics">
+      <article><small>{{b('Contract compliance','الالتزام بالعقود')}}</small><strong>{{percent(d.counts.compliance)}}</strong><div class="evidence-meter" aria-hidden="true"><span class="pass" [style.width.%]="d.counts.compliance??0"></span></div><span>{{d.counts.passed}} / {{d.counts.verified}} {{b('verified checks passed','فحص مجتاز من الفحوص المؤكدة')}}</span></article>
+      <article><small>{{b('Evaluation coverage','تغطية الفحص')}}</small><strong>{{percent(d.counts.coverage)}}</strong><div class="evidence-meter" aria-hidden="true"><span class="coverage" [style.width.%]="d.counts.coverage??0"></span></div><span>{{d.counts.verified+d.counts.notApplicable}} / {{d.counts.applicable}} {{b('assessed checks','فحص تم تقييمه')}}</span></article>
+      <article class="findings"><small>{{b('Recorded violations','المخالفات المسجلة')}}</small><strong>{{d.counts.failed}}</strong><span>{{b('Latest usable evidence','أحدث دليل قابل للاستخدام')}}</span></article>
+      <article><small>{{b('Endpoints in scope','نقاط النهاية في النطاق')}}</small><strong>{{d.endpoints}}</strong><span>{{d.uncoveredEndpoints}} {{b('with no applicable active rules','بلا قواعد مفعلة منطبقة')}}</span></article>
+    </div>
+    <div class="evidence-breakdown"><span>{{d.counts.missing}} {{b('Missing','بلا دليل')}}</span><span>{{d.counts.stale}} {{b('Stale after changes or sync','قديم بعد تعديل أو مزامنة')}}</span><span>{{d.counts.unverified}} {{b('Unverified','غير مؤكد')}}</span><span>{{d.counts.notApplicable}} {{b('Not applicable','غير منطبق')}}</span></div>
+    <p class="evidence-note">{{b('Compliance counts passed ÷ verified checks. Coverage includes documented non-applicable checks; missing, stale and skipped evidence is never counted as passed.','الالتزام = الفحوص المجتازة ÷ الفحوص المؤكدة. التغطية تشمل الفحوص غير المنطبقة الموثقة، ولا يُحتسب الدليل الناقص أو القديم أو المتخطى كمجتاز.')}}</p>
+    <h3>{{b('Breakdown by team, system and environment','التفصيل حسب الفريق والنظام والبيئة')}}</h3>
+    <div class="evidence-resources">
+      <div class="evidence-row evidence-row-head" aria-hidden="true"><span>{{b('Resource','المورد')}}</span><span>{{b('Compliance','الالتزام')}}</span><span>{{b('Coverage','التغطية')}}</span><span>{{b('Violations','المخالفات')}}</span></div>
+      <div class="evidence-row" *ngFor="let row of d.resources">
+        <div><small>{{row.teamName}} / {{row.systemName}}</small><strong>{{row.environmentName}}</strong><small>{{row.endpoints}} {{b('endpoints','نقاط نهاية')}}</small></div>
+        <div><small>{{b('Compliance','الالتزام')}}</small><strong>{{percent(row.counts.compliance)}}</strong></div>
+        <div><small>{{b('Coverage','التغطية')}}</small><strong>{{percent(row.counts.coverage)}}</strong><div class="evidence-meter" aria-hidden="true"><span class="coverage" [style.width.%]="row.counts.coverage??0"></span></div><span>{{row.counts.verified+row.counts.notApplicable}} / {{row.counts.applicable}}</span></div>
+        <div><small>{{b('Violations','المخالفات')}}</small><strong>{{row.counts.failed}}</strong></div>
+      </div>
+      <p class="evidence-notice" *ngIf="!d.resources.length">{{b('No endpoints in this scope.','لا توجد نقاط نهاية في هذا النطاق.')}}</p>
+    </div>
+    <div class="evidence-heading"><div><h3>{{b('Priority findings','المخالفات حسب الأولوية')}}</h3><p>{{d.findings.length}} / {{d.totalFindings}} {{b('shown, highest severity first','معروضة، الأعلى خطورة أولًا')}}</p></div></div>
+    <div class="evidence-finding" *ngFor="let finding of d.findings">
+      <div><span class="finding-severity">{{severityLabel(finding.severity)}}</span> <strong>{{finding.ruleName}}</strong><p>{{finding.standardName}} · {{finding.systemName}} / {{finding.environmentName}}</p><code dir="ltr">{{finding.method}} {{finding.path}}</code></div>
+      <a class="btn-secondary" [routerLink]="['/workbench/governance/runs',finding.runId,'report']">{{b('View evidence','عرض الدليل')}} <i class="pi pi-arrow-right eh-icon-directional"></i></a>
+    </div>
+    <p class="evidence-notice" *ngIf="!d.findings.length">{{b('No usable violation records in this window. Review coverage before interpreting this as compliance.','لا توجد مخالفات موثقة بدليل صالح في هذه الفترة. راجع التغطية قبل اعتبار النتيجة امتثالًا.')}}</p>
+    <small class="evidence-note">{{b('Evidence as of','تاريخ تجميع الأدلة')}} {{d.asOf|date:'medium'}}</small>
+  </ng-container>
+</section>

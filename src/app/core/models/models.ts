@@ -137,6 +137,11 @@ export interface ApiStandardAssignmentDto { id: string; standardId: string; stan
 export interface CreateAssignmentRequest { scope: AssignmentScope; scopeId: string; }
 
 export interface ValidationRunDto { id: string; standardId: string; standardName: string; status: ValidationRunStatus; totalEndpoints: number; passedEndpoints: number; failedEndpoints: number; overallComplianceScore: number | null; createdAt: string; completedAt?: string; errorMessage?: string; }
+export interface GovernanceEvidenceCounts { applicable:number; passed:number; failed:number; missing:number; stale:number; unverified:number; notApplicable:number; verified:number; coverage:number|null; compliance:number|null; }
+export interface GovernanceEvidenceResource { teamId:string; teamName:string; systemId:string; systemName:string; environmentId:string; environmentName:string; endpoints:number; counts:GovernanceEvidenceCounts; }
+export interface GovernanceEvidenceFinding { runId:string; standardName:string; ruleName:string; path:string; method:string; systemName:string; environmentName:string; severity:ValidationSeverity; evaluatedAt:string; }
+export interface GovernanceEvidenceDashboard { asOf:string; windowStart:string; endpoints:number; uncoveredEndpoints:number; counts:GovernanceEvidenceCounts; resources:GovernanceEvidenceResource[]; findings:GovernanceEvidenceFinding[]; totalFindings:number; }
+
 export interface GovernanceOverviewDto { standards:number; activeStandards:number; activeRules:number; assignedEndpoints:number; latestComplianceScore:number|null; latestTotalEndpoints:number|null; latestPassedEndpoints:number|null; }
 export interface ValidationPreviewDto { activeRules:number; assignmentCount:number; endpointCount:number; systemCount:number; environmentCount:number; organizationWide:boolean; }
 export interface RunValidationRequest { standardId: string; scopeTeamId?: string; scopeSystemId?: string; scopeEnvironmentId?: string; scopeSwaggerSourceId?: string; scopeEndpointId?: string; }
