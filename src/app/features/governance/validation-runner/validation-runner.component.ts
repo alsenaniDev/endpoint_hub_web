@@ -10,7 +10,7 @@ import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
 import {
-  ApiStandardDto, Team, SystemDto, EnvironmentDto, ValidationRunDto, RunValidationRequest, ValidationPreviewDto
+  ApiStandardDto, Team, SystemDto, EnvironmentDto, ValidationRunDto, RunValidationRequest, ValidationPreviewDto, BatchValidationScope, BatchValidationPreview, BatchValidationResult
 } from '../../../core/models/models';
 import { OrganizationContextService } from '../../../core/services/organization-context.service';
 import { apiErrorKey } from '../../../core/models/organization';
@@ -40,6 +40,25 @@ export class ValidationRunnerComponent implements OnInit {
     {value:'source',en:'Swagger source',ar:'مصدر Swagger',hint:'Select a synced source.',hintAr:'اختر مصدرًا تمت مزامنته.'},
     {value:'endpoint',en:'Specific endpoint',ar:'نقطة نهاية معينة',hint:'Select by method and path.',hintAr:'اختر بالميثود والمسار.'}
   ];
+  batchMode=false;
+  batchPreview=signal<BatchValidationPreview|null>(null);
+  batchResult=signal<BatchValidationResult|null>(null);
+  private batchPreviewRequests=new Subject<BatchValidationScope|null>();
+  private batchPreviewKey='';
+  selectMode(batch:boolean):void {
+    if(this.running()||batch===this.batchMode||!this.canRun())return;
+    this.batchMode=batch;this.batchResult.set(null);this.result.set(null);this.errorMessage='';
+    if(batch&&this.scopeType==='all'){
+      const choice=['system','environment','team','endpoint','source'].find(x=>this.canSelectScope(x));
+      if(choice){this.setScope(choice);return;}
+    }
+    this.refreshPreview();
+  }
+  get visibleScopes(){return this.batchMode?this.scopeChoices.filter(c=>c.value!=='all'):this.scopeChoices;}
+  batchStatus(outcome:string):string {
+    switch(outcome){case 'Ready':return this.b('Included','مشمول');case 'OutOfScope':return this.b('Outside scope','خارج النطاق');case 'NoActiveRules':return this.b('No active rules','لا قواعد مفعلة');case 'Completed':return this.b('Evaluated','تم الفحص');case 'Skipped':return this.b('Not evaluated','لم يُفحص');default:return this.b('Execution failed','تعذر الفحص');}
+  }
+  batchMessage(message?:string):string{return message==="OutOfScope"?this.batchStatus(message):message==="NoActiveRules"?this.batchStatus(message):message??'';}
   preview=signal<ValidationPreviewDto|null>(null);
   previewLoading=signal(false);
   previewError=signal(false);
@@ -64,7 +83,7 @@ export class ValidationRunnerComponent implements OnInit {
     switch(v.scopeType){case 'team':return this.teams().find(t=>t.id===v.scopeTeamId)?.name??'';case 'system':return this.systems().find(t=>t.id===v.scopeSystemId)?.name??'';case 'environment':return this.environments().find(t=>t.id===v.scopeEnvironmentId)?.name??'';case 'source':return this.sourceOptions().find(t=>t.id===v.scopeSwaggerSourceId)?.label??'';case 'endpoint':return this.endpointOptions().find(t=>t.id===v.scopeEndpointId)?.label??'';default:return '';}
   }
   canSelectScope(type:string):boolean {
-    if(type==='all')return true;
+    if(type==='all')return !this.batchMode;
     const map:Record<string,string>={team:'teams.view',system:'systems.view',environment:'environments.view',source:'environments.view',endpoint:'endpoints.view'};
     return this.organization.hasPermission(map[type]??'');
   }
@@ -76,9 +95,9 @@ export class ValidationRunnerComponent implements OnInit {
   }
   searchEndpoints(text:string):void{this.endpointSearch=text;this.endpointRequests.next(text.trim());}
   selectSourceEnvironment(id:string):void{this.sourceEnvironment=id;this.form.patchValue({scopeSwaggerSourceId:''});this.sourceOptions.set([]);if(id)this.sourceRequests.next(id);}
-  private payload():RunValidationRequest|null{
-    const v=this.form.getRawValue();if(!v.standardId)return null;
-    const p:RunValidationRequest={standardId:v.standardId};
+  private scopePayload():BatchValidationScope|null{
+    const v=this.form.getRawValue();if(this.batchMode&&v.scopeType==='all')return null;
+    const p:BatchValidationScope={};
     switch(v.scopeType){
       case 'team':if(!v.scopeTeamId)return null;p.scopeTeamId=v.scopeTeamId;break;
       case 'system':if(!v.scopeSystemId)return null;p.scopeSystemId=v.scopeSystemId;break;
@@ -87,11 +106,23 @@ export class ValidationRunnerComponent implements OnInit {
       case 'source':if(!v.scopeSwaggerSourceId)return null;p.scopeSwaggerSourceId=v.scopeSwaggerSourceId;break;
     } return p;
   }
+  private payload():RunValidationRequest|null {
+    const standardId=this.form.getRawValue().standardId,scope=this.scopePayload();
+    return standardId&&scope?{standardId,...scope}:null;
+  }
   refreshPreview():void{
-    if(!this.workbench||!this.canRun())return;
-    const p=this.payload();this.previewKey=JSON.stringify(p);this.preview.set(null);this.previewError.set(false);this.previewLoading.set(!!p);this.previewRequests.next(p);
+    if(!this.workbench||!this.canRun()||this.running())return;
+    this.preview.set(null);this.batchPreview.set(null);this.previewError.set(false);this.batchResult.set(null);
+    if(this.batchMode){
+      this.previewRequests.next(null);
+      const scope=this.scopePayload();this.batchPreviewKey=JSON.stringify(scope);this.previewLoading.set(!!scope);this.batchPreviewRequests.next(scope);
+    } else {
+      this.batchPreviewRequests.next(null);
+      const p=this.payload();this.previewKey=JSON.stringify(p);this.previewLoading.set(!!p);this.previewRequests.next(p);
+    }
   }
   get readyToRun():boolean{
+    if(this.batchMode){const scope=this.scopePayload();return !!scope&&!this.previewLoading()&&!this.previewError()&&this.batchPreviewKey===JSON.stringify(scope)&&this.batchPreview()?.canRun===true;}
     const p=this.payload();return !!p&&(!this.workbench||(!this.previewLoading()&&!this.previewError()&&this.previewKey===JSON.stringify(p)&&!!this.preview()&&this.preview()!.activeRules>0&&this.preview()!.endpointCount>0));
   }
   readonly workbench = this.router.url.startsWith('/workbench');
@@ -125,7 +156,12 @@ export class ValidationRunnerComponent implements OnInit {
   ngOnInit(): void {
     if(this.workbench){
       this.previewRequests.pipe(switchMap(p=>p?this.api.previewValidation(p).pipe(catchError(()=>of({success:false,data:undefined}))):of({success:false,data:undefined})),takeUntilDestroyed(this.destroyRef)).subscribe(r=>{
+        if(this.batchMode)return;
         this.previewLoading.set(false);this.preview.set(r.success?r.data??null:null);this.previewError.set(!!this.payload()&&!r.success);
+      });
+      this.batchPreviewRequests.pipe(switchMap(scope=>scope?this.api.previewBatchValidation(scope).pipe(catchError(()=>of({success:false,data:undefined}))):of({success:false,data:undefined})),takeUntilDestroyed(this.destroyRef)).subscribe(r=>{
+        if(!this.batchMode)return;
+        this.previewLoading.set(false);this.batchPreview.set(r.success?r.data??null:null);this.previewError.set(!!this.scopePayload()&&!r.success);
       });
       this.lastRunRequests.pipe(switchMap(id=>id?this.api.getValidationRuns(id,1,1).pipe(catchError(()=>of({success:false,data:undefined}))):of({success:false,data:undefined})),takeUntilDestroyed(this.destroyRef)).subscribe(r=>this.lastRun.set(r.success?r.data?.items?.[0]??null:null));
       this.endpointRequests.pipe(switchMap(search=>{
@@ -150,6 +186,7 @@ export class ValidationRunnerComponent implements OnInit {
         if (!r.success || !r.data) { this.fail(); return; }
         this.standards.set(r.data.items);
         if (defaultStandardId) this.form.patchValue({ standardId: defaultStandardId }); else if(this.workbench && r.data.items.length===1)this.form.patchValue({standardId:r.data.items[0].id});
+        if(this.workbench && this.route.snapshot.queryParamMap.get("mode")==="batch" && this.canRun())this.selectMode(true);
         this.loading.set(false);
       }, error: error => this.fail(error)
     });
@@ -169,6 +206,7 @@ export class ValidationRunnerComponent implements OnInit {
   run(): void {
     if (!this.organization.requireMutation('governance.run')) return;
     if (this.running()) return; if(this.workbench && !this.readyToRun)return;
+    if(this.batchMode){this.runBatch();return;}
     const v = this.form.value;
     if (!v.standardId) { this.errorMessage = 'Please select a standard.'; return; }
     this.errorMessage = '';
@@ -193,6 +231,19 @@ export class ValidationRunnerComponent implements OnInit {
     });
   }
 
+  private runBatch():void {
+    const scope=this.scopePayload(),preview=this.batchPreview();
+    if(!scope||!preview?.canRun)return;
+    this.errorMessage='';this.batchResult.set(null);this.running.set(true);this.form.disable({emitEvent:false});
+    this.api.runBatchValidation(scope,preview.planKey).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next:r=>{
+        this.running.set(false);this.form.enable({emitEvent:false});
+        if(r.success&&r.data)this.batchResult.set(r.data);
+        else {this.errorMessage=r.message||this.b('Batch evaluation failed.','تعذر الفحص الجماعي.');this.refreshPreview();}
+      },
+      error:e=>{this.running.set(false);this.form.enable({emitEvent:false});this.fail(e);}
+    });
+  }
   viewReport(): void {
     if (this.result()?.id) this.router.navigate([this.baseRoute, 'runs', this.result()!.id, 'report']);
   }

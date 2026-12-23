@@ -119,6 +119,11 @@ export type ValidationStatus = 'Passed' | 'Failed' | 'Skipped' | 'NotApplicable'
 export type AssignmentScope = 'Team' | 'System' | 'Environment' | 'SwaggerSource';
 export type ValidationRunStatus = 'Pending' | 'Running' | 'Completed' | 'Failed';
 
+export type BatchValidationScope = Omit<RunValidationRequest, 'standardId'>;
+export interface BatchStandardPreview { standardId:string; standardName:string; activeRules:number; endpointCount:number; assignmentCount:number; outcome:'Ready'|'NoActiveRules'|'OutOfScope'; }
+export interface BatchValidationPreview { planKey:string; standards:BatchStandardPreview[]; totalChecks:number; eligibleStandards:number; canRun:boolean; message?:string; }
+export interface BatchStandardResult { standardId:string; standardName:string; outcome:'Completed'|'Failed'|'Skipped'; run?:ValidationRunDto; message?:string; }
+export interface BatchValidationResult { standards:BatchStandardResult[]; completed:number; failed:number; skipped:number; plannedChecks:number; }
 export interface ApiStandardDto { id: string; name: string; description?: string; isActive: boolean; ruleCount: number; assignmentCount: number; createdAt: string; updatedAt?: string; }
 export interface CreateStandardRequest { name: string; description?: string; isActive: boolean; }
 

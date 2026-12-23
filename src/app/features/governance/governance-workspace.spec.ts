@@ -57,7 +57,7 @@ describe('Governance policy presentation migration', () => {
     structural = signal(false);
     requireMutation = jasmine.createSpy().and.callFake((key: string) => !structural() && permissions.has(key));
     api = jasmine.createSpyObj<ApiService>('ApiService', [
-      'getGovernanceCatalog','installGovernancePack','getGovernanceOverview','previewValidation','getEndpoints','getSwaggerSources','getStandards', 'getStandard', 'getRules', 'getAssignments', 'getValidationRuns', 'getComplianceReport',
+      'getGovernanceCatalog','installGovernancePack','getGovernanceOverview','previewBatchValidation','runBatchValidation','previewValidation','getEndpoints','getSwaggerSources','getStandards', 'getStandard', 'getRules', 'getAssignments', 'getValidationRuns', 'getComplianceReport',
       'getTeams', 'getSystems', 'getEnvironments', 'createStandard', 'updateStandard', 'deleteStandard',
       'createRule', 'updateRule', 'deleteRule', 'createAssignment', 'removeAssignment', 'deleteValidationRun', 'runValidation'
     ]);
@@ -444,6 +444,55 @@ describe('Governance policy presentation migration', () => {
     await harness.fixture.whenStable();
     harness.detectChanges();
     expect(harness.routeNativeElement?.querySelector('.gov-finding')).not.toBeNull();
+  });
+
+  it('opens combined evaluation directly from the standards page for an authorized runner', async () => {
+    permissions.add('governance.run');permissions.add('systems.view');
+    const {harness,element}=await render();
+    const link=element.querySelector<HTMLAnchorElement>('.batch-validate-entry')!;
+    expect(link.getAttribute('href')).toContain('mode=batch');
+    link.click();await harness.fixture.whenStable();harness.detectChanges();
+    const c=harness.routeDebugElement!.componentInstance as ValidationRunnerComponent;
+    expect(c.batchMode).toBeTrue();expect(c.scopeType).toBe('system');expect(c.readyToRun).toBeFalse();
+    expect(api.runBatchValidation).not.toHaveBeenCalled();
+  });
+
+  it('previews all applicable standards and presents independent reports, including a skipped standard', async () => {
+    permissions.add('governance.run');permissions.add('systems.view');
+    const rows=[{standardId:standard.id,standardName:standard.name,activeRules:2,endpointCount:2,assignmentCount:0,outcome:'Ready' as const},
+      {standardId:'standard-b',standardName:'HTTP standards',activeRules:5,endpointCount:2,assignmentCount:1,outcome:'Ready' as const},
+      {standardId:'standard-c',standardName:'Other resource',activeRules:3,endpointCount:0,assignmentCount:1,outcome:'OutOfScope' as const}];
+    api.previewBatchValidation.and.returnValue(of({success:true,data:{planKey:'batch-key',standards:rows,totalChecks:14,eligibleStandards:2,canRun:true}}));
+    api.runBatchValidation.and.returnValue(of({success:true,data:{completed:2,failed:0,skipped:1,plannedChecks:14,standards:[
+      {standardId:standard.id,standardName:standard.name,outcome:'Completed',run},
+      {standardId:'standard-b',standardName:'HTTP standards',outcome:'Completed',run:{...run,id:'run-b',standardId:'standard-b',standardName:'HTTP standards',overallComplianceScore:100}},
+      {standardId:'standard-c',standardName:'Other resource',outcome:'Skipped',message:'OutOfScope'}]}}));
+    const {harness,element}=await render('/workbench/governance/validate');
+    const c=harness.routeDebugElement!.componentInstance as ValidationRunnerComponent;
+    element.querySelectorAll<HTMLButtonElement>('.batch-mode button')[1].click();harness.detectChanges();
+    expect(c.batchMode).toBeTrue();expect(c.scopeType).toBe('system');expect(c.readyToRun).toBeFalse();
+    expect(api.previewBatchValidation).not.toHaveBeenCalled();c.run();expect(api.runBatchValidation).not.toHaveBeenCalled();
+    c.form.patchValue({scopeSystemId:'system-a'});harness.detectChanges();
+    expect(api.previewBatchValidation).toHaveBeenCalledWith({scopeSystemId:'system-a'});expect(c.readyToRun).toBeTrue();
+    expect(element.querySelectorAll('.batch-row').length).toBe(3);
+    c.run();harness.detectChanges();
+    expect(api.runBatchValidation).toHaveBeenCalledWith({scopeSystemId:'system-a'},'batch-key');
+    expect(api.runValidation).not.toHaveBeenCalled();
+    expect(element.querySelectorAll('.batch-result-card').length).toBe(3);
+    expect(element.querySelectorAll('.batch-result-card a').length).toBe(2);
+    expect(element.querySelector('.batch-result-card a')?.getAttribute('href')).toContain('/runs/run-a/report');
+    expect(element.textContent).toContain('Not evaluated');
+  });
+
+  it('invalidates old batch previews when the user changes resource and rejects an unavailable batch', async () => {
+    permissions.add('governance.run');permissions.add('systems.view');
+    const previous=new Subject<any>();
+    api.previewBatchValidation.and.callFake(scope=>scope.scopeSystemId==='system-old'?previous:of({success:true,data:{planKey:'new',standards:[],totalChecks:0,eligibleStandards:0,canRun:false,message:'No active standards'}}));
+    const {harness}=await render('/workbench/governance/validate');const c=harness.routeDebugElement!.componentInstance as ValidationRunnerComponent;
+    c.selectMode(true);c.form.patchValue({scopeSystemId:'system-old'});expect(c.previewLoading()).toBeTrue();
+    c.form.patchValue({scopeSystemId:'system-new'});
+    previous.next({success:true,data:{planKey:'stale',standards:[],totalChecks:1,eligibleStandards:1,canRun:true}});
+    expect(c.batchPreview()?.planKey).toBe('new');expect(c.readyToRun).toBeFalse();c.run();expect(api.runBatchValidation).not.toHaveBeenCalled();
   });
 
   it('previews the exact selected scope and prevents incomplete or zero endpoint execution',async()=>{

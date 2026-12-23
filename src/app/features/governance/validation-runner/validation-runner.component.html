@@ -12,10 +12,14 @@
       <div class="gov-rule-steps"><span><b>1</b>{{b('Standard','المعيار')}}</span><i></i><span><b>2</b>{{b('Scope','النطاق')}}</span><i></i><span class="current"><b>3</b>{{b('Review','المراجعة')}}</span></div>
       <div *ngIf="loading()" class="gov-state" role="status">{{ 'gov.loading' | t }}</div>
       <form *ngIf="!loading() && canRun()" [formGroup]="form" (ngSubmit)="run()">
-        <div class="form-group"><label>{{b('API standard','معيار API')}} *</label><p-dropdown formControlName="standardId" [options]="standards()" optionLabel="name" optionValue="id" [filter]="true" [placeholder]="b('Select a standard','اختر معيارًا')" appendTo="body" styleClass="wb-toolbar-dropdown"></p-dropdown></div>
+        <div class="form-group"><label>{{b('Evaluation mode','طريقة الفحص')}}</label>
+          <div class="batch-mode"><button type="button" [class.selected]="!batchMode" [attr.aria-pressed]="!batchMode" [disabled]="running()" (click)="selectMode(false)"><i class="pi pi-list"></i><div><strong>{{b('One standard','معيار واحد')}}</strong><small>{{b('Choose a specific standard.','اختر معيارًا محددًا.')}}</small></div></button>
+          <button type="button" [class.selected]="batchMode" [attr.aria-pressed]="batchMode" [disabled]="running()" (click)="selectMode(true)"><i class="pi pi-check-square"></i><div><strong>{{b('All approved standards','كل المعايير المعتمدة')}}</strong><small>{{b('Evaluate applicable active standards together.','افحص المعايير المفعلة المنطبقة دفعة واحدة.')}}</small></div></button></div>
+        </div>
+        <div class="form-group" *ngIf="!batchMode"><label>{{b('API standard','معيار API')}} *</label><p-dropdown formControlName="standardId" [options]="standards()" optionLabel="name" optionValue="id" [filter]="true" [placeholder]="b('Select a standard','اختر معيارًا')" appendTo="body" styleClass="wb-toolbar-dropdown"></p-dropdown></div>
         <div class="gov-rule-info" *ngIf="preview() as p"><i class="pi pi-shield"></i><div><strong>{{p.activeRules}} {{'gov.activeRules' | t}}</strong><p>{{p.assignmentCount}} {{'gov.assignments' | t}}</p></div></div>
         <div class="form-group"><label>{{b('Scope','النطاق')}} *</label><div class="gov-scope-grid">
-          <button type="button" *ngFor="let c of scopeChoices" [class.selected]="scopeType===c.value" [disabled]="!canSelectScope(c.value) || running()" [attr.aria-pressed]="scopeType===c.value" (click)="setScope(c.value)"><i class="pi" [ngClass]="scopeType===c.value?'pi-check-circle':'pi-circle'"></i><div><strong>{{b(c.en,c.ar)}}</strong><small>{{b(c.hint,c.hintAr)}}</small></div></button>
+          <button type="button" *ngFor="let c of visibleScopes" [class.selected]="scopeType===c.value" [disabled]="!canSelectScope(c.value) || running()" [attr.aria-pressed]="scopeType===c.value" (click)="setScope(c.value)"><i class="pi" [ngClass]="scopeType===c.value?'pi-check-circle':'pi-circle'"></i><div><strong>{{b(c.en,c.ar)}}</strong><small>{{b(c.hint,c.hintAr)}}</small></div></button>
         </div></div>
         <div class="form-group" *ngIf="scopeType==='team'"><label>{{b('Team','الفريق')}} *</label><p-dropdown formControlName="scopeTeamId" [options]="teams()" optionValue="id" optionLabel="name" [filter]="true" appendTo="body" styleClass="wb-toolbar-dropdown"></p-dropdown></div>
         <div class="form-group" *ngIf="scopeType==='system'"><label>{{b('System','النظام')}} *</label><p-dropdown formControlName="scopeSystemId" [options]="systems()" optionValue="id" optionLabel="name" [filter]="true" appendTo="body" styleClass="wb-toolbar-dropdown"></p-dropdown></div>
@@ -31,6 +35,10 @@
         <div class="gov-notice" *ngIf="preview()?.organizationWide">{{b('No assignments: all organization endpoints will be checked.','لا يوجد تخصيص: سيتم فحص جميع نقاط النهاية داخل المؤسسة.')}}</div>
         <div class="gov-notice" *ngIf="preview() && preview()!.activeRules===0">{{b('This standard has no active rules.','لا توجد قواعد مفعلة في هذا المعيار.')}}</div>
         <div class="gov-notice" *ngIf="preview() && preview()!.endpointCount===0">{{b('No endpoints in this scope. Select another resource.','لا توجد نقاط نهاية في هذا النطاق. اختر موردًا آخر.')}}</div>
+        <ng-container *ngIf="batchMode">
+          <p class="gov-notice">{{b('Only installed, active standards apply. Assigned standards respect their assignment; unassigned standards apply to the selected resource.','تُفحص المعايير المضافة والمفعلة فقط. المعايير المخصصة تحترم نطاق تخصيصها، وغير المخصصة تنطبق على المورد المحدد.')}}</p>
+          <p class="gov-error" *ngIf="batchPreview()?.message && !batchPreview()?.canRun">{{batchPreview()?.message}}</p>
+        </ng-container>
         <p *ngIf="errorMessage" class="gov-error" role="alert">{{errorMessage}}</p>
         <footer class="gov-run-footer"><small>{{b('Only saved contract metadata is evaluated.','يتم فحص بيانات العقود المحفوظة فقط.')}}</small><button type="submit" class="btn-primary" [disabled]="running()||!readyToRun"><i class="pi pi-play"></i> {{(running()?'gov.evaluating':'gov.evaluate')|t}}</button></footer>
       </form>
@@ -40,9 +48,23 @@
         <div *ngIf="previewLoading()" class="gov-state" role="status">{{b('Checking scope…','جاري التحقق من النطاق…')}}</div>
         <div *ngIf="previewError()" class="gov-error">{{b('Could not preview this scope.','تعذر معاينة هذا النطاق.')}} <button class="btn-secondary" (click)="refreshPreview()">{{'gov.retry'|t}}</button></div>
         <ng-container *ngIf="preview() as p"><dl class="gov-review-list"><div><dt>{{b('Scope','النطاق')}}</dt><dd>{{scopeResourceName||scopeLabel}}</dd></div><div><dt>{{'gov.activeRules'|t}}</dt><dd>{{p.activeRules}}</dd></div><div><dt>{{b('Endpoints in scope','نقاط النهاية داخل النطاق')}}</dt><dd>{{p.endpointCount}}</dd></div><div><dt>{{b('Systems','الأنظمة')}}</dt><dd>{{p.systemCount}}</dd></div><div><dt>{{b('Environments','البيئات')}}</dt><dd>{{p.environmentCount}}</dd></div></dl></ng-container>
+        <ng-container *ngIf="batchMode && batchPreview() as p">
+          <dl class="gov-review-list"><div><dt>{{b('Scope','النطاق')}}</dt><dd>{{scopeResourceName||scopeLabel}}</dd></div><div><dt>{{b('Included standards','المعايير المشمولة')}}</dt><dd>{{p.eligibleStandards}}</dd></div><div><dt>{{b('Planned rule evaluations','الفحوص المخططة')}}</dt><dd>{{p.totalChecks}}</dd></div></dl>
+          <div class="batch-rows"><article class="batch-row" *ngFor="let x of p.standards"><div><strong>{{x.standardName}}</strong><small>{{x.activeRules}} {{b('rules','قواعد')}} · {{x.endpointCount}} {{b('endpoints','نقاط نهاية')}}</small></div><span class="gov-badge" [class.muted]="x.outcome!=='Ready'">{{batchStatus(x.outcome)}}</span></article></div>
+        </ng-container>
         <div class="gov-rule-info"><i class="pi pi-info-circle"></i><div><strong>{{b('Contract metadata only','فحص بيانات العقود فقط')}}</strong><p>{{b('No live API requests are sent.','لن يتم إرسال طلبات إلى نقاط النهاية الحية.')}}</p></div></div>
       </section>
-      <section class="gov-panel gov-last-run"><h2>{{result()?('gov.results'|t):b('Last validation','آخر فحص')}}</h2>
+      <section class="gov-panel gov-last-run" *ngIf="batchMode"><h2>{{b('Combined evaluation results','نتائج الفحص الجماعي')}}</h2>
+        <div *ngIf="batchResult() as batch;else batchWaiting">
+          <dl class="gov-review-list"><div><dt>{{b('Evaluated standards','معايير تم فحصها')}}</dt><dd>{{batch.completed}}</dd></div><div><dt>{{b('Execution failures','تعذر تنفيذها')}}</dt><dd>{{batch.failed}}</dd></div><div><dt>{{b('Not evaluated','لم تُفحص')}}</dt><dd>{{batch.skipped}}</dd></div></dl>
+          <article class="batch-result-card" *ngFor="let x of batch.standards"><header><strong>{{x.standardName}}</strong><span class="gov-badge" [class.muted]="x.outcome!=='Completed'">{{batchStatus(x.outcome)}}</span></header>
+            <ng-container *ngIf="x.run as r"><div class="batch-score">{{r.overallComplianceScore==null?('gov.notEvaluated'|t):((r.overallComplianceScore|number:'1.0-1')+'%')}}</div><small>{{r.passedEndpoints}} / {{r.totalEndpoints}} {{'gov.compliant'|t}} · {{r.failedEndpoints}} {{'gov.failed'|t}} · {{r.totalEndpoints-r.passedEndpoints-r.failedEndpoints}} {{'gov.unverifiedEndpoints'|t}}</small><a class="btn-secondary" [routerLink]="[baseRoute,'runs',r.id,'report']">{{'gov.viewFindings'|t}}</a></ng-container>
+            <p *ngIf="x.message">{{batchMessage(x.message)}}</p>
+          </article>
+          <p class="gov-description">{{b('Individual reports are saved under each standard. Scores are intentionally separate.','حُفظ تقرير كل معيار في سجله. نسب الالتزام مستقلة ولا يتم جمعها.')}}</p>
+        </div><ng-template #batchWaiting><div class="gov-state" role="status">{{running()?b('Evaluating standards…','جاري فحص المعايير…'):b('Run the batch to see a result for each standard.','شغّل الفحص لعرض نتيجة كل معيار.')}}</div></ng-template>
+      </section>
+      <section *ngIf="!batchMode" class="gov-panel gov-last-run"><h2>{{result()?('gov.results'|t):b('Last validation','آخر فحص')}}</h2>
         <div *ngIf="(result()||lastRun()) as r;else noHistory">
           <div class="gov-run-score"><strong>{{r.overallComplianceScore==null?('gov.notEvaluated'|t):((r.overallComplianceScore|number:'1.0-1')+'%')}}</strong><div><b>{{'gov.score'|t}}</b><p>{{r.passedEndpoints}} / {{r.totalEndpoints}} {{'gov.compliant'|t}}</p></div></div>
           <p>{{r.status}} · {{r.createdAt|date:'short'}}</p>

@@ -22,7 +22,7 @@ import {
   ApiStandardDto, CreateStandardRequest, CatalogPack, CatalogInstallRequest,
   ApiStandardRuleDto, CreateRuleRequest,
   ApiStandardAssignmentDto, CreateAssignmentRequest,
-  ValidationRunDto, RunValidationRequest, GovernanceOverviewDto, ValidationPreviewDto,
+  ValidationRunDto, RunValidationRequest, GovernanceOverviewDto, ValidationPreviewDto, BatchValidationScope, BatchValidationPreview, BatchValidationResult,
   ValidationResultDto, ValidationStatus, ValidationSeverity,
   ComplianceReportDto, EndpointComplianceDto,
   OrganizationSubscription, SubscriptionUsage, AssignSubscriptionRequest,
@@ -425,6 +425,12 @@ export class ApiService {
     return this.http.get<ApiResponse<GovernanceOverviewDto>>(`${this.base}/governance/overview`);
   }
 
+  previewBatchValidation(scope:BatchValidationScope): Observable<ApiResponse<BatchValidationPreview>> {
+    return this.http.post<ApiResponse<BatchValidationPreview>>(`${this.base}/governance/validate/batch/preview`,{scope});
+  }
+  runBatchValidation(scope:BatchValidationScope,expectedPlanKey:string): Observable<ApiResponse<BatchValidationResult>> {
+    return this.http.post<ApiResponse<BatchValidationResult>>(`${this.base}/governance/validate/batch`,{scope,expectedPlanKey});
+  }
   previewValidation(payload:RunValidationRequest): Observable<ApiResponse<ValidationPreviewDto>> {
     return this.http.post<ApiResponse<ValidationPreviewDto>>(`${this.base}/governance/validate/preview`,payload);
   }

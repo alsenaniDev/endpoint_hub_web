@@ -33,6 +33,7 @@ export class GovernanceStandardsComponent implements OnInit {
   readonly workbench = inject(Router).url.startsWith('/workbench');
   readonly structuralOnly = this.organization.structuralOnly;
   readonly canManage = computed(() => this.organization.canMutate() && this.organization.hasPermission('governance.manage'));
+  readonly canRun = computed(() => this.organization.canMutate() && this.organization.hasPermission('governance.run'));
   // Paused until assisted document analysis is ready. Keep the existing importer intact.
   readonly pdfImportEnabled: boolean = false;
   readonly canImportPdf = computed(() => this.pdfImportEnabled && this.canManage());
