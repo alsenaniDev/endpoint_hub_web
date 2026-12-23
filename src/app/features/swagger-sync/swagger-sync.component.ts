@@ -62,6 +62,10 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
   readonly urlActionNotice = signal<string | null>(null);
   readonly actionError = signal<string | null>(null);
   readonly intakeOpen = signal(false);
+  readonly managedSource = signal<SwaggerSourceDto | null>(null);
+  readonly deleteSourcePending = signal(false);
+  readonly manageBusy = signal(false);
+  readonly manageError = signal<string | null>(null);
   readonly intakeLoading = signal(false);
   readonly intakeError = signal<string | null>(null);
   readonly intakeEnvironmentId = signal<string | null>(null);
@@ -77,6 +81,8 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
     this.intakeOpen.set(true);
     this.intakeLoading.set(true);
     this.intakeError.set(null);
+    this.managedSource.set(null);
+    const preferredEnvironmentId = this.selectedSource()?.environmentId;
     this.intakeEnvironmentId.set(null);
     this.intakeEnvironments.set([]);
     let page = 1;
@@ -89,7 +95,10 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: items => {
-        this.intakeEnvironments.set(items.filter(e => e.isActive).map(e => ({ id: e.id, label: e.systemName + ' / ' + e.name })));
+        const environments = items.filter(e => e.isActive).map(e => ({ id: e.id, label: e.systemName + ' / ' + e.name }));
+        this.intakeEnvironments.set(environments);
+        if (this.intakeOpen() && environments.some(e => e.id === preferredEnvironmentId))
+          this.intakeEnvironmentId.set(preferredEnvironmentId!);
         this.intakeLoading.set(false);
       },
       error: () => { this.intakeError.set('swaggerWorkspace.intakeLoadFailed'); this.intakeLoading.set(false); }
@@ -100,6 +109,42 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
     this.intakeEnvironmentId.set(null);
     this.loadStatus();
   }
+  openManageSource(): void {
+    const source = this.sourceMetadata();
+    const selected = this.selectedSource();
+    if (!this.canConfigureSources() || !source || source.id !== selected?.swaggerSourceId || source.environmentId !== selected.environmentId) return;
+    this.managedSource.set(source);
+    this.deleteSourcePending.set(false);
+    this.manageError.set(null);
+  }
+
+  closeManageSource(): void {
+    if (this.manageBusy()) return;
+    this.managedSource.set(null);
+    this.deleteSourcePending.set(false);
+    this.manageError.set(null);
+    this.loadStatus();
+  }
+
+  deleteManagedSource(): void {
+    const source = this.managedSource();
+    if (!source || !this.deleteSourcePending() || this.manageBusy() || !this.canConfigureSources() ||
+        !this.organization.requireMutation('environments.manage')) return;
+    this.manageBusy.set(true);
+    this.manageError.set(null);
+    this.api.deleteSwaggerSource(source.environmentId, source.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: result => {
+        this.manageBusy.set(false);
+        if (!result.success) { this.manageError.set(subscriptionRestrictionKey(result.message)); return; }
+        this.closeManageSource();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.manageBusy.set(false);
+        this.manageError.set(apiErrorKey(error.status));
+      }
+    });
+  }
+
   readonly syncLogs = signal<SyncLog[]>([]);
   readonly logsLoading = signal(false);
   readonly logsError = signal<string | null>(null);

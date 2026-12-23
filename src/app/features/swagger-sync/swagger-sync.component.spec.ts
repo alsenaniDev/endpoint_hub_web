@@ -40,7 +40,7 @@ describe('Swagger source documentation workspace', () => {
     api = jasmine.createSpyObj<ApiService>('ApiService', [
       'getAllSyncStatus', 'getSwaggerSources', 'getEndpoints', 'getEndpoint', 'getEnvironments',
       'getSyncSchedule', 'updateSyncSchedule', 'triggerAllSync', 'syncSwagger', 'getSyncLogs',
-      'getOpenApiIngestCredentials', 'syncReviewedSwagger', 'pauseSwaggerUrlSource'
+      'getOpenApiIngestCredentials', 'syncReviewedSwagger', 'pauseSwaggerUrlSource', 'deleteSwaggerSource'
     ]);
     api.getAllSyncStatus.and.returnValue(of({ success: true, data: [sourceA, sourceB] }));
     api.getOpenApiIngestCredentials.and.returnValue(of({ success: true, data: [] }));
@@ -151,11 +151,54 @@ describe('Swagger source documentation workspace', () => {
     }
   });
 
-  it('shows file and CI intake only to users allowed to manage environments', async () => {
+  it('keeps source creation out of the selected source workspace and opens it only from Add source', async () => {
     permissions.add('environments.manage');
-    const { element } = await render();
-    expect(element.querySelector('app-openapi-intake-panel')).not.toBeNull();
-    expect(api.getOpenApiIngestCredentials).toHaveBeenCalled();
+    api.getEnvironments.and.returnValue(of({success:true,data:{items:[{
+      id:'env-a',name:'Production',systemName:'Identity API',systemId:'sys',isActive:true,baseUrl:'',
+      endpointCount:1,environmentType:'Development',createdAt:''
+    }],totalCount:1,pageNumber:1,pageSize:20,totalPages:1,hasNextPage:false,hasPreviousPage:false}}));
+    const { element, harness, component } = await render();
+    expect(element.querySelector('app-openapi-intake-panel')).toBeNull();
+    expect(api.getOpenApiIngestCredentials).not.toHaveBeenCalled();
+    element.querySelector<HTMLButtonElement>('[data-add-openapi]')!.click();
+    harness.detectChanges();
+    expect(component.intakeEnvironmentId()).toBe('env-a');
+    expect(element.querySelectorAll('app-side-drawer app-openapi-intake-panel').length).toBe(1);
+    expect(element.querySelectorAll('.intake-methods button').length).toBe(3);
+    expect(element.querySelector('.api-source-context app-openapi-intake-panel')).toBeNull();
+  });
+
+  it('opens selected source management without creation controls and confirms a scoped delete', async () => {
+    permissions.add('environments.manage');
+    api.deleteSwaggerSource.and.returnValue(of({success:true,data:true}));
+    const { element, harness } = await render();
+    element.querySelector<HTMLButtonElement>('[data-manage-openapi]')!.click();
+    harness.detectChanges();
+    const drawer = element.querySelector('app-side-drawer')!;
+    expect(drawer.textContent).toContain('Identity v1');
+    expect(drawer.querySelector('.intake-methods')).toBeNull();
+    expect(drawer.querySelector('a')?.getAttribute('href')).toContain('configureSwagger=env-a');
+    expect(api.deleteSwaggerSource).not.toHaveBeenCalled();
+    drawer.querySelector<HTMLButtonElement>('[data-delete-source]')!.click();
+    harness.detectChanges();
+    expect(api.deleteSwaggerSource).not.toHaveBeenCalled();
+    drawer.querySelector<HTMLButtonElement>('[data-confirm-delete-source]')!.click();
+    expect(api.deleteSwaggerSource).toHaveBeenCalledOnceWith('env-a','source-a');
+  });
+
+  it('reuses the manual file panel only to replace the selected named source', async () => {
+    permissions.add('environments.manage');
+    api.getAllSyncStatus.and.returnValue(of({success:true,data:[{...sourceA,swaggerUrl:'manual-upload://demo'}]}));
+    api.getSwaggerSources.and.returnValue(of({success:true,data:[{...metadata,kind:'ManualUpload',url:'manual-upload://demo'}]}));
+    const { element, harness } = await render();
+    element.querySelector<HTMLButtonElement>('[data-manage-openapi]')!.click();
+    harness.detectChanges();
+    const drawer = element.querySelector('app-side-drawer')!;
+    expect(drawer.querySelector('.intake-methods')).toBeNull();
+    expect(drawer.textContent).toContain('swaggerWorkspace.reuploadSource');
+    const name = drawer.querySelector<HTMLInputElement>('app-openapi-intake-panel input[maxlength="100"]')!;
+    expect(name.disabled).toBeTrue();
+    expect(name.value).toBe('Identity v1');
   });
 
 

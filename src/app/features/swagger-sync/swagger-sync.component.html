@@ -300,8 +300,28 @@
                   <p *ngIf="!intakeEnvironments().length" role="status">{{ 'swaggerWorkspace.noActiveEnvironments' | t }}
                     <a class="eh-action-link" routerLink="/workbench/environments">{{ 'environments.title' | t }}</a>
                   </p>
-                  <app-openapi-intake-panel *ngFor="let targetId of intakeTarget()" [environmentId]="targetId" (sourceChanged)="loadStatus()"></app-openapi-intake-panel>
+                  <app-openapi-intake-panel *ngFor="let targetId of intakeTarget()" [environmentId]="targetId" [creationOnly]="true" (sourceChanged)="loadStatus()"></app-openapi-intake-panel>
                 </ng-container>
+              </div>
+            </app-side-drawer>
+            <app-side-drawer *ngIf="managedSource() as managed" [title]="'swaggerWorkspace.manageSources' | t"
+              [closeLabel]="'common.close' | t" [busy]="manageBusy()" (dismissed)="closeManageSource()">
+              <div class="swagger-intake-drawer" *ngIf="canConfigureSources()">
+                <div class="wb-form-section">
+                  <strong>{{ managed.label }}</strong>
+                  <p>{{ 'swaggerWorkspace.manageExistingHint' | t }}</p>
+                  <a *ngIf="managed.kind === 'Url' || managed.url.startsWith('https://') || managed.url.startsWith('http://')"
+                    class="api-button" routerLink="/workbench/environments" [queryParams]="{configureSwagger: managed.environmentId}">{{ 'openApiImport.url.openEnvironment' | t }}</a>
+                </div>
+                <app-openapi-intake-panel *ngIf="managed.kind === 'ManualUpload' || managed.kind === 'CiPush' || managed.url.startsWith('manual-upload://') || managed.url.startsWith('ci-push://')"
+                  [environmentId]="managed.environmentId" [managedSource]="managed" (sourceChanged)="loadStatus()"></app-openapi-intake-panel>
+                <div class="wb-form-section" *ngIf="manageError()" role="alert">{{ manageError()! | t }}</div>
+                <div class="wb-form-section" *ngIf="deleteSourcePending()">
+                  <p role="alert">{{ 'swaggerWorkspace.deleteSourceConfirm' | t }} <strong>{{ managed.label }}</strong></p>
+                  <button type="button" class="api-button" (click)="deleteSourcePending.set(false)" [disabled]="manageBusy()">{{ 'common.cancel' | t }}</button>
+                  <button type="button" class="api-button" data-confirm-delete-source (click)="deleteManagedSource()" [disabled]="manageBusy()">{{ 'common.confirm' | t }}</button>
+                </div>
+                <button *ngIf="!deleteSourcePending()" type="button" class="api-button" data-delete-source (click)="deleteSourcePending.set(true)">{{ 'common.delete' | t }}</button>
               </div>
             </app-side-drawer>
             <div *ngIf="running()" class="api-notice" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i>{{ 'swaggerSync.running' | t }}</div>
@@ -350,7 +370,8 @@
                         <span class="api-source-icon"><i class="pi pi-file" aria-hidden="true"></i></span>
                         <h2>{{ organization.structuralOnly() ? ('common.restrictedLabel' | t) : (sourceMetadata()?.label || source.environmentName) }}</h2>
                         <span class="api-status" [attr.data-status]="source.lastStatus">{{ source.lastStatus || ('swaggerSync.neverSynced' | t) }}</span>
-                        <div class="api-source-actions"><a *ngIf="canConfigureSources()" class="api-button" routerLink="/workbench/environments" [queryParams]="{configureSwagger: source.environmentId}">{{ 'swaggerWorkspace.manageSources' | t }}</a>
+                        <div class="api-source-actions"><button *ngIf="canConfigureSources() && source.swaggerSourceId" type="button" class="api-button" data-manage-openapi [disabled]="sourceLoading() || !sourceMetadata()" (click)="openManageSource()">{{ 'swaggerWorkspace.manageSources' | t }}</button>
+                        <a *ngIf="canConfigureSources() && !source.swaggerSourceId" class="api-button" routerLink="/workbench/environments" [queryParams]="{configureSwagger: source.environmentId}">{{ 'swaggerWorkspace.manageSources' | t }}</a>
                         <button *ngIf="canRun() && isUrlSource(source)" class="api-button" [disabled]="urlActionBusy() || syncingEnvId() === source.environmentId" (click)="openUrlAction(source, 'sync')">
                           <i class="pi pi-sync" aria-hidden="true"></i>{{ (syncingEnvId() === source.environmentId ? 'swaggerSync.running' : 'swaggerWorkspace.syncThisSource') | t }}
                         </button>
@@ -364,7 +385,6 @@
                         <span *ngIf="source.lastSyncedAt">{{ 'swaggerSync.col.lastSync' | t }} {{ source.lastSyncedAt | date:'short' }}</span>
                         <span *ngIf="!canRun()"><i class="pi pi-lock" aria-hidden="true"></i>{{ 'swaggerWorkspace.syncRestricted' | t }}</span>
                       </div>
-                      <app-openapi-intake-panel *ngIf="canConfigureSources()" [environmentId]="source.environmentId"></app-openapi-intake-panel>
                       <nav class="api-workspace-tabs" [attr.aria-label]="'swaggerWorkspace.sections' | t">
                         <button [class.active]="activeTab() === 'source'" (click)="activeTab.set('source')">{{ 'swaggerWorkspace.sourceDetails' | t }}</button>
                         <button [class.active]="activeTab() === 'synchronization'" (click)="openSynchronization()">{{ 'swaggerWorkspace.synchronization' | t }}</button>
