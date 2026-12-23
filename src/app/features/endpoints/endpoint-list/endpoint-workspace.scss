@@ -46,6 +46,15 @@
   .explorer-pane-body { display:flex; flex:1; flex-direction:column; min-inline-size:0; }
   .explorer-heading { display: flex; align-items: center; justify-content: space-between; padding: 15px 14px 10px; }
   .explorer-heading h1 { margin: 0; font-size: 13px; font-weight: 650; }
+  .integration-guide-download {
+    display: flex; align-items: center; justify-content: center; gap: .45rem;
+    margin: 0 12px 12px; padding: .55rem .65rem; min-block-size: 38px;
+    border: 1px solid var(--wb-border); border-radius: var(--eh-card-radius);
+    color: var(--wb-ink); background: var(--wb-surface); font: inherit;
+    font-size: .8rem; font-weight: 600; text-align: center; cursor: pointer;
+  }
+  .integration-guide-download:hover { background: var(--wb-accent-soft); color: var(--wb-accent); }
+  .integration-guide-download:focus-visible { outline: 2px solid var(--wb-accent); outline-offset: 2px; }
   .explorer-controls { display: grid; gap: 10px; min-inline-size: 0; margin: 0 12px 12px; padding: 10px; border: 1px solid var(--wb-border); border-radius: var(--eh-card-radius); background: var(--wb-surface); }
   .explorer-search { margin: 0; }
   .explorer-search span { font-size: 10px; flex: 1; }

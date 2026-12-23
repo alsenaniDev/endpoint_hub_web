@@ -255,10 +255,14 @@
                 <button (click)="collapseAll()">{{ 'endpoints.collapseAll' | t }}</button>
                 <button *ngIf="canMutate()" (click)="toggleSelectionMode()">{{ 'workspace.selectEndpoints' | t }}</button>
                 <button *ngIf="canMutate()" (click)="openSharePanel()">{{ 'endpoints.shareFavorites' | t }}</button>
-                <button *ngIf="canExport()" (click)="exportAll()">{{ 'endpoints.export' | t }}</button>
+
               </div>
             </details>
           </header>
+
+          <button *ngIf="canExport()" type="button" class="integration-guide-download" (click)="exportAll()">
+            <i class="pi pi-download" aria-hidden="true"></i>{{ 'endpoints.export' | t }}
+          </button>
 
           <div class="explorer-controls wb-resource-filters" role="search" [attr.aria-label]="'endpoints.searchPlaceholder' | t">
             <div class="explorer-search wb-filter-search">

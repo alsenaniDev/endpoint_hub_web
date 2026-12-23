@@ -581,7 +581,7 @@
   "common.run": "Run",
   "common.refresh": "Refresh",
   "common.export": "Export Docs",
-  "endpoints.export": "Export Endpoints",
+  "endpoints.export": "Download Integration Guide",
   "common.noDescription": "No description",
   "common.allTeams": "All Teams",
   "common.allSystems": "All Systems",

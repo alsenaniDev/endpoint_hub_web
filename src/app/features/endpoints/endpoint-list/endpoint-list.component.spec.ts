@@ -458,6 +458,21 @@ describe('EndpointListComponent resource workspace', () => {
     expect(component.activeEndpoint()).toBeNull();
   });
 
+  it('shows a direct Integration Guide button only to authorized members and downloads on click', async () => {
+    permissions.add('export.view');
+    const { element } = await render();
+    const button = element.querySelector<HTMLButtonElement>('.integration-guide-download')!;
+    expect(button).not.toBeNull();
+    expect(button.textContent).toContain('endpoints.export');
+    button.click();
+    expect(exportDoc.export).toHaveBeenCalledWith(jasmine.objectContaining({ type: 'system', label: 'All Endpoints' }));
+  });
+
+  it('does not expose the Integration Guide button without export permission', async () => {
+    const { element } = await render();
+    expect(element.querySelector('.integration-guide-download')).toBeNull();
+  });
+
   it('preserves authorized contextual export and favorite commands', async () => {
     permissions.add('export.view');
     const { component } = await render();

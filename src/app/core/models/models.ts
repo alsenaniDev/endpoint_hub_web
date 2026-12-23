@@ -6,7 +6,7 @@ export interface AuthResult { accessToken: string; refreshToken: string; usernam
 export interface UserProfile { id: string; username: string; email: string; fullName?: string; role: string | null; lastLoginAt?: string; createdAt: string; teamId?: string; teamName?: string; permissions: string[]; }
 export interface UpdateProfileRequest { username: string; fullName?: string; }
 export interface ChangePasswordRequest { currentPassword: string; newPassword: string; }
-export interface OrganizationSubscription { organizationId: string; planCode: string; planVersion: number; status: number | string; activationSource: number; startsAt: string; accessEndsAt?: string; createdAt: string; updatedAt?: string; }
+export interface OrganizationSubscription { organizationId: string; planCode: string; planVersion: number; planNameEn?: string; planNameAr?: string; status: number | string; activationSource: number; startsAt: string; accessEndsAt?: string; createdAt: string; updatedAt?: string; }
 export interface SubscriptionUsageLimits { members?: number; environments?: number; endpoints?: number; teams?: number; systems?: number; }
 export interface SubscriptionUsage { members: number; teams: number; systems: number; environments: number; endpoints: number; scheduledJobs: number | null; endpointExecutionsThisMonthlyPeriod?: number; usagePeriodStartsAt?: string; usagePeriodEndsAt?: string; limits?: SubscriptionUsageLimits; testRequests?: { limit: number; remaining: number; resetsAtUtc: string; isDaily?: boolean } | null; }
 export interface AssignSubscriptionRequest { planCode: string; accessEndsAt: string; reason: string; }

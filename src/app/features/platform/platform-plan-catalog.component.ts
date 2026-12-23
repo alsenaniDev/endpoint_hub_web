@@ -1,5 +1,11 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, EventEmitter, Input, Output, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { DropdownModule } from 'primeng/dropdown';
+import { finalize } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ApiService } from '../../core/services/api.service';
+import { SideDrawerComponent } from '../../shared/components/side-drawer/side-drawer.component';
 import { PlatformPlanLimitsComponent } from './platform-plan-limits.component';
 import type { PlatformPlanDetails, PlatformPlanSummary } from '../../core/services/api.service';
 
@@ -10,8 +16,9 @@ export interface PlatformPlanGroup {
   history: PlatformPlanSummary[];
 }
 
-// Mirror SubscriptionPlansController.GetPlans: select the newest eligible revision
-// for each plan code, not the newest revision regardless of its lifecycle status.
+// Administrative catalog includes hidden pilot plans, but never other hidden plans.
+// Public visibility remains separate from administrative assignment.
+export const isPrivateTrial = (code: string): boolean => code.startsWith('pilot-');
 export function groupPlatformPlanRevisions(plans: readonly PlatformPlanSummary[]): PlatformPlanGroup[] {
   const byCode = new Map<string, PlatformPlanSummary[]>();
   for (const plan of plans) {
@@ -23,7 +30,7 @@ export function groupPlatformPlanRevisions(plans: readonly PlatformPlanSummary[]
   return [...byCode.entries()].map(([code, revisions]) => {
     revisions.sort((a, b) => b.version - a.version);
     const current = revisions.find(plan => plan.isPublished && !plan.isArchived &&
-      plan.isVisible && plan.isAvailableForAssignment);
+      (plan.isVisible || isPrivateTrial(plan.code)) && plan.isAvailableForAssignment);
     return {
       code,
       current,
@@ -37,12 +44,15 @@ export function groupPlatformPlanRevisions(plans: readonly PlatformPlanSummary[]
 @Component({
   selector: 'eh-platform-plan-catalog',
   standalone: true,
-  imports: [CommonModule, PlatformPlanLimitsComponent],
+  imports: [CommonModule, FormsModule, DropdownModule, SideDrawerComponent, PlatformPlanLimitsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="catalog-heading">
       <h2 id="plans-heading">{{ label('كتالوج الباقات', 'Plan catalog') }}</h2>
       <span *ngIf="groups.length" class="count wb-admin-badge" [attr.aria-label]="label('عدد الباقات:', 'Plan count:') + ' ' + groups.length">{{ groups.length }}</span>
+      <button type="button" class="btn-primary create-trial-button" [disabled]="!templates.length" (click)="openCreate()">
+        <i class="pi pi-plus" aria-hidden="true"></i>{{ label('إنشاء خطة خاصة', 'Create private plan') }}
+      </button>
     </div>
     <p class="catalog-description">{{ label('استعرض الإصدارات الحالية وأدر حدود الموارد.', 'View current revisions and manage resource limits.') }}</p>
     <p *ngIf="!groups.length">{{ label('لا توجد باقات.', 'No plans are configured.') }}</p>
@@ -66,6 +76,7 @@ export function groupPlatformPlanRevisions(plans: readonly PlatformPlanSummary[]
           <button *ngIf="editorSource(group)" type="button" class="btn-primary plan-limits-button" (click)="openLimits(group)">
             <i class="pi pi-sliders-h" aria-hidden="true"></i>{{ label('تعديل الحدود', 'Edit limits') }}
           </button>
+          <p *ngIf="isPrivateTrial(group.code)" class="internal-note">{{ label('خطة خاصة · تعيين إداري فقط', 'Private plan · admin assignment only') }}</p>
           <p *ngIf="group.code === 'private-beta'" class="internal-note">{{ label('باقة اختبار داخلية', 'Internal testing plan') }}</p>
         </div>
         <details *ngIf="group.history.length">
@@ -82,12 +93,34 @@ export function groupPlatformPlanRevisions(plans: readonly PlatformPlanSummary[]
         </details>
       </li>
     </ul>
+    <app-side-drawer *ngIf="creating" [title]="label('إنشاء خطة خاصة', 'Create private plan')"
+      [closeLabel]="label('إغلاق', 'Close')" [busy]="createBusy()" (dismissed)="creating = false">
+      <div class="trial-editor">
+        <p>{{ label('انسخ حدود خطة موجودة ثم عدّلها. لن تظهر هذه الخطة في صفحة الباقات العامة.', 'Copy an existing plan, then customize its limits. It stays out of the public pricing page.') }}</p>
+        <label for="trial-name-ar">{{ label('اسم الخطة بالعربية *', 'Arabic plan name *') }}</label>
+        <input id="trial-name-ar" maxlength="100" [(ngModel)]="nameAr" [disabled]="createBusy()">
+        <label for="trial-name-en">{{ label('اسم الخطة بالإنجليزية (اختياري)', 'English plan name (optional)') }}</label>
+        <input id="trial-name-en" maxlength="100" [(ngModel)]="nameEn" [disabled]="createBusy()">
+        <label for="trial-template">{{ label('نسخ من خطة *', 'Copy settings from *') }}</label>
+        <p-dropdown inputId="trial-template" appendTo="body" styleClass="wb-toolbar-dropdown"
+          [options]="templates" optionLabel="label" optionValue="id" [(ngModel)]="templateId" [disabled]="createBusy()"></p-dropdown>
+        <p *ngIf="createError()" role="alert">{{ createError() }}</p>
+        <button type="button" class="btn-primary" [disabled]="createBusy() || !nameAr.trim() || !templateId" (click)="createTrial()">
+          {{ label('إنشاء مسودة وتعديل الحدود', 'Create draft and edit limits') }}
+        </button>
+      </div>
+    </app-side-drawer>
     <eh-platform-plan-limits *ngIf="editing as record" [source]="record.source" [published]="record.published"
       [arabic]="arabic" (closed)="editing = null" (changed)="planChanged.emit($event)"></eh-platform-plan-limits>
   `,
   styles: [`
     :host { display:block; min-inline-size:0; }
-    .catalog-heading { display:flex; align-items:center; justify-content:space-between; gap:.75rem; }
+    .catalog-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.75rem; }
+    .create-trial-button { margin-inline-start:auto; min-block-size:44px; }
+    .trial-editor { display:grid; gap:.75rem; }
+    .trial-editor p { font-size:.85rem; line-height:1.5; }
+    .trial-editor label { font-size:.85rem; font-weight:600; }
+    .trial-editor input { width:100%; min-block-size:42px; border:1px solid var(--wb-border,var(--border)); border-radius:var(--eh-card-radius); color:var(--text); background:var(--wb-surface,var(--bg-surface)); padding:.55rem; }
     h2, h3, p { margin:0; }
     h2 { font-size:1.3rem; }
     h3 { font-size:1rem; line-height:1.4; overflow-wrap:anywhere; }
@@ -123,6 +156,47 @@ export function groupPlatformPlanRevisions(plans: readonly PlatformPlanSummary[]
 })
 export class PlatformPlanCatalogComponent {
   protected groups: PlatformPlanGroup[] = [];
+  private readonly api = inject(ApiService);
+  private readonly destroy = inject(DestroyRef);
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  protected readonly isPrivateTrial = isPrivateTrial;
+  protected readonly createBusy = signal(false);
+  protected readonly createError = signal('');
+  protected creating = false;
+  protected nameAr = '';
+  protected nameEn = '';
+  protected templateId = '';
+
+  protected get templates(): { id: string; label: string; code: string }[] {
+    return this.groups.flatMap(g => g.current && g.code !== 'private-beta'
+      ? [{ id: g.current.id, label: this.planName(g.current), code: g.code }] : []);
+  }
+
+  protected openCreate(): void {
+    this.nameAr = ''; this.nameEn = ''; this.createError.set('');
+    this.templateId = this.templates.find(t => t.code === 'free')?.id ?? this.templates[0]?.id ?? '';
+    this.creating = true;
+  }
+
+  protected createTrial(): void {
+    const nameAr = this.nameAr.trim(), nameEn = this.nameEn.trim() || nameAr;
+    if (!nameAr || !this.templates.some(t => t.id === this.templateId) || this.createBusy()) return;
+    this.createBusy.set(true); this.createError.set('');
+    this.api.createPrivateTrialPlan(this.templateId, nameEn, nameAr).pipe(
+      takeUntilDestroyed(this.destroy), finalize(() => this.createBusy.set(false))).subscribe({
+      next: result => {
+        const draft = result.data;
+        if (!result.success || !draft || !isPrivateTrial(draft.code) || draft.isPublished || draft.isVisible || draft.isAvailableForAssignment) {
+          this.createError.set(this.label('تعذر إنشاء الخطة الخاصة.', 'Could not create the private plan.')); return;
+        }
+        this.creating = false;
+        this.planChanged.emit(draft);
+        this.editing = { source: draft, published: null };
+        this.changeDetector.markForCheck();
+      },
+      error: () => this.createError.set(this.label('تعذر إنشاء الخطة. أعد فتح القائمة للتحقق قبل المحاولة مجددًا.', 'Creation was not confirmed. Reopen the catalog to verify before retrying.'))
+    });
+  }
 
   @Input({ required: true }) set plans(plans: readonly PlatformPlanSummary[]) {
     this.groups = groupPlatformPlanRevisions(plans);
@@ -156,7 +230,7 @@ export class PlatformPlanCatalogComponent {
   protected revisionStatus(revision: PlatformPlanSummary): string {
     if (revision.isArchived) return this.label('مؤرشف', 'Archived');
     if (!revision.isPublished) return this.label('غير منشور', 'Unpublished');
-    if (!revision.isVisible || !revision.isAvailableForAssignment) return this.label('غير متاح حاليًا', 'Not currently available');
+    if ((!revision.isVisible && !isPrivateTrial(revision.code)) || !revision.isAvailableForAssignment) return this.label('غير متاح حاليًا', 'Not currently available');
     return this.label('منشور', 'Published');
   }
 }
