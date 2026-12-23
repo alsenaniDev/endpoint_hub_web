@@ -7,7 +7,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { environment } from '../../../environments/environment';
 import { ApiService } from '../../core/services/api.service';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
-import { OpenApiImportPreview, OpenApiIngestCredential } from '../../core/models/models';
+import { OpenApiImportPreview, OpenApiIngestCredential, SwaggerSourceDto } from '../../core/models/models';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 @Component({
@@ -16,18 +16,18 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
   imports: [CommonModule, FormsModule, RouterModule, TranslatePipe],
   template: `
     <section class="openapi-intake" [attr.aria-label]="'openApiImport.title' | t">
-      <header><div><span class="eyebrow">{{ 'openApiImport.eyebrow' | t }}</span><h3>{{ 'openApiImport.title' | t }}</h3>
+      <header *ngIf="!managedSource"><div><span class="eyebrow">{{ 'openApiImport.eyebrow' | t }}</span><h3>{{ 'openApiImport.title' | t }}</h3>
         <p>{{ 'openApiImport.description' | t }}</p></div></header>
-      <div class="intake-methods" role="group" [attr.aria-label]="'openApiImport.title' | t">
+      <div *ngIf="!managedSource" class="intake-methods" role="group" [attr.aria-label]="'openApiImport.title' | t">
         <button type="button" *ngFor="let option of methods" class="eh-action-link" [class.selected]="method() === option"
           [attr.aria-pressed]="method() === option" (click)="method.set(option)">{{ ('openApiImport.' + option + '.title') | t }}</button>
       </div>
       <div class="intake-options">
-        <section class="intake-option" [hidden]="method() !== 'manual'"><h4>{{ 'openApiImport.manual.title' | t }}</h4><p>{{ 'openApiImport.manual.description' | t }}</p>
+        <section class="intake-option" [hidden]="method() !== 'manual'"><h4>{{ (managedSource ? 'swaggerWorkspace.reuploadSource' : 'openApiImport.manual.title') | t }}</h4><p>{{ 'openApiImport.manual.description' | t }}</p>
           <div class="wb-form-section">
             <label class="wb-form-field">
               <span class="wb-form-label">{{ 'openApiImport.sourceLabel' | t }}</span>
-              <input [(ngModel)]="label" maxlength="100" [disabled]="uploadBusy()" [placeholder]="'openApiImport.sourceLabelPlaceholder' | t">
+              <input [(ngModel)]="label" maxlength="100" [disabled]="uploadBusy() || !!managedSource" [placeholder]="'openApiImport.sourceLabelPlaceholder' | t">
             </label>
             <div class="upload-file wb-form-field">
               <span class="wb-form-label">{{ 'openApiImport.file' | t }}</span>
@@ -61,9 +61,9 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
           <p class="intake-note">{{ 'openApiImport.url.privateAlternative' | t }}</p>
           <a class="eh-action-link" routerLink="/workbench/environments" [queryParams]="{configureSwagger: environmentId}">{{ 'openApiImport.url.openEnvironment' | t }}</a></section>
         <section class="intake-option" [hidden]="method() !== 'ci'"><h4>{{ 'openApiImport.ci.title' | t }}</h4><p>{{ 'openApiImport.ci.description' | t }}</p>
-          <label>{{ 'openApiImport.sourceLabel' | t }}<input [(ngModel)]="credentialLabel" maxlength="100" [placeholder]="'openApiImport.ci.labelPlaceholder' | t"></label>
-          <button type="button" class="api-button" [disabled]="!credentialLabel.trim() || credentialBusy()" (click)="createCredential()">{{ 'openApiImport.ci.create' | t }}</button>
-          <p *ngIf="secret()" class="secret-once" role="alert"><strong>{{ 'openApiImport.ci.copyNow' | t }}</strong><code>{{ secret() }}</code></p>
+          <label *ngIf="!managedSource">{{ 'openApiImport.sourceLabel' | t }}<input [(ngModel)]="credentialLabel" maxlength="100" [placeholder]="'openApiImport.ci.labelPlaceholder' | t"></label>
+          <button *ngIf="!managedSource" type="button" class="api-button" [disabled]="!credentialLabel.trim() || credentialBusy()" (click)="createCredential()">{{ 'openApiImport.ci.create' | t }}</button>
+          <p *ngIf="secret()" class="secret-once" role="alert"><strong>{{ 'openApiImport.ci.copyNow' | t }}</strong><code>{{ secret() }}</code><code *ngIf="createdCredentialId() as credentialId" dir="ltr">{{ ingestUrl(credentialId) }}</code></p>
           <p class="intake-note">{{ 'openApiImport.ci.scope' | t }}</p>
           <pre><code>curl --fail --request POST "$ENDPOINTS_HUB_OPENAPI_INGEST_URL" \
   --header "X-OpenAPI-Ingest-Key: $ENDPOINTS_HUB_OPENAPI_INGEST_KEY" \
@@ -92,7 +92,8 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
             <code dir="ltr">{{ check.secret }}</code>
             <code dir="ltr">{{ standardsCheckUrl(check.id) }}</code>
           </div>
-          <ul class="credential-list"><li *ngFor="let credential of credentials()"><span>{{ credential.label }}</span><small>{{ 'openApiImport.ci.sendOnly' | t }}</small>
+          <p *ngIf="managedSource && !credentials().length" role="status">{{ 'swaggerWorkspace.noActiveCiKey' | t }}</p>
+          <ul *ngIf="!creationOnly" class="credential-list"><li *ngFor="let credential of credentials()"><span>{{ credential.label }}</span><small>{{ 'openApiImport.ci.sendOnly' | t }}</small>
             <code class="credential-url" dir="ltr">{{ ingestUrl(credential.id) }}</code>
             <button *ngIf="canIssueStandardsKey()" type="button" class="eh-action-link" [disabled]="credentialBusy()" (click)="issueStandardsKey(credential)">{{ 'openApiImport.ci.standardsIssue' | t }}</button>
             <button type="button" class="eh-action-link" [disabled]="credentialBusy()" (click)="rotate(credential)">{{ 'openApiImport.ci.rotate' | t }}</button>
@@ -110,6 +111,9 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
 })
 export class OpenApiIntakePanelComponent implements OnChanges {
   @Input({ required: true }) environmentId = '';
+  @Input() creationOnly = false;
+  @Input() managedSource: SwaggerSourceDto | null = null;
+  readonly createdCredentialId = signal<string | null>(null);
   @Output() readonly sourceChanged = new EventEmitter<void>();
   private readonly api = inject(ApiService);
   private readonly destroyRef = inject(DestroyRef);
@@ -140,12 +144,12 @@ export class OpenApiIntakePanelComponent implements OnChanges {
   readonly standardsBashExample="if ! curl --silent --show-error --fail-with-body --max-time 120 --request POST \"$ENDPOINTS_HUB_OPENAPI_INGEST_URL/standards/check\" --header \"X-OpenAPI-Ingest-Key: $ENDPOINTS_HUB_OPENAPI_INGEST_KEY\" --header \"X-EndpointsHub-Standards-Key: $ENDPOINTS_HUB_STANDARDS_KEY\" --header \"Content-Type: application/json\" --data-binary @openapi.json --output standards-report.json; then\n  echo \"Standards check could not run.\"\n  [ \"${ENDPOINTS_HUB_ENFORCE_STANDARDS:-false}\" != \"true\" ] || exit 1\n  exit 0\nfi\nif ! jq -r '.data.gateStatus' standards-report.json; then\n  echo \"Standards report could not be read.\"\n  [ \"${ENDPOINTS_HUB_ENFORCE_STANDARDS:-false}\" != \"true\" ] || exit 1\n  exit 0\nfi\nif [ \"${ENDPOINTS_HUB_ENFORCE_STANDARDS:-false}\" = \"true\" ]; then\n  jq -e '.success and .data.gatePassed == true' standards-report.json > /dev/null\nfi";
   readonly standardsPwshExample="$headers = @{ \"X-OpenAPI-Ingest-Key\" = $env:ENDPOINTS_HUB_OPENAPI_INGEST_KEY; \"X-EndpointsHub-Standards-Key\" = $env:ENDPOINTS_HUB_STANDARDS_KEY }\ntry {\n  $report = Invoke-RestMethod -Method Post -ContentType \"application/json\" -Headers $headers -InFile \"openapi.json\" -Uri ($env:ENDPOINTS_HUB_OPENAPI_INGEST_URL + \"/standards/check\") -TimeoutSec 120 -ErrorAction Stop\n  $report | ConvertTo-Json -Depth 30 | Set-Content standards-report.json\n  Write-Host (\"Standards: \" + $report.data.gateStatus)\n  if ($env:ENDPOINTS_HUB_ENFORCE_STANDARDS -eq \"true\" -and (-not $report.success -or -not $report.data.gatePassed)) { throw \"Standards check did not pass.\" }\n} catch {\n  if ($env:ENDPOINTS_HUB_ENFORCE_STANDARDS -eq \"true\") { throw }\n  Write-Warning \"Standards check did not complete (report-only mode).\"\n}";
   constructor(){
-    this.org.scopeChanges$?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(()=>{this.credentialScopeGeneration++;this.clearStandardsKey();this.secret.set(null);this.credentials.set([]);this.credentialBusy.set(false);});
+    this.org.scopeChanges$?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(()=>{this.credentialScopeGeneration++;this.clearStandardsKey();this.secret.set(null);this.createdCredentialId.set(null);this.credentials.set([]);this.credentialBusy.set(false);});
   }
   private clearStandardsKey():void {this.standardsGeneration++;this.standardsKey.set(null);}
   standardsCheckUrl(id:string):string{return this.ingestUrl(id)+'/standards/check';}
   issueStandardsKey(credential:OpenApiIngestCredential):void {
-    if(this.credentialBusy()||!this.canIssueStandardsKey()||credential.environmentId!==this.environmentId)return;
+    if(this.creationOnly||this.credentialBusy()||!this.canIssueStandardsKey()||credential.environmentId!==this.environmentId||(this.managedSource&&credential.swaggerSourceId!==this.managedSource.id))return;
     this.clearStandardsKey();this.secret.set(null);this.error.set(null);this.credentialBusy.set(true);
     const generation=this.standardsGeneration;
     this.api.createOpenApiStandardsCheckKey(credential.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -154,7 +158,12 @@ export class OpenApiIntakePanelComponent implements OnChanges {
       error:err=>{if(generation!==this.standardsGeneration)return;this.credentialBusy.set(false);this.error.set(typeof err.error?.message==="string"&&err.error.message.startsWith("Subscription restriction:")?"openApiImport.errors.plan":this.uploadErrorKey(err));}
     });
   }
-  ngOnChanges(): void { this.credentialScopeGeneration++; this.clearStandardsKey();this.credentials.set([]); this.credentialBusy.set(false); this.imported.set(false); this.previewData.set(null); this.selectedFile.set(null); this.secret.set(null); this.loadCredentials(); }
+  ngOnChanges(): void { this.credentialScopeGeneration++; this.clearStandardsKey();this.credentials.set([]); this.credentialBusy.set(false); this.imported.set(false); this.previewData.set(null); this.selectedFile.set(null); this.secret.set(null); this.createdCredentialId.set(null);
+    if (this.managedSource) {
+      this.label = this.managedSource.label;
+      this.method.set(this.managedSource.kind === 'CiPush' || this.managedSource.url.startsWith('ci-push://') ? 'ci' : 'manual');
+    }
+    if (!this.creationOnly) this.loadCredentials(); }
   selectFile(event: Event): void {
     if (this.uploadBusy()) return;
     const input = event.target as HTMLInputElement;
@@ -193,7 +202,7 @@ export class OpenApiIntakePanelComponent implements OnChanges {
     if (!file || !this.canImport()) return;
     this.importing.set(true);
     this.error.set(null);
-    this.api.importOpenApiFile(this.environmentId, file, this.label).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.api.importOpenApiFile(this.environmentId, file, this.managedSource?.label ?? this.label).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: response => {
         if (!response.success) this.error.set(this.errorKey(response.message));
         else {
@@ -209,14 +218,16 @@ export class OpenApiIntakePanelComponent implements OnChanges {
   }
 
   createCredential(): void {
+    if (this.managedSource) return;
     this.clearStandardsKey();this.credentialBusy.set(true);this.secret.set(null);
     const generation=this.credentialScopeGeneration;
     this.api.createOpenApiIngestCredential(this.environmentId,this.credentialLabel.trim()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next:r=>{if(generation!==this.credentialScopeGeneration)return;if(r.success&&r.data){this.secret.set(r.data.secret??null);this.credentialLabel='';this.loadCredentials();this.sourceChanged.emit();}else this.error.set(this.errorKey(r.message));this.credentialBusy.set(false);},
+      next:r=>{if(generation!==this.credentialScopeGeneration)return;if(r.success&&r.data){this.secret.set(r.data.secret??null);this.createdCredentialId.set(r.data.id);this.credentialLabel='';if(!this.creationOnly)this.loadCredentials();this.sourceChanged.emit();}else this.error.set(this.errorKey(r.message));this.credentialBusy.set(false);},
       error:()=>{if(generation!==this.credentialScopeGeneration)return;this.error.set('openApiImport.errors.unavailable');this.credentialBusy.set(false);}
     });
   }
   rotate(credential:OpenApiIngestCredential):void {
+    if (this.creationOnly || credential.environmentId !== this.environmentId || (this.managedSource && credential.swaggerSourceId !== this.managedSource.id)) return;
     this.clearStandardsKey();this.credentialBusy.set(true);this.secret.set(null);
     const generation=this.credentialScopeGeneration;
     this.api.rotateOpenApiIngestCredential(credential.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -225,6 +236,7 @@ export class OpenApiIntakePanelComponent implements OnChanges {
     });
   }
   revoke(credential:OpenApiIngestCredential):void {
+    if (this.creationOnly || credential.environmentId !== this.environmentId || (this.managedSource && credential.swaggerSourceId !== this.managedSource.id)) return;
     this.clearStandardsKey();this.credentialBusy.set(true);
     const generation=this.credentialScopeGeneration;
     this.api.revokeOpenApiIngestCredential(credential.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -236,7 +248,7 @@ export class OpenApiIntakePanelComponent implements OnChanges {
     if(!this.environmentId)return;
     const generation=this.credentialScopeGeneration;
     this.api.getOpenApiIngestCredentials().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next:r=>{if(generation!==this.credentialScopeGeneration)return;const credentials=Array.isArray(r.data)?r.data:[];this.credentials.set(credentials.filter(item=>item.environmentId===this.environmentId&&!item.revokedAt));},
+      next:r=>{if(generation!==this.credentialScopeGeneration)return;const credentials=Array.isArray(r.data)?r.data:[];this.credentials.set(credentials.filter(item=>item.environmentId===this.environmentId&&!item.revokedAt&&(!this.managedSource||item.swaggerSourceId===this.managedSource.id)));},
       error:()=>{if(generation===this.credentialScopeGeneration)this.credentials.set([]);}
     });
   }

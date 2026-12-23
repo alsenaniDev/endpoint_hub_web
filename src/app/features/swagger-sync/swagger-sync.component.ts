@@ -7,7 +7,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
-import { EnvironmentDto, EnvironmentSyncStatus, SwaggerSourceDto, SyncSchedule, SyncLog } from '../../core/models/models';
+import { EnvironmentDto, EnvironmentSyncStatus, SwaggerSourceDto, SyncSchedule, ScheduledSyncTest, SyncLog } from '../../core/models/models';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -62,6 +62,10 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
   readonly urlActionNotice = signal<string | null>(null);
   readonly actionError = signal<string | null>(null);
   readonly intakeOpen = signal(false);
+  readonly managedSource = signal<SwaggerSourceDto | null>(null);
+  readonly deleteSourcePending = signal(false);
+  readonly manageBusy = signal(false);
+  readonly manageError = signal<string | null>(null);
   readonly intakeLoading = signal(false);
   readonly intakeError = signal<string | null>(null);
   readonly intakeEnvironmentId = signal<string | null>(null);
@@ -77,6 +81,8 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
     this.intakeOpen.set(true);
     this.intakeLoading.set(true);
     this.intakeError.set(null);
+    this.managedSource.set(null);
+    const preferredEnvironmentId = this.selectedSource()?.environmentId;
     this.intakeEnvironmentId.set(null);
     this.intakeEnvironments.set([]);
     let page = 1;
@@ -89,7 +95,10 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: items => {
-        this.intakeEnvironments.set(items.filter(e => e.isActive).map(e => ({ id: e.id, label: e.systemName + ' / ' + e.name })));
+        const environments = items.filter(e => e.isActive).map(e => ({ id: e.id, label: e.systemName + ' / ' + e.name }));
+        this.intakeEnvironments.set(environments);
+        if (this.intakeOpen() && environments.some(e => e.id === preferredEnvironmentId))
+          this.intakeEnvironmentId.set(preferredEnvironmentId!);
         this.intakeLoading.set(false);
       },
       error: () => { this.intakeError.set('swaggerWorkspace.intakeLoadFailed'); this.intakeLoading.set(false); }
@@ -100,6 +109,42 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
     this.intakeEnvironmentId.set(null);
     this.loadStatus();
   }
+  openManageSource(): void {
+    const source = this.sourceMetadata();
+    const selected = this.selectedSource();
+    if (!this.canConfigureSources() || !source || source.id !== selected?.swaggerSourceId || source.environmentId !== selected.environmentId) return;
+    this.managedSource.set(source);
+    this.deleteSourcePending.set(false);
+    this.manageError.set(null);
+  }
+
+  closeManageSource(): void {
+    if (this.manageBusy()) return;
+    this.managedSource.set(null);
+    this.deleteSourcePending.set(false);
+    this.manageError.set(null);
+    this.loadStatus();
+  }
+
+  deleteManagedSource(): void {
+    const source = this.managedSource();
+    if (!source || !this.deleteSourcePending() || this.manageBusy() || !this.canConfigureSources() ||
+        !this.organization.requireMutation('environments.manage')) return;
+    this.manageBusy.set(true);
+    this.manageError.set(null);
+    this.api.deleteSwaggerSource(source.environmentId, source.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: result => {
+        this.manageBusy.set(false);
+        if (!result.success) { this.manageError.set(subscriptionRestrictionKey(result.message)); return; }
+        this.closeManageSource();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.manageBusy.set(false);
+        this.manageError.set(apiErrorKey(error.status));
+      }
+    });
+  }
+
   readonly syncLogs = signal<SyncLog[]>([]);
   readonly logsLoading = signal(false);
   readonly logsError = signal<string | null>(null);
@@ -192,6 +237,15 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
   readonly scheduleLoading = signal(true);
   readonly scheduleUnavailable = signal<string | null>(null);
   readonly scheduleAllowance = signal<SyncSchedule | null>(null);
+  readonly scheduleTestBusy = signal(false);
+  readonly scheduleTestResult = signal<ScheduledSyncTest | null>(null);
+  readonly scheduleTestError = signal<string | null>(null);
+  private scheduleTestTimer: ReturnType<typeof setInterval> | null = null;
+  readonly scheduleTestQuotaExhausted = computed(() => {
+    const allowance = this.scheduleAllowance();
+    return !allowance?.unlimited && allowance?.dailyLimit != null &&
+      allowance.usedToday != null && allowance.usedToday >= allowance.dailyLimit;
+  });
   selectedPreset = 'Daily at 2 AM';
   cronExpression = '0 2 * * *';
   cronLabel = 'Every day at 02:00';
@@ -231,6 +285,7 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     if (this.pollTimer) clearInterval(this.pollTimer);
+    this.stopScheduleTestPolling();
   }
 
   openSchedule(): void {
@@ -364,6 +419,68 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
     else if (dom !== '*') { this.frequency = 'monthly'; this.customMonthDay = parseInt(dom) || 1; this.customHour = parseInt(hour) || 0; this.customMinute = parseInt(min) || 0; }
     else if (dow !== '*') { this.frequency = 'weekly'; this.customWeekday = parseInt(dow) || 1; this.customHour = parseInt(hour) || 0; this.customMinute = parseInt(min) || 0; }
     else { this.frequency = 'daily'; this.customHour = parseInt(hour) || 0; this.customMinute = parseInt(min) || 0; }
+  }
+
+  startScheduleTest(): void {
+    if (!this.canSchedule() || !this.organization.requireMutation('swaggersync.manageschedule') ||
+        !this.scheduleEnabled || this.scheduleLoading() || this.savingSchedule() || this.scheduleUnavailable() ||
+        this.scheduleTestBusy() || this.scheduleTestResult() || this.scheduleTestQuotaExhausted() || !this.hasUrlSources()) return;
+    const organizationId = this.organization.activeOrganization()?.id;
+    if (!organizationId) return;
+    this.scheduleTestBusy.set(true);
+    this.scheduleTestError.set(null);
+    this.api.startScheduledSyncTest().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: response => {
+        this.scheduleTestBusy.set(false);
+        if (this.organization.activeOrganization()?.id !== organizationId) return;
+        if (!response.success || !response.data) {
+          this.scheduleTestError.set(this.scheduleTestErrorKey(response.message));
+          return;
+        }
+        this.scheduleTestResult.set(response.data);
+        this.startScheduleTestPolling(organizationId, response.data.expiresAtUtc);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.scheduleTestBusy.set(false);
+        if (this.organization.activeOrganization()?.id === organizationId)
+          this.scheduleTestError.set(this.scheduleTestErrorKey(error.error?.message, error.status));
+      }
+    });
+  }
+
+  private scheduleTestErrorKey(message?: string, status?: number): string {
+    if (message?.includes('scheduler.test_already_started')) return 'swaggerSync.testAlreadyStarted';
+    if (message?.includes('scheduler.test_requires_enabled_schedule')) return 'swaggerSync.testEnableFirst';
+    if (message?.includes('scheduler.test_day_ending')) return 'swaggerSync.testDayEnding';
+    if (message?.includes('scheduler.unavailable')) return 'swaggerSync.scheduleServiceUnavailable';
+    if (message?.includes('entitlement.quota_exceeded')) return 'swaggerSync.testQuotaExhausted';
+    if (message?.includes('entitlement.')) return subscriptionRestrictionKey(message);
+    return apiErrorKey(status ?? 500, message);
+  }
+
+  private stopScheduleTestPolling(): void {
+    if (this.scheduleTestTimer) clearInterval(this.scheduleTestTimer);
+    this.scheduleTestTimer = null;
+  }
+
+  private startScheduleTestPolling(organizationId: string, expiresAtUtc: string): void {
+    this.stopScheduleTestPolling();
+    const expires = Date.parse(expiresAtUtc);
+    if (!Number.isFinite(expires)) return;
+    this.scheduleTestTimer = setInterval(() => {
+      if (this.organization.activeOrganization()?.id !== organizationId || !this.canSchedule()) {
+        this.stopScheduleTestPolling();
+        return;
+      }
+      this.api.getSyncSchedule().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: response => {
+          if (response.success && response.data && this.organization.activeOrganization()?.id === organizationId)
+            this.scheduleAllowance.set(response.data);
+        }, error: () => { /* Keep last known allowance; Refresh remains available. */ }
+      });
+      this.loadStatus();
+      if (Date.now() >= expires) this.stopScheduleTestPolling();
+    }, 20000);
   }
 
   saveSchedule(enabled = this.scheduleEnabled): void {

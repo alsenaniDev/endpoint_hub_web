@@ -39,8 +39,8 @@ describe('Swagger source documentation workspace', () => {
     requireMutation = jasmine.createSpy().and.callFake((key: string) => !structural() && permissions.has(key));
     api = jasmine.createSpyObj<ApiService>('ApiService', [
       'getAllSyncStatus', 'getSwaggerSources', 'getEndpoints', 'getEndpoint', 'getEnvironments',
-      'getSyncSchedule', 'updateSyncSchedule', 'triggerAllSync', 'syncSwagger', 'getSyncLogs',
-      'getOpenApiIngestCredentials', 'syncReviewedSwagger', 'pauseSwaggerUrlSource'
+      'getSyncSchedule', 'updateSyncSchedule', 'startScheduledSyncTest', 'triggerAllSync', 'syncSwagger', 'getSyncLogs',
+      'getOpenApiIngestCredentials', 'syncReviewedSwagger', 'pauseSwaggerUrlSource', 'deleteSwaggerSource'
     ]);
     api.getAllSyncStatus.and.returnValue(of({ success: true, data: [sourceA, sourceB] }));
     api.getOpenApiIngestCredentials.and.returnValue(of({ success: true, data: [] }));
@@ -151,11 +151,56 @@ describe('Swagger source documentation workspace', () => {
     }
   });
 
-  it('shows file and CI intake only to users allowed to manage environments', async () => {
+  it('keeps source creation out of the selected source workspace and opens it only from Add source', async () => {
     permissions.add('environments.manage');
-    const { element } = await render();
-    expect(element.querySelector('app-openapi-intake-panel')).not.toBeNull();
-    expect(api.getOpenApiIngestCredentials).toHaveBeenCalled();
+    api.getEnvironments.and.returnValue(of({success:true,data:{items:[{
+      id:'env-a',name:'Production',systemName:'Identity API',systemId:'sys',isActive:true,baseUrl:'',
+      endpointCount:1,environmentType:'Development',createdAt:''
+    }],totalCount:1,pageNumber:1,pageSize:20,totalPages:1,hasNextPage:false,hasPreviousPage:false}}));
+    const { element, harness, component } = await render();
+    expect(element.querySelector('app-openapi-intake-panel')).toBeNull();
+    expect(api.getOpenApiIngestCredentials).not.toHaveBeenCalled();
+    element.querySelector<HTMLButtonElement>('[data-add-openapi]')!.click();
+    harness.detectChanges();
+    expect(component.intakeEnvironmentId()).toBe('env-a');
+    expect(element.querySelectorAll('app-side-drawer app-openapi-intake-panel').length).toBe(1);
+    expect(element.querySelectorAll('.intake-methods button').length).toBe(3);
+    expect(element.querySelector('.api-source-context app-openapi-intake-panel')).toBeNull();
+  });
+
+  it('opens selected source management without creation controls and confirms a scoped delete', async () => {
+    permissions.add('environments.manage');
+    api.deleteSwaggerSource.and.returnValue(of({success:true,data:true}));
+    const { element, harness } = await render();
+    element.querySelector<HTMLButtonElement>('[data-manage-openapi]')!.click();
+    harness.detectChanges();
+    const drawer = element.querySelector('app-side-drawer')!;
+    expect(drawer.textContent).toContain('Identity v1');
+    expect(drawer.querySelector('.intake-methods')).toBeNull();
+    expect(drawer.querySelector('a')?.getAttribute('href')).toContain('configureSwagger=env-a');
+    expect(api.deleteSwaggerSource).not.toHaveBeenCalled();
+    drawer.querySelector<HTMLButtonElement>('[data-delete-source]')!.click();
+    harness.detectChanges();
+    expect(api.deleteSwaggerSource).not.toHaveBeenCalled();
+    drawer.querySelector<HTMLButtonElement>('[data-confirm-delete-source]')!.click();
+    expect(api.deleteSwaggerSource).toHaveBeenCalledOnceWith('env-a','source-a');
+  });
+
+  it('reuses the manual file panel only to replace the selected named source', async () => {
+    permissions.add('environments.manage');
+    api.getAllSyncStatus.and.returnValue(of({success:true,data:[{...sourceA,swaggerUrl:'manual-upload://demo'}]}));
+    api.getSwaggerSources.and.returnValue(of({success:true,data:[{...metadata,kind:'ManualUpload',url:'manual-upload://demo'}]}));
+    const { element, harness } = await render();
+    element.querySelector<HTMLButtonElement>('[data-manage-openapi]')!.click();
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const drawer = element.querySelector('app-side-drawer')!;
+    expect(drawer.querySelector('.intake-methods')).toBeNull();
+    expect(drawer.textContent).toContain('swaggerWorkspace.reuploadSource');
+    const name = drawer.querySelector<HTMLInputElement>('app-openapi-intake-panel input[maxlength="100"]')!;
+    expect(name.disabled).toBeTrue();
+    expect(name.value).toBe('Identity v1');
   });
 
 
@@ -404,6 +449,49 @@ describe('Swagger source documentation workspace', () => {
     expect(component.actionError()).toBe('org.requestFailed');
   });
 
+  it('starts a bounded minute trial without changing the normal cron', async () => {
+    permissions.add('swaggersync.manageschedule');
+    api.getSyncSchedule.and.returnValue(of({ success: true, data: {
+      isEnabled: true, cronExpression: '0 * * * *', label: 'Every hour', dailyLimit: 5, usedToday: 1
+    } }));
+    api.startScheduledSyncTest.and.returnValue(of({ success: true, data: {
+      scheduledRuns: 4, expiresAtUtc: new Date(Date.now() + 300000).toISOString()
+    } }));
+    const { harness, component, element } = await render();
+    component.openSchedule();
+    harness.detectChanges();
+    const button = element.querySelector<HTMLButtonElement>('.schedule-test-btn')!;
+    expect(button.disabled).toBeFalse();
+    button.click();
+    harness.detectChanges();
+    expect(api.startScheduledSyncTest).toHaveBeenCalledTimes(1);
+    expect(component.cronExpression).toBe('0 * * * *');
+    expect(api.updateSyncSchedule).not.toHaveBeenCalled();
+    expect(element.querySelector('.schedule-test .save-feedback')?.textContent).toContain('4');
+    expect(button.disabled).toBeTrue();
+    component.startScheduleTest();
+    expect(api.startScheduledSyncTest).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a clear reason when the scheduled allowance is exhausted or the trial was already used', async () => {
+    permissions.add('swaggersync.manageschedule');
+    api.getSyncSchedule.and.returnValue(of({ success: true, data: {
+      isEnabled: true, cronExpression: '0 * * * *', label: 'Every hour', dailyLimit: 5, usedToday: 5
+    } }));
+    const { harness, component, element } = await render();
+    component.openSchedule();
+    harness.detectChanges();
+    expect(element.querySelector<HTMLButtonElement>('.schedule-test-btn')?.disabled).toBeTrue();
+    expect(element.querySelector('.schedule-test')?.textContent).toContain('swaggerSync.testQuotaExhausted');
+    component.startScheduleTest();
+    expect(api.startScheduledSyncTest).not.toHaveBeenCalled();
+    component.scheduleAllowance.set({ isEnabled: true, cronExpression: '0 * * * *', label: 'Hourly', dailyLimit: 5, usedToday: 0 });
+    api.startScheduledSyncTest.and.returnValue(of({ success: false, message: 'scheduler.test_already_started' }));
+    component.startScheduleTest();
+    harness.detectChanges();
+    expect(element.querySelector('.schedule-test [role="alert"]')?.textContent).toContain('swaggerSync.testAlreadyStarted');
+  });
+
   it('reuses the existing schedule editor as a Workbench drawer only when authorized', async () => {
     permissions.add('swaggersync.manageschedule');
     const { harness, component, element } = await render();
@@ -494,7 +582,7 @@ describe('Swagger source documentation workspace', () => {
     element.querySelector<HTMLInputElement>('.schedule-card input[role="switch"]')!.click();
     harness.detectChanges();
     expect(component.scheduleEnabled).toBeTrue();
-    expect(element.querySelectorAll('.schedule-card .preset-btn').length).toBe(6);
+    expect(element.querySelectorAll('.schedule-card .preset-grid .preset-btn').length).toBe(6);
     expect(element.querySelector('.schedule-card [role="status"]')?.textContent).toContain('swaggerSync.saved');
   });
 

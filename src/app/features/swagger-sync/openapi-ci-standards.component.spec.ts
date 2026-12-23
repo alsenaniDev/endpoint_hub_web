@@ -42,6 +42,17 @@ describe('CI Standards check key',()=>{
     view.environmentId='different';view.issueStandardsKey(credential);
     expect(api.createOpenApiStandardsCheckKey).not.toHaveBeenCalled();
   });
+  it('restricts management to the selected CI source and does not expose creation controls',()=>{
+    const view=fixture.componentInstance;
+    api.getOpenApiIngestCredentials.and.returnValue(of({success:true,data:[credential,{...credential,id:'other-cred',swaggerSourceId:'other'}]}));
+    view.managedSource={id:'src-a',environmentId:'env-a',label:'Test pipeline',url:'ci-push://synthetic',baseUrl:'',isActive:true,createdAt:'',kind:'CiPush'};
+    view.ngOnChanges();fixture.detectChanges();
+    expect(view.credentials()).toEqual([credential]);
+    expect(fixture.nativeElement.querySelector('.intake-methods')).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('openApiImport.ci.create');
+    view.issueStandardsKey({...credential,id:'other-cred',swaggerSourceId:'other'});
+    expect(api.createOpenApiStandardsCheckKey).not.toHaveBeenCalled();
+  });
   it('clears a returned key on scope change and ignores stale responses',()=>{
     const view=fixture.componentInstance;
     const pending=new Subject<any>();api.createOpenApiStandardsCheckKey.and.returnValue(pending);
