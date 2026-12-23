@@ -22,7 +22,7 @@ import {
   ApiStandardDto, CreateStandardRequest, CatalogPack, CatalogInstallRequest,
   ApiStandardRuleDto, CreateRuleRequest,
   ApiStandardAssignmentDto, CreateAssignmentRequest,
-  ValidationRunDto, RunValidationRequest, GovernanceOverviewDto, ValidationPreviewDto, BatchValidationScope, BatchValidationPreview, BatchValidationResult,
+  ValidationRunDto, RunValidationRequest, GovernanceOverviewDto, GovernanceEvidenceDashboard, ValidationPreviewDto, BatchValidationScope, BatchValidationPreview, BatchValidationResult,
   ValidationResultDto, ValidationStatus, ValidationSeverity,
   ComplianceReportDto, EndpointComplianceDto,
   OrganizationSubscription, SubscriptionUsage, AssignSubscriptionRequest,
@@ -421,6 +421,11 @@ export class ApiService {
   }
 
   // ── Governance: Standards ─────────────────────────────────────────────────
+  getGovernanceEvidence(systemId?:string): Observable<ApiResponse<GovernanceEvidenceDashboard>> {
+    const params=systemId?new HttpParams().set('systemId',systemId):new HttpParams();
+    return this.http.get<ApiResponse<GovernanceEvidenceDashboard>>(`${this.base}/governance/evidence-dashboard`,{params});
+  }
+
   getGovernanceOverview(): Observable<ApiResponse<GovernanceOverviewDto>> {
     return this.http.get<ApiResponse<GovernanceOverviewDto>>(`${this.base}/governance/overview`);
   }
