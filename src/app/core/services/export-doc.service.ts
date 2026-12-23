@@ -33,8 +33,11 @@ export class ExportDocService {
             const a = document.createElement('a');
             a.href = url;
             a.download = `${scope.label.replace(/[^a-zA-Z0-9_-]/g, '_')}_docs.html`;
+            document.body.appendChild(a);
             a.click();
-            URL.revokeObjectURL(url);
+            a.remove();
+            // Allow Safari to resolve the blob before releasing it.
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         });
     }
 
