@@ -120,8 +120,10 @@ export class PlatformPlanLimitsComponent implements OnInit {
     row.state === 'Limited' && (row.limit === null || !Number.isSafeInteger(row.limit) || row.limit < 1 ||
       row.limit > (FINITE_QUOTA_MAX[row.key] ?? Number.MAX_SAFE_INTEGER)) ||
     this.quotaMax(row.key) !== null && row.state === 'Unlimited'));
+  readonly firstPrivateTrial = computed(() => !!this.model() &&
+    this.model()!.code.startsWith('pilot-') && this.model()!.version === 1 && !this.published);
   readonly publishReady = computed(() => !!this.model() && !this.model()!.isPublished &&
-    !this.model()!.isArchived && !this.dirty() && !this.invalid() && !!this.published);
+    !this.model()!.isArchived && !this.dirty() && !this.invalid() && (!!this.published || this.firstPrivateTrial()));
 
   ngOnInit(): void { this.load(this.source.id); }
 
@@ -189,7 +191,7 @@ export class PlatformPlanLimitsComponent implements OnInit {
 
   publish(): void {
     const plan = this.model();
-    if (!plan || !this.published || this.busy() || !this.confirm() || !this.publishReady()) return;
+    if (!plan || this.busy() || !this.confirm() || !this.publishReady()) return;
     this.error.set(''); this.notice.set(''); this.confirm.set(false); this.busy.set(true);
     this.api.publishPlatformPlanLimits(plan, this.published).pipe(takeUntilDestroyed(this.destroy),
       finalize(() => this.busy.set(false))).subscribe({

@@ -50,7 +50,7 @@
       <p *ngIf="notice()" role="status">{{ notice() }}</p>
       <div class="quota-actions" *ngIf="!confirm()">
         <button type="button" class="btn-primary" [disabled]="busy() || !dirty() || invalid()" (click)="save()">{{ label('حفظ المسودة','Save draft') }}</button>
-        <button *ngIf="!plan.isPublished && published" type="button" class="btn-secondary"
+        <button *ngIf="!plan.isPublished && (published || firstPrivateTrial())" type="button" class="btn-secondary"
           [disabled]="busy() || !publishReady()" (click)="confirm.set(true)">{{ label('نشر الإصدار','Publish revision') }}</button>
       </div>
       <section *ngIf="confirm()" class="quota-card" aria-labelledby="quota-publish-confirm">

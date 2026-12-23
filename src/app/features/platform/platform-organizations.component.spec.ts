@@ -69,6 +69,27 @@ describe('Platform organization plan assignment', () => {
     http.verify();
   });
 
+  it('offers a published hidden private plan but not its draft or special QA plan', async () => {
+    const pilot = { ...pro, id: 'pilot-a1', code: 'pilot-a', nameEn: 'Custom trial A', isVisible: false };
+    const { fixture, http, host } = render([free, pilot,
+      { ...pilot, id: 'pilot-a2', version: 3, isPublished: false },
+      { ...pilot, id: 'qa', code: 'private-beta' }]);
+    await fixture.whenStable();
+    host.querySelector<HTMLElement>('.p-dropdown-trigger')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const options = Array.from(document.querySelectorAll<HTMLElement>('.p-dropdown-panel [role=option]'));
+    expect(options.length).toBe(1);
+    expect(options[0].textContent).toContain('Custom trial A');
+    options[0].click(); fixture.detectChanges();
+    host.querySelector<HTMLTextAreaElement>('textarea')!.value = 'Pilot A';
+    host.querySelector('.edit')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    const request = http.expectOne(url + '/' + row.organizationId + '/subscription-plan');
+    expect(request.request.body.planRevisionId).toBe(pilot.id);
+    request.flush({ success: true, data: { ...row, planRevisionId: pilot.id, planNameEn: pilot.nameEn } });
+    http.verify();
+  });
+
   it('selects a newer revision of the same Free plan without replacing the open option', async () => {
     const free5 = { ...free, id: free.id, version: 5 };
     const free6 = { ...free, id: 'free-6', version: 6 };

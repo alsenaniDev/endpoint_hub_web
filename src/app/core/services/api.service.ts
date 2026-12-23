@@ -91,6 +91,11 @@ export class ApiService {
     return this.http.get<ApiResponse<PlatformPlanDetails>>(`${this.base}/platform/subscription-plans/${encodeURIComponent(id)}`);
   }
 
+  createPrivateTrialPlan(templatePlanId: string, nameEn: string, nameAr: string): Observable<ApiResponse<PlatformPlanDetails>> {
+    return this.http.post<ApiResponse<PlatformPlanDetails>>(this.base + '/platform/subscription-plans/private-trial',
+      { templatePlanId, nameEn, nameAr });
+  }
+
   createPlatformPlanDraft(id: string): Observable<ApiResponse<PlatformPlanDetails>> {
     return this.http.post<ApiResponse<PlatformPlanDetails>>(`${this.base}/platform/subscription-plans/${encodeURIComponent(id)}/draft-revision`, null);
   }
@@ -100,9 +105,9 @@ export class ApiService {
       this.planLimitPayload(draft, entitlements, draft));
   }
 
-  publishPlatformPlanLimits(draft: PlatformPlanDetails, published: PlatformPlanSummary): Observable<ApiResponse<PlatformPlanDetails>> {
+  publishPlatformPlanLimits(draft: PlatformPlanDetails, published: PlatformPlanSummary | null): Observable<ApiResponse<PlatformPlanDetails>> {
     return this.http.post<ApiResponse<PlatformPlanDetails>>(`${this.base}/platform/subscription-plans/${encodeURIComponent(draft.id)}/publish`,
-      { ...this.planLimitPayload(draft, draft.entitlements, published), expectedPublishedRevisionId: published.id });
+      { ...this.planLimitPayload(draft, draft.entitlements, published ?? { ...draft, isVisible: false, isAvailableForAssignment: true }), expectedPublishedRevisionId: published?.id ?? null });
   }
 
   private planLimitPayload(draft: PlatformPlanDetails, entitlements: PlatformPlanEntitlement[], availability: PlatformPlanSummary) {
