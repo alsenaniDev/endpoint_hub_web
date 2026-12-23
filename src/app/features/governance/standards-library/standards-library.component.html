@@ -1,0 +1,32 @@
+<section class="library" aria-labelledby="catalog-title">
+  <header class="library-header">
+    <div><span class="library-eyebrow"><i class="pi pi-shield"></i> {{b('API governance','حوكمة واجهات البرمجة')}}</span>
+      <h2 id="catalog-title">{{b('Standards library','مكتبة المعايير')}}</h2>
+      <p>{{b('Choose a curated pack, review its checks, and install an independent standard.','اختر حزمة موثقة، راجع فحوصها، ثم أنشئ معيارًا مستقلًا.')}}</p></div>
+    <button class="btn-secondary" type="button" (click)="closed.emit()" [disabled]="saving">{{b('Close','إغلاق')}}</button>
+  </header>
+  <div class="library-notice"><i class="pi pi-info-circle"></i><span>{{b('Contract checks only. These packs do not certify ISO, government compliance or runtime security.','فحوص للعقد فقط. لا تمنح اعتماد ISO أو امتثالًا حكوميًا أو ضمانًا للأمان التشغيلي.')}}</span></div>
+  <p *ngIf="loading" role="status">{{b('Loading rule packs…','جاري تحميل حزم القواعد…')}}</p>
+  <div class="library-error" role="alert" *ngIf="error">{{error}} <button *ngIf="!pack && !loading" class="btn-secondary" (click)="load()">{{b('Retry','إعادة المحاولة')}}</button></div>
+  <div class="pack-grid" *ngIf="!pack && !loading">
+    <article class="pack-card" *ngFor="let item of packs">
+      <span class="pack-icon pi" [ngClass]="item.kind==='OrganizationPolicy'?'pi-book':'pi-verified'"></span>
+      <span class="pack-kind">{{item.kind==='OrganizationPolicy'?b('Organization policy','سياسة مؤسسة'):b('Technical checks','فحوص تقنية')}}</span>
+      <h3>{{b(item.nameEn,item.nameAr)}}</h3><p>{{b(item.descriptionEn,item.descriptionAr)}}</p>
+      <div class="pack-meta"><strong>{{item.rules.length}} {{b('checks','فحوص')}}</strong><span>{{b('Version','الإصدار')}} {{item.version}}</span></div>
+      <button class="btn-primary" type="button" (click)="choose(item)">{{b('Review checks','مراجعة الفحوص')}}</button>
+    </article>
+  </div>
+  <div *ngIf="pack as current" class="review-panel">
+    <div class="review-heading"><button type="button" class="btn-secondary" (click)="back()" [disabled]="saving"><i class="pi pi-arrow-left eh-icon-directional"></i> {{b('All packs','كل الحزم')}}</button><h3>{{b(current.nameEn,current.nameAr)}}</h3></div>
+    <label class="standard-name">{{b('New standard name','اسم المعيار الجديد')}} <span class="required">*</span><input [(ngModel)]="name" maxlength="200" [disabled]="saving"></label>
+    <div class="select-bar"><strong>{{selected.size}} / {{current.rules.length}} {{b('selected','محدد')}}</strong><button class="btn-secondary" type="button" (click)="selectAll(selected.size!==current.rules.length)" [disabled]="saving">{{selected.size===current.rules.length?b('Clear selection','إلغاء التحديد'):b('Select all','تحديد الكل')}}</button></div>
+    <div class="rule-card" *ngFor="let rule of current.rules">
+      <label class="rule-choice"><input type="checkbox" [checked]="selected.has(rule.id)" [disabled]="saving" (change)="toggle(rule,$any($event.target).checked)"><strong>{{b(rule.nameEn,rule.nameAr)}}</strong><span class="rule-severity">{{rule.severity}}</span></label>
+      <p>{{b(rule.descriptionEn,rule.descriptionAr)}}</p>
+      <div class="rule-source"><i class="pi pi-book"></i><a [href]="rule.sourceUrl" target="_blank" rel="noopener noreferrer">{{rule.reference}}</a></div>
+      <details><summary>{{b('Suggested fix','الإصلاح المقترح')}}</summary><p>{{b(rule.fixEn,rule.fixAr)}}</p></details>
+    </div>
+    <footer class="review-footer"><p>{{b('No resources are assigned automatically. You can edit severity and activation after installing.','لن تُربط الموارد تلقائيًا. يمكنك تعديل الشدة والتفعيل بعد الإنشاء.')}}</p><button type="button" class="btn-primary" (click)="save()" [disabled]="!valid">{{saving?b('Creating…','جاري الإنشاء…'):b('Create standard','إنشاء المعيار')}}</button></footer>
+  </div>
+</section>

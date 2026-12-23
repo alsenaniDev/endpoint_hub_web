@@ -13,12 +13,14 @@ import { OrganizationContextService } from '../../../core/services/organization-
 import { apiErrorKey } from '../../../core/models/organization';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { GovernanceDetailComponent } from '../governance-detail/governance-detail.component';
+import { StandardsLibraryComponent } from '../standards-library/standards-library.component';
+import { LangService } from '../../../core/services/lang.service';
 import { StandardDocumentImportComponent } from '../standard-document-import/standard-document-import.component';
 
 @Component({
   selector: 'app-governance-standards',
   standalone: true,
-  imports: [CommonModule, FormsModule, DropdownModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe, GovernanceDetailComponent, StandardDocumentImportComponent],
+  imports: [CommonModule, FormsModule, DropdownModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe, GovernanceDetailComponent, StandardDocumentImportComponent, StandardsLibraryComponent],
   templateUrl: './governance-standards.component.html',
   styleUrls: ['./governance-standards.component.scss', '../governance-workspace.scss']
 })
@@ -52,6 +54,14 @@ export class GovernanceStandardsComponent implements OnInit {
   saving = signal(false);
   showForm = false;
   showImport = false;
+  showLibrary = false;
+  private readonly lang = inject(LangService);
+  b(en:string,ar:string):string { return this.lang.lang()==="ar"?ar:en; }
+  openLibrary():void {
+    if(!this.canManage() || !this.organization.requireMutation("governance.manage"))return;
+    this.closeForm();this.showImport=false;this.showLibrary=true;
+  }
+  installedStandard(standard:ApiStandardDto):void {this.showLibrary=false;this.importedStandard(standard);}
   editingId: string | null = null;
   search = '';
   totalCount = 0;
