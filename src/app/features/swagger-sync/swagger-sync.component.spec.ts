@@ -6,7 +6,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of, Subject, throwError } from 'rxjs';
-import { ApiResponse, EnvironmentSyncStatus, SwaggerSourceDto } from '../../core/models/models';
+import { ApiResponse, EnvironmentSyncStatus, SwaggerSourceDto, SwaggerBatchStatus, SwaggerBatchState } from '../../core/models/models';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ExportDocService } from '../../core/services/export-doc.service';
@@ -32,14 +32,20 @@ describe('Swagger source documentation workspace', () => {
   let permissions: Set<string>;
   let structural: ReturnType<typeof signal<boolean>>;
   let requireMutation: jasmine.Spy;
+  let activeOrganization: ReturnType<typeof signal<{id: string; name: string}>>;
+  let scopeChanges: Subject<void>;
+  let organizationChanges: Subject<void>;
 
   beforeEach(async () => {
     permissions = new Set(['swaggersync.view', 'environments.view', 'endpoints.view']);
     structural = signal(false);
+    activeOrganization = signal({ id: 'org-a', name: 'Active organization' });
+    scopeChanges = new Subject<void>();
+    organizationChanges = new Subject<void>();
     requireMutation = jasmine.createSpy().and.callFake((key: string) => !structural() && permissions.has(key));
     api = jasmine.createSpyObj<ApiService>('ApiService', [
       'getAllSyncStatus', 'getSwaggerSources', 'getEndpoints', 'getEndpoint', 'getEnvironments',
-      'getSyncSchedule', 'updateSyncSchedule', 'startScheduledSyncTest', 'triggerAllSync', 'syncSwagger', 'getSyncLogs',
+      'getSyncSchedule', 'updateSyncSchedule', 'triggerAllSync', 'getRunAllSyncStatus', 'syncSwagger', 'getSyncLogs',
       'getOpenApiIngestCredentials', 'syncReviewedSwagger', 'pauseSwaggerUrlSource', 'deleteSwaggerSource'
     ]);
     api.getAllSyncStatus.and.returnValue(of({ success: true, data: [sourceA, sourceB] }));
@@ -60,7 +66,8 @@ describe('Swagger source documentation workspace', () => {
     } }));
     api.getSyncSchedule.and.returnValue(of({ success: true, data: { isEnabled: false, cronExpression: '0 2 * * *', label: 'Daily' } }));
     api.updateSyncSchedule.and.returnValue(of({ success: true, data: { isEnabled: true, cronExpression: '0 2 * * *', label: 'Daily' } }));
-    api.triggerAllSync.and.returnValue(of({ success: true, data: 'queued' }));
+    api.triggerAllSync.and.returnValue(of({ success: true, data: 'batch-test-id' }));
+    api.getRunAllSyncStatus.and.returnValue(of({ success: true, data: { state: 'completed', terminal: true } }));
     api.getSyncLogs.and.returnValue(of({ success: true, data: {
       items: [], totalCount: 0, pageNumber: 1, pageSize: 20, totalPages: 0, hasNextPage: false, hasPreviousPage: false
     } }));
@@ -80,7 +87,7 @@ describe('Swagger source documentation workspace', () => {
         { provide: OrganizationContextService, useValue: {
           structuralOnly: structural, canMutate: () => !structural(),
           canAccessSensitiveContent: () => !structural(), hasPermission: (key: string) => permissions.has(key),
-          activeOrganization: signal({ id: 'org-a', name: 'Active organization' }),
+          activeOrganization, scopeChanges$: scopeChanges, changes$: organizationChanges,
           membership: signal(null), requireMutation
         } },
         { provide: ExportDocService, useValue: { export: jasmine.createSpy() } },
@@ -449,47 +456,163 @@ describe('Swagger source documentation workspace', () => {
     expect(component.actionError()).toBe('org.requestFailed');
   });
 
-  it('starts a bounded minute trial without changing the normal cron', async () => {
-    permissions.add('swaggersync.manageschedule');
-    api.getSyncSchedule.and.returnValue(of({ success: true, data: {
-      isEnabled: true, cronExpression: '0 * * * *', label: 'Every hour', dailyLimit: 5, usedToday: 1
-    } }));
-    api.startScheduledSyncTest.and.returnValue(of({ success: true, data: {
-      scheduledRuns: 4, expiresAtUtc: new Date(Date.now() + 300000).toISOString()
-    } }));
+  it('polls the exact batch without overlapping requests or refreshing the workspace until verified completion', async () => {
+    permissions.add('swaggersync.run');
+    const waiting = new Subject<ApiResponse<SwaggerBatchStatus>>();
+    api.getRunAllSyncStatus.and.returnValues(
+      waiting,
+      of({ success: true, data: { state: 'completed', terminal: true } })
+    );
     const { harness, component, element } = await render();
-    component.openSchedule();
-    harness.detectChanges();
-    const button = element.querySelector<HTMLButtonElement>('.schedule-test-btn')!;
-    expect(button.disabled).toBeFalse();
-    button.click();
-    harness.detectChanges();
-    expect(api.startScheduledSyncTest).toHaveBeenCalledTimes(1);
-    expect(component.cronExpression).toBe('0 * * * *');
-    expect(api.updateSyncSchedule).not.toHaveBeenCalled();
-    expect(element.querySelector('.schedule-test .save-feedback')?.textContent).toContain('4');
-    expect(button.disabled).toBeTrue();
-    component.startScheduleTest();
-    expect(api.startScheduledSyncTest).toHaveBeenCalledTimes(1);
+    const initialReads = api.getAllSyncStatus.calls.count();
+    jasmine.clock().install();
+    try {
+      const button = Array.from(element.querySelectorAll<HTMLButtonElement>('.api-header-actions button'))
+        .find(item => item.textContent?.includes('swaggerSync.runAllNow'))!;
+      button.click();
+      harness.detectChanges();
+      expect(button.disabled).toBeTrue();
+      expect(element.querySelector('[data-batch-progress]')?.textContent).toContain('swaggerSync.batchQueued');
+      jasmine.clock().tick(1);
+      expect(api.getRunAllSyncStatus).toHaveBeenCalledOnceWith('batch-test-id');
+      jasmine.clock().tick(4500);
+      expect(api.getRunAllSyncStatus).toHaveBeenCalledTimes(1);
+      expect(api.getAllSyncStatus.calls.count()).toBe(initialReads);
+      waiting.next({ success: true, data: { state: 'running', terminal: false } });
+      harness.detectChanges();
+      expect(element.querySelector('[data-batch-progress]')?.textContent).toContain('swaggerSync.batchRunning');
+      expect(element.textContent).not.toContain('batch-test-id');
+      component.runNow();
+      expect(api.triggerAllSync).toHaveBeenCalledTimes(1);
+      jasmine.clock().tick(1500);
+      harness.detectChanges();
+      expect(component.running()).toBeFalse();
+      expect(button.disabled).toBeFalse();
+      expect(element.querySelector('[data-batch-progress]')?.textContent).toContain('swaggerSync.batchCompleted');
+      expect(api.getAllSyncStatus.calls.count()).toBe(initialReads + 1);
+      jasmine.clock().tick(6000);
+      expect(api.getRunAllSyncStatus).toHaveBeenCalledTimes(2);
+      expect(api.getAllSyncStatus.calls.count()).toBe(initialReads + 1);
+    } finally {
+      harness.fixture.destroy();
+      jasmine.clock().uninstall();
+    }
   });
 
-  it('shows a clear reason when the scheduled allowance is exhausted or the trial was already used', async () => {
-    permissions.add('swaggersync.manageschedule');
-    api.getSyncSchedule.and.returnValue(of({ success: true, data: {
-      isEnabled: true, cronExpression: '0 * * * *', label: 'Every hour', dailyLimit: 5, usedToday: 5
-    } }));
-    const { harness, component, element } = await render();
-    component.openSchedule();
-    harness.detectChanges();
-    expect(element.querySelector<HTMLButtonElement>('.schedule-test-btn')?.disabled).toBeTrue();
-    expect(element.querySelector('.schedule-test')?.textContent).toContain('swaggerSync.testQuotaExhausted');
-    component.startScheduleTest();
-    expect(api.startScheduledSyncTest).not.toHaveBeenCalled();
-    component.scheduleAllowance.set({ isEnabled: true, cronExpression: '0 * * * *', label: 'Hourly', dailyLimit: 5, usedToday: 0 });
-    api.startScheduledSyncTest.and.returnValue(of({ success: false, message: 'scheduler.test_already_started' }));
-    component.startScheduleTest();
-    harness.detectChanges();
-    expect(element.querySelector('.schedule-test [role="alert"]')?.textContent).toContain('swaggerSync.testAlreadyStarted');
+  for (const state of ['failed', 'skipped', 'unavailable'] as SwaggerBatchState[]) {
+    it('reports the terminal '+state+' state honestly and stops polling', async () => {
+      permissions.add('swaggersync.run');
+      api.getRunAllSyncStatus.and.returnValue(of({ success: true, data: { state, terminal: true } }));
+      const { harness, component, element } = await render();
+      const initialReads = api.getAllSyncStatus.calls.count();
+      jasmine.clock().install();
+      try {
+        component.runNow();
+        jasmine.clock().tick(1);
+        harness.detectChanges();
+        expect(component.running()).toBeFalse();
+        const notice = element.querySelector('[data-batch-progress]')?.textContent ?? '';
+        expect(notice).toContain('swaggerSync.batch'+state[0].toUpperCase()+state.slice(1));
+        expect(notice).not.toContain('swaggerSync.batchCompleted');
+        expect(api.getAllSyncStatus.calls.count()).toBe(initialReads + (state === 'unavailable' ? 0 : 1));
+        jasmine.clock().tick(6000);
+        expect(api.getRunAllSyncStatus).toHaveBeenCalledTimes(1);
+        expect(api.triggerAllSync).toHaveBeenCalledTimes(1);
+      } finally {
+        harness.fixture.destroy();
+        jasmine.clock().uninstall();
+      }
+    });
+  }
+
+  it('ends tracking with an unknown outcome when a status request fails or hangs', async () => {
+    permissions.add('swaggersync.run');
+    api.getRunAllSyncStatus.and.returnValue(new Subject<ApiResponse<SwaggerBatchStatus>>());
+    const { harness, component } = await render();
+    jasmine.clock().install();
+    try {
+      component.runNow();
+      jasmine.clock().tick(10001);
+      expect(component.running()).toBeFalse();
+      expect(component.batchMessage()).toBe('swaggerSync.batchUnavailable');
+      expect(api.getRunAllSyncStatus).toHaveBeenCalledTimes(1);
+      expect(api.triggerAllSync).toHaveBeenCalledTimes(1);
+      api.getRunAllSyncStatus.and.returnValue(throwError(() => new HttpErrorResponse({ status: 503 })));
+      component.runNow();
+      jasmine.clock().tick(1);
+      expect(component.running()).toBeFalse();
+      expect(component.batchMessage()).toBe('swaggerSync.batchUnavailable');
+      expect(api.triggerAllSync).toHaveBeenCalledTimes(2);
+    } finally {
+      harness.fixture.destroy();
+      jasmine.clock().uninstall();
+    }
+  });
+
+  it('bounds tracking of a still-running batch without claiming success or replaying', async () => {
+    permissions.add('swaggersync.run');
+    api.getRunAllSyncStatus.and.returnValue(of({ success: true, data: { state: 'running', terminal: false } }));
+    const { harness, component } = await render();
+    const initialReads = api.getAllSyncStatus.calls.count();
+    jasmine.clock().install();
+    try {
+      component.runNow();
+      jasmine.clock().tick(120001);
+      expect(component.running()).toBeFalse();
+      expect(component.batchMessage()).toBe('swaggerSync.batchTimeout');
+      const calls = api.getRunAllSyncStatus.calls.count();
+      jasmine.clock().tick(6000);
+      expect(api.getRunAllSyncStatus.calls.count()).toBe(calls);
+      expect(api.triggerAllSync).toHaveBeenCalledTimes(1);
+      expect(api.getAllSyncStatus.calls.count()).toBe(initialReads);
+    } finally {
+      harness.fixture.destroy();
+      jasmine.clock().uninstall();
+    }
+  });
+
+  it('cancels pending enqueue and polling on tenant changes, permission changes and destruction', async () => {
+    permissions.add('swaggersync.run');
+    const pendingEnqueue = new Subject<ApiResponse<string>>();
+    const pendingStatus = new Subject<ApiResponse<SwaggerBatchStatus>>();
+    api.triggerAllSync.and.returnValue(pendingEnqueue);
+    api.getRunAllSyncStatus.and.returnValue(pendingStatus);
+    const { harness, component } = await render();
+    const initialReads = api.getAllSyncStatus.calls.count();
+    jasmine.clock().install();
+    try {
+      component.runNow();
+      activeOrganization.set({ id:'org-b', name:'Other organization' });
+      scopeChanges.next();
+      pendingEnqueue.next({ success:true, data:'old-job' });
+      jasmine.clock().tick(1);
+      expect(api.getRunAllSyncStatus).not.toHaveBeenCalled();
+      expect(component.batchMessage()).toBeNull();
+      api.triggerAllSync.and.returnValue(of({ success:true, data:'new-job' }));
+      component.runNow();
+      jasmine.clock().tick(1);
+      expect(api.getRunAllSyncStatus).toHaveBeenCalledOnceWith('new-job');
+      permissions.delete('swaggersync.run');
+      organizationChanges.next();
+      pendingStatus.next({ success:true, data:{state:'completed',terminal:true} });
+      jasmine.clock().tick(6000);
+      expect(component.running()).toBeFalse();
+      expect(component.batchMessage()).toBeNull();
+      expect(api.getAllSyncStatus.calls.count()).toBe(initialReads);
+      expect(api.getRunAllSyncStatus).toHaveBeenCalledTimes(1);
+      permissions.add('swaggersync.run');
+      component.runNow();
+      jasmine.clock().tick(1);
+      harness.fixture.destroy();
+      pendingStatus.next({ success:true, data:{state:'completed',terminal:true} });
+      jasmine.clock().tick(6000);
+      expect(component.running()).toBeFalse();
+      expect(api.getRunAllSyncStatus).toHaveBeenCalledTimes(2);
+      expect(api.getAllSyncStatus.calls.count()).toBe(initialReads);
+    } finally {
+      if (!harness.fixture.componentRef.hostView.destroyed) harness.fixture.destroy();
+      jasmine.clock().uninstall();
+    }
   });
 
   it('reuses the existing schedule editor as a Workbench drawer only when authorized', async () => {
@@ -583,6 +706,7 @@ describe('Swagger source documentation workspace', () => {
     harness.detectChanges();
     expect(component.scheduleEnabled).toBeTrue();
     expect(element.querySelectorAll('.schedule-card .preset-grid .preset-btn').length).toBe(6);
+    expect(element.querySelector('.schedule-test-btn')).toBeNull();
     expect(element.querySelector('.schedule-card [role="status"]')?.textContent).toContain('swaggerSync.saved');
   });
 
