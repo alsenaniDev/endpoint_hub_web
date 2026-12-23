@@ -207,7 +207,7 @@ pre { font-family: 'Fira Code','Cascadia Code','JetBrains Mono',Consolas,monospa
 .sidebar-brand-title { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sidebar-brand-label { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
 .sidebar-inner { padding: 16px 0 40px; flex: 1; overflow-y: auto; }
-.sidebar-heading { font-size: 9.5px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: var(--muted); padding: 10px 20px 6px; }
+.sidebar-heading { cursor: pointer; font-size: 9.5px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: var(--muted); padding: 10px 20px 6px; }
 .toc-list { list-style: none; }
 .toc-section { }
 .toc-section-link { display: flex; align-items: center; gap: 10px; padding: 9px 20px; font-size: 13px; font-weight: 600; color: var(--text2); transition: .15s; border-left: 3px solid transparent; line-height: 1.4; }
@@ -365,6 +365,83 @@ pre { font-family: 'Fira Code','Cascadia Code','JetBrains Mono',Consolas,monospa
 .env-section-pills { display: flex; gap: 8px; }
 .env-pill { font-size: 11px; font-weight: 500; background: var(--accent-light); color: var(--accent); border: 1px solid var(--accent-border); padding: 3px 12px; border-radius: 20px; }
 .env-section-url { font-family: 'Fira Code',Consolas,monospace; font-size: 12px; color: var(--text3); background: var(--surface2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; display: inline-block; margin-top: 6px; word-break: break-all; }
+/* Keep the exported document readable at the actual preview viewport.
+   No script is required for the single-column layout or Contents toggle. */
+.cover-title, .cover-meta-value, .cover-env-name, .controller-title,
+.env-section-title, .ep-summary, .ep-description, .notes-block { overflow-wrap: anywhere; }
+.cover-meta-item, .cover-env-item > div, .section-block, .response-details,
+.controller-title, .env-section-title { min-width: 0; }
+.table-scroll { max-width: 100%; overflow-x: auto; border-radius: 8px; }
+.data-table td, .data-table th { overflow-wrap: anywhere; }
+.response-table { table-layout: fixed; }
+.response-table th:first-child { width: 72px; }
+.response-table th:last-child { width: 30%; }
+.code-wrap, .code-block { max-width: 100%; }
+@media screen and (max-width: 900px) {
+  .layout { display: flex; flex-direction: column; min-height: 100vh; }
+  .main { display: contents; }
+  .cover { order: 0; width: 100%; padding: 28px 20px; }
+  .cover-eyebrow { font-size: 10px; letter-spacing: 1.5px; margin-bottom: 12px; }
+  .cover-title { font-size: clamp(26px, 7vw, 36px); line-height: 1.2; }
+  .cover-sub { margin-bottom: 22px; color: rgba(255,255,255,.75); }
+  .cover-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cover-meta-item { padding: 12px; border-bottom: 1px solid rgba(255,255,255,.07); }
+  .cover-stats { flex-wrap: wrap; gap: 12px 24px; padding-top: 20px; margin-top: 20px; }
+  .cover-stat { min-width: 0; }
+  .cover-stat-num { font-size: 28px; }
+  .cover-stat-label { color: rgba(255,255,255,.75); }
+  .cover-envs { margin-top: 20px; padding-top: 16px; }
+  .cover-envs-grid { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { order: 1; display: block; position: static; width: 100%; height: auto; border-right: 0; border-bottom: 1px solid var(--border); overflow: visible; }
+  .sidebar-brand { display: none; }
+  .sidebar-search-area, .sidebar-filters { padding: 12px 16px; }
+  .search-input { font-size: 16px; padding: 9px 0; }
+  .search-clear { min-width: 32px; min-height: 36px; }
+  .mf, .ef { min-height: 34px; font-size: 12px; }
+  .sidebar-inner { padding: 0; overflow: visible; }
+  .sidebar-heading { font-size: 12px; letter-spacing: .5px; padding: 12px 16px; }
+  .toc-list { max-height: 260px; overflow-y: auto; border-top: 1px solid var(--border); }
+  .toc-endpoints li a { padding-top: 10px; padding-bottom: 10px; }
+  .toc-section-num { flex-shrink: 1; overflow-wrap: anywhere; }
+  .content { order: 2; width: 100%; max-width: none; padding: 24px 12px 48px; }
+  .controller-section, .env-section { margin-bottom: 32px; }
+  .controller-header { gap: 10px; margin-bottom: 16px; padding-bottom: 12px; flex-wrap: wrap; }
+  .controller-title { font-size: 19px; }
+  .controller-num { width: 30px; height: 30px; }
+  .controller-count { padding: 3px 9px; font-size: 11px; }
+  .env-section-header { padding: 16px; margin-bottom: 16px; }
+  .env-section-title { font-size: 19px; }
+  .env-section-pills { flex-wrap: wrap; }
+  .endpoint-card-header { padding: 12px; }
+  .endpoint-title-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .endpoint-toggle { order: 1; }
+  .ep-path { order: 2; flex: 0 0 100%; white-space: normal; overflow: visible; overflow-wrap: anywhere; font-size: 13px; }
+  .method-badge { min-width: 58px; padding: 3px 9px; }
+  .endpoint-body { padding: 12px; gap: 20px; }
+  .section-block-title { flex-wrap: wrap; overflow-wrap: anywhere; }
+  .field-table { min-width: 520px; }
+  .data-table td, .data-table th { padding: 8px; font-size: 11px; }
+  .response-table th:first-child { width: 60px; }
+  .status-badge { font-size: 11px; padding: 3px 6px; }
+  .response-details-cell { padding: 8px !important; }
+  .code-block { padding: 12px; font-size: 11px; }
+}
+@media screen and (max-width: 600px) {
+  .field-table { min-width: 0; display: block; border: 0; }
+  .field-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .field-table tbody { display: block; }
+  .field-table tbody tr { display: block; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; overflow: hidden; }
+  .field-table tbody tr:last-child { margin-bottom: 0; }
+  .field-table td { display: grid; grid-template-columns: minmax(72px, .8fr) minmax(0, 1.5fr); align-items: start; gap: 10px; border-top: 1px solid var(--border); padding: 9px 10px; font-size: 12px; }
+  .field-table tr:first-child td { border-top: 1px solid var(--border); }
+  .field-table td:first-child { background: var(--surface2); border-top: 0 !important; }
+  .field-table td::before { content: attr(data-label); color: var(--muted); font-weight: 600; }
+  .field-table td > * { justify-self: start; max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+}
+@media screen and (max-width: 360px) {
+  .cover-meta-grid { grid-template-columns: minmax(0, 1fr); }
+  .controller-count { margin-left: auto; }
+}
 </style>
 </head>
 <body>
@@ -394,10 +471,10 @@ pre { font-family: 'Fira Code','Cascadia Code','JetBrains Mono',Consolas,monospa
         ${envSections.map(e => `<button class="ef" data-env-id="${this.esc(e.id)}">${this.esc(e.name)}</button>`).join('')}
       </div>` : ''}
     </div>
-    <div class="sidebar-inner">
-      <div class="sidebar-heading">Contents</div>
+    <details class="sidebar-inner" id="contents">
+      <summary class="sidebar-heading">Contents</summary>
       <ul class="toc-list">${tocItems}</ul>
-    </div>
+    </details>
   </aside>
   <main class="main">
     <!-- Cover -->
@@ -434,6 +511,8 @@ pre { font-family: 'Fira Code','Cascadia Code','JetBrains Mono',Consolas,monospa
 <script>
 (function () {
   var q = '', am = 'ALL', ae = 'ALL';
+  var contents = document.getElementById('contents');
+  window.addEventListener('load', function () { if (contents && window.innerWidth > 900) contents.open = true; });
   function filter() {
     var cards = document.querySelectorAll('.endpoint-card');
     var tv = {}, ev = {}, n = 0, txt = q.toLowerCase().trim();
@@ -495,20 +574,20 @@ pre { font-family: 'Fira Code','Cascadia Code','JetBrains Mono',Consolas,monospa
             const schema = this.tryParseSchema(p.schema);
             const type = schema ? (schema.type ?? '') + (schema.format ? `(${schema.format})` : '') + (schema.enum ? ` [${schema.enum.join(' | ')}]` : '') : '';
             return `<tr>
-        <td><code>${this.esc(p.name)}</code></td>
-        <td><span class="location-pill">${p.location}</span></td>
-        <td><span class="type-text">${this.esc(type)}</span></td>
-        <td>${p.required ? '<span class="required-pill">required</span>' : '<span class="optional-pill">optional</span>'}</td>
-        <td>${this.esc(p.description ?? '')}</td>
-        <td>${this.esc(p.example ?? '')}</td>
+        <td data-label="Name"><code>${this.esc(p.name)}</code></td>
+        <td data-label="In"><span class="location-pill">${p.location}</span></td>
+        <td data-label="Type"><span class="type-text">${this.esc(type)}</span></td>
+        <td data-label="Required">${p.required ? '<span class="required-pill">required</span>' : '<span class="optional-pill">optional</span>'}</td>
+        <td data-label="Description">${this.esc(p.description ?? '')}</td>
+        <td data-label="Example">${this.esc(p.example ?? '')}</td>
       </tr>`;
         }).join('');
 
         const headerRows = ep.headers.filter(h => h.name).map(h =>
-            `<tr><td><code>${this.esc(h.name)}</code></td>
-       <td>${h.required ? '<span class="required-pill">required</span>' : '<span class="optional-pill">optional</span>'}</td>
-       <td>${this.esc(h.description ?? '')}</td>
-       <td>${this.esc(h.defaultValue ?? '')}</td></tr>`
+            `<tr><td data-label="Name"><code>${this.esc(h.name)}</code></td>
+       <td data-label="Required">${h.required ? '<span class="required-pill">required</span>' : '<span class="optional-pill">optional</span>'}</td>
+       <td data-label="Description">${this.esc(h.description ?? '')}</td>
+       <td data-label="Default">${this.esc(h.defaultValue ?? '')}</td></tr>`
         ).join('');
 
         const bodyBlocks = ep.requestBodies.map(rb => {
@@ -557,15 +636,15 @@ pre { font-family: 'Fira Code','Cascadia Code','JetBrains Mono',Consolas,monospa
     ${ep.parameters.length ? `
       <div class="section-block">
         <div class="section-block-title">Parameters</div>
-        <table class="data-table"><thead><tr><th>Name</th><th>In</th><th>Type</th><th></th><th>Description</th><th>Example</th></tr></thead>
-        <tbody>${paramRows}</tbody></table>
+        <div class="table-scroll" role="region" aria-label="Parameters" tabindex="0"><table class="data-table field-table"><thead><tr><th>Name</th><th>In</th><th>Type</th><th>Required</th><th>Description</th><th>Example</th></tr></thead>
+        <tbody>${paramRows}</tbody></table></div>
       </div>` : ''}
 
     ${ep.headers.length ? `
       <div class="section-block">
         <div class="section-block-title">Request Headers</div>
-        <table class="data-table"><thead><tr><th>Name</th><th></th><th>Description</th><th>Default</th></tr></thead>
-        <tbody>${headerRows}</tbody></table>
+        <div class="table-scroll" role="region" aria-label="Request headers" tabindex="0"><table class="data-table field-table"><thead><tr><th>Name</th><th>Required</th><th>Description</th><th>Default</th></tr></thead>
+        <tbody>${headerRows}</tbody></table></div>
       </div>` : ''}
 
     ${bodyBlocks}
@@ -573,7 +652,7 @@ pre { font-family: 'Fira Code','Cascadia Code','JetBrains Mono',Consolas,monospa
     ${ep.responses.length ? `
       <div class="section-block">
         <div class="section-block-title">Responses</div>
-        <table class="data-table"><thead><tr><th>Status</th><th>Description</th><th>Content-Type</th></tr></thead>
+        <table class="data-table response-table"><thead><tr><th>Status</th><th>Description</th><th>Content-Type</th></tr></thead>
         <tbody>${responseRows}</tbody></table>
       </div>` : ''}
 
