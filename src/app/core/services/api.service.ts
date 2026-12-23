@@ -10,7 +10,7 @@ import {
   EndpointListItem, EndpointDetail, HttpMethodType, ChangeStatus,
   AuthProfile, AuthProfileDetails, CreateAuthProfileRequest, TestAuthProfileResult,
   AppNotification,
-  SyncResult, SyncLog, SyncSchedule, ScheduledSyncTest, EnvironmentSyncStatus,
+  SyncResult, SyncLog, SyncSchedule, SwaggerBatchStatus, EnvironmentSyncStatus,
   SwaggerSourceDto, CreateSwaggerSourceRequest, OpenApiImportPreview, OpenApiIngestCredential,
   RunRequestPayload, RunRequestResult, RequestHistoryItem,
   ChangeHistoryItem, GeneratedCode, DashboardStats,
@@ -242,11 +242,11 @@ export class ApiService {
   updateSyncSchedule(data: SyncSchedule): Observable<ApiResponse<SyncSchedule>> {
     return this.http.put<ApiResponse<SyncSchedule>>(`${this.base}/swaggersync/schedule`, data);
   }
-  startScheduledSyncTest(): Observable<ApiResponse<ScheduledSyncTest>> {
-    return this.http.post<ApiResponse<ScheduledSyncTest>>(`${this.base}/swaggersync/schedule/test`, {});
-  }
   triggerAllSync(): Observable<ApiResponse<string>> {
     return this.http.post<ApiResponse<string>>(`${this.base}/swaggersync/run-all`, {});
+  }
+  getRunAllSyncStatus(jobId: string): Observable<ApiResponse<SwaggerBatchStatus>> {
+    return this.http.get<ApiResponse<SwaggerBatchStatus>>(`${this.base}/swaggersync/run-all/${encodeURIComponent(jobId)}/status`);
   }
   getAllSyncStatus(): Observable<ApiResponse<EnvironmentSyncStatus[]>> {
     return this.http.get<ApiResponse<EnvironmentSyncStatus[]>>(`${this.base}/swaggersync/status`);

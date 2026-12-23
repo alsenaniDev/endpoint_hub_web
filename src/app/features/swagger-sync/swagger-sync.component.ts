@@ -1,4 +1,4 @@
-import { EMPTY, expand, reduce } from 'rxjs';
+import { EMPTY, NEVER, Subscription, TimeoutError, exhaustMap, expand, reduce, take, takeUntil, timeout, timer } from 'rxjs';
 import { Component, OnInit, OnDestroy, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterModule } from '@angular/router';
@@ -7,7 +7,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
-import { EnvironmentDto, EnvironmentSyncStatus, SwaggerSourceDto, SyncSchedule, ScheduledSyncTest, SyncLog } from '../../core/models/models';
+import { EnvironmentDto, EnvironmentSyncStatus, SwaggerSourceDto, SyncSchedule, SwaggerBatchState, SyncLog } from '../../core/models/models';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -33,6 +33,20 @@ const INTERVALS_HOUR = [1, 2, 3, 4, 6, 8, 12];
 const MONTH_DAYS = Array.from({ length: 28 }, (_, i) => i + 1);
 
 type Frequency = 'hourly' | 'every-n-hours' | 'daily' | 'weekly' | 'monthly';
+type BatchTrackingState = SwaggerBatchState | 'starting' | 'timeout';
+const BATCH_POLL_MS = 1500;
+const BATCH_STATUS_TIMEOUT_MS = 10000;
+const BATCH_TRACKING_TIMEOUT_MS = 120000;
+const BATCH_MESSAGES: Record<BatchTrackingState, string> = {
+  starting: 'swaggerSync.batchStarting',
+  queued: 'swaggerSync.batchQueued',
+  running: 'swaggerSync.batchRunning',
+  completed: 'swaggerSync.batchCompleted',
+  failed: 'swaggerSync.batchFailed',
+  skipped: 'swaggerSync.batchSkipped',
+  unavailable: 'swaggerSync.batchUnavailable',
+  timeout: 'swaggerSync.batchTimeout'
+};
 
 @Component({
   selector: 'app-swagger-sync',
@@ -237,15 +251,6 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
   readonly scheduleLoading = signal(true);
   readonly scheduleUnavailable = signal<string | null>(null);
   readonly scheduleAllowance = signal<SyncSchedule | null>(null);
-  readonly scheduleTestBusy = signal(false);
-  readonly scheduleTestResult = signal<ScheduledSyncTest | null>(null);
-  readonly scheduleTestError = signal<string | null>(null);
-  private scheduleTestTimer: ReturnType<typeof setInterval> | null = null;
-  readonly scheduleTestQuotaExhausted = computed(() => {
-    const allowance = this.scheduleAllowance();
-    return !allowance?.unlimited && allowance?.dailyLimit != null &&
-      allowance.usedToday != null && allowance.usedToday >= allowance.dailyLimit;
-  });
   selectedPreset = 'Daily at 2 AM';
   cronExpression = '0 2 * * *';
   cronLabel = 'Every day at 02:00';
@@ -276,16 +281,26 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
   running = signal(false);
   syncingEnvId = signal<string | null>(null);
 
-  private pollTimer: ReturnType<typeof setInterval> | null = null;
+  readonly batchState = signal<BatchTrackingState | null>(null);
+  readonly batchMessage = computed(() => {
+    const state = this.batchState();
+    return state ? BATCH_MESSAGES[state] : null;
+  });
+  private batchTracking: Subscription | null = null;
+  private batchOrganizationId: string | null = null;
+  private batchGeneration = 0;
 
   ngOnInit(): void {
+    this.organization.scopeChanges$?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.resetBatchTracking());
+    this.organization.changes$?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      if (this.batchOrganizationId && !this.hasBatchScope(this.batchOrganizationId)) this.resetBatchTracking();
+    });
     if (this.canSchedule()) this.loadSchedule();
     this.loadStatus();
   }
 
   ngOnDestroy(): void {
-    if (this.pollTimer) clearInterval(this.pollTimer);
-    this.stopScheduleTestPolling();
+    this.resetBatchTracking();
   }
 
   openSchedule(): void {
@@ -315,8 +330,10 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
   loadStatus(): void {
     this.readError.set(null);
     this.loadingStatus.set(true);
-    this.api.getAllSyncStatus().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    const organizationId = this.organization.activeOrganization()?.id;
+    this.api.getAllSyncStatus().pipe(takeUntil(this.organization.scopeChanges$ ?? NEVER), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: res => {
+        if (this.organization.activeOrganization()?.id !== organizationId) return;
         if (res.success && res.data) {
           this.statusList.set(res.data);
           if (this.isWorkbench && !this.selectedSource()) {
@@ -330,7 +347,10 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
         else this.readError.set('org.requestFailed');
         this.loadingStatus.set(false);
       },
-      error: (error: HttpErrorResponse) => { this.readError.set(apiErrorKey(error.status)); this.loadingStatus.set(false); }
+      error: (error: HttpErrorResponse) => {
+        if (this.organization.activeOrganization()?.id !== organizationId) return;
+        this.readError.set(apiErrorKey(error.status)); this.loadingStatus.set(false);
+      }
     });
   }
 
@@ -421,68 +441,6 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
     else { this.frequency = 'daily'; this.customHour = parseInt(hour) || 0; this.customMinute = parseInt(min) || 0; }
   }
 
-  startScheduleTest(): void {
-    if (!this.canSchedule() || !this.organization.requireMutation('swaggersync.manageschedule') ||
-        !this.scheduleEnabled || this.scheduleLoading() || this.savingSchedule() || this.scheduleUnavailable() ||
-        this.scheduleTestBusy() || this.scheduleTestResult() || this.scheduleTestQuotaExhausted() || !this.hasUrlSources()) return;
-    const organizationId = this.organization.activeOrganization()?.id;
-    if (!organizationId) return;
-    this.scheduleTestBusy.set(true);
-    this.scheduleTestError.set(null);
-    this.api.startScheduledSyncTest().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: response => {
-        this.scheduleTestBusy.set(false);
-        if (this.organization.activeOrganization()?.id !== organizationId) return;
-        if (!response.success || !response.data) {
-          this.scheduleTestError.set(this.scheduleTestErrorKey(response.message));
-          return;
-        }
-        this.scheduleTestResult.set(response.data);
-        this.startScheduleTestPolling(organizationId, response.data.expiresAtUtc);
-      },
-      error: (error: HttpErrorResponse) => {
-        this.scheduleTestBusy.set(false);
-        if (this.organization.activeOrganization()?.id === organizationId)
-          this.scheduleTestError.set(this.scheduleTestErrorKey(error.error?.message, error.status));
-      }
-    });
-  }
-
-  private scheduleTestErrorKey(message?: string, status?: number): string {
-    if (message?.includes('scheduler.test_already_started')) return 'swaggerSync.testAlreadyStarted';
-    if (message?.includes('scheduler.test_requires_enabled_schedule')) return 'swaggerSync.testEnableFirst';
-    if (message?.includes('scheduler.test_day_ending')) return 'swaggerSync.testDayEnding';
-    if (message?.includes('scheduler.unavailable')) return 'swaggerSync.scheduleServiceUnavailable';
-    if (message?.includes('entitlement.quota_exceeded')) return 'swaggerSync.testQuotaExhausted';
-    if (message?.includes('entitlement.')) return subscriptionRestrictionKey(message);
-    return apiErrorKey(status ?? 500, message);
-  }
-
-  private stopScheduleTestPolling(): void {
-    if (this.scheduleTestTimer) clearInterval(this.scheduleTestTimer);
-    this.scheduleTestTimer = null;
-  }
-
-  private startScheduleTestPolling(organizationId: string, expiresAtUtc: string): void {
-    this.stopScheduleTestPolling();
-    const expires = Date.parse(expiresAtUtc);
-    if (!Number.isFinite(expires)) return;
-    this.scheduleTestTimer = setInterval(() => {
-      if (this.organization.activeOrganization()?.id !== organizationId || !this.canSchedule()) {
-        this.stopScheduleTestPolling();
-        return;
-      }
-      this.api.getSyncSchedule().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: response => {
-          if (response.success && response.data && this.organization.activeOrganization()?.id === organizationId)
-            this.scheduleAllowance.set(response.data);
-        }, error: () => { /* Keep last known allowance; Refresh remains available. */ }
-      });
-      this.loadStatus();
-      if (Date.now() >= expires) this.stopScheduleTestPolling();
-    }, 20000);
-  }
-
   saveSchedule(enabled = this.scheduleEnabled): void {
     if (!this.organization.requireMutation('swaggersync.manageschedule') || this.scheduleLoading() ||
       this.savingSchedule() || (enabled && this.scheduleUnavailable())) return;
@@ -517,33 +475,120 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
   }
 
   runNow(): void {
-    if (!this.organization.requireMutation('swaggersync.run')) return;
-    if (this.running()) return;
+    if (!this.organization.requireMutation('swaggersync.run') || this.running()) return;
     if (!this.hasUrlSources()) {
       this.actionError.set('swaggerWorkspace.noUrlSourcesToRun');
       return;
     }
+    const organizationId = this.organization.activeOrganization()?.id;
+    if (!organizationId || !this.hasBatchScope(organizationId)) return;
+    this.resetBatchTracking();
+    const generation = this.batchGeneration;
+    const tracking = new Subscription();
+    this.batchTracking = tracking;
+    this.batchOrganizationId = organizationId;
     this.running.set(true);
+    this.batchState.set('starting');
     this.actionError.set(null);
-    this.api.triggerAllSync().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+
+    // Enqueue once; the returned job ID is only used for read-only status requests.
+    tracking.add(this.api.triggerAllSync().pipe(take(1), timeout({ first: 30000 })).subscribe({
       next: response => {
+        if (!this.isCurrentBatch(generation, organizationId)) return;
         if (!response.success) {
-          this.running.set(false);
+          this.resetBatchTracking();
           this.actionError.set(swaggerSyncRestrictionKey(response.message) ??
             (response.message?.startsWith('Subscription restriction:') ? 'subscription.featureUnavailable' : 'org.requestFailed'));
           return;
         }
-        if (this.pollTimer) clearInterval(this.pollTimer);
-        let polls = 0;
-        this.pollTimer = setInterval(() => {
-          this.loadStatus();
-          polls++;
-          if (polls >= 10) { clearInterval(this.pollTimer!); this.pollTimer = null; this.running.set(false); }
-        }, 3000);
+        if (typeof response.data !== 'string' || !response.data.trim()) {
+          this.finishBatch('unavailable', false);
+          return;
+        }
+        this.batchState.set('queued');
+        this.pollBatchStatus(response.data, generation, organizationId, tracking);
       },
-      error: (error: HttpErrorResponse) => { this.running.set(false); this.actionError.set(swaggerSyncRestrictionKey(error.error?.message) ?? (error.status === 409 || error.status === 503
-        ? 'swaggerWorkspace.bulkUnavailable' : apiErrorKey(error.status, error.error?.message))); }
-    });
+      error: error => {
+        if (!this.isCurrentBatch(generation, organizationId)) return;
+        // A timed out/disconnected enqueue may have reached the server. Never replay it.
+        if (error instanceof TimeoutError || error.status === 0) {
+          this.finishBatch('unavailable', false);
+          return;
+        }
+        this.resetBatchTracking();
+        this.actionError.set(swaggerSyncRestrictionKey(error.error?.message) ??
+          (error.status === 409 || error.status === 503
+            ? 'swaggerWorkspace.bulkUnavailable' : apiErrorKey(error.status, error.error?.message)));
+      },
+      complete: () => {
+        if (this.isCurrentBatch(generation, organizationId) && this.batchState() === 'starting')
+          this.finishBatch('unavailable', false);
+      }
+    }));
+  }
+
+  private pollBatchStatus(jobId: string, generation: number, organizationId: string, tracking: Subscription): void {
+    tracking.add(timer(0, BATCH_POLL_MS).pipe(
+      // Do not overlap calls if a status request takes longer than the polling interval.
+      exhaustMap(() => this.isCurrentBatch(generation, organizationId)
+        ? this.api.getRunAllSyncStatus(jobId).pipe(take(1), timeout({ first: BATCH_STATUS_TIMEOUT_MS }))
+        : EMPTY),
+      takeUntil(timer(BATCH_TRACKING_TIMEOUT_MS))
+    ).subscribe({
+      next: response => {
+        if (!this.isCurrentBatch(generation, organizationId)) return;
+        const status = response.success ? response.data : null;
+        if (status?.terminal === false && (status.state === 'queued' || status.state === 'running')) {
+          this.batchState.set(status.state);
+          return;
+        }
+        if (status?.terminal === true &&
+            (status.state === 'completed' || status.state === 'failed' || status.state === 'skipped')) {
+          this.finishBatch(status.state, true);
+          return;
+        }
+        // An unavailable/invalid status does not prove that the queued work has ended.
+        this.finishBatch('unavailable', false);
+      },
+      error: () => {
+        if (this.isCurrentBatch(generation, organizationId)) this.finishBatch('unavailable', false);
+      },
+      complete: () => {
+        if (this.isCurrentBatch(generation, organizationId)) this.finishBatch('timeout', false);
+      }
+    }));
+  }
+
+  private hasBatchScope(organizationId: string): boolean {
+    return this.organization.activeOrganization()?.id === organizationId &&
+      this.organization.canMutate() && this.auth.hasPermission('swaggersync.run');
+  }
+
+  private isCurrentBatch(generation: number, organizationId: string): boolean {
+    if (generation !== this.batchGeneration || !this.running()) return false;
+    if (!this.hasBatchScope(organizationId)) {
+      this.resetBatchTracking();
+      return false;
+    }
+    return true;
+  }
+
+  private resetBatchTracking(): void {
+    ++this.batchGeneration;
+    this.batchTracking?.unsubscribe();
+    this.batchTracking = null;
+    this.batchOrganizationId = null;
+    this.running.set(false);
+    this.batchState.set(null);
+  }
+
+  private finishBatch(state: BatchTrackingState, refresh: boolean): void {
+    ++this.batchGeneration;
+    this.batchTracking?.unsubscribe();
+    this.batchTracking = null;
+    this.running.set(false);
+    this.batchState.set(state);
+    if (refresh) this.loadStatus();
   }
 
   openUrlAction(source: EnvironmentSyncStatus, kind: 'sync' | 'pause'): void {

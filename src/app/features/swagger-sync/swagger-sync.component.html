@@ -150,21 +150,6 @@
           {{ savingSchedule() ? ('swaggerSync.savingSchedule' | t) : ('swaggerSync.saveSchedule' | t) }}
         </button>
       </div>
-      <div class="schedule-test">
-        <div class="section-label">{{ 'swaggerSync.temporaryScheduleTest' | t }}</div>
-        <p>{{ 'swaggerSync.testScheduleHint' | t }}</p>
-        <button type="button" class="preset-btn schedule-test-btn" (click)="startScheduleTest()"
-          [disabled]="scheduleLoading() || savingSchedule() || scheduleTestBusy() || !!scheduleTestResult() || scheduleTestQuotaExhausted() || !hasUrlSources()">
-          {{ (scheduleTestBusy() ? 'common.loading' : 'swaggerSync.testScheduleButton') | t }}
-        </button>
-        <p *ngIf="scheduleTestQuotaExhausted()" role="status">{{ 'swaggerSync.testQuotaExhausted' | t }}</p>
-        <p *ngIf="!hasUrlSources()" role="status">{{ 'swaggerWorkspace.noUrlSourcesToRun' | t }}</p>
-        <p *ngIf="scheduleTestResult() as result" class="save-feedback" role="status">
-          {{ 'swaggerSync.testScheduleStarted' | t }} <bdi>{{ result.scheduledRuns }}</bdi>.
-          {{ 'swaggerSync.testScheduleStops' | t }}
-        </p>
-        <p *ngIf="scheduleTestError() as message" class="save-error" role="alert">{{ message | t }}</p>
-      </div>
       </div>
     </div>
   </section>
@@ -179,10 +164,11 @@
     </div>
 
     <!-- Global run-all progress banner -->
-    <div *ngIf="running()" class="global-sync-banner">
-      <div class="global-sync-track"><div class="global-sync-fill"></div></div>
-      <span class="global-sync-label">Syncing all environments…</span>
+    <div *ngIf="canRun() && batchMessage() as message" class="global-sync-banner" role="status">
+      <div *ngIf="running()" class="global-sync-track"><div class="global-sync-fill"></div></div>
+      <span class="global-sync-label">{{ message | t }}</span>
     </div>
+    <p *ngIf="actionError() as message" role="alert">{{ message | t }}</p>
 
     <app-loading [loading]="loadingStatus()"></app-loading>
     <p *ngIf="readError() as message" role="alert">{{ message | t }}</p>
@@ -339,7 +325,10 @@
                 <button *ngIf="!deleteSourcePending()" type="button" class="api-button" data-delete-source (click)="deleteSourcePending.set(true)">{{ 'common.delete' | t }}</button>
               </div>
             </app-side-drawer>
-            <div *ngIf="running()" class="api-notice" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i>{{ 'swaggerSync.running' | t }}</div>
+            <div *ngIf="canRun() && batchMessage() as message" class="api-notice" role="status" data-batch-progress
+              [class.error]="batchState() === 'failed' || batchState() === 'unavailable'">
+              <i [class]="running() ? 'pi pi-spin pi-spinner' : batchState() === 'completed' ? 'pi pi-check' : 'pi pi-info-circle'" aria-hidden="true"></i>{{ message | t }}
+            </div>
 
             <div class="api-documentation-layout">
               <aside class="api-source-navigation" [attr.aria-label]="'swaggerWorkspace.sources' | t">
