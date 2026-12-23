@@ -70,6 +70,7 @@
       </div>
       <div class="gov-actions">
         <button class="btn-secondary" (click)="load()">{{ 'gov.refresh' | t }}</button>
+        <a *ngIf="canRun()" class="btn-secondary batch-validate-entry" [routerLink]="['/workbench/governance/validate']" [queryParams]="{mode:'batch'}"><i class="pi pi-check-square"></i> {{b('Evaluate all standards','فحص كل المعايير')}}</a>
         <button *ngIf="canManage()" type="button" class="btn-secondary standards-library-button" (click)="openLibrary()"><i class="pi pi-book"></i> {{b("Standards library","مكتبة المعايير")}}</button>
         <button *ngIf="canImportPdf()" class="btn-secondary" (click)="openImport()">{{ 'gov.importPdf' | t }}</button>
         <button *ngIf="canManage()" class="btn-primary" (click)="openForm()">{{ 'gov.newStandard' | t }}</button>
