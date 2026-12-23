@@ -39,7 +39,7 @@ describe('Swagger source documentation workspace', () => {
     requireMutation = jasmine.createSpy().and.callFake((key: string) => !structural() && permissions.has(key));
     api = jasmine.createSpyObj<ApiService>('ApiService', [
       'getAllSyncStatus', 'getSwaggerSources', 'getEndpoints', 'getEndpoint', 'getEnvironments',
-      'getSyncSchedule', 'updateSyncSchedule', 'triggerAllSync', 'syncSwagger', 'getSyncLogs',
+      'getSyncSchedule', 'updateSyncSchedule', 'startScheduledSyncTest', 'triggerAllSync', 'syncSwagger', 'getSyncLogs',
       'getOpenApiIngestCredentials', 'syncReviewedSwagger', 'pauseSwaggerUrlSource', 'deleteSwaggerSource'
     ]);
     api.getAllSyncStatus.and.returnValue(of({ success: true, data: [sourceA, sourceB] }));
@@ -192,6 +192,8 @@ describe('Swagger source documentation workspace', () => {
     api.getSwaggerSources.and.returnValue(of({success:true,data:[{...metadata,kind:'ManualUpload',url:'manual-upload://demo'}]}));
     const { element, harness } = await render();
     element.querySelector<HTMLButtonElement>('[data-manage-openapi]')!.click();
+    harness.detectChanges();
+    await harness.fixture.whenStable();
     harness.detectChanges();
     const drawer = element.querySelector('app-side-drawer')!;
     expect(drawer.querySelector('.intake-methods')).toBeNull();
@@ -447,6 +449,49 @@ describe('Swagger source documentation workspace', () => {
     expect(component.actionError()).toBe('org.requestFailed');
   });
 
+  it('starts a bounded minute trial without changing the normal cron', async () => {
+    permissions.add('swaggersync.manageschedule');
+    api.getSyncSchedule.and.returnValue(of({ success: true, data: {
+      isEnabled: true, cronExpression: '0 * * * *', label: 'Every hour', dailyLimit: 5, usedToday: 1
+    } }));
+    api.startScheduledSyncTest.and.returnValue(of({ success: true, data: {
+      scheduledRuns: 4, expiresAtUtc: new Date(Date.now() + 300000).toISOString()
+    } }));
+    const { harness, component, element } = await render();
+    component.openSchedule();
+    harness.detectChanges();
+    const button = element.querySelector<HTMLButtonElement>('.schedule-test-btn')!;
+    expect(button.disabled).toBeFalse();
+    button.click();
+    harness.detectChanges();
+    expect(api.startScheduledSyncTest).toHaveBeenCalledTimes(1);
+    expect(component.cronExpression).toBe('0 * * * *');
+    expect(api.updateSyncSchedule).not.toHaveBeenCalled();
+    expect(element.querySelector('.schedule-test .save-feedback')?.textContent).toContain('4');
+    expect(button.disabled).toBeTrue();
+    component.startScheduleTest();
+    expect(api.startScheduledSyncTest).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a clear reason when the scheduled allowance is exhausted or the trial was already used', async () => {
+    permissions.add('swaggersync.manageschedule');
+    api.getSyncSchedule.and.returnValue(of({ success: true, data: {
+      isEnabled: true, cronExpression: '0 * * * *', label: 'Every hour', dailyLimit: 5, usedToday: 5
+    } }));
+    const { harness, component, element } = await render();
+    component.openSchedule();
+    harness.detectChanges();
+    expect(element.querySelector<HTMLButtonElement>('.schedule-test-btn')?.disabled).toBeTrue();
+    expect(element.querySelector('.schedule-test')?.textContent).toContain('swaggerSync.testQuotaExhausted');
+    component.startScheduleTest();
+    expect(api.startScheduledSyncTest).not.toHaveBeenCalled();
+    component.scheduleAllowance.set({ isEnabled: true, cronExpression: '0 * * * *', label: 'Hourly', dailyLimit: 5, usedToday: 0 });
+    api.startScheduledSyncTest.and.returnValue(of({ success: false, message: 'scheduler.test_already_started' }));
+    component.startScheduleTest();
+    harness.detectChanges();
+    expect(element.querySelector('.schedule-test [role="alert"]')?.textContent).toContain('swaggerSync.testAlreadyStarted');
+  });
+
   it('reuses the existing schedule editor as a Workbench drawer only when authorized', async () => {
     permissions.add('swaggersync.manageschedule');
     const { harness, component, element } = await render();
@@ -537,7 +582,7 @@ describe('Swagger source documentation workspace', () => {
     element.querySelector<HTMLInputElement>('.schedule-card input[role="switch"]')!.click();
     harness.detectChanges();
     expect(component.scheduleEnabled).toBeTrue();
-    expect(element.querySelectorAll('.schedule-card .preset-btn').length).toBe(6);
+    expect(element.querySelectorAll('.schedule-card .preset-grid .preset-btn').length).toBe(6);
     expect(element.querySelector('.schedule-card [role="status"]')?.textContent).toContain('swaggerSync.saved');
   });
 

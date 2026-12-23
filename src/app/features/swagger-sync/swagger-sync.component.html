@@ -150,6 +150,21 @@
           {{ savingSchedule() ? ('swaggerSync.savingSchedule' | t) : ('swaggerSync.saveSchedule' | t) }}
         </button>
       </div>
+      <div class="schedule-test">
+        <div class="section-label">{{ 'swaggerSync.temporaryScheduleTest' | t }}</div>
+        <p>{{ 'swaggerSync.testScheduleHint' | t }}</p>
+        <button type="button" class="preset-btn schedule-test-btn" (click)="startScheduleTest()"
+          [disabled]="scheduleLoading() || savingSchedule() || scheduleTestBusy() || !!scheduleTestResult() || scheduleTestQuotaExhausted() || !hasUrlSources()">
+          {{ (scheduleTestBusy() ? 'common.loading' : 'swaggerSync.testScheduleButton') | t }}
+        </button>
+        <p *ngIf="scheduleTestQuotaExhausted()" role="status">{{ 'swaggerSync.testQuotaExhausted' | t }}</p>
+        <p *ngIf="!hasUrlSources()" role="status">{{ 'swaggerWorkspace.noUrlSourcesToRun' | t }}</p>
+        <p *ngIf="scheduleTestResult() as result" class="save-feedback" role="status">
+          {{ 'swaggerSync.testScheduleStarted' | t }} <bdi>{{ result.scheduledRuns }}</bdi>.
+          {{ 'swaggerSync.testScheduleStops' | t }}
+        </p>
+        <p *ngIf="scheduleTestError() as message" class="save-error" role="alert">{{ message | t }}</p>
+      </div>
       </div>
     </div>
   </section>
