@@ -718,10 +718,16 @@ describe('MockEnvironmentsComponent', () => {
     const list=fixture.nativeElement.querySelector('.scenario-list') as HTMLElement;
     expect(list.querySelectorAll('.scenario-card').length).toBe(2);
     expect(list.textContent).toContain('Contract fallback');expect(list.textContent).toContain('Slow');
+    const statusBadges = () => Array.from(list.querySelectorAll<HTMLElement>('.scenario-card > .scenario-http-status'));
+    const inlineEndOffset = (badge: HTMLElement) => badge.parentElement!.getBoundingClientRect().right - badge.getBoundingClientRect().right;
+    expect(statusBadges().length).toBe(2);
+    const offsetBefore = statusBadges().map(inlineEndOffset);
+    expect(offsetBefore[0]).toBeCloseTo(offsetBefore[1], 0);
     const pending=v.activateNamed('Slow');
     http.expectOne(base+'/mock1/scenario/activate').flush({success:true,data:{...env,operations:[{...op,scenario:draft.scenario,scenarios:[{...draft,isActive:true}]}]}});
     await pending;fixture.detectChanges();
     expect(list.textContent).toContain('Contract fallback');expect(list.textContent).toContain('Slow');
+    statusBadges().forEach((badge, index) => expect(inlineEndOffset(badge)).toBeCloseTo(offsetBefore[index], 0));
     const fallback=v.activateFallback();const req=http.expectOne(base+'/mock1/scenario/fallback');
     expect(req.request.body).toEqual({method:'GET',path:'/orders'});
     req.flush({success:true,data:{...env,operations:[{...op,scenario:v.fallbackScenario(op),scenarios:[draft]}]}});

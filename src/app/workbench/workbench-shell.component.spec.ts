@@ -177,6 +177,25 @@ describe('WorkbenchShellComponent localization', () => {
     document.documentElement.lang = originalLang;
   });
 
+  it('keeps the mobile toggle on the workbench palette through open and close', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    const menu = element.querySelector<HTMLButtonElement>('.menu-button')!;
+    for (const [key, value] of Object.entries({
+      '--wb-surface': 'rgb(255, 255, 255)', '--wb-ink': 'rgb(20, 25, 30)',
+      '--wb-accent-soft': 'rgb(234, 240, 255)', '--wb-accent': 'rgb(30, 60, 180)',
+      '--sidebar-hover': 'rgb(1, 2, 3)'
+    })) menu.style.setProperty(key, value);
+    expect(getComputedStyle(menu).backgroundColor).toBe('rgb(255, 255, 255)');
+    menu.click(); fixture.detectChanges();
+    expect(menu.getAttribute('aria-expanded')).toBe('true');
+    expect(getComputedStyle(menu).backgroundColor).toBe('rgb(234, 240, 255)');
+    expect(getComputedStyle(menu).color).toBe('rgb(30, 60, 180)');
+    element.querySelector<HTMLButtonElement>('.drawer-close-button')!.click(); fixture.detectChanges();
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
+    expect(getComputedStyle(menu).backgroundColor).toBe('rgb(255, 255, 255)');
+    expect(getComputedStyle(menu).color).toBe('rgb(20, 25, 30)');
+  });
+
   it('opens the help guide from the mobile menu even without a guided tour', () => {
     const shell = fixture.componentInstance;
     const host = fixture.nativeElement as HTMLElement;

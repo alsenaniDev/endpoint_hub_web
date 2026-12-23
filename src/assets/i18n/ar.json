@@ -451,6 +451,7 @@
   "org.invitationIssuerUnavailable": "لم يعد لدى الداعي صلاحية دعوة الأعضاء.",
   "org.alreadyMember": "هذا المستخدم عضو بالفعل في المؤسسة.",
   "org.pendingInvitationExists": "توجد دعوة معلقة لهذا البريد الإلكتروني بالفعل.",
+  "org.cannotChangeOwnRole": "لا يمكنك تغيير دورك في المؤسسة بنفسك. يجب أن يغيّره عضو آخر مخوّل.",
   "org.finalOwnerRequired": "يجب نقل الملكية قبل إزالة آخر مالك أو خفض دوره.",
   "org.membershipUnavailable": "لم تعد هذه العضوية صالحة. حدّث الصفحة ثم حاول مجدداً.",
   "org.assignableRoleUnavailable": "هذا الدور غير متاح لهذه المؤسسة.",

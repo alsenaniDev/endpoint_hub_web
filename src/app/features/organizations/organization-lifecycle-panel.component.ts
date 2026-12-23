@@ -61,6 +61,7 @@ type LifecyclePanelMode = 'organization' | 'members' | 'invitations';
           <p *ngIf="!assignableRoles().length" role="note">{{ 'org.assignableRolesUnavailable' | t }}</p>
           <div class="lifecycle-member" *ngFor="let member of members; trackBy: trackMember">
             <span><strong>{{ member.fullName || member.username }}</strong><small>{{ member.role.name }}</small></span>
+            <ng-container *ngIf="canChangeMemberRole(member); else readOnlyMember">
             <label>
               <span class="sr-only">{{ 'org.changeRole' | t }}</span>
               <select [ngModel]="roleSelections()[member.id] || member.role.id"
@@ -71,10 +72,14 @@ type LifecyclePanelMode = 'organization' | 'members' | 'invitations';
             <button type="button" (click)="changeRole(member)" [disabled]="busy() || !assignableRoles().length || (roleSelections()[member.id] || member.role.id) === member.role.id">
               {{ 'org.changeRole' | t }}
             </button>
-            <button *ngIf="member.userId !== currentUserId()" type="button" class="danger" (click)="remove(member)"
+            <button type="button" class="danger" (click)="remove(member)"
               [disabled]="busy() || (member.role.name === 'Owner' && !isOwnerActor())">
               {{ 'org.removeMember' | t }}
             </button>
+            </ng-container>
+            <ng-template #readOnlyMember>
+              <small *ngIf="member.userId === currentUserId()" class="own-role-note">{{ 'org.cannotChangeOwnRole' | t }}</small>
+            </ng-template>
           </div>
         </ng-container>
       </ng-container>
@@ -218,7 +223,11 @@ export class OrganizationLifecyclePanelComponent implements OnInit, OnChanges, O
   readonly canManageMembers = computed(() => this.context.canMutate() && this.context.hasPermission('organizations.members.manage'));
   readonly canManageInvitations = computed(() => this.context.canMutate() && this.context.hasPermission('organizations.invitations.manage'));
   readonly isOwnerActor = computed(() => this.context.membership()?.role.name === 'Owner');
-  readonly currentUserId = computed(() => this.auth.currentUser()?.userId ?? null);
+  readonly currentUserId = computed(() => this.context.membership()?.userId ?? this.auth.currentUser()?.userId ?? null);
+  canChangeMemberRole(member: OrganizationMember): boolean {
+    const actorId = this.currentUserId();
+    return this.canManageMembers() && !!actorId && member.userId !== actorId;
+  }
   readonly invitableRoles = computed(() => this.assignableRoles().filter(role => role.name !== 'Owner'));
   readonly deletingOrganization = signal(false);
   readonly activeOrganizationName = computed(() => this.context.activeOrganization()?.name ?? '');
@@ -337,7 +346,7 @@ export class OrganizationLifecyclePanelComponent implements OnInit, OnChanges, O
 
   async changeRole(member: OrganizationMember): Promise<void> {
     const roleId = this.roleSelections()[member.id];
-    if (!this.canManageMembers() || !roleId || roleId === member.role.id) return;
+    if (!this.canChangeMemberRole(member) || !roleId || roleId === member.role.id) return;
     this.busy.set(true); this.error.set(null); this.message.set(null);
     try {
       const response = await firstValueFrom(this.context.changeMemberRole(member.id, roleId));
@@ -349,7 +358,7 @@ export class OrganizationLifecyclePanelComponent implements OnInit, OnChanges, O
   }
 
   async remove(member: OrganizationMember): Promise<void> {
-    if (!this.canManageMembers()) return;
+    if (!this.canChangeMemberRole(member)) return;
     this.busy.set(true); this.error.set(null); this.message.set(null);
     try {
       const response = await firstValueFrom(this.context.removeMember(member.id));

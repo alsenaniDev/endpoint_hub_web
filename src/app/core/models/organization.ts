@@ -96,6 +96,7 @@ export function apiErrorKey(status: number, message?: unknown): string {
       case 'AlreadyMember': return 'org.alreadyMember';
       case 'PendingInvitationExists': return 'org.pendingInvitationExists';
       case 'FinalOwnerRequired': return 'org.finalOwnerRequired';
+      case 'CannotChangeOwnRole': return 'org.cannotChangeOwnRole';
       case 'MembershipUnavailable': return 'org.membershipUnavailable';
       case 'AssignableRoleUnavailable': return 'org.assignableRoleUnavailable';
       case 'CustomRoleNameAlreadyExists': return 'org.customRoleNameExists';

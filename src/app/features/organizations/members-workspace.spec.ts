@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { OrganizationLifecyclePanelComponent } from './organization-lifecycle-panel.component';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -247,6 +249,35 @@ describe('Workbench settings members and access', () => {
     expect(element.querySelector('.selected-member-heading')?.textContent).toContain('bob');
     http.expectNone(req => req.method !== 'GET');
   });
+
+  for (const roleName of ['Owner', 'Admin']) {
+    it(`shows own ${roleName} role read-only while preserving management of other members`, async () => {
+      const actualRole = { ...ownerRole, name: roleName };
+      const ownMember = { ...alice, role: actualRole };
+      const org = { ...organizationA, membership: { ...organizationA.membership, role: actualRole } };
+      await initialize(org, false, ['organizations.members.manage']);
+      const { harness, element, component } = await render();
+      flushDirectory([ownMember, bob], [actualRole, memberRole]); harness.detectChanges();
+      component.selectMember(ownMember.id); harness.detectChanges();
+      http.expectOne(`${apiBase}/organizations/current/assignable-roles`).flush({ success: true, data: [actualRole, memberRole] });
+      await settleAsync(); harness.detectChanges();
+      const drawer = element.querySelector('.member-detail-panel')!;
+      expect(drawer.textContent).toContain(roleName);
+      expect(drawer.textContent).toContain('org.cannotChangeOwnRole');
+      expect(drawer.querySelector('select, button')).toBeNull();
+      const panel = harness.routeDebugElement!.query(By.directive(OrganizationLifecyclePanelComponent)).componentInstance as OrganizationLifecyclePanelComponent;
+      panel.setRoleSelection(ownMember.id, memberRole.id);
+      await panel.changeRole(ownMember);
+      await panel.remove(ownMember);
+      http.expectNone(req => req.method !== 'GET');
+      component.memberDrawerOpen.set(false); harness.detectChanges();
+      component.selectMember(bob.id); harness.detectChanges();
+      http.expectOne(`${apiBase}/organizations/current/assignable-roles`).flush({ success: true, data: [actualRole, memberRole] });
+      await settleAsync(); harness.detectChanges();
+      expect(element.querySelector('.member-detail-panel select')).not.toBeNull();
+      expect(element.querySelector('.member-detail-panel button')).not.toBeNull();
+    });
+  }
 
   it('keeps one directory without rendering a duplicate lifecycle member list', async () => {
     await initialize();

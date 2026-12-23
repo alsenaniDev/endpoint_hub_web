@@ -272,12 +272,14 @@
           <ng-container *ngIf="operation() as op; else scenarioListEmpty">
             <p class="route" dir="ltr"><strong>{{op.method}}</strong><code>{{op.path}}</code></p>
             <div class="scenario-card" *ngIf="showFallback(op)" [class.selected]="!newScenario && !editingScenario">
-              <button type="button" class="scenario-select" (click)="requestScenario('')" [disabled]="busy()" [attr.aria-pressed]="!newScenario && !editingScenario"><span>{{t('contractFallback')}}</span><span class="badge" [class.active]="!op.scenarios?.length || fallbackScenario(op).statusCode<400">{{fallbackScenario(op).statusCode}}</span><small>{{scenarioSummary(fallbackScenario(op))}}</small></button>
+              <button type="button" class="scenario-select" (click)="requestScenario('')" [disabled]="busy()" [attr.aria-pressed]="!newScenario && !editingScenario"><span>{{t('contractFallback')}}</span><small>{{scenarioSummary(fallbackScenario(op))}}</small></button>
+              <span class="badge scenario-http-status" [class.active]="fallbackScenario(op).statusCode<400" [class.danger-text]="fallbackScenario(op).statusCode>=500">{{fallbackScenario(op).statusCode}}</span>
               <span *ngIf="!op.scenarios?.some(isActiveScenario)" class="badge active">{{t('activeScenario')}}</span>
               <button *ngIf="op.scenarios?.some(isActiveScenario)" type="button" class="text-action" [disabled]="busy()" (click)="requestActivation('')">{{t('activateScenario')}}</button>
             </div>
             <div class="scenario-card" *ngFor="let saved of op.scenarios" [class.selected]="!newScenario && editingScenario===saved.name">
-              <button type="button" class="scenario-select" [disabled]="busy()" (click)="requestScenario(saved.name)" [attr.aria-pressed]="!newScenario && editingScenario===saved.name"><span>{{saved.name}}</span><span class="badge" [class.active]="saved.scenario.statusCode<400" [class.danger-text]="saved.scenario.statusCode>=500">{{saved.scenario.statusCode}}</span><small>{{scenarioSummary(saved.scenario)}}</small></button>
+              <button type="button" class="scenario-select" [disabled]="busy()" (click)="requestScenario(saved.name)" [attr.aria-pressed]="!newScenario && editingScenario===saved.name"><span>{{saved.name}}</span><small>{{scenarioSummary(saved.scenario)}}</small></button>
+              <span class="badge scenario-http-status" [class.active]="saved.scenario.statusCode<400" [class.danger-text]="saved.scenario.statusCode>=500">{{saved.scenario.statusCode}}</span>
               <span *ngIf="saved.isActive" class="badge active">{{t('activeScenario')}}</span>
               <button *ngIf="!saved.isActive" type="button" class="text-action" [disabled]="busy()" (click)="requestActivation(saved.name)">{{t('activateScenario')}}</button>
             </div>
