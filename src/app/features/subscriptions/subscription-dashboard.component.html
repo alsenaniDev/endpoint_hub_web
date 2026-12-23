@@ -20,7 +20,7 @@
       <div class="usage-grid">
         <article *ngFor="let metric of metrics">
           <span>{{ ('subscriptionWorkspace.' + metric) | t }}</span>
-          <b><bdi>{{ value[metric] }}<ng-container *ngIf="$any(value.limits)?.[metric] != null"> / {{ $any(value.limits)?.[metric] }}</ng-container></bdi></b>
+          <b><bdi>{{ value[metric] ?? '—' }}<ng-container *ngIf="$any(value.limits)?.[metric] != null"> / {{ $any(value.limits)?.[metric] }}</ng-container></bdi></b>
         </article>
         <article *ngIf="value.testRequests as requests">
           <span>{{ (requests.isDaily ? 'subscriptionWorkspace.dailyTestRequests' : 'subscriptionWorkspace.testRequests') | t }}</span>
