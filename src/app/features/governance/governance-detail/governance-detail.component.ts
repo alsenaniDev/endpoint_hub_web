@@ -49,7 +49,7 @@ export class GovernanceDetailComponent implements OnInit {
   statusOptions=[{label:'gov.allStatuses',value:''},{label:'gov.active',value:'active'},{label:'gov.inactive',value:'inactive'}];
   policyType:RuleType|''='';
   policySeverity:ValidationSeverity|''='';
-  typeOptions=['','Regex','RequiredField','ResponseSchema','HttpMethod','StatusCode','CustomExpression','Pagination'];
+  typeOptions=['','Regex','RequiredField','ResponseSchema','HttpMethod','StatusCode','CustomExpression','Pagination','CatalogCheck'];
   severityOptions=['','Info','Warning','Error','Critical'];
   policySearch ='';
   policyStatus = '';
@@ -156,6 +156,7 @@ export class GovernanceDetailComponent implements OnInit {
     const g=this.guided;return g.kind==='status'?(g.method||'GET')+' /orders → '+this.b('missing '+(g.values[0]||'code'),'ينقص '+(g.values[0]||'الرمز')):g.kind==='naming'?'/api/OrderItems':g.kind==='required'?g.target+': —':g.kind==='schema'?this.b('Missing ','ينقص ')+(g.values[0]||'field'):g.kind==='methods'?this.b('Method outside allowed list','نوع خارج القائمة'):'GET /orders (missing query parameter)';
   }
   showRuleForm = false;
+  editingCatalogRule:ApiStandardRuleDto|null=null;
   editingRuleId: string | null = null;
   ruleForm = this.fb.group({
     ruleName: ['', [Validators.required, Validators.maxLength(200)]],
@@ -242,6 +243,7 @@ export class GovernanceDetailComponent implements OnInit {
   openRuleForm(rule?: ApiStandardRuleDto): void {
     if (!this.organization.requireMutation('governance.manage')) return;
     this.editingRuleId = rule?.id ?? null;
+    this.editingCatalogRule = rule?.ruleType==="CatalogCheck"?rule:null;
     this.ruleForm.reset({
       ruleName: rule?.ruleName ?? '',
       ruleDescription: rule?.ruleDescription ?? '',
@@ -263,12 +265,12 @@ export class GovernanceDetailComponent implements OnInit {
     this.showRuleForm = true;
   }
 
-  closeRuleForm(): void { this.showRuleForm = false; this.editingRuleId = null; }
+  closeRuleForm(): void { this.showRuleForm = false; this.editingRuleId = null; this.editingCatalogRule=null; }
 
   submitRule(): void {
     if (!this.organization.requireMutation('governance.manage')) return;
-    if(this.workbench && !this.guidedValid)return;
-    if(this.workbench && this.ruleChoice!=='advanced')this.updateGuided();
+    if(this.workbench && !this.editingCatalogRule && !this.guidedValid)return;
+    if(this.workbench && !this.editingCatalogRule && this.ruleChoice!=='advanced')this.updateGuided();
     if (this.ruleForm.invalid) return;
     this.saving.set(true);
     const v = this.ruleForm.getRawValue();

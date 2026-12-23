@@ -4,10 +4,11 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { of, Subject, throwError } from 'rxjs';
+import { of, Subject, throwError, NEVER } from 'rxjs';
 import { ApiResponse, ApiStandardDto, ApiStandardRuleDto, ComplianceReportDto, PagedResult } from '../../core/models/models';
 import { ApiService } from '../../core/services/api.service';
 import { OrganizationContextService } from '../../core/services/organization-context.service';
+import { LangService } from '../../core/services/lang.service';
 import { TranslateService } from '../../core/services/translate.service';
 import { GovernanceStandardsComponent } from './governance-standards/governance-standards.component';
 import { GovernanceDetailComponent } from './governance-detail/governance-detail.component';
@@ -56,7 +57,7 @@ describe('Governance policy presentation migration', () => {
     structural = signal(false);
     requireMutation = jasmine.createSpy().and.callFake((key: string) => !structural() && permissions.has(key));
     api = jasmine.createSpyObj<ApiService>('ApiService', [
-      'getGovernanceOverview','previewValidation','getEndpoints','getSwaggerSources','getStandards', 'getStandard', 'getRules', 'getAssignments', 'getValidationRuns', 'getComplianceReport',
+      'getGovernanceCatalog','installGovernancePack','getGovernanceOverview','previewValidation','getEndpoints','getSwaggerSources','getStandards', 'getStandard', 'getRules', 'getAssignments', 'getValidationRuns', 'getComplianceReport',
       'getTeams', 'getSystems', 'getEnvironments', 'createStandard', 'updateStandard', 'deleteStandard',
       'createRule', 'updateRule', 'deleteRule', 'createAssignment', 'removeAssignment', 'deleteValidationRun', 'runValidation'
     ]);
@@ -101,8 +102,9 @@ describe('Governance policy presentation migration', () => {
       { provide: OrganizationContextService, useValue: {
         structuralOnly: structural, canMutate: () => !structural(),
         hasPermission: (key: string) => permissions.has(key), requireMutation,
-        activeOrganization: signal({ id: 'org-a', name: 'Platform organization' }), activeOrganizationId: signal('org-a')
+        activeOrganization: signal({ id: 'org-a', name: 'Platform organization' }), activeOrganizationId: signal('org-a'), scopeChanges$: NEVER
       } },
+      { provide: LangService, useValue: {lang: signal('en')} },
       { provide: TranslateService, useValue: { t: (key: string) => key, translations$: of({}) } }]
     }).compileComponents();
   });
@@ -155,6 +157,47 @@ describe('Governance policy presentation migration', () => {
     harness.detectChanges();
     expect(harness.routeNativeElement!.textContent).not.toContain('gov.importPdf');
     expect(harness.routeNativeElement!.textContent).toContain('New Standard');
+  });
+
+  it('shows library only to a manager, reviews source and saves selected checks into a new standard', async () => {
+    const initial=await render();
+    expect(initial.element.querySelector('.standards-library-button')).toBeNull();
+    permissions.add('governance.manage');
+    await initial.harness.navigateByUrl('/governance');
+    await initial.harness.navigateByUrl('/workbench/governance');
+    initial.harness.detectChanges();
+    const {harness}=initial;const element=harness.routeNativeElement!;
+    const sample={id:'oas-path-slash-v1',nameEn:'Relative path',nameAr:'المسار',descriptionEn:'Starts with slash',descriptionAr:'شرطة مائلة',
+      reference:'OpenAPI 3.1.1',sourceUrl:'https://spec.openapis.org/oas/v3.1.1.html',target:'Path' as const,severity:'Error' as const,fixEn:'Use slash',fixAr:'أضف الشرطة'};
+    api.getGovernanceCatalog.and.returnValue(of({success:true,data:[{id:'openapi-core-v1',nameEn:'OpenAPI checks',nameAr:'فحوص OpenAPI',descriptionEn:'Review',descriptionAr:'مراجعة',kind:'Technical',version:'1.0',rules:[sample,{...sample,id:'oas-responses-v1'}]}]}));
+    api.installGovernancePack.and.returnValue(of({success:true,data:{...standard,id:'installed',name:'OpenAPI checks'}}));
+    element.querySelector<HTMLButtonElement>('.standards-library-button')!.click();harness.detectChanges();
+    expect(element.querySelectorAll('.pack-card').length).toBe(1);
+    const library=element.querySelector<HTMLElement>('.library')!;
+    const page=element.querySelector<HTMLElement>('.governance-catalog')!;
+    page.style.width='390px';page.dir='rtl';
+    expect(library.scrollWidth).toBeLessThanOrEqual(library.clientWidth+1);
+    expect(library.querySelector('.pack-card')!.getBoundingClientRect().width).toBeLessThanOrEqual(library.getBoundingClientRect().width);
+    element.querySelector<HTMLButtonElement>('.pack-card button')!.click();harness.detectChanges();
+    expect(element.querySelector('.rule-source a')?.getAttribute('href')).toContain('spec.openapis.org');
+    element.querySelectorAll<HTMLInputElement>('.rule-card input')[1].click();harness.detectChanges();
+    element.querySelector<HTMLButtonElement>('.review-footer button')!.click();harness.detectChanges();
+    expect(api.installGovernancePack).toHaveBeenCalledWith({packId:'openapi-core-v1',name:'OpenAPI checks',ruleIds:['oas-path-slash-v1'],language:'en'});
+    expect(element.querySelector('app-standards-library')).toBeNull();
+  });
+
+  it('edits library severity without changing the versioned check or source', async () => {
+    permissions.add('governance.manage');
+    const libraryRule={...rule,ruleType:'CatalogCheck' as const,expression:'oas-path-slash-v1',sourceReference:'OpenAPI 3.1.1',sourceUrl:'https://spec.openapis.org/'};
+    api.getRules.and.returnValue(of({success:true,data:[libraryRule]}));
+    const {harness,element}=await render('/workbench/governance/standards/standard-a');
+    expect(element.querySelector('.gov-policy-detail a')?.getAttribute('href')).toContain('spec.openapis.org');
+    const component=harness.routeDebugElement!.componentInstance as GovernanceDetailComponent;
+    component.openRuleForm(libraryRule);harness.detectChanges();
+    expect(element.querySelector('textarea[formControlName="expression"]')).toBeNull();
+    component.ruleForm.patchValue({severity:'Warning'});
+    component.submitRule();
+    expect(api.updateRule).toHaveBeenCalledWith(libraryRule.id,jasmine.objectContaining({ruleType:'CatalogCheck',expression:libraryRule.expression,ruleDescription:libraryRule.ruleDescription,severity:'Warning'}));
   });
 
   it('selects another standard using the same scoped detail component', async () => {

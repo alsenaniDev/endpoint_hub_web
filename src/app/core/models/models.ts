@@ -112,7 +112,7 @@ export interface EmbeddedSavedTest { id: string; name: string; method: string; u
 export interface SaveEmbeddedTestRequest { name: string; method: string; url: string; token: string; body?: string; }
 
 // ── Governance ────────────────────────────────────────────────────────────────
-export type RuleType = 'Regex' | 'RequiredField' | 'ResponseSchema' | 'HttpMethod' | 'StatusCode' | 'CustomExpression' | 'Pagination';
+export type RuleType = 'Regex' | 'RequiredField' | 'ResponseSchema' | 'HttpMethod' | 'StatusCode' | 'CustomExpression' | 'Pagination' | 'CatalogCheck';
 export type RuleTarget = 'Path' | 'Method' | 'Summary' | 'Description' | 'Tag' | 'OperationId' | 'ResponseSchema' | 'StatusCode' | 'Parameters' | 'Security' | 'Headers';
 export type ValidationSeverity = 'Info' | 'Warning' | 'Error' | 'Critical';
 export type ValidationStatus = 'Passed' | 'Failed' | 'Skipped' | 'NotApplicable';
@@ -122,7 +122,10 @@ export type ValidationRunStatus = 'Pending' | 'Running' | 'Completed' | 'Failed'
 export interface ApiStandardDto { id: string; name: string; description?: string; isActive: boolean; ruleCount: number; assignmentCount: number; createdAt: string; updatedAt?: string; }
 export interface CreateStandardRequest { name: string; description?: string; isActive: boolean; }
 
-export interface ApiStandardRuleDto { id: string; standardId: string; ruleName: string; ruleDescription?: string; ruleType: RuleType; target: RuleTarget; expression?: string; severity: ValidationSeverity; errorMessage: string; suggestedFix?: string; isActive: boolean; createdAt: string; }
+export interface CatalogRule { id: string; nameEn: string; nameAr: string; descriptionEn: string; descriptionAr: string; reference: string; sourceUrl: string; target: RuleTarget; severity: ValidationSeverity; fixEn: string; fixAr: string; }
+export interface CatalogPack { id: string; nameEn: string; nameAr: string; descriptionEn: string; descriptionAr: string; kind: string; version: string; rules: CatalogRule[]; }
+export interface CatalogInstallRequest { packId: string; name: string; ruleIds: string[]; language: "ar"|"en"; }
+export interface ApiStandardRuleDto { sourceReference?: string; sourceUrl?: string; id: string; standardId: string; ruleName: string; ruleDescription?: string; ruleType: RuleType; target: RuleTarget; expression?: string; severity: ValidationSeverity; errorMessage: string; suggestedFix?: string; isActive: boolean; createdAt: string; }
 export interface CreateRuleRequest { ruleName: string; ruleDescription?: string; ruleType: RuleType; target: RuleTarget; expression?: string; severity: ValidationSeverity; errorMessage: string; suggestedFix?: string; isActive: boolean; }
 
 export interface ApiStandardAssignmentDto { id: string; standardId: string; standardName: string; scope: AssignmentScope; scopeId: string; scopeName: string; }

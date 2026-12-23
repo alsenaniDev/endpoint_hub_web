@@ -19,7 +19,7 @@ import {
   AppUserListItem, AppRole, CreateUserRequest,
   TeamPublicItem,
   EmbeddedSavedTest, SaveEmbeddedTestRequest,
-  ApiStandardDto, CreateStandardRequest,
+  ApiStandardDto, CreateStandardRequest, CatalogPack, CatalogInstallRequest,
   ApiStandardRuleDto, CreateRuleRequest,
   ApiStandardAssignmentDto, CreateAssignmentRequest,
   ValidationRunDto, RunValidationRequest, GovernanceOverviewDto, ValidationPreviewDto,
@@ -427,6 +427,14 @@ export class ApiService {
 
   previewValidation(payload:RunValidationRequest): Observable<ApiResponse<ValidationPreviewDto>> {
     return this.http.post<ApiResponse<ValidationPreviewDto>>(`${this.base}/governance/validate/preview`,payload);
+  }
+
+  getGovernanceCatalog(): Observable<ApiResponse<CatalogPack[]>> {
+    return this.http.get<ApiResponse<CatalogPack[]>>(`${this.base}/governance/catalog`);
+  }
+
+  installGovernancePack(data: CatalogInstallRequest): Observable<ApiResponse<ApiStandardDto>> {
+    return this.http.post<ApiResponse<ApiStandardDto>>(`${this.base}/governance/catalog/install`, data);
   }
 
   getStandards(search?: string, isActive?: boolean, page = 1, pageSize = 20): Observable<ApiResponse<PagedResult<ApiStandardDto>>> {

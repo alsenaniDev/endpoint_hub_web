@@ -1,6 +1,7 @@
 <div class="page" [class.governance-workspace]="workbench" [class.governance-catalog]="workbench">
   <app-standard-document-import *ngIf="showImport && canImportPdf()" (closed)="showImport=false" (imported)="importedStandard($event)"></app-standard-document-import>
-  <ng-container *ngIf="!showImport || !canImportPdf()">
+  <app-standards-library *ngIf="showLibrary && canManage()" (closed)="showLibrary=false" (installed)="installedStandard($event)"></app-standards-library>
+  <ng-container *ngIf="(!showImport || !canImportPdf()) && (!showLibrary || !canManage())">
   <ng-container *ngIf="!workbench; else workspace">
   <div class="page-header">
     <div>
@@ -8,7 +9,8 @@
       <p class="page-subtitle">Define standards and validate your APIs for compliance</p>
     </div>
     <div class="gov-actions">
-      <button *ngIf="canImportPdf()" class="btn-secondary" (click)="openImport()">{{ 'gov.importPdf' | t }}</button>
+      <button *ngIf="canManage()" type="button" class="btn-secondary standards-library-button" (click)="openLibrary()"><i class="pi pi-book"></i> {{b("Standards library","مكتبة المعايير")}}</button>
+        <button *ngIf="canImportPdf()" class="btn-secondary" (click)="openImport()">{{ 'gov.importPdf' | t }}</button>
       <button *appPermission="'governance.manage'" class="btn-primary" (click)="openForm()">+ New Standard</button>
     </div>
   </div>
@@ -68,6 +70,7 @@
       </div>
       <div class="gov-actions">
         <button class="btn-secondary" (click)="load()">{{ 'gov.refresh' | t }}</button>
+        <button *ngIf="canManage()" type="button" class="btn-secondary standards-library-button" (click)="openLibrary()"><i class="pi pi-book"></i> {{b("Standards library","مكتبة المعايير")}}</button>
         <button *ngIf="canImportPdf()" class="btn-secondary" (click)="openImport()">{{ 'gov.importPdf' | t }}</button>
         <button *ngIf="canManage()" class="btn-primary" (click)="openForm()">{{ 'gov.newStandard' | t }}</button>
       </div>
@@ -125,7 +128,8 @@
         <div class="gov-state" *ngIf="loading()" role="status"><app-loading></app-loading>{{ 'gov.loading' | t }}</div>
         <div class="gov-state" *ngIf="!loading() && !standards().length">
           <span class="pi pi-shield" aria-hidden="true"></span><h2>{{ 'gov.emptyTitle' | t }}</h2><p>{{ 'gov.emptyText' | t }}</p>
-          <button *ngIf="canImportPdf()" class="btn-secondary" (click)="openImport()">{{ 'gov.importPdf' | t }}</button>
+          <button *ngIf="canManage()" type="button" class="btn-secondary standards-library-button" (click)="openLibrary()"><i class="pi pi-book"></i> {{b("Standards library","مكتبة المعايير")}}</button>
+        <button *ngIf="canImportPdf()" class="btn-secondary" (click)="openImport()">{{ 'gov.importPdf' | t }}</button>
         <button *ngIf="canManage()" class="btn-primary" (click)="openForm()">{{ 'gov.newStandard' | t }}</button>
         </div>
         <ng-container *ngIf="!loading()">

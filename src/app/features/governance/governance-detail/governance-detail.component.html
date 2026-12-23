@@ -185,7 +185,8 @@
         <dl class="gov-definition-grid"><div><dt>{{ 'gov.type' | t }}</dt><dd>{{ rule.ruleType }}</dd></div><div><dt>{{ 'gov.target' | t }}</dt><dd>{{ rule.target }}</dd></div><div><dt>{{ 'gov.severity' | t }}</dt><dd>{{ rule.severity }}</dd></div></dl>
         <ng-container *ngIf="!structuralOnly()">
           <p class="gov-description">{{ rule.ruleDescription || ('gov.noDescription' | t) }}</p>
-          <details class="gov-advanced"><summary>{{ b('Advanced configuration','الإعداد المتقدم') }}</summary><pre class="gov-code">{{ rule.expression || ('gov.noExpression' | t) }}</pre></details>
+          <p *ngIf="rule.sourceUrl as source"><a [href]="source" target="_blank" rel="noopener noreferrer">{{rule.sourceReference || b("Reference","المرجع")}}</a></p>
+          <details *ngIf="rule.ruleType!=='CatalogCheck'" class="gov-advanced"><summary>{{ b('Advanced configuration','الإعداد المتقدم') }}</summary><pre class="gov-code">{{ rule.expression || ('gov.noExpression' | t) }}</pre></details>
           <dl class="gov-definition-grid"><div><dt>{{ 'gov.failureMessage' | t }}</dt><dd>{{ rule.errorMessage }}</dd></div><div><dt>{{ 'gov.suggestedFix' | t }}</dt><dd>{{ rule.suggestedFix || ('gov.notProvided' | t) }}</dd></div></dl>
         </ng-container>
       </section>
@@ -227,6 +228,19 @@
   <div class="modal modal-wide" [class.gov-drawer]="workbench" [class.guided-rule-drawer]="workbench" role="dialog" aria-modal="true" aria-label="Policy configuration" (click)="$event.stopPropagation()">
     <div class="gov-drawer-title"><h2 class="modal-title">{{ editingRuleId ? b('Edit rule','تعديل القاعدة') : b('Add rule','إضافة قاعدة') }}</h2><button type="button" class="btn-secondary" (click)="closeRuleForm()" [attr.aria-label]="b('Close','إغلاق')"><i class="pi pi-times"></i></button></div>
     <form [formGroup]="ruleForm" (ngSubmit)="submitRule()">
+      <ng-container *ngIf="editingCatalogRule as built; else regularRuleEditor">
+        <p><strong>{{b('Versioned library check','فحص من مكتبة المعايير')}}</strong></p>
+        <p class="gov-description">{{built.ruleDescription}}</p>
+        <p *ngIf="built.sourceUrl"><a [href]="built.sourceUrl" target="_blank" rel="noopener noreferrer">{{built.sourceReference}}</a></p>
+        <p class="gov-description">{{b('The source and measurement cannot change. Create a separate custom rule for different behavior.','لا يمكن تغيير المرجع وطريقة القياس. أنشئ قاعدة مخصصة لسلوك مختلف.')}}</p>
+        <div class="form-group"><label>{{b('Rule name','اسم القاعدة')}} *</label><input formControlName="ruleName" required maxlength="200"></div>
+        <div class="form-group"><label>{{b('Severity','الشدة')}} *</label><p-dropdown formControlName="severity" [options]="severities" appendTo="body" styleClass="wb-toolbar-dropdown"></p-dropdown></div>
+        <div class="form-group"><label>{{b('Failure message','رسالة المخالفة')}} *</label><input formControlName="errorMessage" maxlength="1000"></div>
+        <div class="form-group"><label>{{b('Suggested fix','الإصلاح المقترح')}}</label><textarea formControlName="suggestedFix" maxlength="2000" rows="3"></textarea></div>
+        <label class="form-group"><input type="checkbox" formControlName="isActive"> {{b('Active','مفعلة')}}</label>
+        <div class="form-actions"><button type="button" class="btn-secondary" (click)="closeRuleForm()">{{b('Cancel','إلغاء')}}</button><button type="submit" class="btn-primary" [disabled]="ruleForm.invalid || saving()">{{b('Save','حفظ')}}</button></div>
+      </ng-container>
+      <ng-template #regularRuleEditor>
       <ng-container *ngIf="workbench; else legacyRuleEditor">
         <div class="gov-rule-steps"><span [class.current]="ruleStep===1"><b>1</b>{{ b('Choose what to check','اختر ما تريد فحصه') }}</span><i></i><span [class.current]="ruleStep===2"><b>2</b>{{ b('Configure rule','إعداد القاعدة') }}</span></div>
         <ng-container *ngIf="ruleStep===1; else configureRule">
@@ -333,6 +347,7 @@
       </div>
 
 </ng-template>
+      </ng-template>
 </form>
   </div>
 </div>
