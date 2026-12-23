@@ -22,7 +22,7 @@ const QUOTAS = [
   ['systems.max', 'الأنظمة', 'Systems'],
   ['environments.max', 'البيئات', 'Environments'],
   ['endpoints.max', 'نقاط النهاية', 'Endpoints'],
-  ['scheduled-jobs.max', 'مهام المزامنة المجدولة', 'Scheduled sync jobs']
+  ['scheduled-jobs.max', 'عمليات المزامنة المجدولة يوميًا', 'Scheduled sync runs per day']
 ] as const;
 
 const MANUAL_SYNC = 'manual-swagger-sync';
@@ -68,7 +68,7 @@ export function applyPlatformQuotaEdits(baseline: readonly PlatformPlanEntitleme
     if (row.state === 'Limited' && (limit === null || !Number.isSafeInteger(limit) || limit < 1))
       throw new Error('Invalid plan quota');
     const enabled = row.state === 'Limited' || row.state === 'Unlimited';
-    if (previous?.quotaState === row.state && previous.limit === limit) continue;
+    if (previous?.quotaState === row.state && previous.limit === limit && previous.enabled === enabled) continue;
     values.set(row.key, { key: row.key, enabled, quotaState: row.state, limit });
   }
   return [...values.values()];
@@ -207,7 +207,9 @@ export class PlatformPlanLimitsComponent implements OnInit {
     const byKey = new Map(plan.entitlements.map(item => [item.key, item]));
     const rows = QUOTAS.map(([key, ar, en]) => {
       const item = byKey.get(key);
-      return { key, ar, en, state: item?.quotaState ?? 'Unconfigured', limit: item?.limit ?? null } as QuotaRow;
+      const disabledSchedule = key === 'scheduled-jobs.max' && item?.enabled === false && item.quotaState === 'Limited';
+      return { key, ar, en, state: disabledSchedule ? 'Disabled' : item?.quotaState ?? 'Unconfigured',
+        limit: disabledSchedule ? null : item?.limit ?? null } as QuotaRow;
     });
     this.model.set(plan);
     this.rows.set(rows);

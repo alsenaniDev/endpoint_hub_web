@@ -38,6 +38,7 @@
           <p-dropdown [inputId]="'quota-mode-' + row.key" appendTo="body" [overlayOptions]="{ autoZIndex: true, baseZIndex: 1300 }" styleClass="wb-toolbar-dropdown"
             [options]="statesFor(row.key)" optionLabel="label" optionValue="value" [disabled]="busy()"
             [ngModel]="row.state" (ngModelChange)="setRow(row.key, {state: $event})"></p-dropdown>
+          <p *ngIf="row.key === 'scheduled-jobs.max'">{{ label('عدد مرات تشغيل المزامنة التلقائية لكل مؤسسة في اليوم، وليس عدد الجداول. يُعاد ضبط الحد عند منتصف الليل بتوقيت السعودية.', 'Daily automatic sync runs per organization, not the number of schedules. Resets at Saudi midnight.') }}</p>
           <label *ngIf="row.state === 'Limited'">
             {{ label('الحد الأقصى','Maximum') }}
             <input type="number" min="1" [attr.max]="quotaMax(row.key)" step="1" inputmode="numeric" [ngModel]="row.limit"

@@ -457,6 +457,35 @@ describe('Swagger source documentation workspace', () => {
     expect(element.querySelector('#schedule-plan-notice')).not.toBeNull();
   });
 
+  it('shows daily usage and lets an entitled user enable a schedule even when today is exhausted', async () => {
+    permissions.add('swaggersync.manageschedule');
+    api.getSyncSchedule.and.returnValue(of({ success: true, data: {
+      isEnabled: false, cronExpression: '0 2 * * *', label: 'Daily', dailyLimit: 5, usedToday: 5
+    } }));
+    const { harness, component, element } = await render();
+    component.openSchedule();
+    harness.detectChanges();
+    expect(element.querySelector('.schedule-notice')?.textContent).toContain('5 / 5');
+    expect(element.querySelector('#schedule-plan-notice')).toBeNull();
+    const toggle = element.querySelector<HTMLInputElement>('.schedule-card input[role="switch"]')!;
+    expect(toggle.disabled).toBeFalse();
+    toggle.click();
+    harness.detectChanges();
+    expect(api.updateSyncSchedule).toHaveBeenCalledWith(jasmine.objectContaining({ isEnabled: true }));
+  });
+
+  it('distinguishes a scheduling-service outage from a denied plan', async () => {
+    permissions.add('swaggersync.manageschedule');
+    api.getSyncSchedule.and.returnValue(of({ success: true, data: {
+      isEnabled: false, cronExpression: '0 2 * * *', label: 'Daily', dailyLimit: 5, unavailableReason: 'scheduler.unavailable'
+    } }));
+    const { harness, component, element } = await render();
+    component.openSchedule();
+    harness.detectChanges();
+    expect(element.querySelector('#schedule-plan-notice')?.textContent).toContain('swaggerSync.scheduleServiceUnavailable');
+    expect(element.querySelector<HTMLInputElement>('.schedule-card input[role="switch"]')?.disabled).toBeTrue();
+  });
+
   it('reveals preset editing after the server enables scheduling', async () => {
     permissions.add('swaggersync.manageschedule');
     const { harness, component, element } = await render();

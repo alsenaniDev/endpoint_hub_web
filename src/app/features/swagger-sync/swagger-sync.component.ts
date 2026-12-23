@@ -191,6 +191,7 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
   scheduleEnabled = false;
   readonly scheduleLoading = signal(true);
   readonly scheduleUnavailable = signal<string | null>(null);
+  readonly scheduleAllowance = signal<SyncSchedule | null>(null);
   selectedPreset = 'Daily at 2 AM';
   cronExpression = '0 2 * * *';
   cronLabel = 'Every day at 02:00';
@@ -232,12 +233,18 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
     if (this.pollTimer) clearInterval(this.pollTimer);
   }
 
+  openSchedule(): void {
+    this.showSchedule.set(true);
+    this.loadSchedule();
+  }
+
   loadSchedule(): void {
     this.scheduleLoading.set(true);
     this.api.getSyncSchedule().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: res => {
       this.scheduleLoading.set(false);
       if (!res.success || !res.data) { this.scheduleError.set(this.scheduleErrorKey(res.message)); return; }
       this.scheduleUnavailable.set(res.data.unavailableReason ? this.scheduleErrorKey(res.data.unavailableReason) : null);
+      this.scheduleAllowance.set(res.data);
       this.scheduleEnabled = res.data.isEnabled;
       this.cronExpression = res.data.cronExpression;
       this.cronLabel = res.data.label;
@@ -283,7 +290,7 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
 
   private reportScheduleSaveError(message?: string): void {
     const key = this.scheduleErrorKey(message);
-    if (message && /entitlement\.|subscription\./.test(message)) this.scheduleUnavailable.set(key);
+    if (message && /entitlement\.|subscription\.|scheduler\.unavailable/.test(message)) this.scheduleUnavailable.set(key);
     else this.scheduleError.set(key);
   }
 
@@ -292,6 +299,7 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
   }
 
   private scheduleErrorKey(message?: string): string {
+    if (message?.includes('scheduler.unavailable')) return 'swaggerSync.scheduleServiceUnavailable';
     if (/entitlement\.(not_included|disabled)/.test(message ?? ""))
       return "swaggerSync.schedulePlanUnavailable";
     return subscriptionRestrictionKey(message);
@@ -385,7 +393,7 @@ export class SwaggerSyncComponent implements OnInit, OnDestroy {
       error: (error: HttpErrorResponse) => {
         this.savingSchedule.set(false);
         const message = error.error?.message;
-        if (typeof message === 'string' && /entitlement\.|subscription\./.test(message)) this.reportScheduleSaveError(message);
+        if (typeof message === 'string' && /entitlement\.|subscription\.|scheduler\.unavailable/.test(message)) this.reportScheduleSaveError(message);
         else this.scheduleError.set(apiErrorKey(error.status));
       }
     });

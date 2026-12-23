@@ -8,7 +8,7 @@ export interface UpdateProfileRequest { username: string; fullName?: string; }
 export interface ChangePasswordRequest { currentPassword: string; newPassword: string; }
 export interface OrganizationSubscription { organizationId: string; planCode: string; planVersion: number; status: number | string; activationSource: number; startsAt: string; accessEndsAt?: string; createdAt: string; updatedAt?: string; }
 export interface SubscriptionUsageLimits { members?: number; environments?: number; endpoints?: number; teams?: number; systems?: number; }
-export interface SubscriptionUsage { members: number; teams: number; systems: number; environments: number; endpoints: number; scheduledJobs: number; endpointExecutionsThisMonthlyPeriod?: number; usagePeriodStartsAt?: string; usagePeriodEndsAt?: string; limits?: SubscriptionUsageLimits; testRequests?: { limit: number; remaining: number; resetsAtUtc: string; isDaily?: boolean } | null; }
+export interface SubscriptionUsage { members: number; teams: number; systems: number; environments: number; endpoints: number; scheduledJobs: number | null; endpointExecutionsThisMonthlyPeriod?: number; usagePeriodStartsAt?: string; usagePeriodEndsAt?: string; limits?: SubscriptionUsageLimits; testRequests?: { limit: number; remaining: number; resetsAtUtc: string; isDaily?: boolean } | null; }
 export interface AssignSubscriptionRequest { planCode: string; accessEndsAt: string; reason: string; }
 export interface ChangeSubscriptionStatusRequest { status: number; reason?: string; }
 export interface RenewSubscriptionRequest { accessEndsAt: string; reason: string; }
@@ -78,7 +78,7 @@ export interface OpenApiIngestCredential { id: string; environmentId: string; sy
 // ── Swagger Sync ──────────────────────────────────────────────────────────────
 export interface SyncResult { syncLogId: string; status: SyncStatus; totalEndpoints: number; newEndpoints: number; modifiedEndpoints: number; deletedEndpoints: number; error?: string; syncedAt: string; }
 export interface SyncLog { id: string; environmentId: string; environmentName: string; status: SyncStatus; totalEndpoints: number; newEndpoints: number; modifiedEndpoints: number; deletedEndpoints: number; errorMessage?: string; swaggerVersion?: string; syncedAt: string; }
-export interface SyncSchedule { isEnabled: boolean; cronExpression: string; label: string; unavailableReason?: string | null; }
+export interface SyncSchedule { isEnabled: boolean; cronExpression: string; label: string; unavailableReason?: string | null; dailyLimit?: number | null; usedToday?: number | null; resetsAtUtc?: string | null; unlimited?: boolean; }
 export interface EnvironmentSyncStatus { environmentId: string; environmentName: string; systemName: string; swaggerUrl?: string; swaggerSourceId?: string; lastStatus?: SyncStatus; newEndpoints?: number; modifiedEndpoints?: number; deletedEndpoints?: number; totalEndpoints?: number; lastSyncedAt?: string; errorMessage?: string; }
 
 // ── Favorites ────────────────────────────────────────────────────────────────
