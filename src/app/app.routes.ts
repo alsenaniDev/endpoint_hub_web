@@ -138,6 +138,11 @@ export const routes: Routes = [
                 loadComponent: () => import('./features/governance/governance-standards/governance-standards.component').then(m => m.GovernanceStandardsComponent)
             },
             {
+                path: 'governance/comparison',
+                data: { permission: 'governance.view', nonStructuralOnly: true },
+                loadComponent: () => import('./features/governance/contract-comparison/contract-comparison.component').then(m => m.ContractComparisonComponent)
+            },
+            {
                 path: 'governance/evidence',
                 data: { permission: 'governance.view', governanceSection: 'evidence' },
                 loadComponent: () => import('./features/governance/governance-standards/governance-standards.component').then(m => m.GovernanceStandardsComponent)

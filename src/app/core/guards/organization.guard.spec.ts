@@ -10,6 +10,7 @@ describe('organizationGuard route transitions', () => {
   let context: {
     initialize: jasmine.Spy;
     ready: ReturnType<typeof signal<boolean>>;
+    structuralOnly: ReturnType<typeof signal<boolean>>;
     canViewSubscription: ReturnType<typeof signal<boolean>>;
     canManageUsers: ReturnType<typeof signal<boolean>>;
     canMutate: ReturnType<typeof signal<boolean>>;
@@ -22,6 +23,7 @@ describe('organizationGuard route transitions', () => {
     context = {
       initialize: jasmine.createSpy('initialize').and.resolveTo(false),
       ready: signal(false),
+      structuralOnly: signal(false),
       canViewSubscription: signal(false),
       canManageUsers: signal(false),
       canMutate: signal(false),
@@ -81,6 +83,17 @@ describe('organizationGuard route transitions', () => {
     const tree = result as ReturnType<Router['createUrlTree']>;
     expect(router.serializeUrl(tree)).toBe('/access-denied?from=workbench');
     expect(context.reportApiError).toHaveBeenCalledOnceWith(403);
+  });
+
+  it('denies direct contract comparison to structural-only memberships', async () => {
+    context.ready.set(true);
+    context.hasPermission.and.returnValue(true);
+    context.structuralOnly.set(true);
+    const data = {permission:'governance.view', nonStructuralOnly:true};
+    const result = await guard('/workbench/governance/comparison', data);
+    expect(router.serializeUrl(result as ReturnType<Router['createUrlTree']>)).toBe('/access-denied?from=workbench');
+    context.structuralOnly.set(false);
+    expect(await guard('/workbench/governance/comparison', data)).toBeTrue();
   });
 
   it('does not mark legacy-origin denials as Workbench navigation', async () => {
