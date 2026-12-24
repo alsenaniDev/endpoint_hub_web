@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { MANUAL_CONTRACT_COMPARISON_ENABLED } from './features/governance/contract-comparison/manual-contract-comparison.feature';
 import { authGuard } from './core/guards/auth.guard';
 import { ShellComponent } from './layout/shell/shell.component';
 import { organizationGuard } from './core/guards/organization.guard';
@@ -139,8 +140,10 @@ export const routes: Routes = [
             },
             {
                 path: 'governance/comparison',
-                data: { permission: 'governance.view', nonStructuralOnly: true },
-                loadComponent: () => import('./features/governance/contract-comparison/contract-comparison.component').then(m => m.ContractComparisonComponent)
+                ...(MANUAL_CONTRACT_COMPARISON_ENABLED ? {
+                    data: { permission: 'governance.view', nonStructuralOnly: true },
+                    loadComponent: () => import('./features/governance/contract-comparison/contract-comparison.component').then(m => m.ContractComparisonComponent)
+                } : { redirectTo: 'governance', pathMatch: 'full' as const })
             },
             {
                 path: 'governance/evidence',
