@@ -1,5 +1,6 @@
 <div class="page" [class.governance-workspace]="workbench" [class.gov-embedded]="embedded">
-<div class="back-nav" *ngIf="!embedded">
+<app-governance-navigation *ngIf="workbench && !embedded" active="standards"></app-governance-navigation>
+<div class="back-nav" *ngIf="!embedded && !workbench">
   <a [routerLink]="baseRoute" class="back-link eh-action-link"><i class="pi pi-arrow-left eh-icon-directional" aria-hidden="true"></i> Back to Standards</a>
 </div>
 
@@ -145,6 +146,7 @@
         <h2>{{ structuralOnly() ? ('common.restrictedLabel' | t) : standard()!.name }}</h2>
         <span class="gov-badge" [class.muted]="!standard()!.isActive">{{ (standard()!.isActive ? 'gov.active' : 'gov.inactive') | t }}</span>
         <button *ngIf="embedded && canManage()" type="button" class="btn-secondary gov-context-edit" (click)="editStandard.emit(standard()!)"><i class="pi pi-pencil"></i> {{ 'gov.editStandard' | t }}</button>
+        <button *ngIf="embedded && canManage()" type="button" class="btn-ghost" (click)="deleteStandard.emit(standardId)"><i class="pi pi-trash"></i> {{ 'gov.deleteStandard' | t }}</button>
         <a *ngIf="canRun()" class="btn-primary" [routerLink]="[baseRoute, 'validate']" [queryParams]="{standardId: standardId}">{{ 'gov.evaluate' | t }}</a>
       </div>
       <p class="gov-description" *ngIf="!structuralOnly()">{{ standard()!.description || ('gov.noDescription' | t) }}</p>
@@ -152,7 +154,7 @@
       <nav class="gov-tabs" [attr.aria-label]="'gov.policyWorkspace' | t">
         <button [class.active]="activeTab === 'rules'" [attr.aria-pressed]="activeTab === 'rules'" (click)="activeTab = 'rules'">{{ 'gov.policies' | t }}</button>
         <button [class.active]="activeTab === 'assignments'" [attr.aria-pressed]="activeTab === 'assignments'" (click)="activeTab = 'assignments'">{{ 'gov.scope' | t }}</button>
-        <button [class.active]="activeTab === 'runs'" [attr.aria-pressed]="activeTab === 'runs'" (click)="activeTab = 'runs'">{{ 'gov.evaluations' | t }}</button>
+        <button [class.active]="activeTab === 'runs'" [attr.aria-pressed]="activeTab === 'runs'" (click)="activeTab = 'runs'">{{ b('Evaluation history','سجل الفحوص') }}</button>
       </nav>
     </header>
     <section class="gov-panel" *ngIf="activeTab === 'rules'">
@@ -193,19 +195,6 @@
       <ng-template #policyPlaceholder>
         <section class="gov-panel gov-policy-detail"><h3>{{ 'gov.selectedPolicy' | t }}</h3><div class="gov-state">{{ 'gov.selectPolicy' | t }}</div></section>
       </ng-template>
-      <aside class="gov-panel gov-evidence">
-        <div class="gov-section-heading"><h3>{{ 'gov.evidence' | t }}</h3></div>
-        <p>{{ 'gov.evidenceHint' | t }}</p>
-        <div class="gov-evidence-entry" *ngFor="let run of runs().slice(0, 3)">
-          <span class="gov-badge" [ngClass]="statusClass(run.status)">{{ run.status }}</span>
-          <span>{{ run.createdAt | date:'short' }}</span>
-          <a class="eh-action-link" [routerLink]="[baseRoute, 'runs', run.id, 'report']">{{ 'gov.viewFindings' | t }}</a>
-        </div>
-        <p *ngIf="!runs().length">{{ 'gov.noRuns' | t }}</p>
-        <button class="btn-secondary" (click)="activeTab = 'runs'">{{ 'gov.allEvaluations' | t }}</button>
-        <p class="gov-action-note" *ngIf="!canRun()">{{ 'gov.evaluationUnavailable' | t }}</p>
-        <p class="gov-action-note" *ngIf="!canManage()">{{ 'gov.configurationUnavailable' | t }}</p>
-      </aside>
     </div>
     <section class="gov-panel" *ngIf="activeTab === 'assignments'">
       <div class="gov-section-heading"><div><h3>{{ 'gov.scope' | t }}</h3><p>{{ 'gov.scopeHint' | t }}</p></div><button *ngIf="canManage()" class="btn-primary" (click)="openAssignmentForm()">{{ 'gov.assignScope' | t }}</button></div>
@@ -214,7 +203,7 @@
       <p class="gov-action-note" *ngIf="!canManage()">{{ 'gov.configurationUnavailable' | t }}</p>
     </section>
     <section class="gov-panel" *ngIf="activeTab === 'runs'">
-      <div class="gov-section-heading"><div><h3>{{ 'gov.evaluations' | t }}</h3><p>{{ 'gov.recordedResults' | t }}</p></div><a *ngIf="canRun()" class="btn-primary" [routerLink]="[baseRoute, 'validate']" [queryParams]="{standardId: standardId}">{{ 'gov.evaluate' | t }}</a></div>
+      <div class="gov-section-heading"><div><h3>{{ b('Evaluation history','سجل الفحوص') }}</h3><p>{{ 'gov.recordedResults' | t }}</p></div><a *ngIf="canRun()" class="btn-primary" [routerLink]="[baseRoute, 'validate']" [queryParams]="{standardId: standardId}">{{ 'gov.evaluate' | t }}</a></div>
       <div class="gov-state" *ngIf="!runs().length">{{ 'gov.noRuns' | t }}</div>
       <div class="gov-table-scroll" *ngIf="runs().length"><table class="gov-policy-table"><thead><tr><th>{{ 'gov.created' | t }}</th><th>{{ 'gov.status' | t }}</th><th>{{ 'gov.endpoints' | t }}</th><th>{{ 'gov.score' | t }}</th><th>{{ 'gov.actions' | t }}</th></tr></thead><tbody><tr *ngFor="let run of runs()"><td>{{ run.createdAt | date:'short' }}</td><td><span class="badge" [ngClass]="statusClass(run.status)">{{ run.status }}</span></td><td>{{ run.passedEndpoints }} / {{ run.totalEndpoints }} <ng-container *ngIf="run.status === 'Completed'"><span *ngIf="run.totalEndpoints > run.passedEndpoints + run.failedEndpoints">{{ run.totalEndpoints - run.passedEndpoints - run.failedEndpoints }} {{ 'gov.unverifiedEndpoints' | t }}</span></ng-container></td><td>{{ run.overallComplianceScore != null ? ((run.overallComplianceScore | number:'1.0-1') + '%') : ('gov.notEvaluated' | t) }}</td><td><div class="gov-actions"><a class="btn-secondary" [routerLink]="[baseRoute, 'runs', run.id, 'report']">{{ 'gov.viewFindings' | t }}</a><button *ngIf="canDeleteRun()" class="btn-ghost" (click)="deleteRun(run.id)">{{ 'gov.delete' | t }}</button></div></td></tr></tbody></table></div>
       <div class="gov-pagination" *ngIf="runsTotal > 20"><button class="btn-secondary" [disabled]="runsPage === 1" (click)="changeRunsPage(-1)">{{ 'gov.previous' | t }}</button><span>{{ runsPage }} · {{ runsTotal }} {{ 'gov.results' | t }}</span><button class="btn-secondary" [disabled]="runsPage * 20 >= runsTotal" (click)="changeRunsPage(1)">{{ 'gov.next' | t }}</button></div>

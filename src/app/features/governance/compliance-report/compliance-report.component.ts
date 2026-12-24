@@ -1,3 +1,4 @@
+import { GovernanceNavigationComponent } from '../governance-navigation/governance-navigation.component';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -18,7 +19,7 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 @Component({
   selector: 'app-compliance-report',
   standalone: true,
-  imports: [CommonModule, FormsModule, DropdownModule, RouterModule, LoadingComponent, TranslatePipe],
+  imports: [GovernanceNavigationComponent, CommonModule, FormsModule, DropdownModule, RouterModule, LoadingComponent, TranslatePipe],
   templateUrl: './compliance-report.component.html',
   styleUrls: ['./compliance-report.component.scss', '../governance-workspace.scss']
 })

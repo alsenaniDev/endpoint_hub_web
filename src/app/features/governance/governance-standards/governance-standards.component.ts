@@ -4,15 +4,16 @@ import { catchError, EMPTY, switchMap, Subject } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { DropdownModule } from 'primeng/dropdown';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
-import { ApiStandardDto, GovernanceOverviewDto } from '../../../core/models/models';
+import { ApiStandardDto } from '../../../core/models/models';
 import { LoadingComponent } from '../../../shared/components/loading/loading.component';
 import { PermissionDirective } from '../../../core/directives/permission.directive';
 import { OrganizationContextService } from '../../../core/services/organization-context.service';
 import { apiErrorKey } from '../../../core/models/organization';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { GovernanceDetailComponent } from '../governance-detail/governance-detail.component';
+import { GovernanceNavigationComponent, GovernanceSection } from '../governance-navigation/governance-navigation.component';
 import { GovernanceEvidenceComponent } from '../governance-evidence/governance-evidence.component';
 import { StandardsLibraryComponent } from '../standards-library/standards-library.component';
 import { LangService } from '../../../core/services/lang.service';
@@ -21,7 +22,7 @@ import { StandardDocumentImportComponent } from '../standard-document-import/sta
 @Component({
   selector: 'app-governance-standards',
   standalone: true,
-  imports: [CommonModule, FormsModule, DropdownModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe, GovernanceDetailComponent, StandardDocumentImportComponent, StandardsLibraryComponent, GovernanceEvidenceComponent],
+  imports: [CommonModule, FormsModule, DropdownModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe, GovernanceDetailComponent, StandardDocumentImportComponent, StandardsLibraryComponent, GovernanceEvidenceComponent, GovernanceNavigationComponent],
   templateUrl: './governance-standards.component.html',
   styleUrls: ['./governance-standards.component.scss', '../governance-workspace.scss']
 })
@@ -31,7 +32,10 @@ export class GovernanceStandardsComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private reload = new Subject<void>();
   readonly organization = inject(OrganizationContextService);
-  readonly workbench = inject(Router).url.startsWith('/workbench');
+  private readonly router=inject(Router);
+  private readonly route=inject(ActivatedRoute);
+  readonly workbench = this.router.url.startsWith('/workbench');
+  readonly section:GovernanceSection = this.workbench ? this.route.snapshot.data['governanceSection'] ?? 'standards' : 'standards';
   readonly structuralOnly = this.organization.structuralOnly;
   readonly canManage = computed(() => this.organization.canMutate() && this.organization.hasPermission('governance.manage'));
   readonly canRun = computed(() => this.organization.canMutate() && this.organization.hasPermission('governance.run'));
@@ -44,27 +48,29 @@ export class GovernanceStandardsComponent implements OnInit {
   statusFilter: boolean | undefined;
 
   standards = signal<ApiStandardDto[]>([]);
-  overview = signal<GovernanceOverviewDto|null>(null);
   statusOptions = [{label:'gov.allStatuses',value:''},{label:'gov.active',value:'true'},{label:'gov.inactive',value:'false'}];
-  refreshOverview():void {
-    if(!this.workbench)return;
-    this.api.getGovernanceOverview().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next:r=>this.overview.set(r.success?r.data??null:null),error:()=>this.overview.set(null)
-    });
-  }
   loading = signal(true);
   saving = signal(false);
   showForm = false;
   showImport = false;
   showLibrary = false;
-  showEvidence = false;
+
   private readonly lang = inject(LangService);
   b(en:string,ar:string):string { return this.lang.lang()==="ar"?ar:en; }
   openLibrary():void {
     if(!this.canManage() || !this.organization.requireMutation("governance.manage"))return;
-    this.closeForm();this.showImport=false;this.showLibrary=true;
+    this.closeForm();this.showImport=false;
+    if(this.workbench){void this.router.navigate(['/workbench/governance/library']);return;}
+    this.showLibrary=true;
   }
-  installedStandard(standard:ApiStandardDto):void {this.showLibrary=false;this.importedStandard(standard);}
+  closeLibrary():void {
+    this.showLibrary=false;
+    if(this.workbench)void this.router.navigate(['/workbench/governance']);
+  }
+  installedStandard(standard:ApiStandardDto):void {
+    if(this.workbench){void this.router.navigate(['/workbench/governance'],{queryParams:{standardId:standard.id}});return;}
+    this.showLibrary=false;this.importedStandard(standard);
+  }
   editingId: string | null = null;
   search = '';
   totalCount = 0;
@@ -78,6 +84,9 @@ export class GovernanceStandardsComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    if(this.section!=='standards')return;
+    const selected=this.route.snapshot.queryParamMap.get('standardId');
+    if(selected)this.selectedId.set(selected);
     this.reload.pipe(
       switchMap(() => this.api.getStandards(this.structuralOnly() ? undefined : this.search || undefined,
         this.statusFilter, this.page, this.pageSize).pipe(
@@ -93,20 +102,27 @@ export class GovernanceStandardsComponent implements OnInit {
       },
       error: error => this.fail(error)
     });
-    this.load();
+    // A newly installed standard may not be on the first alphabetical page.
+    // Resolve the exact tenant-authorized item and filter the catalogue by its name.
+    if(selected && !this.structuralOnly()){
+      this.api.getStandard(selected).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next:r=>{if(r.success&&r.data)this.search=r.data.name;this.load();},
+        error:()=>this.load()
+      });
+    }else this.load();
   }
 
   load(): void {
     this.loading.set(true);
     this.errorKey.set(null);
     this.reload.next();
-    this.refreshOverview();
+
   }
 
   refreshList(): void {
     this.errorKey.set(null);
     this.reload.next();
-    this.refreshOverview();
+
   }
 
   openImport(): void {

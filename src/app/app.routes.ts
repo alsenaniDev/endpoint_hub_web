@@ -133,6 +133,16 @@ export const routes: Routes = [
                 loadComponent: () => import('./features/governance/governance-standards/governance-standards.component').then(m => m.GovernanceStandardsComponent)
             },
             {
+                path: 'governance/library',
+                data: { permission: 'governance.manage', effect: 'Mutation', governanceSection: 'library' },
+                loadComponent: () => import('./features/governance/governance-standards/governance-standards.component').then(m => m.GovernanceStandardsComponent)
+            },
+            {
+                path: 'governance/evidence',
+                data: { permission: 'governance.view', governanceSection: 'evidence' },
+                loadComponent: () => import('./features/governance/governance-standards/governance-standards.component').then(m => m.GovernanceStandardsComponent)
+            },
+            {
                 path: 'governance/standards/:id',
                 data: { permission: 'governance.view' },
                 loadComponent: () => import('./features/governance/governance-detail/governance-detail.component').then(m => m.GovernanceDetailComponent)

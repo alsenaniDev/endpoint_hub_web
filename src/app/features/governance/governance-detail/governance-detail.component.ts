@@ -1,3 +1,4 @@
+import { GovernanceNavigationComponent } from '../governance-navigation/governance-navigation.component';
 import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
@@ -24,7 +25,7 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 @Component({
   selector: 'app-governance-detail',
   standalone: true,
-  imports: [CommonModule, DropdownModule, MultiSelectModule, FormsModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe],
+  imports: [GovernanceNavigationComponent, CommonModule, DropdownModule, MultiSelectModule, FormsModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe],
   templateUrl: './governance-detail.component.html',
   styleUrls: ['./governance-detail.component.scss', '../governance-workspace.scss']
 })
@@ -38,6 +39,7 @@ export class GovernanceDetailComponent implements OnInit {
   @Input() embedded = false;
   @Output() standardChanged = new EventEmitter<void>();
   @Output() editStandard = new EventEmitter<ApiStandardDto>();
+  @Output() deleteStandard = new EventEmitter<string>();
   readonly workbench = inject(Router).url.startsWith('/workbench');
   readonly structuralOnly = this.organization.structuralOnly;
   readonly canRun = computed(() => this.organization.canMutate() && this.organization.hasPermission('governance.run'));

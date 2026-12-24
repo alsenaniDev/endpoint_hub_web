@@ -4,6 +4,7 @@
       <h1>{{ 'gov.evaluate' | t }}</h1><p>{{b('Choose the standard and resources to check.','اختر المعيار والموارد التي تريد فحصها.')}}</p></div>
     <a [routerLink]="baseRoute" class="btn-secondary"><i class="pi pi-arrow-left eh-icon-directional"></i>{{b('Back to standards','العودة إلى المعايير')}}</a>
   </header>
+  <app-governance-navigation active="evaluate"></app-governance-navigation>
   <p *ngIf="errorKey()" class="gov-error" role="alert">{{errorKey()! | t}}</p>
   <p *ngIf="!canRun()" class="gov-notice" role="note">{{ 'gov.evaluationUnavailable' | t }}</p>
   <div class="gov-evaluation-layout">
@@ -54,7 +55,7 @@
         </ng-container>
         <div class="gov-rule-info"><i class="pi pi-info-circle"></i><div><strong>{{b('Contract metadata only','فحص بيانات العقود فقط')}}</strong><p>{{b('No live API requests are sent.','لن يتم إرسال طلبات إلى نقاط النهاية الحية.')}}</p></div></div>
       </section>
-      <section class="gov-panel gov-last-run" *ngIf="batchMode"><h2>{{b('Combined evaluation results','نتائج الفحص الجماعي')}}</h2>
+      <section class="gov-panel gov-last-run" *ngIf="batchMode && (batchResult() || running())"><h2>{{b('Combined evaluation results','نتائج الفحص الجماعي')}}</h2>
         <div *ngIf="batchResult() as batch;else batchWaiting">
           <dl class="gov-review-list"><div><dt>{{b('Evaluated standards','معايير تم فحصها')}}</dt><dd>{{batch.completed}}</dd></div><div><dt>{{b('Execution failures','تعذر تنفيذها')}}</dt><dd>{{batch.failed}}</dd></div><div><dt>{{b('Not evaluated','لم تُفحص')}}</dt><dd>{{batch.skipped}}</dd></div></dl>
           <article class="batch-result-card" *ngFor="let x of batch.standards"><header><strong>{{x.standardName}}</strong><span class="gov-badge" [class.muted]="x.outcome!=='Completed'">{{batchStatus(x.outcome)}}</span></header>
@@ -64,7 +65,7 @@
           <p class="gov-description">{{b('Individual reports are saved under each standard. Scores are intentionally separate.','حُفظ تقرير كل معيار في سجله. نسب الالتزام مستقلة ولا يتم جمعها.')}}</p>
         </div><ng-template #batchWaiting><div class="gov-state" role="status">{{running()?b('Evaluating standards…','جاري فحص المعايير…'):b('Run the batch to see a result for each standard.','شغّل الفحص لعرض نتيجة كل معيار.')}}</div></ng-template>
       </section>
-      <section *ngIf="!batchMode" class="gov-panel gov-last-run"><h2>{{result()?('gov.results'|t):b('Last validation','آخر فحص')}}</h2>
+      <section *ngIf="!batchMode && (result() || lastRun())" class="gov-panel gov-last-run"><h2>{{result()?('gov.results'|t):b('Last validation','آخر فحص')}}</h2>
         <div *ngIf="(result()||lastRun()) as r;else noHistory">
           <div class="gov-run-score"><strong>{{r.overallComplianceScore==null?('gov.notEvaluated'|t):((r.overallComplianceScore|number:'1.0-1')+'%')}}</strong><div><b>{{'gov.score'|t}}</b><p>{{r.passedEndpoints}} / {{r.totalEndpoints}} {{'gov.compliant'|t}}</p></div></div>
           <p>{{r.status}} · {{r.createdAt|date:'short'}}</p>

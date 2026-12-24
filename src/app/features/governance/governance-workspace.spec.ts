@@ -94,6 +94,8 @@ describe('Governance policy presentation migration', () => {
       providers: [provideRouter([
         ...['governance', 'workbench/governance'].flatMap(path => [
           { path, component: GovernanceStandardsComponent },
+          { path: `${path}/library`, component: GovernanceStandardsComponent, data:{governanceSection:'library'} },
+          { path: `${path}/evidence`, component: GovernanceStandardsComponent, data:{governanceSection:'evidence'} },
           { path: `${path}/standards/:id`, component: GovernanceDetailComponent },
           { path: `${path}/validate`, component: ValidationRunnerComponent },
           { path: `${path}/runs/:runId/report`, component: ComplianceReportComponent }
@@ -124,8 +126,14 @@ describe('Governance policy presentation migration', () => {
         counts:{applicable:10,passed:3,failed:1,missing:3,stale:1,unverified:1,notApplicable:1,verified:4,coverage:50,compliance:75}}],
       findings:[{runId:'run-a',standardName:'Contract',ruleName:'Status code',path:'/orders',method:'POST',systemName:'Orders',environmentName:'QA',severity:'Error',evaluatedAt:'2026-12-23T12:00:00Z'}],totalFindings:1
     }}));
-    const {harness,element}=await render();
-    (element.querySelector('.evidence-dashboard-entry') as HTMLButtonElement).click();harness.detectChanges();
+    const {harness}=await render();
+    expect(harness.routeNativeElement!.querySelector('.evidence-dashboard')).toBeNull();
+    expect(api.getGovernanceEvidence).not.toHaveBeenCalled();
+    const entry=harness.routeNativeElement!.querySelector<HTMLAnchorElement>('.evidence-dashboard-entry')!;
+    expect(entry.getAttribute('href')).toBe('/workbench/governance/evidence');
+    entry.click();await harness.fixture.whenStable();harness.detectChanges();
+    const element=harness.routeNativeElement!;
+    expect(element.querySelector('.gov-explorer, app-standards-library')).toBeNull();
     const dashboard=element.querySelector('.evidence-dashboard')!;
     expect(dashboard.textContent).toContain('75%');
     expect(dashboard.textContent).toContain('50%');
@@ -142,20 +150,37 @@ describe('Governance policy presentation migration', () => {
     expect(api.getGovernanceEvidence).not.toHaveBeenCalled();
   });
 
+  it('refuses direct access to library and detailed evidence without required permissions',async()=>{
+    const {harness}=await render('/workbench/governance/library');
+    expect(harness.routeNativeElement!.querySelector('app-standards-library,.gov-explorer')).toBeNull();
+    expect(api.getGovernanceCatalog).not.toHaveBeenCalled();
+    structural.set(true);
+    await harness.navigateByUrl('/workbench/governance/evidence');harness.detectChanges();
+    expect(harness.routeNativeElement!.querySelector('app-governance-evidence,.gov-explorer')).toBeNull();
+    expect(api.getGovernanceEvidence).not.toHaveBeenCalled();
+  });
+
   it('shows unavailable evidence instead of an invented zero score',async()=>{
     api.getGovernanceEvidence.and.returnValue(of({success:false,message:'Too large'}));
-    const {harness,element}=await render();
-    (element.querySelector('.evidence-dashboard-entry') as HTMLButtonElement).click();harness.detectChanges();
+    const {harness}=await render();
+    expect(harness.routeNativeElement!.querySelector('.evidence-dashboard')).toBeNull();
+    expect(api.getGovernanceEvidence).not.toHaveBeenCalled();
+    const entry=harness.routeNativeElement!.querySelector<HTMLAnchorElement>('.evidence-dashboard-entry')!;
+    expect(entry.getAttribute('href')).toBe('/workbench/governance/evidence');
+    entry.click();await harness.fixture.whenStable();harness.detectChanges();
+    const element=harness.routeNativeElement!;
+    expect(element.querySelector('.gov-explorer, app-standards-library')).toBeNull();
     expect(element.querySelector('.evidence-dashboard [role=alert]')?.textContent).toContain('No partial score');
     expect(element.querySelector('.evidence-metrics')).toBeNull();
   });
 
-  it('replaces the card grid and statistics cards with explorer, policy table, selected detail and evidence', async () => {
+  it('keeps the standards management workspace free of evidence panels', async () => {
     const { element } = await render();
     expect(element.querySelector('.card-grid, .page-header, .stats-row')).toBeNull();
-    for (const selector of ['.gov-explorer', '.gov-policy-table', '.gov-policy-detail', '.gov-evidence']) {
+    for (const selector of ['.gov-explorer', '.gov-policy-table', '.gov-policy-detail', 'app-governance-navigation']) {
       expect(element.querySelector(selector)).withContext(selector).not.toBeNull();
     }
+    expect(element.querySelector('.gov-evidence,.gov-metrics,.evidence-dashboard')).toBeNull();
     expect(element.textContent).toContain('Platform organization');
     expect(api.getStandard).toHaveBeenCalledWith(standard.id);
     expect(api.getTeams).not.toHaveBeenCalled();
@@ -201,12 +226,14 @@ describe('Governance policy presentation migration', () => {
     await initial.harness.navigateByUrl('/governance');
     await initial.harness.navigateByUrl('/workbench/governance');
     initial.harness.detectChanges();
-    const {harness}=initial;const element=harness.routeNativeElement!;
+    const {harness}=initial;let element=harness.routeNativeElement!;
     const sample={id:'oas-path-slash-v1',nameEn:'Relative path',nameAr:'المسار',descriptionEn:'Starts with slash',descriptionAr:'شرطة مائلة',
       reference:'OpenAPI 3.1.1',sourceUrl:'https://spec.openapis.org/oas/v3.1.1.html',target:'Path' as const,severity:'Error' as const,fixEn:'Use slash',fixAr:'أضف الشرطة'};
     api.getGovernanceCatalog.and.returnValue(of({success:true,data:[{id:'openapi-core-v1',nameEn:'OpenAPI checks',nameAr:'فحوص OpenAPI',descriptionEn:'Review',descriptionAr:'مراجعة',kind:'Technical',version:'1.0',rules:[sample,{...sample,id:'oas-responses-v1'}]}]}));
     api.installGovernancePack.and.returnValue(of({success:true,data:{...standard,id:'installed',name:'OpenAPI checks'}}));
-    element.querySelector<HTMLButtonElement>('.standards-library-button')!.click();harness.detectChanges();
+    element.querySelector<HTMLAnchorElement>('.standards-library-button')!.click();await harness.fixture.whenStable();harness.detectChanges();
+    element=harness.routeNativeElement!;
+    expect(element.querySelector('.gov-explorer,.evidence-dashboard')).toBeNull();
     expect(element.querySelectorAll('.pack-card').length).toBe(1);
     const library=element.querySelector<HTMLElement>('.library')!;
     const page=element.querySelector<HTMLElement>('.governance-catalog')!;
@@ -218,7 +245,17 @@ describe('Governance policy presentation migration', () => {
     element.querySelectorAll<HTMLInputElement>('.rule-card input')[1].click();harness.detectChanges();
     element.querySelector<HTMLButtonElement>('.review-footer button')!.click();harness.detectChanges();
     expect(api.installGovernancePack).toHaveBeenCalledWith({packId:'openapi-core-v1',name:'OpenAPI checks',ruleIds:['oas-path-slash-v1'],language:'en'});
-    expect(element.querySelector('app-standards-library')).toBeNull();
+    await harness.fixture.whenStable();harness.detectChanges();
+    expect(harness.routeNativeElement!.querySelector('app-standards-library')).toBeNull();
+  });
+
+  it('focuses an installed standard even when it is outside the first catalogue page',async()=>{
+    const installed={...standard,id:'installed',name:'Zebra checks'};
+    api.getStandard.and.returnValue(of({success:true,data:installed}));
+    api.getStandards.and.callFake(search=>of({success:true,data:paged(search==='Zebra checks'?[installed]:[standard])}));
+    const {element}=await render('/workbench/governance?standardId=installed');
+    expect(api.getStandards).toHaveBeenCalledWith('Zebra checks',undefined,1,20);
+    expect(element.querySelector('.gov-resource.selected')?.textContent).toContain('Zebra checks');
   });
 
   it('edits library severity without changing the versioned check or source', async () => {
@@ -268,7 +305,11 @@ describe('Governance policy presentation migration', () => {
     page.dir = 'rtl';
     expect(Math.abs(header.getBoundingClientRect().left - actions.getBoundingClientRect().left)).toBeLessThan(2);
     page.style.width = '360px';
+    const nav=page.querySelector<HTMLElement>('.gov-journey')!;
+    expect(nav.scrollWidth).toBeLessThanOrEqual(nav.clientWidth+1);
     expect(getComputedStyle(grid).gridTemplateColumns.split(' ').length).toBe(1);
+    expect(getComputedStyle(grid.querySelector<HTMLElement>('.gov-mobile-picker')!).display).not.toBe('none');
+    expect(getComputedStyle(grid.querySelector<HTMLElement>('.gov-resource-list')!).display).toBe('none');
     expect((grid.querySelector('.gov-explorer p-dropdown') as HTMLElement).getBoundingClientRect().width).toBeLessThanOrEqual(360);
   });
 
@@ -675,10 +716,14 @@ describe('Governance policy presentation migration', () => {
   it('shows empty policies and evidence without inventing findings', async () => {
     api.getRules.and.returnValue(of({ success: true, data: [] }));
     api.getValidationRuns.and.returnValue(of({ success: true, data: paged([]) }));
-    const { element } = await render();
+    const { harness,element } = await render();
     expect(element.textContent).toContain('gov.noRules');
     expect(element.textContent).toContain('gov.selectPolicy');
-    expect(element.querySelector('.gov-evidence')?.textContent).toContain('gov.noRuns');
+    expect(element.querySelector('.gov-evidence')).toBeNull();
+    const history=Array.from(element.querySelectorAll<HTMLButtonElement>('.gov-tabs button')).find(b=>b.textContent?.includes('Evaluation history'))!;
+    history.click();harness.detectChanges();
+    expect(element.textContent).toContain('gov.noRuns');
+
     expect(element.textContent).toContain('gov.evaluationUnavailable');
   });
 
