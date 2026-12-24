@@ -22,7 +22,7 @@ import {
   ApiStandardDto, CreateStandardRequest, CatalogPack, CatalogInstallRequest,
   ApiStandardRuleDto, CreateRuleRequest,
   ApiStandardAssignmentDto, CreateAssignmentRequest,
-  ValidationRunDto, RunValidationRequest, GovernanceOverviewDto, GovernanceEvidenceDashboard, ValidationPreviewDto, BatchValidationScope, BatchValidationPreview, BatchValidationResult,
+  ValidationRunDto, RunValidationRequest, GovernanceOverviewDto, GovernanceEvidenceDashboard, GovernanceHistoryRow, ValidationPreviewDto, BatchValidationScope, BatchValidationPreview, BatchValidationResult,
   ValidationResultDto, ValidationStatus, ValidationSeverity,
   ComplianceReportDto, EndpointComplianceDto,
   OrganizationSubscription, SubscriptionUsage, AssignSubscriptionRequest,
@@ -421,6 +421,11 @@ export class ApiService {
   }
 
   // ── Governance: Standards ─────────────────────────────────────────────────
+  getGovernanceHistory(days=30,page=1,pageSize=20): Observable<ApiResponse<PagedResult<GovernanceHistoryRow>>> {
+    const params=new HttpParams().set('days',days).set('page',page).set('pageSize',pageSize);
+    return this.http.get<ApiResponse<PagedResult<GovernanceHistoryRow>>>(`${this.base}/governance/evidence-history`,{params});
+  }
+
   getGovernanceEvidence(systemId?:string): Observable<ApiResponse<GovernanceEvidenceDashboard>> {
     const params=systemId?new HttpParams().set('systemId',systemId):new HttpParams();
     return this.http.get<ApiResponse<GovernanceEvidenceDashboard>>(`${this.base}/governance/evidence-dashboard`,{params});

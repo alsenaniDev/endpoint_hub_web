@@ -131,3 +131,6 @@
   .page { padding: 16px; }
   .stats-row { flex-direction: column; }
 }
+
+.report-export-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end;padding:12px 18px;background:var(--wb-surface);border-bottom:1px solid var(--wb-border)}
+.report-export-actions>span{margin-inline-end:auto;color:var(--wb-readable-muted);font-weight:600}

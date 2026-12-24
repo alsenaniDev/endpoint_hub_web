@@ -114,6 +114,13 @@
     <header class="gov-header gov-modern-header"><div><nav class="gov-breadcrumb">{{ structuralOnly() ? ('common.restrictedLabel' | t) : organization.activeOrganization()?.name }} / {{ 'gov.title' | t }} / {{ 'gov.results' | t }}</nav><h1>{{ 'gov.findings' | t }}</h1><p>{{ structuralOnly() ? ('common.restrictedLabel' | t) : report()!.standardName }} · {{report()!.runDate | date:'short'}}</p></div>
       <div class="gov-actions"><a *ngIf="!structuralOnly()" class="btn-secondary" [routerLink]="[baseRoute,'evidence']"><i class="pi pi-arrow-left eh-icon-directional"></i>{{b('All evidence','كل الأدلة')}}</a><a class="btn-secondary" [routerLink]="[baseRoute,'standards',report()!.standardId]">{{'gov.viewStandard'|t}}</a><a *ngIf="organization.canMutate() && organization.hasPermission('governance.run')" class="btn-primary" [routerLink]="[baseRoute,'validate']" [queryParams]="{standardId:report()!.standardId}"><i class="pi pi-play"></i>{{'gov.evaluate'|t}}</a></div>
     </header>
+      <div class="report-export-actions" *ngIf="canExport">
+        <span>{{b('Export full saved report (all endpoints)','تصدير التقرير المحفوظ كاملًا (جميع النقاط)')}}</span>
+        <button type="button" class="btn-secondary" (click)="exportReport('csv')"><i class="pi pi-download"></i>{{b('Download CSV','تحميل CSV')}}</button>
+        <button type="button" class="btn-secondary" (click)="exportReport('pdf')"><i class="pi pi-print"></i>{{b('Print / save PDF','طباعة أو حفظ PDF')}}</button>
+      </div>
+      <p class="gov-error" role="alert" *ngIf="exportError()">{{b('Could not open the report. Allow pop-ups for PDF or download CSV.','تعذر فتح التقرير. اسمح بالنوافذ المنبثقة لحفظ PDF أو حمّل CSV.')}}</p>
+
     <section class="gov-metrics" aria-label="Compliance summary">
       <article class="gov-metric"><span class="pi pi-shield gov-metric-icon"></span><span>{{'gov.score'|t}}</span><strong>{{hasEvaluatedRules?((report()!.overallScore|number:'1.0-1')+'%'):('gov.notEvaluated'|t)}}</strong><small>{{report()!.passedEndpoints}} / {{report()!.totalEndpoints}} {{'gov.compliant'|t}}</small></article>
       <article class="gov-metric success"><span class="pi pi-check-circle gov-metric-icon"></span><span>{{'gov.compliant'|t}}</span><strong>{{report()!.passedEndpoints}}</strong><small>{{'gov.allRulesPassed'|t}}</small></article>

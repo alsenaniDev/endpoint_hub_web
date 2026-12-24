@@ -1,4 +1,9 @@
-<section class="governance-workspace evidence-dashboard" aria-label="Governance evidence dashboard">
+<nav class="evidence-tabs" [attr.aria-label]="b('Evidence sections','أقسام الأدلة')">
+  <button type="button" [class.active]="tab==='overview'" [attr.aria-pressed]="tab==='overview'" (click)="tab='overview'">{{b('Coverage & findings','التغطية والمخالفات')}}</button>
+  <button type="button" [class.active]="tab==='history'" [attr.aria-pressed]="tab==='history'" (click)="tab='history'">{{b('Evaluation history','سجل الفحوص')}}</button>
+</nav>
+<app-governance-history *ngIf="tab==='history'"></app-governance-history>
+<section *ngIf="tab==='overview'" class="governance-workspace evidence-dashboard" aria-label="Governance evidence dashboard">
   <header class="evidence-heading">
     <div><h2>{{b('Governance evidence','لوحة أدلة الحوكمة')}}</h2><p>{{b('Saved contract checks from the last 30 days. Not a live security scan or a certification.','نتائج فحوص العقود المحفوظة خلال آخر ٣٠ يومًا. ليست فحصًا أمنيًا مباشرًا أو شهادة امتثال.')}}</p></div>
     <div class="gov-actions"><p-dropdown [options]="systems()" optionLabel="name" optionValue="id" [showClear]="true" [filter]="true" [placeholder]="b('All systems','كل الأنظمة')" [(ngModel)]="systemId" (onChange)="load()" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="b('System','النظام')"></p-dropdown>
@@ -8,6 +13,12 @@
   <p class="evidence-notice" *ngIf="loading()" role="status">{{b('Loading saved evidence…','جارٍ تحميل الأدلة المحفوظة…')}}</p>
   <p class="evidence-notice error" *ngIf="error()" role="alert">{{b('Evidence is unavailable. Choose a smaller system or retry. No partial score is shown.','تعذر عرض الأدلة. اختر نظامًا أصغر أو أعد المحاولة. لن نعرض درجة جزئية.')}}</p>
   <ng-container *ngIf="data() as d">
+    <div class="evidence-export" *ngIf="canExport()">
+      <span>{{b('Export this report','تصدير هذا التقرير')}}</span>
+      <button type="button" class="btn-secondary" (click)="exportReport('csv')"><i class="pi pi-download"></i>{{b('Download CSV','تحميل CSV')}}</button>
+      <button type="button" class="btn-secondary" (click)="exportReport('pdf')"><i class="pi pi-print"></i>{{b('Print / save PDF','طباعة أو حفظ PDF')}}</button>
+    </div>
+    <p class="evidence-notice error" *ngIf="exportError()" role="alert">{{b('Could not open the report. Allow pop-ups for PDF or download CSV.','تعذر فتح التقرير. اسمح بالنوافذ المنبثقة لحفظ PDF أو حمّل CSV.')}}</p>
     <div class="evidence-metrics">
       <article><small>{{b('Contract compliance','الالتزام بالعقود')}}</small><strong>{{percent(d.counts.compliance)}}</strong><div class="evidence-meter" aria-hidden="true"><span class="pass" [style.width.%]="d.counts.compliance??0"></span></div><span>{{d.counts.passed}} / {{d.counts.verified}} {{b('verified checks passed','فحص مجتاز من الفحوص المؤكدة')}}</span></article>
       <article><small>{{b('Evaluation coverage','تغطية الفحص')}}</small><strong>{{percent(d.counts.coverage)}}</strong><div class="evidence-meter" aria-hidden="true"><span class="coverage" [style.width.%]="d.counts.coverage??0"></span></div><span>{{d.counts.verified+d.counts.notApplicable}} / {{d.counts.applicable}} {{b('assessed checks','فحص تم تقييمه')}}</span></article>

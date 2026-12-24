@@ -1,5 +1,7 @@
+import { GovernanceHistoryComponent } from '../governance-history/governance-history.component';
+import { governanceEvidenceDocument, downloadEvidenceCsv, printEvidencePdf } from '../governance-report-export';
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { DropdownModule } from 'primeng/dropdown';
@@ -13,7 +15,7 @@ import { GovernanceEvidenceDashboard, SystemDto } from '../../../core/models/mod
 @Component({
   selector:'app-governance-evidence',
   standalone:true,
-  imports:[CommonModule,FormsModule,RouterModule,DropdownModule],
+  imports:[CommonModule,FormsModule,RouterModule,DropdownModule,GovernanceHistoryComponent],
   templateUrl:'./governance-evidence.component.html',
   styleUrls:['./governance-evidence.component.scss','../governance-workspace.scss']
 })
@@ -30,10 +32,22 @@ export class GovernanceEvidenceComponent implements OnInit {
   readonly moreSystems=signal(false);
   readonly systemPage=signal(1);
   systemId:string|null=null;
+  tab:'overview'|'history'='overview';
+  readonly exportError=signal(false);
+  private loadedTenant:string|null=null;
+  readonly canExport=computed(()=>!this.org.structuralOnly()&&this.org.hasPermission('governance.view')&&this.org.hasPermission('export.view'));
+  exportReport(format:'csv'|'pdf'):void{
+    const d=this.data();if(!d||this.loading()||!this.canExport()||this.tab!=='overview'||!this.loadedTenant||this.loadedTenant!==this.org.activeOrganizationId())return;
+    const lang=this.lang.lang()==='ar'?'ar':'en';
+    const scope=this.systemId?(this.systems().find(s=>s.id===this.systemId)?.name??d.resources[0]?.systemName??this.b('Selected system','النظام المحدد')):this.b('All systems','جميع الأنظمة');
+    const doc=governanceEvidenceDocument(d,this.org.activeOrganization()?.name??'',scope,lang);
+    this.exportError.set(false);
+    try{if(format==='csv')downloadEvidenceCsv(doc);else if(!printEvidencePdf(doc))this.exportError.set(true);}catch{this.exportError.set(true);}
+  }
   b(en:string,ar:string):string{return this.lang.lang()==='ar'?ar:en;}
   ngOnInit():void{
     this.refresh.pipe(switchMap(id=>{
-      this.error.set(false);this.data.set(null);this.loading.set(true);
+      this.loadedTenant=this.org.activeOrganizationId();this.error.set(false);this.exportError.set(false);this.data.set(null);this.loading.set(true);
       return this.api.getGovernanceEvidence(id??undefined).pipe(catchError(()=>{
         this.error.set(true);this.loading.set(false);return EMPTY;
       }));
@@ -41,7 +55,7 @@ export class GovernanceEvidenceComponent implements OnInit {
       this.loading.set(false);if(r.success&&r.data)this.data.set(r.data);else this.error.set(true);
     });
     this.org.scopeChanges$.pipe(takeUntilDestroyed(this.destroy)).subscribe(()=>{
-      this.systemId=null;this.systemPage.set(1);this.systems.set([]);this.loadSystems();this.load();
+      this.data.set(null);this.loadedTenant=null;this.systemId=null;this.systemPage.set(1);this.systems.set([]);this.loadSystems();this.load();
     });
     this.loadSystems();this.load();
   }
