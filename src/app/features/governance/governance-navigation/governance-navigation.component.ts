@@ -4,7 +4,7 @@ import { RouterModule } from '@angular/router';
 import { OrganizationContextService } from '../../../core/services/organization-context.service';
 import { LangService } from '../../../core/services/lang.service';
 
-export type GovernanceSection = 'standards'|'library'|'evaluate'|'evidence';
+export type GovernanceSection = 'standards'|'library'|'evaluate'|'evidence'|'comparison';
 @Component({
   selector:'app-governance-navigation', standalone:true, imports:[CommonModule,RouterModule],
   template:`
@@ -20,6 +20,9 @@ export type GovernanceSection = 'standards'|'library'|'evaluate'|'evidence';
       </a>
       <a *ngIf="!org.structuralOnly() && org.hasPermission('governance.view')" class="evidence-dashboard-entry" routerLink="/workbench/governance/evidence" [class.active]="active==='evidence'" [attr.aria-current]="active==='evidence'?'page':null">
         <i class="pi pi-chart-bar" aria-hidden="true"></i><span>{{b('Results & evidence','النتائج والأدلة')}}</span>
+      </a>
+      <a *ngIf="!org.structuralOnly() && org.hasPermission('governance.view')" class="contract-comparison-entry" routerLink="/workbench/governance/comparison" [class.active]="active==='comparison'" [attr.aria-current]="active==='comparison'?'page':null">
+        <i class="pi pi-file-edit" aria-hidden="true"></i><span>{{b('Contract comparison','مقارنة العقود')}}</span>
       </a>
     </nav>
   `,
