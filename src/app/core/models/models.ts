@@ -137,6 +137,7 @@ export interface ApiStandardAssignmentDto { id: string; standardId: string; stan
 export interface CreateAssignmentRequest { scope: AssignmentScope; scopeId: string; }
 
 export interface ValidationRunDto { id: string; standardId: string; standardName: string; status: ValidationRunStatus; totalEndpoints: number; passedEndpoints: number; failedEndpoints: number; overallComplianceScore: number | null; createdAt: string; completedAt?: string; errorMessage?: string; }
+export interface GovernanceHistoryRow { runId:string; standardName:string; scopeType:string; scopeName?:string; status:ValidationRunStatus; startedAt:string; completedAt?:string; totalEndpoints:number; passedEndpoints:number; failedEndpoints:number; unverifiedEndpoints:number; complianceScore:number|null; }
 export interface GovernanceEvidenceCounts { applicable:number; passed:number; failed:number; missing:number; stale:number; unverified:number; notApplicable:number; verified:number; coverage:number|null; compliance:number|null; }
 export interface GovernanceEvidenceResource { teamId:string; teamName:string; systemId:string; systemName:string; environmentId:string; environmentName:string; endpoints:number; counts:GovernanceEvidenceCounts; }
 export interface GovernanceEvidenceFinding { runId:string; standardName:string; ruleName:string; path:string; method:string; systemName:string; environmentName:string; severity:ValidationSeverity; evaluatedAt:string; }

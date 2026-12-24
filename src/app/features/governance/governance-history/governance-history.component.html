@@ -1,0 +1,23 @@
+<section class="governance-workspace history-page">
+<header class="history-header"><div><h2>{{b('Saved evaluation history','سجل الفحوص المحفوظة')}}</h2><p>{{b('Browse individual runs across standards. Scores belong to each run; different scopes and policies are not directly comparable.','استعرض الفحوص المنفذة لكل المعايير. الدرجة تخص كل فحص؛ لا تقارن مباشرة بين نطاقات أو سياسات مختلفة.')}}</p></div>
+  <div class="gov-actions"><p-dropdown [options]="options" [(ngModel)]="days" (onChange)="changeDays()" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="b('History period','فترة السجل')"><ng-template pTemplate="selectedItem" let-d>{{d}} {{b('days','يومًا')}}</ng-template><ng-template pTemplate="item" let-d>{{d}} {{b('days','يومًا')}}</ng-template></p-dropdown><button class="btn-secondary" (click)="load()" [disabled]="loading()"><i class="pi pi-refresh"></i>{{b('Refresh','تحديث')}}</button></div>
+</header>
+<p *ngIf="loading()" class="gov-state" role="status">{{b('Loading history…','جارٍ تحميل السجل…')}}</p>
+<p *ngIf="error()" class="gov-error" role="alert">{{b('History could not be loaded. Try again.','تعذر تحميل السجل. أعد المحاولة.')}}</p>
+<ng-container *ngIf="result() as d">
+  <p *ngIf="!d.items.length" class="gov-state">{{b('No saved evaluations in this period.','لا توجد فحوص محفوظة في هذه الفترة.')}}</p>
+  <div class="history-grid" *ngIf="d.items.length">
+    <div class="history-row history-labels" aria-hidden="true"><span>{{b('Standard & scope','المعيار والنطاق')}}</span><span>{{b('Evaluated at','تاريخ الفحص')}}</span><span>{{b('Status','الحالة')}}</span><span>{{b('Endpoints','النقاط')}}</span><span>{{b('Compliance','الالتزام')}}</span><span>{{b('Report','التقرير')}}</span></div>
+    <div class="history-row" *ngFor="let r of d.items">
+      <div class="history-standard"><strong>{{r.standardName}}</strong><small>{{scope(r)}}</small></div>
+      <div><small>{{b('Evaluated at','تاريخ الفحص')}}</small><span>{{r.startedAt|date:'medium'}}</span></div>
+      <div><small>{{b('Status','الحالة')}}</small><span class="gov-badge" [class.muted]="r.status!=='Completed'">{{status(r.status)}}</span></div>
+      <div><small>{{b('Endpoints','النقاط')}}</small><span>{{r.passedEndpoints}} / {{r.totalEndpoints}} {{b('passed','مجتاز')}}</span><small>{{r.failedEndpoints}} {{b('failed','مخالف')}} · {{r.unverifiedEndpoints}} {{b('unverified','غير مؤكد')}}</small></div>
+      <div><small>{{b('Compliance','الالتزام')}}</small><strong>{{r.complianceScore==null?'—':((r.complianceScore|number:'1.0-1')+'%')}}</strong></div>
+      <div><a *ngIf="r.status==='Completed'" class="btn-secondary" [routerLink]="['/workbench/governance/runs',r.runId,'report']">{{b('View report','عرض التقرير')}}</a><span *ngIf="r.status!=='Completed'">{{b('No completed report','لا يوجد تقرير مكتمل')}}</span></div>
+    </div>
+  </div>
+  <div class="history-footer" *ngIf="d.totalCount"><span>{{d.totalCount}} {{b('runs','فحصًا')}}</span><button class="btn-secondary" [disabled]="!d.hasPreviousPage" (click)="move(-1)">{{b('Previous','السابق')}}</button><span>{{page()}} / {{d.totalPages}}</span><button class="btn-secondary" [disabled]="!d.hasNextPage" (click)="move(1)">{{b('Next','التالي')}}</button></div>
+  <p class="history-note">{{b('Run outcomes are saved. Standard and scope names reflect current metadata, not an immutable historical policy.','نتائج الفحوص محفوظة، وقد تعكس أسماء المعايير والنطاق البيانات الحالية؛ وليست سجل سياسة تاريخيًا غير قابل للتغيير.')}}</p>
+</ng-container>
+</section>

@@ -10,3 +10,8 @@
 .evidence-meter span{display:block;height:100%;border-radius:8px}
 .evidence-meter .pass{background:var(--wb-success)}
 .evidence-meter .coverage{background:var(--wb-accent)}
+.evidence-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px 0}
+.evidence-tabs button{font:inherit;font-weight:600;color:var(--wb-readable-muted);background:var(--wb-surface);border:1px solid var(--wb-border);border-radius:var(--wb-radius-sm);padding:9px 13px;cursor:pointer}
+.evidence-tabs button.active{background:var(--wb-accent-soft);color:var(--wb-accent)}
+.evidence-export{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding-bottom:12px;border-bottom:1px solid var(--wb-border)}
+.evidence-export>span{margin-inline-end:auto;color:var(--wb-readable-muted);font-weight:600}

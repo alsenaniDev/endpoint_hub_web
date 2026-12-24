@@ -57,7 +57,7 @@ describe('Governance policy presentation migration', () => {
     structural = signal(false);
     requireMutation = jasmine.createSpy().and.callFake((key: string) => !structural() && permissions.has(key));
     api = jasmine.createSpyObj<ApiService>('ApiService', [
-      'getGovernanceCatalog','installGovernancePack','getGovernanceOverview','getGovernanceEvidence','previewBatchValidation','runBatchValidation','previewValidation','getEndpoints','getSwaggerSources','getStandards', 'getStandard', 'getRules', 'getAssignments', 'getValidationRuns', 'getComplianceReport',
+      'getGovernanceCatalog','installGovernancePack','getGovernanceOverview','getGovernanceEvidence','getGovernanceHistory','previewBatchValidation','runBatchValidation','previewValidation','getEndpoints','getSwaggerSources','getStandards', 'getStandard', 'getRules', 'getAssignments', 'getValidationRuns', 'getComplianceReport',
       'getTeams', 'getSystems', 'getEnvironments', 'createStandard', 'updateStandard', 'deleteStandard',
       'createRule', 'updateRule', 'deleteRule', 'createAssignment', 'removeAssignment', 'deleteValidationRun', 'runValidation'
     ]);
@@ -158,6 +158,46 @@ describe('Governance policy presentation migration', () => {
     await harness.navigateByUrl('/workbench/governance/evidence');harness.detectChanges();
     expect(harness.routeNativeElement!.querySelector('app-governance-evidence,.gov-explorer')).toBeNull();
     expect(api.getGovernanceEvidence).not.toHaveBeenCalled();
+  });
+
+
+  it('opens historical runs separately from coverage, loads only the selected period and links the saved report',async()=>{
+    api.getGovernanceEvidence.and.returnValue(of({success:true,data:{asOf:'2026-12-23T12:00:00Z',windowStart:'2026-11-23T12:00:00Z',endpoints:0,uncoveredEndpoints:0,
+      counts:{applicable:0,passed:0,failed:0,missing:0,stale:0,unverified:0,notApplicable:0,verified:0,coverage:null,compliance:null},resources:[],findings:[],totalFindings:0}}));
+    api.getGovernanceHistory.and.returnValue(of({success:true,data:paged([{runId:'run-a',standardName:'API conventions',scopeType:'Environment',scopeName:'Orders / QA',status:'Completed' as const,startedAt:'2026-12-23T12:00:00Z',totalEndpoints:2,passedEndpoints:1,failedEndpoints:1,unverifiedEndpoints:0,complianceScore:50}])}));
+    const {element,harness}=await render('/workbench/governance/evidence');
+    expect(api.getGovernanceHistory).not.toHaveBeenCalled();
+    const entry=Array.from(element.querySelectorAll<HTMLButtonElement>('.evidence-tabs button')).find(x=>x.textContent?.includes('Evaluation history'))!;
+    entry.click();harness.detectChanges();
+    expect(element.querySelector('.evidence-dashboard')).toBeNull();
+    expect(api.getGovernanceHistory).toHaveBeenCalledOnceWith(30,1,20);
+    expect(element.querySelector('.history-row a')?.getAttribute('href')).toContain('/workbench/governance/runs/run-a/report');
+    expect(element.textContent).toContain('Orders / QA');
+    expect(element.querySelector('.report-export-actions')).toBeNull();
+  });
+
+  it('downloads the complete saved run CSV from the authorized report button',async()=>{
+    permissions.add('export.view');
+    const blobUrl=spyOn(URL,'createObjectURL').and.returnValue('blob:synthetic-governance-report');
+    spyOn(HTMLAnchorElement.prototype,'click').and.stub();
+    spyOn(URL,'revokeObjectURL').and.stub();
+    const {element}=await render('/workbench/governance/runs/run-a/report');
+    element.querySelector<HTMLButtonElement>('.report-export-actions button')!.click();
+    expect(blobUrl).toHaveBeenCalledTimes(1);
+    const blob=blobUrl.calls.mostRecent().args[0] as Blob;
+    const csv=await blob.text();
+    expect(csv).toContain('/private/path');
+    expect(csv).toContain('Private remediation');
+    expect(csv).not.toContain('run-a');
+  });
+
+  it('offers full report export only with export and governance read permissions',async()=>{
+    const {element,harness}=await render('/workbench/governance/runs/run-a/report');
+    expect(element.querySelector('.report-export-actions')).toBeNull();
+    permissions.add('export.view');harness.detectChanges();
+    expect(element.querySelector('.report-export-actions button')).not.toBeNull();
+    structural.set(true);harness.detectChanges();
+    expect(element.querySelector('.report-export-actions')).toBeNull();
   });
 
   it('shows unavailable evidence instead of an invented zero score',async()=>{
