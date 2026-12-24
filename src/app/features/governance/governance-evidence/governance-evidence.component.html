@@ -16,9 +16,9 @@
     <div class="evidence-export" *ngIf="canExport()">
       <span>{{b('Export this report','تصدير هذا التقرير')}}</span>
       <button type="button" class="btn-secondary" (click)="exportReport('csv')"><i class="pi pi-download"></i>{{b('Download CSV','تحميل CSV')}}</button>
-      <button type="button" class="btn-secondary" (click)="exportReport('pdf')"><i class="pi pi-print"></i>{{b('Print / save PDF','طباعة أو حفظ PDF')}}</button>
+      <button type="button" class="btn-secondary" (click)="exportReport('html')"><i class="pi pi-file"></i>{{b('Download HTML report','تحميل تقرير HTML')}}</button>
     </div>
-    <p class="evidence-notice error" *ngIf="exportError()" role="alert">{{b('Could not open the report. Allow pop-ups for PDF or download CSV.','تعذر فتح التقرير. اسمح بالنوافذ المنبثقة لحفظ PDF أو حمّل CSV.')}}</p>
+    <p class="evidence-notice error" *ngIf="exportError()" role="alert">{{b('Could not download the report. Please try again.','تعذر تحميل التقرير. أعد المحاولة.')}}</p>
     <div class="evidence-metrics">
       <article><small>{{b('Contract compliance','الالتزام بالعقود')}}</small><strong>{{percent(d.counts.compliance)}}</strong><div class="evidence-meter" aria-hidden="true"><span class="pass" [style.width.%]="d.counts.compliance??0"></span></div><span>{{d.counts.passed}} / {{d.counts.verified}} {{b('verified checks passed','فحص مجتاز من الفحوص المؤكدة')}}</span></article>
       <article><small>{{b('Evaluation coverage','تغطية الفحص')}}</small><strong>{{percent(d.counts.coverage)}}</strong><div class="evidence-meter" aria-hidden="true"><span class="coverage" [style.width.%]="d.counts.coverage??0"></span></div><span>{{d.counts.verified+d.counts.notApplicable}} / {{d.counts.applicable}} {{b('assessed checks','فحص تم تقييمه')}}</span></article>

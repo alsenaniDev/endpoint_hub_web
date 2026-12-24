@@ -117,9 +117,9 @@
       <div class="report-export-actions" *ngIf="canExport">
         <span>{{b('Export full saved report (all endpoints)','تصدير التقرير المحفوظ كاملًا (جميع النقاط)')}}</span>
         <button type="button" class="btn-secondary" (click)="exportReport('csv')"><i class="pi pi-download"></i>{{b('Download CSV','تحميل CSV')}}</button>
-        <button type="button" class="btn-secondary" (click)="exportReport('pdf')"><i class="pi pi-print"></i>{{b('Print / save PDF','طباعة أو حفظ PDF')}}</button>
+        <button type="button" class="btn-secondary" (click)="exportReport('html')"><i class="pi pi-file"></i>{{b('Download HTML report','تحميل تقرير HTML')}}</button>
       </div>
-      <p class="gov-error" role="alert" *ngIf="exportError()">{{b('Could not open the report. Allow pop-ups for PDF or download CSV.','تعذر فتح التقرير. اسمح بالنوافذ المنبثقة لحفظ PDF أو حمّل CSV.')}}</p>
+      <p class="gov-error" role="alert" *ngIf="exportError()">{{b('Could not download the report. Please try again.','تعذر تحميل التقرير. أعد المحاولة.')}}</p>
 
     <section class="gov-metrics" aria-label="Compliance summary">
       <article class="gov-metric"><span class="pi pi-shield gov-metric-icon"></span><span>{{'gov.score'|t}}</span><strong>{{hasEvaluatedRules?((report()!.overallScore|number:'1.0-1')+'%'):('gov.notEvaluated'|t)}}</strong><small>{{report()!.passedEndpoints}} / {{report()!.totalEndpoints}} {{'gov.compliant'|t}}</small></article>

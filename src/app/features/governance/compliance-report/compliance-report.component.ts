@@ -1,4 +1,4 @@
-import { governanceRunDocument, downloadEvidenceCsv, printEvidencePdf } from '../governance-report-export';
+import { governanceRunDocument, downloadEvidenceCsv, downloadEvidenceHtml } from '../governance-report-export';
 import { GovernanceNavigationComponent } from '../governance-navigation/governance-navigation.component';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -59,11 +59,11 @@ export class ComplianceReportComponent implements OnInit {
     return !!this.reportTenantId&&this.reportTenantId===this.organization.activeOrganization()?.id&&
       !this.structuralOnly()&&this.organization.hasPermission('governance.view')&&this.organization.hasPermission('export.view');
   }
-  exportReport(format:'csv'|'pdf'):void{
+  exportReport(format:'csv'|'html'):void{
     const report=this.report();if(!report||this.loading()||!this.canExport)return;
     const doc=governanceRunDocument(report,this.organization.activeOrganization()?.name??'',this.lang.lang()==='ar'?'ar':'en');
     this.exportError.set(false);
-    try{if(format==='csv')downloadEvidenceCsv(doc);else if(!printEvidencePdf(doc))this.exportError.set(true);}catch{this.exportError.set(true);}
+    try{if(format==='csv')downloadEvidenceCsv(doc);else downloadEvidenceHtml(doc);}catch{this.exportError.set(true);}
   }
   runId = '';
   report = signal<ComplianceReportDto | null>(null);
