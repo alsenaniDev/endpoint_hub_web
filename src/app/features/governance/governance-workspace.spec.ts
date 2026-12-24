@@ -191,6 +191,22 @@ describe('Governance policy presentation migration', () => {
     expect(csv).not.toContain('run-a');
   });
 
+  it('downloads a standalone HTML file instead of opening a print popup',async()=>{
+    permissions.add('export.view');
+    const blobUrl=spyOn(URL,'createObjectURL').and.returnValue('blob:synthetic-governance-html');
+    const click=spyOn(HTMLAnchorElement.prototype,'click').and.stub();
+    spyOn(URL,'revokeObjectURL').and.stub();
+    const popup=spyOn(window,'open').and.returnValue(null);
+    const {element}=await render('/workbench/governance/runs/run-a/report');
+    const button=Array.from(element.querySelectorAll<HTMLButtonElement>('.report-export-actions button')).find(b=>b.textContent?.includes('Download HTML report'))!;
+    button.click();
+    expect(click).toHaveBeenCalled();expect(popup).not.toHaveBeenCalled();
+    const blob=blobUrl.calls.mostRecent().args[0] as Blob;
+    expect(blob.type).toContain('text/html');
+    const html=await blob.text();expect(html).toContain('Visual overview');expect(html).toContain('/private/path');
+    expect(html).not.toContain('run-a');
+  });
+
   it('offers full report export only with export and governance read permissions',async()=>{
     const {element,harness}=await render('/workbench/governance/runs/run-a/report');
     expect(element.querySelector('.report-export-actions')).toBeNull();

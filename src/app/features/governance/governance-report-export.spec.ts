@@ -25,6 +25,20 @@ describe('Governance report export',()=>{
     expect(evidenceCsvCell('a"b')).toBe('"a""b"');
     expect(evidenceCsvCell(-2)).toBe('"-2"');
   });
+  it('renders real chart values, labels samples, and exposes mobile card labels offline',()=>{
+    const doc=governanceEvidenceDocument(snapshot,'Org','All systems','en');
+    const html=evidenceHtml(doc);
+    expect(html).toContain('Visual overview');
+    expect(html).toContain('--fill:75%');expect(html).toContain('--fill:50%');
+    expect(html).toContain('1 / 51 priority findings shown; not a full severity distribution');
+    expect(html).toContain('data-label="Environment"');
+    expect(html).toContain('max-width:700px');expect(html).toContain('default-src');
+    expect(html).not.toContain('<script');expect(html).not.toContain('<img src=x');
+    expect(html).not.toContain('https://');
+    const absent=evidenceHtml(governanceEvidenceDocument({...snapshot,counts:{...counts,compliance:null,coverage:null}},'Org','All systems','en'));
+    expect(absent).toContain('Not evaluated');
+  });
+
   it('generates Arabic RTL printable content and preserves absent scores',()=>{
     const doc=governanceEvidenceDocument({...snapshot,counts:{...counts,compliance:null,coverage:null}},'مؤسسة','جميع الأنظمة','ar');
     const html=evidenceHtml(doc);expect(html).toContain('lang="ar" dir="rtl"');expect(html).toContain('تقرير أدلة');
