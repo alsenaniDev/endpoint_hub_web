@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, computed, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { MANUAL_CONTRACT_COMPARISON_ENABLED } from '../contract-comparison/manual-contract-comparison.feature';
 import { OrganizationContextService } from '../../../core/services/organization-context.service';
 import { LangService } from '../../../core/services/lang.service';
 
@@ -21,7 +22,7 @@ export type GovernanceSection = 'standards'|'library'|'evaluate'|'evidence'|'com
       <a *ngIf="!org.structuralOnly() && org.hasPermission('governance.view')" class="evidence-dashboard-entry" routerLink="/workbench/governance/evidence" [class.active]="active==='evidence'" [attr.aria-current]="active==='evidence'?'page':null">
         <i class="pi pi-chart-bar" aria-hidden="true"></i><span>{{b('Results & evidence','النتائج والأدلة')}}</span>
       </a>
-      <a *ngIf="!org.structuralOnly() && org.hasPermission('governance.view')" class="contract-comparison-entry" routerLink="/workbench/governance/comparison" [class.active]="active==='comparison'" [attr.aria-current]="active==='comparison'?'page':null">
+      <a *ngIf="comparisonEnabled && !org.structuralOnly() && org.hasPermission('governance.view')" class="contract-comparison-entry" routerLink="/workbench/governance/comparison" [class.active]="active==='comparison'" [attr.aria-current]="active==='comparison'?'page':null">
         <i class="pi pi-file-edit" aria-hidden="true"></i><span>{{b('Contract comparison','مقارنة العقود')}}</span>
       </a>
     </nav>
@@ -38,6 +39,7 @@ export type GovernanceSection = 'standards'|'library'|'evaluate'|'evidence'|'com
 })
 export class GovernanceNavigationComponent {
   @Input() active:GovernanceSection='standards';
+  readonly comparisonEnabled=MANUAL_CONTRACT_COMPARISON_ENABLED;
   readonly org=inject(OrganizationContextService);
   private readonly lang=inject(LangService);
   readonly canManage=computed(()=>this.org.canMutate()&&this.org.hasPermission('governance.manage'));

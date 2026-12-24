@@ -195,6 +195,13 @@ describe('parallel workbench routing', () => {
     }
   });
 
+  it('redirects the paused manual contract comparison to permission-guarded governance',()=>{
+    const route=workbenchRoute?.children?.find(r=>r.path==='governance/comparison');
+    expect(route?.redirectTo).toBe('governance');
+    expect(route?.pathMatch).toBe('full');
+    expect(route?.loadComponent).toBeUndefined();
+  });
+
   it('keeps standards library and evidence in distinct guarded workspace routes',()=>{
     const children=workbenchRoute?.children;
     expect(children?.find(r=>r.path==='governance/library')?.data).toEqual({permission:'governance.manage',effect:'Mutation',governanceSection:'library'});

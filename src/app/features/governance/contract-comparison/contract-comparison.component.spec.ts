@@ -13,7 +13,7 @@ describe('Contract comparison workspace',()=>{
     ]}).compileComponents();
     const fixture=TestBed.createComponent(ContractComparisonComponent),c=fixture.componentInstance;
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.contract-comparison-entry')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.contract-comparison-entry')).toBeNull();
     c.contracts=[JSON.stringify({swagger:'2.0',paths:{'/users':{get:{responses:{'200':{description:'ok'}}}}}}),JSON.stringify({swagger:'2.0',paths:{}})];
     fixture.detectChanges();
     fixture.nativeElement.querySelector('button.primary').click();fixture.detectChanges();
