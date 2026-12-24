@@ -195,6 +195,12 @@ describe('parallel workbench routing', () => {
     }
   });
 
+  it('keeps standards library and evidence in distinct guarded workspace routes',()=>{
+    const children=workbenchRoute?.children;
+    expect(children?.find(r=>r.path==='governance/library')?.data).toEqual({permission:'governance.manage',effect:'Mutation',governanceSection:'library'});
+    expect(children?.find(r=>r.path==='governance/evidence')?.data).toEqual({permission:'governance.view',governanceSection:'evidence'});
+  });
+
   it('adds Workbench-prefixed endpoint history and code routes without replacing legacy routes', async () => {
     for (const [path, component] of [
       ['endpoints/:id/history', ChangeHistoryComponent],

@@ -1,6 +1,6 @@
 <div class="page" [class.governance-workspace]="workbench" [class.governance-catalog]="workbench">
   <app-standard-document-import *ngIf="showImport && canImportPdf()" (closed)="showImport=false" (imported)="importedStandard($event)"></app-standard-document-import>
-  <app-standards-library *ngIf="showLibrary && canManage()" (closed)="showLibrary=false" (installed)="installedStandard($event)"></app-standards-library>
+  <app-standards-library *ngIf="showLibrary && canManage()" (closed)="closeLibrary()" (installed)="installedStandard($event)"></app-standards-library>
   <ng-container *ngIf="(!showImport || !canImportPdf()) && (!showLibrary || !canManage())">
   <ng-container *ngIf="!workbench; else workspace">
   <div class="page-header">
@@ -68,31 +68,24 @@
         <h1>{{ 'gov.title' | t }}</h1>
         <p>{{ 'gov.subtitle' | t }}</p>
       </div>
-      <div class="gov-actions">
-        <button class="btn-secondary evidence-dashboard-entry" *ngIf="!structuralOnly()" [attr.aria-expanded]="showEvidence" (click)="showEvidence=!showEvidence"><i class="pi pi-chart-bar"></i> {{b("Governance evidence","أدلة الحوكمة")}}</button>
-        <button class="btn-secondary" (click)="load()">{{ 'gov.refresh' | t }}</button>
-        <a *ngIf="canRun()" class="btn-secondary batch-validate-entry" [routerLink]="['/workbench/governance/validate']" [queryParams]="{mode:'batch'}"><i class="pi pi-check-square"></i> {{b('Evaluate all standards','فحص كل المعايير')}}</a>
-        <button *ngIf="canManage()" type="button" class="btn-secondary standards-library-button" (click)="openLibrary()"><i class="pi pi-book"></i> {{b("Standards library","مكتبة المعايير")}}</button>
-        <button *ngIf="canImportPdf()" class="btn-secondary" (click)="openImport()">{{ 'gov.importPdf' | t }}</button>
-        <button *ngIf="canManage()" class="btn-primary" (click)="openForm()">{{ 'gov.newStandard' | t }}</button>
+      <div class="gov-actions" *ngIf="section==='standards'">
+        <button class="btn-secondary" (click)="load()"><i class="pi pi-refresh"></i> {{ 'gov.refresh' | t }}</button>
+        <button *ngIf="canManage()" class="btn-primary" (click)="openForm()"><i class="pi pi-plus"></i> {{ 'gov.newStandard' | t }}</button>
       </div>
     </header>
-    <app-governance-evidence *ngIf="showEvidence && !structuralOnly()"></app-governance-evidence>
-    <section class="gov-metrics" *ngIf="overview() as summary" aria-label="Standards summary">
-      <article class="gov-metric"><span class="pi pi-shield gov-metric-icon"></span><span>{{ 'gov.standards' | t }}</span><strong>{{ summary.standards }}</strong><small>{{ summary.activeStandards }} {{ 'gov.active' | t }}</small></article>
-      <article class="gov-metric"><span class="pi pi-list gov-metric-icon"></span><span>{{ 'gov.activeRules' | t }}</span><strong>{{ summary.activeRules }}</strong><small>{{ 'gov.activeStandards' | t }}</small></article>
-      <article class="gov-metric"><span class="pi pi-sitemap gov-metric-icon"></span><span>{{ 'gov.assignedEndpoints' | t }}</span><strong>{{ summary.assignedEndpoints }}</strong><small>{{ 'gov.assignedResources' | t }}</small></article>
-      <article class="gov-metric"><span class="pi pi-chart-bar gov-metric-icon"></span><span>{{ 'gov.latestCompliance' | t }}</span><strong>{{ summary.latestComplianceScore == null ? ('gov.notEvaluated' | t) : ((summary.latestComplianceScore | number:'1.0-1') + '%') }}</strong><small *ngIf="summary.latestTotalEndpoints != null">{{ summary.latestPassedEndpoints }} / {{ summary.latestTotalEndpoints }} {{ 'gov.compliant' | t }}</small></article>
-    </section>
-    <details class="gov-panel gov-quick-guide" *ngIf="!structuralOnly()">
-      <summary>{{ 'gov.quickGuideTitle' | t }}</summary>
-      <p>{{ 'gov.quickGuideIntro' | t }}</p>
-      <ol>
-        <li>{{ 'gov.quickGuideRule' | t }}</li>
-        <li>{{ 'gov.quickGuideScope' | t }}</li>
-        <li>{{ 'gov.quickGuideRun' | t }}</li>
-      </ol>
-    </details>
+    <app-governance-navigation [active]="section"></app-governance-navigation>
+    <ng-container *ngIf="section==='library'">
+      <app-standards-library *ngIf="canManage();else sectionRestricted" (closed)="closeLibrary()" (installed)="installedStandard($event)"></app-standards-library>
+    </ng-container>
+    <ng-container *ngIf="section==='evidence'">
+      <app-governance-evidence *ngIf="!structuralOnly() && organization.hasPermission('governance.view');else sectionRestricted"></app-governance-evidence>
+    </ng-container>
+    <ng-template #sectionRestricted><p class="gov-notice" role="note">{{b('This section is not available with your current permissions.','هذا القسم غير متاح بصلاحياتك الحالية.')}}</p></ng-template>
+    <ng-container *ngIf="section==='standards'">
+      <div class="gov-journey-intro" *ngIf="!structuralOnly()">
+        <div><h2>{{b('Organization standards','معايير المؤسسة')}}</h2><p>{{b('Select a standard to manage its rules and scope, or review its evaluation history.','اختر معيارًا لإدارة قواعده ونطاق تطبيقه أو الاطلاع على سجل فحوصه.')}}</p></div>
+
+      </div>
     <p class="gov-notice" *ngIf="structuralOnly()" role="note">{{ 'org.structuralOnly' | t }}</p>
     <div class="gov-error" *ngIf="errorKey()" role="alert">
       {{ errorKey()! | t }}
@@ -111,6 +104,12 @@
         </label>
         </div>
         <div class="gov-explorer-label">{{ 'gov.standards' | t }}</div>
+        <div class="gov-mobile-picker" *ngIf="!loading() && standards().length">
+          <p-dropdown [options]="standards()" optionLabel="name" optionValue="id" [ngModel]="selectedId()" (ngModelChange)="selectedId.set($event)" [placeholder]="b('Select standard','اختر المعيار')" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="b('Select standard','اختر المعيار')">
+            <ng-template pTemplate="selectedItem" let-s>{{ structuralOnly() ? ('common.restrictedLabel' | t) : s?.name }}</ng-template>
+            <ng-template pTemplate="item" let-s>{{ structuralOnly() ? ('common.restrictedLabel' | t) : s.name }}</ng-template>
+          </p-dropdown>
+        </div>
         <nav class="gov-resource-list" [attr.aria-label]="'gov.standards' | t" *ngIf="!loading()">
           <button *ngFor="let std of standards(); trackBy: trackStandard" class="gov-resource"
             [class.selected]="selectedId() === std.id" [attr.aria-current]="selectedId() === std.id ? 'true' : null"
@@ -137,40 +136,37 @@
         </div>
         <ng-container *ngIf="!loading()">
           <div *ngFor="let std of selectedStandards(); trackBy: trackStandard">
-            <div class="gov-resource-actions" *ngIf="canManage()">
-
-              <button class="btn-ghost" (click)="delete(std.id)">{{ 'gov.deleteStandard' | t }}</button>
-            </div>
-            <app-governance-detail [sourceStandardId]="std.id" [embedded]="true" (standardChanged)="refreshList()" (editStandard)="openForm($event)"></app-governance-detail>
+            <app-governance-detail [sourceStandardId]="std.id" [embedded]="true" (standardChanged)="refreshList()" (editStandard)="openForm($event)" (deleteStandard)="delete($event)"></app-governance-detail>
           </div>
         </ng-container>
       </section>
     </div>
+    </ng-container>
   </ng-template>
 
 
   <!-- Create/Edit Modal -->
   <div class="modal-overlay" [class.gov-drawer-overlay]="workbench" *ngIf="canManage() && showForm" (click)="closeForm()" (keydown.escape)="closeForm()">
     <div class="modal" [class.gov-drawer]="workbench" role="dialog" aria-modal="true" aria-labelledby="standard-form-title" (click)="$event.stopPropagation()">
-      <h2 class="modal-title" id="standard-form-title">{{ editingId ? 'Edit Standard' : 'New Standard' }}</h2>
+      <h2 class="modal-title" id="standard-form-title">{{ editingId ? b('Edit standard','تعديل المعيار') : b('New Standard','معيار جديد') }}</h2>
       <p *ngIf="errorKey()" role="alert">{{ errorKey()! | t }}</p>
       <form [formGroup]="form" (ngSubmit)="submit()">
         <div class="form-group">
-          <label>Name <span class="required">*</span></label>
-          <input type="text" formControlName="name" placeholder="e.g. REST API Standards v1">
+          <label>{{b('Name','الاسم')}} <span class="required">*</span></label>
+          <input type="text" formControlName="name" [placeholder]="b('e.g. REST API Standards v1','مثال: معايير REST API الإصدار الأول')">
         </div>
         <div class="form-group">
-          <label>Description</label>
-          <textarea formControlName="description" rows="3" placeholder="Describe the purpose of this standard..."></textarea>
+          <label>{{b('Description','الوصف')}}</label>
+          <textarea formControlName="description" rows="3" [placeholder]="b('Describe the purpose of this standard...','اكتب الغرض من المعيار...')"></textarea>
         </div>
         <div class="form-group form-check">
           <input type="checkbox" formControlName="isActive" id="isActive">
-          <label for="isActive">Active (enabled for validation)</label>
+          <label for="isActive">{{b('Active (enabled for validation)','مفعّل للفحص')}}</label>
         </div>
         <div class="form-actions">
-          <button type="button" class="btn-secondary" (click)="closeForm()">Cancel</button>
+          <button type="button" class="btn-secondary" (click)="closeForm()">{{b('Cancel','إلغاء')}}</button>
           <button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
-            {{ saving() ? 'Saving...' : (editingId ? 'Update' : 'Create') }}
+            {{ saving() ? b('Saving...','جارٍ الحفظ...') : (editingId ? b('Update','تحديث') : b('Create','إنشاء')) }}
           </button>
         </div>
       </form>

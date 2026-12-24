@@ -257,3 +257,15 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .governance-workspace.page.governance-catalog .gov-explorer-filters .gov-filter { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 4px; margin: 0; }
 
 .governance-workspace.page.governance-catalog .gov-explorer-filters .gov-filter > p-dropdown { inline-size: 100%; justify-self: stretch; }
+
+.gov-journey-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 24px;background:var(--wb-canvas);border-bottom:1px solid var(--wb-border)}
+.gov-journey-intro h2{font-size:17px;margin:0 0 5px}.gov-journey-intro p,.gov-journey-intro>span{color:var(--wb-readable-muted);line-height:1.5}.gov-journey-intro>span{padding:6px 10px;background:var(--wb-surface);border:1px solid var(--wb-border);border-radius:var(--wb-radius-sm)}
+@media(max-width:600px){.gov-journey-intro{padding:12px}}
+.governance-workspace.page.governance-catalog {
+  .gov-mobile-picker{display:none}
+  @container(max-width:760px){
+    .gov-mobile-picker{display:block}
+    .gov-resource-list{display:none}
+    .gov-explorer-note{display:none}
+  }
+}

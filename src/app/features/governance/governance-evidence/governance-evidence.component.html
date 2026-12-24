@@ -1,7 +1,7 @@
 <section class="governance-workspace evidence-dashboard" aria-label="Governance evidence dashboard">
   <header class="evidence-heading">
     <div><h2>{{b('Governance evidence','لوحة أدلة الحوكمة')}}</h2><p>{{b('Saved contract checks from the last 30 days. Not a live security scan or a certification.','نتائج فحوص العقود المحفوظة خلال آخر ٣٠ يومًا. ليست فحصًا أمنيًا مباشرًا أو شهادة امتثال.')}}</p></div>
-    <div class="gov-actions"><p-dropdown [options]="systems()" optionLabel="name" optionValue="id" [showClear]="true" [filter]="true" [placeholder]="b('All systems','كل الأنظمة')" [(ngModel)]="systemId" (onChange)="load()" [ariaLabel]="b('System','النظام')"></p-dropdown>
+    <div class="gov-actions"><p-dropdown [options]="systems()" optionLabel="name" optionValue="id" [showClear]="true" [filter]="true" [placeholder]="b('All systems','كل الأنظمة')" [(ngModel)]="systemId" (onChange)="load()" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="b('System','النظام')"></p-dropdown>
       <button class="btn-secondary" *ngIf="moreSystems()" (click)="nextSystems()">{{b('More systems','أنظمة أخرى')}}</button>
       <button type="button" class="btn-secondary" [disabled]="loading()" (click)="load()"><i class="pi pi-refresh"></i> {{b('Refresh','تحديث')}}</button></div>
   </header>

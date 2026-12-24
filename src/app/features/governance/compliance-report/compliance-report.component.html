@@ -1,4 +1,5 @@
 <div class="page" [class.governance-workspace]="workbench" [class.gov-report-page]="workbench">
+<app-governance-navigation *ngIf="workbench" [active]="structuralOnly()?'standards':'evidence'"></app-governance-navigation>
 <div class="back-nav" *ngIf="!workbench">
   <a [routerLink]="baseRoute" class="back-link eh-action-link"><i class="pi pi-arrow-left eh-icon-directional" aria-hidden="true"></i> Back to Standards</a>
 </div>
@@ -111,7 +112,7 @@
   </ng-container>
   <ng-template #findingsWorkspace>
     <header class="gov-header gov-modern-header"><div><nav class="gov-breadcrumb">{{ structuralOnly() ? ('common.restrictedLabel' | t) : organization.activeOrganization()?.name }} / {{ 'gov.title' | t }} / {{ 'gov.results' | t }}</nav><h1>{{ 'gov.findings' | t }}</h1><p>{{ structuralOnly() ? ('common.restrictedLabel' | t) : report()!.standardName }} · {{report()!.runDate | date:'short'}}</p></div>
-      <div class="gov-actions"><a class="btn-secondary" [routerLink]="[baseRoute,'standards',report()!.standardId]">{{'gov.viewStandard'|t}}</a><a *ngIf="organization.canMutate() && organization.hasPermission('governance.run')" class="btn-primary" [routerLink]="[baseRoute,'validate']" [queryParams]="{standardId:report()!.standardId}"><i class="pi pi-play"></i>{{'gov.evaluate'|t}}</a></div>
+      <div class="gov-actions"><a *ngIf="!structuralOnly()" class="btn-secondary" [routerLink]="[baseRoute,'evidence']"><i class="pi pi-arrow-left eh-icon-directional"></i>{{b('All evidence','كل الأدلة')}}</a><a class="btn-secondary" [routerLink]="[baseRoute,'standards',report()!.standardId]">{{'gov.viewStandard'|t}}</a><a *ngIf="organization.canMutate() && organization.hasPermission('governance.run')" class="btn-primary" [routerLink]="[baseRoute,'validate']" [queryParams]="{standardId:report()!.standardId}"><i class="pi pi-play"></i>{{'gov.evaluate'|t}}</a></div>
     </header>
     <section class="gov-metrics" aria-label="Compliance summary">
       <article class="gov-metric"><span class="pi pi-shield gov-metric-icon"></span><span>{{'gov.score'|t}}</span><strong>{{hasEvaluatedRules?((report()!.overallScore|number:'1.0-1')+'%'):('gov.notEvaluated'|t)}}</strong><small>{{report()!.passedEndpoints}} / {{report()!.totalEndpoints}} {{'gov.compliant'|t}}</small></article>

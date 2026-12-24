@@ -3,7 +3,7 @@
     <div><span class="library-eyebrow"><i class="pi pi-shield"></i> {{b('API governance','حوكمة واجهات البرمجة')}}</span>
       <h2 id="catalog-title">{{b('Standards library','مكتبة المعايير')}}</h2>
       <p>{{b('Choose a curated pack, review its checks, and install an independent standard.','اختر حزمة موثقة، راجع فحوصها، ثم أنشئ معيارًا مستقلًا.')}}</p></div>
-    <button class="btn-secondary" type="button" (click)="closed.emit()" [disabled]="saving">{{b('Close','إغلاق')}}</button>
+    <button class="btn-secondary" type="button" (click)="closed.emit()" [disabled]="saving">{{b('Back to standards','العودة للمعايير')}}</button>
   </header>
   <div class="library-notice"><i class="pi pi-info-circle"></i><span>{{b('Contract checks only. These packs do not certify ISO, government compliance or runtime security.','فحوص للعقد فقط. لا تمنح اعتماد ISO أو امتثالًا حكوميًا أو ضمانًا للأمان التشغيلي.')}}</span></div>
   <p *ngIf="loading" role="status">{{b('Loading rule packs…','جاري تحميل حزم القواعد…')}}</p>
