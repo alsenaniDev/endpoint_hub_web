@@ -290,6 +290,8 @@
   "workspace.requestPreviewBack": "الرجوع للتوثيق",
   "workspace.requestConsoleRequest": "الطلب",
   "workspace.requestConsoleReadOnly": "قراءة فقط",
+  "workspace.focusedEndpoint": "اختبار نقطة النهاية المحددة في أدلة الأداء.",
+  "workspace.showAllEndpoints": "عرض جميع نقاط النهاية",
   "workspace.requestConsoleMetered": "اختبار بحصة يومية",
   "workspace.approvedJsonBody": "محتوى الطلب بصيغة JSON (اختياري)",
   "workspace.approvedWriteWarning": "هذا الطلب قد يغيّر البيانات في البيئة المستهدفة.",

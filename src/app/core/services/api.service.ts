@@ -259,7 +259,7 @@ export class ApiService {
 
   // ── Endpoints ─────────────────────────────────────────────────────────────
   getEndpoints(filters: {
-    environmentId?: string; systemId?: string; teamId?: string;
+    endpointId?: string; environmentId?: string; systemId?: string; teamId?: string;
     tag?: string; search?: string; method?: HttpMethodType; changeStatus?: ChangeStatus;
     swaggerSourceId?: string;
     favoritesOnly?: boolean;
@@ -269,6 +269,7 @@ export class ApiService {
     let params = new HttpParams()
       .set('page', filters.page ?? 1)
       .set('pageSize', filters.pageSize ?? 50);
+    if (filters.endpointId) params = params.set('endpointId', filters.endpointId);
     if (filters.environmentId) params = params.set('environmentId', filters.environmentId);
     if (filters.systemId) params = params.set('systemId', filters.systemId);
     if (filters.teamId) params = params.set('teamId', filters.teamId);

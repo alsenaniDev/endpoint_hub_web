@@ -58,6 +58,7 @@ export class EndpointListComponent implements OnInit {
   readonly canRun = computed(() => !this.documentationOnly && !this.structuralOnly() && this.auth.hasPermission('endpoints.run'));
   readonly canExport = computed(() => !this.structuralOnly() && this.auth.hasPermission('export.view'));
   readonly activeEndpointId = signal<string | null>(null);
+  readonly focusedEndpointId = signal<string | null>(null);
   readonly workspaceTab = signal<'details' | 'request'>('details');
   readonly mobileExplorerOpen = signal(true);
   openTestingWorkspace(): void {
@@ -377,6 +378,12 @@ export class EndpointListComponent implements OnInit {
     });
     // Activate Shared with Me view when navigated from a share notification
     const qp = this.route.snapshot.queryParamMap;
+    const focus=qp.get('focusEndpoint');
+    if(this.isWorkbench && !this.documentationOnly && !this.structuralOnly() && focus){
+      this.focusedEndpointId.set(focus);
+      this.filters['endpointId']=focus;
+      this.workspaceTab.set('request');
+    }
     if (qp.get('sharedWithMe') === '1') {
       this.sharedWithMeOnly.set(true);
     }
@@ -394,7 +401,10 @@ export class EndpointListComponent implements OnInit {
     this.api.getEndpoints({ ...this.filters, favoritesOnly: this.favoritesOnly(), sharedWithMeOnly: this.sharedWithMeOnly(), page: 1, pageSize: this.pageSize }).subscribe({
       next: res => {
         if (res.success && res.data) {
-          this.endpoints.set(res.data.items);
+          const focus=this.focusedEndpointId();
+          const items=focus?res.data.items.filter(item=>item.id===focus):res.data.items;
+          this.endpoints.set(items);
+          if(focus){this.activeEndpointId.set(items[0]?.id??null);this.expandAll();this.total.set(items.length);this.loadedCount=items.length;this.hasMore.set(false);this.loading.set(false);return;}
           if (this.isWorkbench && !this.activeEndpointId() && res.data.items.length) {
             const demoEndpoint = this.route.snapshot.queryParamMap.get('demoEndpoint');
             const requested = demoEndpoint && res.data.items.find(item => item.id === demoEndpoint);
@@ -413,6 +423,14 @@ export class EndpointListComponent implements OnInit {
       },
       error: error => this.fail(error)
     });
+  }
+
+  clearFocusedEndpoint():void {
+    this.focusedEndpointId.set(null);
+    delete this.filters['endpointId'];
+    this.activeEndpointId.set(null);
+    void this.router.navigate([], {relativeTo:this.route,queryParams:{focusEndpoint:null},queryParamsHandling:'merge',replaceUrl:true});
+    this.loadEndpoints();
   }
 
   loadMore(): void {

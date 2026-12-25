@@ -290,6 +290,8 @@
   "workspace.requestPreviewBack": "Back to documentation",
   "workspace.requestConsoleRequest": "Request",
   "workspace.requestConsoleReadOnly": "Read-only",
+  "workspace.focusedEndpoint": "Testing the endpoint selected in performance evidence.",
+  "workspace.showAllEndpoints": "Show all endpoints",
   "workspace.requestConsoleMetered": "Daily test allowance",
   "workspace.approvedJsonBody": "JSON request body (optional)",
   "workspace.approvedWriteWarning": "This request may change data in the target environment.",

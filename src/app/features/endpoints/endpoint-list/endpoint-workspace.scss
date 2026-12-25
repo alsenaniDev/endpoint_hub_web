@@ -209,3 +209,5 @@
 @media (max-width: 680px) {
   .workbench-explorer.page.unified-endpoint-workspace .selected-resource-title h2 { font-size: .77rem; }
 }
+
+.focused-endpoint-banner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin:12px 16px; padding:10px 14px; border:1px solid var(--wb-border); background:var(--wb-surface); color:var(--wb-readable-muted); border-radius:var(--eh-card-radius,10px); }
