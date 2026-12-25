@@ -145,6 +145,13 @@
   </ng-template>
 
 
+  <app-governance-delete-dialog *ngIf="canManage() && pendingDelete() as target"
+    [title]="b('Delete standard?','حذف المعيار؟')" [target]="target.name"
+    [body]="b('All associated rules and assignments will be removed. This cannot be undone.','سيتم حذف جميع القواعد والتخصيصات المرتبطة. لا يمكن التراجع عن هذا الإجراء.')"
+    [cancelLabel]="b('Cancel','إلغاء')" [confirmLabel]="b('Delete standard','حذف المعيار')" [busyLabel]="b('Deleting…','جارٍ الحذف…')"
+    [busy]="deleting()" (cancelled)="cancelDelete()" (confirmed)="confirmDelete()">
+  </app-governance-delete-dialog>
+
   <!-- Create/Edit Modal -->
   <div class="modal-overlay" [class.gov-drawer-overlay]="workbench" *ngIf="canManage() && showForm" (click)="closeForm()" (keydown.escape)="closeForm()">
     <div class="modal" [class.gov-drawer]="workbench" role="dialog" aria-modal="true" aria-labelledby="standard-form-title" (click)="$event.stopPropagation()">

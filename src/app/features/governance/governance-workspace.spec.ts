@@ -541,11 +541,23 @@ describe('Governance policy presentation migration', () => {
     expect(component.saving()).toBeFalse();
   });
 
-  it('retains delete confirmation and refuses the API call when cancelled', async () => {
+  it('shows an in-app confirmation and does not delete when cancelled', async () => {
     permissions.add('governance.manage');
-    const { harness } = await render();
-    spyOn(window, 'confirm').and.returnValue(false);
-    (harness.routeDebugElement!.componentInstance as GovernanceStandardsComponent).delete(standard.id);
+    const { harness, element } = await render();
+    const native = spyOn(window, 'confirm');
+    const component = harness.routeDebugElement!.componentInstance as GovernanceStandardsComponent;
+    component.delete(standard.id);harness.detectChanges();
+    const dialog=element.querySelector('[role="alertdialog"]')!;
+    expect(dialog).not.toBeNull();
+    expect(dialog.textContent).toContain(standard.name);
+    expect(api.deleteStandard).not.toHaveBeenCalled();
+    dialog.querySelector<HTMLButtonElement>('button.btn-secondary')!.click();harness.detectChanges();
+    expect(element.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(api.deleteStandard).not.toHaveBeenCalled();
+    expect(native).not.toHaveBeenCalled();
+    component.delete(standard.id);harness.detectChanges();
+    permissions.delete('governance.manage');
+    component.confirmDelete();
     expect(api.deleteStandard).not.toHaveBeenCalled();
   });
 
@@ -801,20 +813,26 @@ describe('Governance policy presentation migration', () => {
     expect(element.querySelector('.gov-context h2')?.textContent).toContain('Response standards');
   });
 
-  it('preserves successful confirmed deletions for standards, rules, assignments and runs', async () => {
+  it('only deletes standards, rules, assignments and runs after an in-app confirm action', async () => {
     permissions.add('governance.manage');
-    spyOn(window, 'confirm').and.returnValue(true);
+    const native = spyOn(window, 'confirm');
     const { harness } = await render();
-    (harness.routeDebugElement!.componentInstance as GovernanceStandardsComponent).delete(standard.id);
-    expect(api.deleteStandard).toHaveBeenCalledWith(standard.id);
+    const parent=harness.routeDebugElement!.componentInstance as GovernanceStandardsComponent;
+    parent.delete(standard.id);harness.detectChanges();
+    expect(api.deleteStandard).not.toHaveBeenCalled();
+    harness.routeNativeElement!.querySelector<HTMLButtonElement>('[role="alertdialog"] .btn-danger')!.click();
+    harness.detectChanges();
+    expect(api.deleteStandard).toHaveBeenCalledOnceWith(standard.id);
     await harness.navigateByUrl('/workbench/governance/standards/standard-a');
     const component = harness.routeDebugElement!.componentInstance as GovernanceDetailComponent;
-    component.deleteRule(rule.id);
-    component.removeAssignment('assignment-a');
-    component.deleteRun(run.id);
-    expect(api.deleteRule).toHaveBeenCalledWith(rule.id);
-    expect(api.removeAssignment).toHaveBeenCalledWith('assignment-a');
-    expect(api.deleteValidationRun).toHaveBeenCalledWith(run.id);
+    const confirm = () => {harness.detectChanges();harness.routeNativeElement!.querySelector<HTMLButtonElement>('[role="alertdialog"] .btn-danger')!.click();harness.detectChanges();};
+    component.deleteRule(rule.id);expect(api.deleteRule).not.toHaveBeenCalled();confirm();
+    component.removeAssignment('assignment-a');expect(api.removeAssignment).not.toHaveBeenCalled();confirm();
+    component.deleteRun(run.id);expect(api.deleteValidationRun).not.toHaveBeenCalled();confirm();
+    expect(api.deleteRule).toHaveBeenCalledOnceWith(rule.id);
+    expect(api.removeAssignment).toHaveBeenCalledOnceWith('assignment-a');
+    expect(api.deleteValidationRun).toHaveBeenCalledOnceWith(run.id);
+    expect(native).not.toHaveBeenCalled();
   });
 
   it('refreshes resource counts without destroying the current detail tab', async () => {

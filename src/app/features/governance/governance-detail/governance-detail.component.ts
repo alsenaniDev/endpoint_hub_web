@@ -1,3 +1,4 @@
+import { GovernanceDeleteDialogComponent } from '../governance-delete-dialog.component';
 import { ApiUtcPipe } from '../../../core/pipes/api-utc.pipe';
 import { GovernanceNavigationComponent } from '../governance-navigation/governance-navigation.component';
 import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, computed, inject, signal } from '@angular/core';
@@ -26,7 +27,7 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 @Component({
   selector: 'app-governance-detail',
   standalone: true,
-  imports: [ApiUtcPipe, GovernanceNavigationComponent, CommonModule, DropdownModule, MultiSelectModule, FormsModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe],
+  imports: [GovernanceDeleteDialogComponent, ApiUtcPipe, GovernanceNavigationComponent, CommonModule, DropdownModule, MultiSelectModule, FormsModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe],
   templateUrl: './governance-detail.component.html',
   styleUrls: ['./governance-detail.component.scss', '../governance-workspace.scss']
 })
@@ -79,6 +80,8 @@ export class GovernanceDetailComponent implements OnInit {
   runs = signal<ValidationRunDto[]>([]);
   loading = signal(true);
   saving = signal(false);
+  pendingRemoval = signal<{kind:'rule'|'assignment'|'run'; id:string; standardId:string; target:string; title:string; body:string} | null>(null);
+  removing = signal(false);
   activeTab: 'rules' | 'assignments' | 'runs' = 'rules';
 
   // Rule form
@@ -199,6 +202,7 @@ export class GovernanceDetailComponent implements OnInit {
 
   ngOnInit(): void {
     this.standardId = this.sourceStandardId ?? this.route.snapshot.paramMap.get('id') ?? '';
+    this.organization.scopeChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(()=>this.pendingRemoval.set(null));
     this.loadAll();
     this.loadScopeData();
   }
@@ -291,10 +295,11 @@ export class GovernanceDetailComponent implements OnInit {
   }
 
   deleteRule(id: string): void {
-    if (this.rules().some(rule => rule.id === id && rule.ruleType === 'CatalogCheck')) return;
-    if (!this.organization.requireMutation('governance.manage')) return;
-    if (!confirm('Delete this rule?')) return;
-    this.api.deleteRule(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: res => { if (res.success) { this.loadAll(); this.standardChanged.emit(); } else this.fail(); }, error: error => this.fail(error) });
+    if (this.removing() || !this.organization.requireMutation('governance.manage')) return;
+    const rule=this.rules().find(r=>r.id===id && r.ruleType!=='CatalogCheck');
+    if(!rule) return;
+    this.pendingRemoval.set({kind:'rule',id,standardId:this.standardId,target:rule.ruleName,
+      title:this.b('Delete rule?','حذف القاعدة؟'),body:this.b('This rule will be removed from the standard. This cannot be undone.','ستُحذف هذه القاعدة من المعيار. لا يمكن التراجع عن هذا الإجراء.')});
   }
 
   // ── Assignments ────────────────────────────────────────────────────────────
@@ -339,19 +344,40 @@ export class GovernanceDetailComponent implements OnInit {
   }
 
   removeAssignment(id: string): void {
-    if (!this.organization.requireMutation('governance.manage')) return;
-    if (!confirm('Remove this assignment?')) return;
-    this.api.removeAssignment(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: res => { if (res.success) { this.loadAll(); this.standardChanged.emit(); } else this.fail(); }, error: error => this.fail(error) });
+    if (this.removing() || !this.organization.requireMutation('governance.manage')) return;
+    const assignment=this.assignments().find(a=>a.id===id);
+    if(!assignment) return;
+    this.pendingRemoval.set({kind:'assignment',id,standardId:this.standardId,target:assignment.scopeName,
+      title:this.b('Remove scope assignment?','إزالة تخصيص النطاق؟'),body:this.b('This resource will no longer be explicitly assigned to the standard. Removing the last assignment makes an enabled standard organization-wide.','لن يبقى هذا المورد مخصصًا صراحةً للمعيار. إزالة آخر تخصيص تجعل المعيار المفعّل يشمل المؤسسة.')});
   }
 
   deleteRun(id: string): void {
-    if (!this.organization.requireMutation('governance.manage')) return;
-    if (!confirm('Delete this validation run and all its results?')) return;
-    this.api.deleteValidationRun(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: res => {
-        if (res.success) this.loadAll(); else this.fail();
+    if (this.removing() || !this.organization.requireMutation('governance.manage')) return;
+    const run=this.runs().find(r=>r.id===id);
+    if(!run) return;
+    const timestamp=new ApiUtcPipe().transform(run.createdAt);
+    const target=run.standardName+(timestamp?' · '+new Date(timestamp).toLocaleString(this.lang.lang()):'');
+    this.pendingRemoval.set({kind:'run',id,standardId:this.standardId,target,
+      title:this.b('Delete evaluation?','حذف الفحص؟'),body:this.b('The saved evaluation and all of its results will be removed. This cannot be undone.','سيُحذف الفحص المحفوظ وجميع نتائجه. لا يمكن التراجع عن هذا الإجراء.')});
+  }
+
+  cancelRemoval():void { if(!this.removing()) this.pendingRemoval.set(null); }
+
+  confirmRemoval():void {
+    const target=this.pendingRemoval();
+    if(!target||this.removing()||target.standardId!==this.standardId||!this.organization.requireMutation('governance.manage')) return;
+    if(target.kind==='rule'&&!this.rules().some(r=>r.id===target.id&&r.ruleType!=='CatalogCheck')
+      ||target.kind==='assignment'&&!this.assignments().some(a=>a.id===target.id)
+      ||target.kind==='run'&&!this.runs().some(r=>r.id===target.id)){this.pendingRemoval.set(null);return;}
+    this.removing.set(true);
+    const request=target.kind==='rule'?this.api.deleteRule(target.id)
+      :target.kind==='assignment'?this.api.removeAssignment(target.id):this.api.deleteValidationRun(target.id);
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next:res=>{
+        this.removing.set(false);this.pendingRemoval.set(null);
+        if(res.success){this.loadAll();if(target.kind!=='run')this.standardChanged.emit();}else this.fail();
       },
-      error: error => this.fail(error)
+      error:error=>{this.removing.set(false);this.pendingRemoval.set(null);this.fail(error);}
     });
   }
 

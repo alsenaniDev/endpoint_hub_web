@@ -64,7 +64,7 @@ describe('Viewer usability on real feature components', () => {
     api.getRules.and.returnValue(of({ success: true, data: [] }));
     api.getAssignments.and.returnValue(of({ success: true, data: [] }));
     api.getStandard.and.returnValue(of({ success: true, data: { id: 'standard-a', name: '[restricted]' } as any }));
-    api.getValidationRuns.and.returnValue(of({ success: true, data: { items: [{ id: 'run-a', status: 'Completed' }], totalCount: 1 } as any }));
+    api.getValidationRuns.and.returnValue(of({ success: true, data: { items: [{ id: 'run-a', standardName: 'Sample standard', createdAt: '2026-12-25T19:00:00Z', status: 'Completed' }], totalCount: 1 } as any }));
     notifications = jasmine.createSpyObj<NotificationService>('NotificationService', ['markRead', 'markAllRead', 'dismissToast', 'retryRealtime'], {
       notifications: signal([notice]), unreadCount: signal(1), toasts: signal([]),
       realtimeError: signal(false), errorKey: signal<string | null>(null), canMutate: context.canMutate
@@ -75,7 +75,7 @@ describe('Viewer usability on real feature components', () => {
       providers: [provideRouter([]), provideNoopAnimations(),
         { provide: ApiService, useValue: api },
         { provide: OrganizationContextService, useValue: {
-          ...context, changes$: new Subject<void>(), ready,
+          ...context, changes$: new Subject<void>(), scopeChanges$: new Subject<void>(), ready,
           membership: signal({ teamId: 'team-a' }),
           activeOrganization: computed(() => ready() ? { id: 'org-a' } : null),
           requireMutation: (key: string) => context.canMutate() && context.hasPermission(key)
@@ -280,12 +280,15 @@ describe('Viewer usability on real feature components', () => {
   });
 
   it('preserves governance.manage deletion for nonViewer and reports rejected deletes', () => {
-    viewer.set(false); spyOn(window, 'confirm').and.returnValue(true);
+    viewer.set(false); const native=spyOn(window, 'confirm');
     const fixture = TestBed.createComponent(GovernanceDetailComponent);
     fixture.detectChanges(); const c = fixture.componentInstance;
     c.activeTab = 'runs'; fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('button.btn-danger')).not.toBeNull();
     api.deleteValidationRun.and.returnValue(forbidden()); c.deleteRun('run-a'); fixture.detectChanges();
+    expect(api.deleteValidationRun).not.toHaveBeenCalled();
+    fixture.nativeElement.querySelector('[role=alertdialog] .btn-danger').click(); fixture.detectChanges();
+    expect(native).not.toHaveBeenCalled();
     expect(api.deleteValidationRun).toHaveBeenCalledOnceWith('run-a');
     expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('org.forbidden');
   });
