@@ -10,7 +10,7 @@
     <div class="history-row history-labels" aria-hidden="true"><span>{{b('Standard & scope','المعيار والنطاق')}}</span><span>{{b('Evaluated at','تاريخ الفحص')}}</span><span>{{b('Status','الحالة')}}</span><span>{{b('Endpoints','النقاط')}}</span><span>{{b('Compliance','الالتزام')}}</span><span>{{b('Report','التقرير')}}</span></div>
     <div class="history-row" *ngFor="let r of d.items">
       <div class="history-standard"><strong>{{r.standardName}}</strong><small>{{scope(r)}}</small></div>
-      <div><small>{{b('Evaluated at','تاريخ الفحص')}}</small><span>{{r.startedAt|date:'medium'}}</span></div>
+      <div><small>{{b('Evaluated at','تاريخ الفحص')}}</small><span>{{r.startedAt | apiUtc | date:'medium'}}</span></div>
       <div><small>{{b('Status','الحالة')}}</small><span class="gov-badge" [class.muted]="r.status!=='Completed'">{{status(r.status)}}</span></div>
       <div><small>{{b('Endpoints','النقاط')}}</small><span>{{r.passedEndpoints}} / {{r.totalEndpoints}} {{b('passed','مجتاز')}}</span><small>{{r.failedEndpoints}} {{b('failed','مخالف')}} · {{r.unverifiedEndpoints}} {{b('unverified','غير مؤكد')}}</small></div>
       <div><small>{{b('Compliance','الالتزام')}}</small><strong>{{r.complianceScore==null?'—':((r.complianceScore|number:'1.0-1')+'%')}}</strong></div>

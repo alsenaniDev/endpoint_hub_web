@@ -61,6 +61,6 @@
       </article>
     </div>
     <p class="evidence-notice" *ngIf="!d.findings.length">{{b('No usable violation records in this window. Review coverage before interpreting this as compliance.','لا توجد مخالفات موثقة بدليل صالح في هذه الفترة. راجع التغطية قبل اعتبار النتيجة امتثالًا.')}}</p>
-    <small class="evidence-note">{{b('Evidence as of','تاريخ تجميع الأدلة')}} {{d.asOf|date:'medium'}}</small>
+    <small class="evidence-note">{{b('Evidence as of','تاريخ تجميع الأدلة')}} {{d.asOf | apiUtc | date:'medium'}}</small>
   </ng-container>
 </section>

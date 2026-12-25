@@ -115,7 +115,7 @@
       </thead>
       <tbody>
         <tr *ngFor="let run of runs()">
-          <td>{{ run.createdAt | date:'MMM d, y HH:mm' }}</td>
+          <td>{{ run.createdAt | apiUtc | date:'MMM d, y HH:mm' }}</td>
           <td><span class="badge" [ngClass]="statusClass(run.status)">{{ run.status }}</span></td>
           <td>{{ run.passedEndpoints }}/{{ run.totalEndpoints }}<br *ngIf="run.status === 'Completed'"><ng-container *ngIf="run.status === 'Completed'"><span *ngIf="run.totalEndpoints > run.passedEndpoints + run.failedEndpoints">{{ run.totalEndpoints - run.passedEndpoints - run.failedEndpoints }} {{ 'gov.unverifiedEndpoints' | t }}</span></ng-container></td>
           <td>
@@ -151,7 +151,7 @@
         <a *ngIf="canRun()" class="btn-primary" [routerLink]="[baseRoute, 'validate']" [queryParams]="{standardId: standardId}">{{ 'gov.evaluate' | t }}</a>
       </div>
       <p class="gov-description" *ngIf="!structuralOnly()">{{ standard()!.description || ('gov.noDescription' | t) }}</p>
-      <div class="gov-inline-context"><span>{{ rules().length }} {{ 'gov.rules' | t }}</span><span>{{ assignments().length }} {{ 'gov.assignments' | t }}</span><span>{{ 'gov.created' | t }} {{ standard()!.createdAt | date:'mediumDate' }}</span></div>
+      <div class="gov-inline-context"><span>{{ rules().length }} {{ 'gov.rules' | t }}</span><span>{{ assignments().length }} {{ 'gov.assignments' | t }}</span><span>{{ 'gov.created' | t }} {{ standard()!.createdAt | apiUtc | date:'mediumDate' }}</span></div>
       <nav class="gov-tabs" [attr.aria-label]="'gov.policyWorkspace' | t">
         <button [class.active]="activeTab === 'rules'" [attr.aria-pressed]="activeTab === 'rules'" (click)="activeTab = 'rules'">{{ 'gov.policies' | t }}</button>
         <button [class.active]="activeTab === 'assignments'" [attr.aria-pressed]="activeTab === 'assignments'" (click)="activeTab = 'assignments'">{{ 'gov.scope' | t }}</button>
@@ -206,7 +206,7 @@
     <section class="gov-panel" *ngIf="activeTab === 'runs'">
       <div class="gov-section-heading"><div><h3>{{ b('Evaluation history','سجل الفحوص') }}</h3><p>{{ 'gov.recordedResults' | t }}</p></div><a *ngIf="canRun()" class="btn-primary" [routerLink]="[baseRoute, 'validate']" [queryParams]="{standardId: standardId}">{{ 'gov.evaluate' | t }}</a></div>
       <div class="gov-state" *ngIf="!runs().length">{{ 'gov.noRuns' | t }}</div>
-      <div class="gov-table-scroll" *ngIf="runs().length"><table class="gov-policy-table"><thead><tr><th>{{ 'gov.created' | t }}</th><th>{{ 'gov.status' | t }}</th><th>{{ 'gov.endpoints' | t }}</th><th>{{ 'gov.score' | t }}</th><th>{{ 'gov.actions' | t }}</th></tr></thead><tbody><tr *ngFor="let run of runs()"><td>{{ run.createdAt | date:'short' }}</td><td><span class="badge" [ngClass]="statusClass(run.status)">{{ run.status }}</span></td><td>{{ run.passedEndpoints }} / {{ run.totalEndpoints }} <ng-container *ngIf="run.status === 'Completed'"><span *ngIf="run.totalEndpoints > run.passedEndpoints + run.failedEndpoints">{{ run.totalEndpoints - run.passedEndpoints - run.failedEndpoints }} {{ 'gov.unverifiedEndpoints' | t }}</span></ng-container></td><td>{{ run.overallComplianceScore != null ? ((run.overallComplianceScore | number:'1.0-1') + '%') : ('gov.notEvaluated' | t) }}</td><td><div class="gov-actions"><a class="btn-secondary" [routerLink]="[baseRoute, 'runs', run.id, 'report']">{{ 'gov.viewFindings' | t }}</a><button *ngIf="canDeleteRun()" class="btn-ghost" (click)="deleteRun(run.id)">{{ 'gov.delete' | t }}</button></div></td></tr></tbody></table></div>
+      <div class="gov-table-scroll" *ngIf="runs().length"><table class="gov-policy-table"><thead><tr><th>{{ 'gov.created' | t }}</th><th>{{ 'gov.status' | t }}</th><th>{{ 'gov.endpoints' | t }}</th><th>{{ 'gov.score' | t }}</th><th>{{ 'gov.actions' | t }}</th></tr></thead><tbody><tr *ngFor="let run of runs()"><td>{{ run.createdAt | apiUtc | date:'short' }}</td><td><span class="badge" [ngClass]="statusClass(run.status)">{{ run.status }}</span></td><td>{{ run.passedEndpoints }} / {{ run.totalEndpoints }} <ng-container *ngIf="run.status === 'Completed'"><span *ngIf="run.totalEndpoints > run.passedEndpoints + run.failedEndpoints">{{ run.totalEndpoints - run.passedEndpoints - run.failedEndpoints }} {{ 'gov.unverifiedEndpoints' | t }}</span></ng-container></td><td>{{ run.overallComplianceScore != null ? ((run.overallComplianceScore | number:'1.0-1') + '%') : ('gov.notEvaluated' | t) }}</td><td><div class="gov-actions"><a class="btn-secondary" [routerLink]="[baseRoute, 'runs', run.id, 'report']">{{ 'gov.viewFindings' | t }}</a><button *ngIf="canDeleteRun()" class="btn-ghost" (click)="deleteRun(run.id)">{{ 'gov.delete' | t }}</button></div></td></tr></tbody></table></div>
       <div class="gov-pagination" *ngIf="runsTotal > 20"><button class="btn-secondary" [disabled]="runsPage === 1" (click)="changeRunsPage(-1)">{{ 'gov.previous' | t }}</button><span>{{ runsPage }} · {{ runsTotal }} {{ 'gov.results' | t }}</span><button class="btn-secondary" [disabled]="runsPage * 20 >= runsTotal" (click)="changeRunsPage(1)">{{ 'gov.next' | t }}</button></div>
       <p class="gov-action-note" *ngIf="!canRun()">{{ 'gov.evaluationUnavailable' | t }}</p>
     </section>

@@ -1,6 +1,7 @@
+import { ApiUtcPipe } from '../../../core/pipes/api-utc.pipe';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, EMPTY, switchMap, Subject } from 'rxjs';
+import { catchError, EMPTY, switchMap, Subject, takeUntil } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { DropdownModule } from 'primeng/dropdown';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
@@ -22,7 +23,7 @@ import { StandardDocumentImportComponent } from '../standard-document-import/sta
 @Component({
   selector: 'app-governance-standards',
   standalone: true,
-  imports: [CommonModule, FormsModule, DropdownModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe, GovernanceDetailComponent, StandardDocumentImportComponent, StandardsLibraryComponent, GovernanceEvidenceComponent, GovernanceNavigationComponent],
+  imports: [ApiUtcPipe, CommonModule, FormsModule, DropdownModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe, GovernanceDetailComponent, StandardDocumentImportComponent, StandardsLibraryComponent, GovernanceEvidenceComponent, GovernanceNavigationComponent],
   templateUrl: './governance-standards.component.html',
   styleUrls: ['./governance-standards.component.scss', '../governance-workspace.scss']
 })
@@ -44,7 +45,17 @@ export class GovernanceStandardsComponent implements OnInit {
   readonly canImportPdf = computed(() => this.pdfImportEnabled && this.canManage());
   errorKey = signal<string | null>(null);
   selectedId = signal<string | null>(null);
-  selectedStandards = computed(() => this.standards().filter(s => s.id === this.selectedId()));
+  private focusedStandard = signal<ApiStandardDto | null>(null);
+  // Focus an installed standard without silently applying a name filter to all standards.
+  visibleStandards = computed(() => {
+    const items = this.standards();
+    const focused = this.focusedStandard();
+    return !this.structuralOnly() && focused && !items.some(s => s.id === focused.id) ? [focused, ...items] : items;
+  });
+  selectedStandards = computed(() => this.visibleStandards().filter(s => s.id === this.selectedId()));
+  isPinned(id: string): boolean {
+    return this.focusedStandard()?.id === id && !this.standards().some(s => s.id === id);
+  }
   statusFilter: boolean | undefined;
 
   standards = signal<ApiStandardDto[]>([]);
@@ -85,11 +96,12 @@ export class GovernanceStandardsComponent implements OnInit {
 
   ngOnInit(): void {
     if(this.section!=='standards')return;
+    this.organization.scopeChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(()=>{this.focusedStandard.set(null);this.selectedId.set(null);this.standards.set([]);this.totalCount=0;});
     const selected=this.route.snapshot.queryParamMap.get('standardId');
     if(selected)this.selectedId.set(selected);
     this.reload.pipe(
       switchMap(() => this.api.getStandards(this.structuralOnly() ? undefined : this.search || undefined,
-        this.statusFilter, this.page, this.pageSize).pipe(
+        this.statusFilter, this.page, this.pageSize).pipe(takeUntil(this.organization.scopeChanges$),
           catchError(error => { this.fail(error); return EMPTY; }))),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
@@ -98,18 +110,20 @@ export class GovernanceStandardsComponent implements OnInit {
         if (!res.success || !res.data) { this.fail(); return; }
         this.standards.set(res.data.items);
         this.totalCount = res.data.totalCount;
-        if (!res.data.items.some(s => s.id === this.selectedId())) this.selectedId.set(res.data.items[0]?.id ?? null);
+        if (!this.visibleStandards().some(s => s.id === this.selectedId())) this.selectedId.set(this.visibleStandards()[0]?.id ?? null);
       },
       error: error => this.fail(error)
     });
-    // A newly installed standard may not be on the first alphabetical page.
-    // Resolve the exact tenant-authorized item and filter the catalogue by its name.
-    if(selected && !this.structuralOnly()){
-      this.api.getStandard(selected).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next:r=>{if(r.success&&r.data)this.search=r.data.name;this.load();},
-        error:()=>this.load()
-      });
-    }else this.load();
+    // Keep the first unfiltered page; pin the authorized selected standard only when it is outside that page.
+    if(selected && !this.structuralOnly()) this.loadFocused(selected);
+    else this.load();
+  }
+
+  private loadFocused(id: string): void {
+    this.api.getStandard(id).pipe(takeUntil(this.organization.scopeChanges$),takeUntilDestroyed(this.destroyRef)).subscribe({
+      next:r=>{this.focusedStandard.set(!this.search && this.statusFilter===undefined && this.page===1 && this.selectedId()===id && r.success && r.data?.id===id ? r.data : null);this.load();},
+      error:()=>{this.focusedStandard.set(null);this.load();}
+    });
   }
 
   load(): void {
@@ -120,9 +134,9 @@ export class GovernanceStandardsComponent implements OnInit {
   }
 
   refreshList(): void {
-    this.errorKey.set(null);
-    this.reload.next();
-
+    const focused=this.focusedStandard();
+    if(focused) this.loadFocused(focused.id);
+    else this.load();
   }
 
   openImport(): void {
@@ -130,7 +144,7 @@ export class GovernanceStandardsComponent implements OnInit {
     this.closeForm();this.showImport=true;
   }
   importedStandard(standard:ApiStandardDto): void {
-    this.showImport=false;this.search='';this.statusFilter=undefined;this.page=1;
+    this.showImport=false;this.search='';this.statusFilter=undefined;this.page=1;this.focusedStandard.set(standard);
     this.selectedId.set(standard.id);this.load();
   }
   openForm(std?: ApiStandardDto): void {
@@ -153,7 +167,7 @@ export class GovernanceStandardsComponent implements OnInit {
       ? this.api.updateStandard(this.editingId, payload)
       : this.api.createStandard(payload);
     obs.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: res => { if (!res.success) { this.fail(); return; } this.closeForm(); this.load(); this.saving.set(false); },
+      next: res => { if (!res.success) { this.fail(); return; } this.closeForm(); this.refreshList(); this.saving.set(false); },
       error: error => this.fail(error)
     });
   }
@@ -162,7 +176,7 @@ export class GovernanceStandardsComponent implements OnInit {
     if (!this.organization.requireMutation('governance.manage')) return;
     if (!confirm('Delete this standard? All associated rules and assignments will be removed.')) return;
     this.api.deleteStandard(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: res => { if (res.success) this.load(); else this.fail(); }, error: error => this.fail(error)
+      next: res => { if (res.success) { if(this.focusedStandard()?.id===id)this.focusedStandard.set(null); this.load(); } else this.fail(); }, error: error => this.fail(error)
     });
   }
 
@@ -173,6 +187,7 @@ export class GovernanceStandardsComponent implements OnInit {
   }
 
   onStatusChange(value: string): void {
+    this.focusedStandard.set(null);
     this.statusFilter = value === '' ? undefined : value === 'true';
     this.page = 1;
     this.load();
@@ -181,12 +196,13 @@ export class GovernanceStandardsComponent implements OnInit {
   trackStandard(_: number, standard: ApiStandardDto): string { return standard.id; }
 
   onSearch(e: Event): void {
+    this.focusedStandard.set(null);
     this.search = (e.target as HTMLInputElement).value;
     this.page = 1;
     this.load();
   }
 
   get totalPages(): number { return Math.ceil(this.totalCount / this.pageSize); }
-  prev(): void { if (this.page > 1) { this.page--; this.load(); } }
-  next(): void { if (this.page < this.totalPages) { this.page++; this.load(); } }
+  prev(): void { if (this.page > 1) { this.focusedStandard.set(null); this.page--; this.load(); } }
+  next(): void { if (this.page < this.totalPages) { this.focusedStandard.set(null); this.page++; this.load(); } }
 }

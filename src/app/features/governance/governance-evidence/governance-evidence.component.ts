@@ -1,3 +1,4 @@
+import { ApiUtcPipe } from '../../../core/pipes/api-utc.pipe';
 import { GovernancePerformanceComponent } from '../governance-performance/governance-performance.component';
 import { GovernanceHistoryComponent } from '../governance-history/governance-history.component';
 import { governanceEvidenceDocument, downloadEvidenceCsv, downloadEvidenceHtml } from '../governance-report-export';
@@ -16,7 +17,7 @@ import { GovernanceEvidenceDashboard, SystemDto } from '../../../core/models/mod
 @Component({
   selector:'app-governance-evidence',
   standalone:true,
-  imports:[CommonModule,FormsModule,RouterModule,DropdownModule,GovernanceHistoryComponent,GovernancePerformanceComponent],
+  imports: [ApiUtcPipe, CommonModule,FormsModule,RouterModule,DropdownModule,GovernanceHistoryComponent,GovernancePerformanceComponent],
   templateUrl:'./governance-evidence.component.html',
   styleUrls:['./governance-evidence.component.scss','../governance-workspace.scss']
 })

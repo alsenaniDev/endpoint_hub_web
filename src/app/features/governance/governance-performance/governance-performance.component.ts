@@ -1,3 +1,4 @@
+import { ApiUtcPipe } from '../../../core/pipes/api-utc.pipe';
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject, signal, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -12,7 +13,7 @@ import { GovernancePerformanceEvidence } from '../../../core/models/models';
 
 @Component({
   selector:'app-governance-performance',standalone:true,
-  imports:[CommonModule,FormsModule,RouterModule,DropdownModule],
+  imports: [ApiUtcPipe, CommonModule,FormsModule,RouterModule,DropdownModule],
   templateUrl:'./governance-performance.component.html',
   styleUrls:['../governance-evidence/governance-evidence.component.scss','../governance-workspace.scss']
 })
