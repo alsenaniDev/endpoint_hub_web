@@ -243,9 +243,10 @@ export class GovernanceDetailComponent implements OnInit {
 
   // ── Rules ──────────────────────────────────────────────────────────────────
   openRuleForm(rule?: ApiStandardRuleDto): void {
+    if (rule?.ruleType === 'CatalogCheck') { this.selectedRuleId.set(rule.id); return; }
     if (!this.organization.requireMutation('governance.manage')) return;
     this.editingRuleId = rule?.id ?? null;
-    this.editingCatalogRule = rule?.ruleType==="CatalogCheck"?rule:null;
+    this.editingCatalogRule = null;
     this.ruleForm.reset({
       ruleName: rule?.ruleName ?? '',
       ruleDescription: rule?.ruleDescription ?? '',
@@ -289,6 +290,7 @@ export class GovernanceDetailComponent implements OnInit {
   }
 
   deleteRule(id: string): void {
+    if (this.rules().some(rule => rule.id === id && rule.ruleType === 'CatalogCheck')) return;
     if (!this.organization.requireMutation('governance.manage')) return;
     if (!confirm('Delete this rule?')) return;
     this.api.deleteRule(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: res => { if (res.success) { this.loadAll(); this.standardChanged.emit(); } else this.fail(); }, error: error => this.fail(error) });

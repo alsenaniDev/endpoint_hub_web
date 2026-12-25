@@ -314,7 +314,7 @@ describe('Governance policy presentation migration', () => {
     expect(element.querySelector('.gov-resource.selected')?.textContent).toContain('Zebra checks');
   });
 
-  it('edits library severity without changing the versioned check or source', async () => {
+  it('keeps library controls read-only and displays the referenced source', async () => {
     permissions.add('governance.manage');
     const libraryRule={...rule,ruleType:'CatalogCheck' as const,expression:'oas-path-slash-v1',sourceReference:'OpenAPI 3.1.1',sourceUrl:'https://spec.openapis.org/'};
     api.getRules.and.returnValue(of({success:true,data:[libraryRule]}));
@@ -322,10 +322,11 @@ describe('Governance policy presentation migration', () => {
     expect(element.querySelector('.gov-policy-detail a')?.getAttribute('href')).toContain('spec.openapis.org');
     const component=harness.routeDebugElement!.componentInstance as GovernanceDetailComponent;
     component.openRuleForm(libraryRule);harness.detectChanges();
-    expect(element.querySelector('textarea[formControlName="expression"]')).toBeNull();
-    component.ruleForm.patchValue({severity:'Warning'});
-    component.submitRule();
-    expect(api.updateRule).toHaveBeenCalledWith(libraryRule.id,jasmine.objectContaining({ruleType:'CatalogCheck',expression:libraryRule.expression,ruleDescription:libraryRule.ruleDescription,severity:'Warning'}));
+    expect(component.showRuleForm).toBeFalse();
+    expect(element.querySelector('.gov-policy-detail')?.textContent).toContain('Read-only library control');
+    component.deleteRule(libraryRule.id);
+    expect(api.updateRule).not.toHaveBeenCalled();
+    expect(api.deleteRule).not.toHaveBeenCalled();
   });
 
   it('selects another standard using the same scoped detail component', async () => {

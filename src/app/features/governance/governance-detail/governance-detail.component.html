@@ -66,7 +66,8 @@
           <td><span class="badge" [ngClass]="severityClass(rule.severity)">{{ rule.severity }}</span></td>
           <td><span class="badge" [class.badge-active]="rule.isActive" [class.badge-inactive]="!rule.isActive">{{ rule.isActive ? 'Active' : 'Off' }}</span></td>
           <td>
-            <div class="row-actions">
+            <span *ngIf="rule.ruleType === 'CatalogCheck'" class="badge badge-type">{{ b("Read-only library control","ضابط مكتبة ثابت") }}</span>
+            <div class="row-actions" *ngIf="rule.ruleType !== 'CatalogCheck'">
               <button *appPermission="'governance.manage'" [disabled]="!canManage()" class="btn-ghost btn-sm" (click)="openRuleForm(rule)">Edit</button>
               <button *appPermission="'governance.manage'" [disabled]="!canManage()" class="btn-danger btn-sm" (click)="deleteRule(rule.id)">Delete</button>
             </div>
@@ -173,7 +174,7 @@
           <tbody><tr *ngFor="let rule of filteredRules" [class.selected]="selectedRuleId() === rule.id">
             <td><button class="gov-policy-select" (click)="selectedRuleId.set(rule.id)" [attr.aria-pressed]="selectedRuleId() === rule.id"><strong>{{ structuralOnly() ? ('common.restrictedLabel' | t) : rule.ruleName }}</strong><small>{{ rule.ruleType }}</small></button></td>
             <td>{{ rule.target }}</td><td><span class="badge" [ngClass]="severityClass(rule.severity)">{{ rule.severity }}</span></td>
-            <td><span class="gov-badge" [class.muted]="!rule.isActive">{{ (rule.isActive ? 'gov.active' : 'gov.inactive') | t }}</span></td><td><div class="gov-actions" *ngIf="canManage()"><button class="btn-secondary" (click)="openRuleForm(rule)" [attr.aria-label]="'gov.editRule' | t"><i class="pi pi-pencil"></i></button><button class="btn-ghost" (click)="deleteRule(rule.id)" [attr.aria-label]="'gov.delete' | t"><i class="pi pi-trash"></i></button></div><button *ngIf="!canManage()" class="btn-secondary" (click)="selectedRuleId.set(rule.id)" [attr.aria-label]="b('View rule','عرض القاعدة')"><i class="pi pi-eye"></i></button></td>
+            <td><span class="gov-badge" [class.muted]="!rule.isActive">{{ (rule.isActive ? 'gov.active' : 'gov.inactive') | t }}</span></td><td><div class="gov-actions" *ngIf="canManage() && rule.ruleType !== 'CatalogCheck'"><button class="btn-secondary" (click)="openRuleForm(rule)" [attr.aria-label]="'gov.editRule' | t"><i class="pi pi-pencil"></i></button><button class="btn-ghost" (click)="deleteRule(rule.id)" [attr.aria-label]="'gov.delete' | t"><i class="pi pi-trash"></i></button></div><button *ngIf="!canManage() || rule.ruleType === 'CatalogCheck'" class="btn-secondary" (click)="selectedRuleId.set(rule.id)" [attr.aria-label]="b('View rule','عرض القاعدة')"><i class="pi pi-eye"></i></button></td>
           </tr></tbody>
         </table>
       </div>
@@ -182,7 +183,7 @@
     <div class="gov-detail-layout" *ngIf="activeTab === 'rules'">
       <section class="gov-panel gov-policy-detail" *ngIf="selectedRule() as rule; else policyPlaceholder">
         <div class="gov-section-heading"><div><h3>{{ 'gov.selectedPolicy' | t }}</h3><p>{{ structuralOnly() ? ('common.restrictedLabel' | t) : rule.ruleName }}</p></div>
-          <div class="gov-actions" *ngIf="canManage()"><button class="btn-secondary" (click)="openRuleForm(rule)">{{ 'gov.editRule' | t }}</button><button class="btn-ghost" (click)="deleteRule(rule.id)">{{ 'gov.delete' | t }}</button></div>
+          <span *ngIf="rule.ruleType === 'CatalogCheck'" class="gov-badge">{{ b("Read-only library control","ضابط مكتبة ثابت") }}</span><div class="gov-actions" *ngIf="canManage() && rule.ruleType !== 'CatalogCheck'"><button class="btn-secondary" (click)="openRuleForm(rule)">{{ 'gov.editRule' | t }}</button><button class="btn-ghost" (click)="deleteRule(rule.id)">{{ 'gov.delete' | t }}</button></div>
         </div>
         <dl class="gov-definition-grid"><div><dt>{{ 'gov.type' | t }}</dt><dd>{{ rule.ruleType }}</dd></div><div><dt>{{ 'gov.target' | t }}</dt><dd>{{ rule.target }}</dd></div><div><dt>{{ 'gov.severity' | t }}</dt><dd>{{ rule.severity }}</dd></div></dl>
         <ng-container *ngIf="!structuralOnly()">
