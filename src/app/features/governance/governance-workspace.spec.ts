@@ -142,6 +142,14 @@ describe('Governance policy presentation migration', () => {
     expect(dashboard.textContent).toContain('3 Missing');
     expect(dashboard.textContent).toContain('Orders team');
     expect(dashboard.querySelector('.evidence-finding a')?.getAttribute('href')).toContain('/workbench/governance/runs/run-a/report');
+    const finding = dashboard.querySelector('.evidence-finding')!;
+    expect(finding.getAttribute('role')).toBe('listitem');
+    expect(finding.querySelector('.finding-severity')?.getAttribute('data-severity')).toBe('Error');
+    expect(finding.querySelector('.finding-title strong')?.textContent).toBe('Status code');
+    expect(finding.querySelector('.finding-context')?.textContent).toContain('Orders / QA');
+    expect(finding.querySelector('.finding-method')?.textContent).toBe('POST');
+    expect(finding.querySelector('.finding-operation code')?.textContent).toBe('/orders');
+    expect(finding.querySelector('.finding-operation')?.getAttribute('dir')).toBe('ltr');
     expect(api.getGovernanceEvidence).toHaveBeenCalledOnceWith(undefined);
   });
 
