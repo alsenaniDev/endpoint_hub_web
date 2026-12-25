@@ -92,6 +92,8 @@
   "members.roleId": "معرّف دور المؤسسة",
   "members.notProvided": "غير متوفر",
   "members.noRoles": "لم يتم إرجاع أدوار للمؤسسة.",
+  "members.confirmRemoval": "إزالة هذا العضو تلغي وصوله إلى المؤسسة. أكّد الإزالة فقط إذا كنت تقصد ذلك.",
+  "members.confirmRemoveAction": "تأكيد الإزالة",
   "members.selected": "العضو المحدد",
   "members.readOnly": "للقراءة فقط",
   "members.membershipId": "معرّف العضوية",
