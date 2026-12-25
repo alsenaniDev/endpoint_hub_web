@@ -28,12 +28,13 @@ export type GovernanceSection = 'standards'|'library'|'evaluate'|'evidence'|'com
     </nav>
   `,
   styles:[`
-    :host{display:block;container-type:inline-size}
-    .gov-journey{display:flex;gap:4px;flex-wrap:wrap;align-items:stretch;padding:8px 20px;border-bottom:1px solid var(--wb-border);background:var(--wb-surface)}
+    :host{display:block;container-type:inline-size;margin-block-end:16px}
+    .gov-journey{display:flex;gap:4px;flex-wrap:wrap;align-items:stretch;padding:8px 20px;border:1px solid var(--wb-border);border-radius:10px;background:var(--wb-surface)}
     .gov-journey a{display:flex;gap:7px;align-items:center;justify-content:center;border:1px solid transparent;color:var(--wb-readable-muted);padding:10px 13px;min-height:38px;border-radius:var(--wb-radius-sm);text-decoration:none;font-size:12px;font-weight:550;min-width:0;overflow-wrap:anywhere}
     .gov-journey a:hover{background:var(--wb-canvas);color:var(--wb-ink)}
     .gov-journey a.active{background:var(--wb-accent-soft);color:var(--wb-accent);border-color:var(--wb-border);font-weight:650}
     .gov-journey a:focus-visible{outline:2px solid var(--wb-accent);outline-offset:2px}
+    @media(min-width:1440px){.gov-journey a{font-size:14px;min-height:42px}}
     @container(max-width:600px){.gov-journey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 12px}.gov-journey a{justify-content:flex-start;text-align:start;padding:8px 10px;min-height:42px}.gov-journey i{flex-shrink:0}}
   `]
 })

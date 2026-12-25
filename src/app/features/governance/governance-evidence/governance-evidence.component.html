@@ -1,7 +1,9 @@
 <nav class="evidence-tabs" [attr.aria-label]="b('Evidence sections','أقسام الأدلة')">
   <button type="button" [class.active]="tab==='overview'" [attr.aria-pressed]="tab==='overview'" (click)="tab='overview'">{{b('Coverage & findings','التغطية والمخالفات')}}</button>
   <button type="button" [class.active]="tab==='history'" [attr.aria-pressed]="tab==='history'" (click)="tab='history'">{{b('Evaluation history','سجل الفحوص')}}</button>
+  <button type="button" *ngIf="canPerformance()" [class.active]="tab==='performance'" [attr.aria-pressed]="tab==='performance'" (click)="tab='performance'">{{b('Observed performance','الأداء المرصود')}}</button>
 </nav>
+<app-governance-performance *ngIf="tab==='performance' && canPerformance()"></app-governance-performance>
 <app-governance-history *ngIf="tab==='history'"></app-governance-history>
 <section *ngIf="tab==='overview'" class="governance-workspace evidence-dashboard" aria-label="Governance evidence dashboard">
   <header class="evidence-heading">
