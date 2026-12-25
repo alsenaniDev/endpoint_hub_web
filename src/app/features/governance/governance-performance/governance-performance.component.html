@@ -13,7 +13,7 @@
       <label>{{b('Days','الأيام')}} <p-dropdown [options]="windows" [(ngModel)]="days" optionLabel="label" optionValue="value" (onChange)="reset()" appendTo="body" styleClass="wb-toolbar-dropdown"></p-dropdown></label>
       <button class="btn-primary" type="button" (click)="assess()" [disabled]="!valid||busy()">{{b('Assess saved observations','قيّم العينات المحفوظة')}}</button>
     </div>
-    <p class="evidence-note" *ngIf="endpoint"><a [routerLink]="['/workbench/endpoints',endpoint,'run']">{{b('Open request runner to test an authorized endpoint','افتح أداة الطلب لاختبار نقطة نهاية مصرّح بها')}}</a></p>
+    <p class="evidence-note" *ngIf="endpoint"><a [routerLink]="['/workbench/endpoints']" [queryParams]="{focusEndpoint:endpoint}">{{b('Open endpoint testing workspace','افتح أداة الطلب لاختبار نقطة نهاية مصرّح بها')}}</a></p>
     <p *ngIf="busy()" role="status">{{b('Reading saved observations…','جاري قراءة العينات المحفوظة…')}}</p>
     <p *ngIf="error()" role="alert" class="evidence-notice error">{{b('Unable to assess. Choose an active Development, Test or Staging endpoint with a fixed HTTPS GET/HEAD path and a valid target.','تعذر التقييم. اختر نقطة GET/HEAD ثابتة ومفعلة في بيئة تطوير أو اختبار أو مرحلية عبر HTTPS، وتحقق من الحد المستهدف.')}}</p>
   </div>

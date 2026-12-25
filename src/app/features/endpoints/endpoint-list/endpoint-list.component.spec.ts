@@ -91,6 +91,21 @@ describe('EndpointListComponent resource workspace', () => {
       component: harness.routeDebugElement!.componentInstance as EndpointListComponent };
   }
 
+  it('opens exactly the focused endpoint in the approved request workspace without general run permission',async()=>{
+    api.getApprovedRequestAllowance.and.returnValue(of({limit:10,remaining:5,resetsAtUtc:'2026-12-26T00:00:00Z',isDaily:true} as any));
+    // A mismatched item returned by a stale or older API must not silently become the target.
+    const {component,element,harness}=await render('/workbench/endpoints?focusEndpoint=endpoint-b');
+    expect(api.getEndpoints).toHaveBeenCalledWith(jasmine.objectContaining({endpointId:second.id}));
+    expect(component.activeEndpoint()?.id).toBe(second.id);
+    expect(component.visibleWorkspaceTab()).toBe('request');
+    expect(component.canRun()).toBeFalse();
+    expect(api.getApprovedRequestAllowance).toHaveBeenCalledWith(second.id);
+    expect(element.querySelector('.focused-endpoint-banner')).not.toBeNull();
+    component.clearFocusedEndpoint();await harness.fixture.whenStable();harness.detectChanges();
+    expect(component.focusedEndpointId()).toBeNull();
+    expect(api.getEndpoints.calls.mostRecent().args[0]?.endpointId).toBeUndefined();
+  });
+
   it('replaces all legacy page composition with an explorer and selected endpoint documentation', async () => {
     const { element } = await render();
     expect(element.querySelector('.page-header, .header-actions, .filter-bar, .accordion, .sub-accordion')).toBeNull();

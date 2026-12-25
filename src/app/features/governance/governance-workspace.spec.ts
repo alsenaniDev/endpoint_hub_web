@@ -163,6 +163,9 @@ describe('Governance policy presentation migration', () => {
     tab.click();harness.detectChanges();
     const component=harness.routeDebugElement!.query(By.directive(GovernancePerformanceComponent)).componentInstance as GovernancePerformanceComponent;
     component.endpoint='endpoint-a';
+    harness.detectChanges();
+    const workspaceLink=element.querySelector<HTMLAnchorElement>('a[href*="focusEndpoint"]');
+    expect(workspaceLink?.getAttribute('href')).toContain('/workbench/endpoints?focusEndpoint=endpoint-a');
     api.getGovernancePerformance.and.returnValue(of({success:true,data:{asOf:'2026-12-25T12:00:00Z',since:'2026-12-24T12:00:00Z',targetMs:1000,samples:3,limited:false,successfulResponses:2,httpErrors:1,noHttpResponse:0,unmeasured:0,withinTarget:1,overTarget:1,latestSuccessfulMs:1500,medianMs:250,p95Ms:null,maxMs:1500,outcome:'Exceeded'}}));
     component.assess();harness.detectChanges();
     expect(api.getGovernancePerformance).toHaveBeenCalledOnceWith('endpoint-a',1000,7);

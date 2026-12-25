@@ -1,6 +1,10 @@
 <div class="page" [class.workbench-explorer]="isWorkbench" [class.source-documentation]="documentationOnly"
   [class.documentation-explorer-open]="showDocumentationExplorer"
   [class.unified-endpoint-workspace]="isWorkbench && !documentationOnly">
+  <aside class="focused-endpoint-banner" *ngIf="focusedEndpointId() && !structuralOnly()" role="note">
+    <span>{{ 'workspace.focusedEndpoint' | t }}</span>
+    <button type="button" class="btn-secondary" (click)="clearFocusedEndpoint()">{{ 'workspace.showAllEndpoints' | t }}</button>
+  </aside>
   <aside *ngIf="tourCompletedEndpoint() as endpoint" class="tour-complete">
     <i class="pi pi-check-circle tour-complete-icon" aria-hidden="true"></i>
     <div class="tour-complete-content">
