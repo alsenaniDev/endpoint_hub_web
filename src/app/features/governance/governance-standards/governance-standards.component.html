@@ -46,7 +46,7 @@
       <div class="card-stats">
         <span><strong>{{ std.ruleCount }}</strong> Rules</span>
         <span><strong>{{ std.assignmentCount }}</strong> Assignments</span>
-        <span>Created {{ std.createdAt | date:'MMM d, y' }}</span>
+        <span>Created {{ std.createdAt | apiUtc | date:'MMM d, y' }}</span>
       </div>
     </div>
   </div>
@@ -69,7 +69,7 @@
         <p>{{ 'gov.subtitle' | t }}</p>
       </div>
       <div class="gov-actions" *ngIf="section==='standards'">
-        <button class="btn-secondary" (click)="load()"><i class="pi pi-refresh"></i> {{ 'gov.refresh' | t }}</button>
+        <button class="btn-secondary" (click)="refreshList()"><i class="pi pi-refresh"></i> {{ 'gov.refresh' | t }}</button>
         <button *ngIf="canManage()" class="btn-primary" (click)="openForm()"><i class="pi pi-plus"></i> {{ 'gov.newStandard' | t }}</button>
       </div>
     </header>
@@ -104,18 +104,18 @@
         </label>
         </div>
         <div class="gov-explorer-label">{{ 'gov.standards' | t }}</div>
-        <div class="gov-mobile-picker" *ngIf="!loading() && standards().length">
-          <p-dropdown [options]="standards()" optionLabel="name" optionValue="id" [ngModel]="selectedId()" (ngModelChange)="selectedId.set($event)" [placeholder]="b('Select standard','اختر المعيار')" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="b('Select standard','اختر المعيار')">
+        <div class="gov-mobile-picker" *ngIf="!loading() && visibleStandards().length">
+          <p-dropdown [options]="visibleStandards()" optionLabel="name" optionValue="id" [ngModel]="selectedId()" (ngModelChange)="selectedId.set($event)" [placeholder]="b('Select standard','اختر المعيار')" appendTo="body" styleClass="wb-toolbar-dropdown" [ariaLabel]="b('Select standard','اختر المعيار')">
             <ng-template pTemplate="selectedItem" let-s>{{ structuralOnly() ? ('common.restrictedLabel' | t) : s?.name }}</ng-template>
             <ng-template pTemplate="item" let-s>{{ structuralOnly() ? ('common.restrictedLabel' | t) : s.name }}</ng-template>
           </p-dropdown>
         </div>
         <nav class="gov-resource-list" [attr.aria-label]="'gov.standards' | t" *ngIf="!loading()">
-          <button *ngFor="let std of standards(); trackBy: trackStandard" class="gov-resource"
+          <button *ngFor="let std of visibleStandards(); trackBy: trackStandard" class="gov-resource"
             [class.selected]="selectedId() === std.id" [attr.aria-current]="selectedId() === std.id ? 'true' : null"
             (click)="selectedId.set(std.id)">
             <span class="pi pi-shield" aria-hidden="true"></span>
-            <span><strong>{{ structuralOnly() ? ('common.restrictedLabel' | t) : std.name }}</strong><small>{{ std.ruleCount }} {{ 'gov.rules' | t }} · {{ std.assignmentCount }} {{ 'gov.assignments' | t }}</small></span>
+            <span><strong>{{ structuralOnly() ? ('common.restrictedLabel' | t) : std.name }}</strong><small>{{ std.ruleCount }} {{ 'gov.rules' | t }} · {{ std.assignmentCount }} {{ 'gov.assignments' | t }}</small><small *ngIf="isPinned(std.id) && !structuralOnly()">{{b('Selected from another page','مختار من صفحة أخرى')}}</small></span>
             <i class="gov-status-dot" [class.off]="!std.isActive" [attr.title]="(std.isActive ? 'gov.active' : 'gov.inactive') | t"></i>
           </button>
         </nav>
@@ -128,7 +128,7 @@
       </aside>
       <section class="gov-content" [attr.aria-label]="'gov.policyWorkspace' | t">
         <div class="gov-state" *ngIf="loading()" role="status"><app-loading></app-loading>{{ 'gov.loading' | t }}</div>
-        <div class="gov-state" *ngIf="!loading() && !standards().length">
+        <div class="gov-state" *ngIf="!loading() && !visibleStandards().length">
           <span class="pi pi-shield" aria-hidden="true"></span><h2>{{ 'gov.emptyTitle' | t }}</h2><p>{{ 'gov.emptyText' | t }}</p>
           <button *ngIf="canManage()" type="button" class="btn-secondary standards-library-button" (click)="openLibrary()"><i class="pi pi-book"></i> {{b("Standards library","مكتبة المعايير")}}</button>
         <button *ngIf="canImportPdf()" class="btn-secondary" (click)="openImport()">{{ 'gov.importPdf' | t }}</button>

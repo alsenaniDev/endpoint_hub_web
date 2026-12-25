@@ -128,7 +128,8 @@ export interface ApiStandardDto { id: string; name: string; description?: string
 export interface CreateStandardRequest { name: string; description?: string; isActive: boolean; }
 
 export interface CatalogRule { id: string; nameEn: string; nameAr: string; descriptionEn: string; descriptionAr: string; reference: string; sourceUrl: string; target: RuleTarget; severity: ValidationSeverity; fixEn: string; fixAr: string; }
-export interface CatalogPack { id: string; nameEn: string; nameAr: string; descriptionEn: string; descriptionAr: string; kind: string; version: string; rules: CatalogRule[]; }
+export interface CatalogInstallationState { installedRuleIds: string[]; enabledRuleIds: string[]; organizationWideRuleIds: string[]; assignedRuleIds: string[]; }
+export interface CatalogPack { id: string; nameEn: string; nameAr: string; descriptionEn: string; descriptionAr: string; kind: string; version: string; rules: CatalogRule[]; installation?: CatalogInstallationState | null; }
 export interface CatalogInstallRequest { packId: string; name: string; ruleIds: string[]; language: "ar"|"en"; }
 export interface ApiStandardRuleDto { sourceReference?: string; sourceUrl?: string; id: string; standardId: string; ruleName: string; ruleDescription?: string; ruleType: RuleType; target: RuleTarget; expression?: string; severity: ValidationSeverity; errorMessage: string; suggestedFix?: string; isActive: boolean; createdAt: string; }
 export interface CreateRuleRequest { ruleName: string; ruleDescription?: string; ruleType: RuleType; target: RuleTarget; expression?: string; severity: ValidationSeverity; errorMessage: string; suggestedFix?: string; isActive: boolean; }

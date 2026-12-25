@@ -1,3 +1,4 @@
+import { ApiUtcPipe } from '../../../core/pipes/api-utc.pipe';
 import { governanceRunDocument, downloadEvidenceCsv, downloadEvidenceHtml } from '../governance-report-export';
 import { GovernanceNavigationComponent } from '../governance-navigation/governance-navigation.component';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
@@ -20,7 +21,7 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 @Component({
   selector: 'app-compliance-report',
   standalone: true,
-  imports: [GovernanceNavigationComponent, CommonModule, FormsModule, DropdownModule, RouterModule, LoadingComponent, TranslatePipe],
+  imports: [ApiUtcPipe, GovernanceNavigationComponent, CommonModule, FormsModule, DropdownModule, RouterModule, LoadingComponent, TranslatePipe],
   templateUrl: './compliance-report.component.html',
   styleUrls: ['./compliance-report.component.scss', '../governance-workspace.scss']
 })

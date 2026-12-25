@@ -1,3 +1,4 @@
+import { ApiUtcPipe } from '../../../core/pipes/api-utc.pipe';
 import { GovernanceNavigationComponent } from '../governance-navigation/governance-navigation.component';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -20,7 +21,7 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 @Component({
   selector: 'app-validation-runner',
   standalone: true,
-  imports: [GovernanceNavigationComponent, CommonModule, FormsModule, DropdownModule, ReactiveFormsModule, RouterModule, TranslatePipe],
+  imports: [ApiUtcPipe, GovernanceNavigationComponent, CommonModule, FormsModule, DropdownModule, ReactiveFormsModule, RouterModule, TranslatePipe],
   templateUrl: './validation-runner.component.html',
   styleUrls: ['./validation-runner.component.scss', '../governance-workspace.scss']
 })

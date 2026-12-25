@@ -44,9 +44,33 @@ export class StandardsLibraryComponent implements OnInit {
       error: () => { this.loading = false; this.error = this.b('Could not load library.','تعذر تحميل المكتبة.'); }
     });
   }
+  packState(pack: CatalogPack): string {
+    const state = pack.installation;
+    if (!state) return 'unknown';
+    if (!state.installedRuleIds.length) return 'not-installed';
+    if (!state.enabledRuleIds.length) return 'disabled';
+    if (state.enabledRuleIds.length === pack.rules.length) return 'enabled';
+    return 'partial';
+  }
+  packStatus(pack: CatalogPack): string {
+    switch (this.packState(pack)) {
+      case 'not-installed': return this.b('Not installed','غير مضافة');
+      case 'disabled': return this.b('Installed · inactive','مضافة · غير مفعّلة');
+      case 'enabled': return this.b('All checks enabled','جميع القواعد مفعّلة');
+      case 'partial': return this.b('Partially enabled','مفعّلة جزئيًا');
+      default: return this.b('Status unavailable','الحالة غير متاحة');
+    }
+  }
+  ruleStatus(pack: CatalogPack, rule: CatalogRule): string {
+    const state = pack.installation;
+    if (!state) return this.b('Status unavailable','الحالة غير متاحة');
+    if (state.enabledRuleIds.includes(rule.id)) return this.b('Enabled','مفعّلة');
+    if (state.installedRuleIds.includes(rule.id)) return this.b('Installed · inactive','مضافة · غير مفعّلة');
+    return this.b('Not installed','غير مضافة');
+  }
   choose(pack: CatalogPack) {
     if (this.saving) return;
-    this.pack = pack; this.name = this.b(pack.nameEn,pack.nameAr); this.selected = new Set(pack.rules.map(r=>r.id)); this.error = '';
+    this.pack = pack; this.name = this.b(pack.nameEn,pack.nameAr); this.selected = new Set(pack.rules.filter(r=>!pack.installation?.installedRuleIds.includes(r.id)).map(r=>r.id)); this.error = '';
   }
   toggle(rule: CatalogRule, checked: boolean) { if (checked) this.selected.add(rule.id); else this.selected.delete(rule.id); }
   selectAll(value: boolean) { this.selected = new Set(value ? this.pack?.rules.map(r=>r.id) : []); }

@@ -13,6 +13,14 @@
       <span class="pack-icon pi" [ngClass]="item.kind==='OrganizationPolicy'?'pi-book':'pi-verified'"></span>
       <span class="pack-kind">{{item.kind==='OrganizationPolicy'?b('Organization policy','سياسة مؤسسة'):b('Technical checks','فحوص تقنية')}}</span>
       <h3>{{b(item.nameEn,item.nameAr)}}</h3><p>{{b(item.descriptionEn,item.descriptionAr)}}</p>
+      <div class="pack-installation">
+        <span class="pack-status" [attr.data-state]="packState(item)">{{packStatus(item)}}</span>
+        <ng-container *ngIf="item.installation as state">
+          <div class="pack-state-counts"><span>{{state.installedRuleIds.length}} / {{item.rules.length}} {{b('installed','مضافة')}}</span><span>{{state.enabledRuleIds.length}} / {{item.rules.length}} {{b('enabled','مفعّلة')}}</span></div>
+          <small *ngIf="state.organizationWideRuleIds.length">{{b('Organization-wide checks','قواعد على مستوى المؤسسة')}}: {{state.organizationWideRuleIds.length}}</small>
+          <small *ngIf="state.assignedRuleIds.length">{{b('Checks with assigned scopes','قواعد ذات نطاقات مخصصة')}}: {{state.assignedRuleIds.length}}</small>
+        </ng-container>
+      </div>
       <div class="pack-meta"><strong>{{item.rules.length}} {{b('checks','فحوص')}}</strong><span>{{b('Version','الإصدار')}} {{item.version}}</span></div>
       <button class="btn-primary" type="button" (click)="choose(item)">{{b('Review checks','مراجعة الفحوص')}}</button>
     </article>
@@ -20,13 +28,14 @@
   <div *ngIf="pack as current" class="review-panel">
     <div class="review-heading"><button type="button" class="btn-secondary" (click)="back()" [disabled]="saving"><i class="pi pi-arrow-left eh-icon-directional"></i> {{b('All packs','كل الحزم')}}</button><h3>{{b(current.nameEn,current.nameAr)}}</h3></div>
     <label class="standard-name"><span class="standard-name-label">{{b('New standard name','اسم المعيار الجديد')}} <span class="required">*</span></span><input required [(ngModel)]="name" maxlength="200" [disabled]="saving"></label>
+    <p class="pack-state-explanation">{{b("Enabled means configured for checks, not that an assessment passed. Unassigned active standards use the organization-wide scope.","التفعيل يعني تهيئة القواعد للفحص، وليس اجتياز التقييم. المعايير المفعّلة بلا تخصيص تشمل نطاق المؤسسة.")}}</p>
     <div class="select-bar"><strong>{{selected.size}} / {{current.rules.length}} {{b('selected','محدد')}}</strong><button class="btn-secondary" type="button" (click)="selectAll(selected.size!==current.rules.length)" [disabled]="saving">{{selected.size===current.rules.length?b('Clear selection','إلغاء التحديد'):b('Select all','تحديد الكل')}}</button></div>
     <div class="rule-card" *ngFor="let rule of current.rules">
-      <label class="rule-choice"><input type="checkbox" [checked]="selected.has(rule.id)" [disabled]="saving" (change)="toggle(rule,$any($event.target).checked)"><strong>{{b(rule.nameEn,rule.nameAr)}}</strong><span class="rule-severity">{{rule.severity}}</span></label>
+      <label class="rule-choice"><input type="checkbox" [checked]="selected.has(rule.id)" [disabled]="saving" (change)="toggle(rule,$any($event.target).checked)"><strong>{{b(rule.nameEn,rule.nameAr)}}</strong><span class="rule-installation">{{ruleStatus(current,rule)}}</span><span class="rule-severity">{{rule.severity}}</span></label>
       <p>{{b(rule.descriptionEn,rule.descriptionAr)}}</p>
       <div class="rule-source"><i class="pi pi-book"></i><a [href]="rule.sourceUrl" target="_blank" rel="noopener noreferrer">{{rule.reference}}</a></div>
       <details><summary>{{b('Suggested fix','الإصلاح المقترح')}}</summary><p>{{b(rule.fixEn,rule.fixAr)}}</p></details>
     </div>
-    <footer class="review-footer"><p>{{b('No resources are assigned automatically. You can edit severity and activation after installing.','لن تُربط الموارد تلقائيًا. يمكنك تعديل الشدة والتفعيل بعد الإنشاء.')}}</p><button type="button" class="btn-primary" (click)="save()" [disabled]="!valid">{{saving?b('Creating…','جاري الإنشاء…'):b('Create standard','إنشاء المعيار')}}</button></footer>
+    <footer class="review-footer"><p>{{b('Fixed catalog rules cannot be edited. Configure the standard status and scope after creating it. Already installed checks may be selected for an independent standard.','قواعد المكتبة ثابتة ولا يمكن تعديلها. اضبط حالة المعيار ونطاقه بعد إنشائه. يمكن اختيار قواعد مضافة مسبقًا لمعيار مستقل.')}}</p><button type="button" class="btn-primary" (click)="save()" [disabled]="!valid">{{saving?b('Creating…','جاري الإنشاء…'):b('Create standard','إنشاء المعيار')}}</button></footer>
   </div>
 </section>

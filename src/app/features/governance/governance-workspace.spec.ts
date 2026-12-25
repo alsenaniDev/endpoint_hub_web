@@ -142,6 +142,14 @@ describe('Governance policy presentation migration', () => {
     expect(dashboard.textContent).toContain('3 Missing');
     expect(dashboard.textContent).toContain('Orders team');
     expect(dashboard.querySelector('.evidence-finding a')?.getAttribute('href')).toContain('/workbench/governance/runs/run-a/report');
+    const finding = dashboard.querySelector('.evidence-finding')!;
+    expect(finding.getAttribute('role')).toBe('listitem');
+    expect(finding.querySelector('.finding-severity')?.getAttribute('data-severity')).toBe('Error');
+    expect(finding.querySelector('.finding-title strong')?.textContent).toBe('Status code');
+    expect(finding.querySelector('.finding-context')?.textContent).toContain('Orders / QA');
+    expect(finding.querySelector('.finding-method')?.textContent).toBe('POST');
+    expect(finding.querySelector('.finding-operation code')?.textContent).toBe('/orders');
+    expect(finding.querySelector('.finding-operation')?.getAttribute('dir')).toBe('ltr');
     expect(api.getGovernanceEvidence).toHaveBeenCalledOnceWith(undefined);
   });
 
@@ -330,12 +338,37 @@ describe('Governance policy presentation migration', () => {
     expect(harness.routeNativeElement!.querySelector('app-standards-library')).toBeNull();
   });
 
+  it('shows actual installed and enabled rule counts, and labels missing installation evidence as unknown',async()=>{
+    permissions.add('governance.manage');
+    const rule={id:'rule-a-v1',nameEn:'First check',nameAr:'الأول',descriptionEn:'Review',descriptionAr:'مراجعة',
+      reference:'OpenAPI 3.1.1',sourceUrl:'https://spec.openapis.org/',target:'Path' as const,severity:'Error' as const,fixEn:'Fix',fixAr:'إصلاح'};
+    const pack={id:'pack-a',nameEn:'First pack',nameAr:'الأولى',descriptionEn:'Review',descriptionAr:'مراجعة',kind:'Technical',version:'1.0',rules:[rule,{...rule,id:'rule-b-v1'}]};
+    api.getGovernanceCatalog.and.returnValue(of({success:true,data:[
+      {...pack,installation:{installedRuleIds:[rule.id],enabledRuleIds:[rule.id],organizationWideRuleIds:[rule.id],assignedRuleIds:[]}},
+      {...pack,id:'pack-b',installation:{installedRuleIds:[],enabledRuleIds:[],organizationWideRuleIds:[],assignedRuleIds:[]}},
+      {...pack,id:'pack-c'}
+    ]}));
+    const {harness,element}=await render('/workbench/governance/library');
+    const cards=element.querySelectorAll('.pack-card');
+    expect(cards[0].querySelector('.pack-status')?.textContent).toContain('Partially enabled');
+    expect(cards[0].querySelector('.pack-state-counts')?.textContent).toContain('1 / 2 installed');
+    expect(cards[0].textContent).toContain('Organization-wide checks');
+    expect(cards[1].querySelector('.pack-status')?.textContent).toContain('Not installed');
+    expect(cards[2].querySelector('.pack-status')?.textContent).toContain('Status unavailable');
+    cards[0].querySelector<HTMLButtonElement>('button')!.click();harness.detectChanges();
+    const states=Array.from(element.querySelectorAll('.rule-installation')).map(x=>x.textContent);
+    expect(states).toEqual(['Enabled','Not installed']);
+    expect(Array.from(element.querySelectorAll<HTMLInputElement>('.rule-choice input')).map(x=>x.checked)).toEqual([false,true]);
+  });
+
   it('focuses an installed standard even when it is outside the first catalogue page',async()=>{
     const installed={...standard,id:'installed',name:'Zebra checks'};
     api.getStandard.and.returnValue(of({success:true,data:installed}));
     api.getStandards.and.callFake(search=>of({success:true,data:paged(search==='Zebra checks'?[installed]:[standard])}));
     const {element}=await render('/workbench/governance?standardId=installed');
-    expect(api.getStandards).toHaveBeenCalledWith('Zebra checks',undefined,1,20);
+    expect(api.getStandards).toHaveBeenCalledWith(undefined,undefined,1,20);
+    expect(element.querySelectorAll('.gov-resource').length).toBe(2);
+    expect(element.querySelector('.gov-resource-list')?.textContent).toContain(standard.name);
     expect(element.querySelector('.gov-resource.selected')?.textContent).toContain('Zebra checks');
   });
 

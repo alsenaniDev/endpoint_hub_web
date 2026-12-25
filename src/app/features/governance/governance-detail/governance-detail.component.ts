@@ -1,3 +1,4 @@
+import { ApiUtcPipe } from '../../../core/pipes/api-utc.pipe';
 import { GovernanceNavigationComponent } from '../governance-navigation/governance-navigation.component';
 import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -25,7 +26,7 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 @Component({
   selector: 'app-governance-detail',
   standalone: true,
-  imports: [GovernanceNavigationComponent, CommonModule, DropdownModule, MultiSelectModule, FormsModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe],
+  imports: [ApiUtcPipe, GovernanceNavigationComponent, CommonModule, DropdownModule, MultiSelectModule, FormsModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe],
   templateUrl: './governance-detail.component.html',
   styleUrls: ['./governance-detail.component.scss', '../governance-workspace.scss']
 })

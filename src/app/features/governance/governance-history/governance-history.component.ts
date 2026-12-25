@@ -1,3 +1,4 @@
+import { ApiUtcPipe } from '../../../core/pipes/api-utc.pipe';
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -11,7 +12,7 @@ import { LangService } from '../../../core/services/lang.service';
 import { GovernanceHistoryRow, PagedResult } from '../../../core/models/models';
 
 @Component({
-  selector:'app-governance-history',standalone:true,imports:[CommonModule,FormsModule,RouterModule,DropdownModule],
+  selector:'app-governance-history',standalone:true,imports: [ApiUtcPipe, CommonModule,FormsModule,RouterModule,DropdownModule],
   templateUrl:'./governance-history.component.html',
   styleUrls:['./governance-history.component.scss','../governance-workspace.scss']
 })

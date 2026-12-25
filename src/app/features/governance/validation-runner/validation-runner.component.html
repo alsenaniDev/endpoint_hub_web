@@ -68,7 +68,7 @@
       <section *ngIf="!batchMode && (result() || lastRun())" class="gov-panel gov-last-run"><h2>{{result()?('gov.results'|t):b('Last validation','آخر فحص')}}</h2>
         <div *ngIf="(result()||lastRun()) as r;else noHistory">
           <div class="gov-run-score"><strong>{{r.overallComplianceScore==null?('gov.notEvaluated'|t):((r.overallComplianceScore|number:'1.0-1')+'%')}}</strong><div><b>{{'gov.score'|t}}</b><p>{{r.passedEndpoints}} / {{r.totalEndpoints}} {{'gov.compliant'|t}}</p></div></div>
-          <p>{{r.status}} · {{r.createdAt|date:'short'}}</p>
+          <p>{{r.status}} · {{r.createdAt | apiUtc | date:'short'}}</p>
           <div class="gov-segments" *ngIf="r.totalEndpoints"><i class="passed" [style.width.%]="100*r.passedEndpoints/r.totalEndpoints"></i><i class="failed" [style.width.%]="100*r.failedEndpoints/r.totalEndpoints"></i><i class="unverified" [style.width.%]="100*(r.totalEndpoints-r.passedEndpoints-r.failedEndpoints)/r.totalEndpoints"></i></div>
           <div class="gov-bar-labels"><span>{{r.passedEndpoints}} {{'gov.passed'|t}}</span><span>{{r.failedEndpoints}} {{'gov.failed'|t}}</span><span>{{r.totalEndpoints-r.passedEndpoints-r.failedEndpoints}} {{'gov.unverifiedEndpoints'|t}}</span></div>
           <a class="btn-secondary" [routerLink]="[baseRoute,'runs',r.id,'report']"><i class="pi pi-list"></i> {{'gov.viewFindings'|t}}</a>
@@ -164,7 +164,7 @@
     <ng-container *ngIf="result() as run">
       <div class="gov-result-line"><strong>{{ run.status }}</strong><span>{{ run.standardName }}</span></div>
       <dl class="gov-definition-grid"><div><dt>{{ 'gov.score' | t }}</dt><dd>{{ run.overallComplianceScore != null ? ((run.overallComplianceScore | number:'1.0-1') + '%') : ('gov.notEvaluated' | t) }}</dd></div><div><dt>{{ 'gov.endpoints' | t }}</dt><dd>{{ run.totalEndpoints }}</dd></div><div><dt>{{ 'gov.passed' | t }}</dt><dd>{{ run.passedEndpoints }}</dd></div><div><dt>{{ 'gov.failed' | t }}</dt><dd>{{ run.failedEndpoints }}</dd></div></dl>
-      <div class="gov-result-line"><span *ngIf="run.totalEndpoints > run.passedEndpoints + run.failedEndpoints">{{ run.totalEndpoints - run.passedEndpoints - run.failedEndpoints }} {{ 'gov.unverifiedEndpoints' | t }}</span><span>{{ run.createdAt | date:'short' }}</span><span>{{ run.completedAt | date:'short' }}</span></div>
+      <div class="gov-result-line"><span *ngIf="run.totalEndpoints > run.passedEndpoints + run.failedEndpoints">{{ run.totalEndpoints - run.passedEndpoints - run.failedEndpoints }} {{ 'gov.unverifiedEndpoints' | t }}</span><span>{{ run.createdAt | apiUtc | date:'short' }}</span><span>{{ run.completedAt | apiUtc | date:'short' }}</span></div>
       <p *ngIf="run.errorMessage" role="alert">{{ run.errorMessage }}</p>
       <button class="btn-primary" (click)="viewReport()">{{ 'gov.viewFindings' | t }}</button>
     </ng-container>

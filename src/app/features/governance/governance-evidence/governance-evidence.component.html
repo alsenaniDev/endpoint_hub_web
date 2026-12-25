@@ -41,11 +41,26 @@
       <p class="evidence-notice" *ngIf="!d.resources.length">{{b('No endpoints in this scope.','لا توجد نقاط نهاية في هذا النطاق.')}}</p>
     </div>
     <div class="evidence-heading"><div><h3>{{b('Priority findings','المخالفات حسب الأولوية')}}</h3><p>{{d.findings.length}} / {{d.totalFindings}} {{b('shown, highest severity first','معروضة، الأعلى خطورة أولًا')}}</p></div></div>
-    <div class="evidence-finding" *ngFor="let finding of d.findings">
-      <div><span class="finding-severity">{{severityLabel(finding.severity)}}</span> <strong>{{finding.ruleName}}</strong><p>{{finding.standardName}} · {{finding.systemName}} / {{finding.environmentName}}</p><code dir="ltr">{{finding.method}} {{finding.path}}</code></div>
-      <a class="btn-secondary" [routerLink]="['/workbench/governance/runs',finding.runId,'report']">{{b('View evidence','عرض الدليل')}} <i class="pi pi-arrow-right eh-icon-directional"></i></a>
+    <div class="evidence-findings-list" role="list" *ngIf="d.findings.length">
+      <article class="evidence-finding" role="listitem" *ngFor="let finding of d.findings">
+        <div class="finding-summary">
+          <div class="finding-title">
+            <span class="finding-severity" [attr.data-severity]="finding.severity">{{severityLabel(finding.severity)}}</span>
+            <strong>{{finding.ruleName}}</strong>
+          </div>
+          <div class="finding-context">
+            <span>{{finding.standardName}}</span>
+            <span>{{finding.systemName}} / {{finding.environmentName}}</span>
+          </div>
+        </div>
+        <div class="finding-endpoint">
+          <small>{{b('Endpoint','نقطة النهاية')}}</small>
+          <div class="finding-operation" dir="ltr"><span class="finding-method">{{finding.method}}</span><code>{{finding.path}}</code></div>
+        </div>
+        <a class="btn-secondary finding-action" [routerLink]="['/workbench/governance/runs',finding.runId,'report']">{{b('View evidence','عرض الأدلة')}} <i class="pi pi-arrow-right eh-icon-directional" aria-hidden="true"></i></a>
+      </article>
     </div>
     <p class="evidence-notice" *ngIf="!d.findings.length">{{b('No usable violation records in this window. Review coverage before interpreting this as compliance.','لا توجد مخالفات موثقة بدليل صالح في هذه الفترة. راجع التغطية قبل اعتبار النتيجة امتثالًا.')}}</p>
-    <small class="evidence-note">{{b('Evidence as of','تاريخ تجميع الأدلة')}} {{d.asOf|date:'medium'}}</small>
+    <small class="evidence-note">{{b('Evidence as of','تاريخ تجميع الأدلة')}} {{d.asOf | apiUtc | date:'medium'}}</small>
   </ng-container>
 </section>

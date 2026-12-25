@@ -38,3 +38,11 @@
   .library-eyebrow,.pack-kind,.pack-meta,.rule-source { font-size:13px; }
   .rule-card details { font-size:14px; }
 }
+
+.pack-installation { display:grid; gap:8px; padding:12px; border-radius:8px; background:var(--wb-canvas); min-width:0; }
+.pack-status { justify-self:start; padding:5px 9px; border-radius:6px; background:var(--wb-surface); color:var(--wb-readable-muted); font-size:12px; font-weight:650; }
+.pack-status[data-state="enabled"] { background:var(--wb-success-bg); color:var(--wb-success); }
+.pack-status[data-state="partial"], .pack-status[data-state="disabled"] { background:var(--wb-warning-bg); color:var(--wb-warning); }
+.pack-state-counts { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:13px; font-weight:600; }
+.pack-installation small,.pack-state-explanation { color:var(--wb-readable-muted); line-height:1.5; }
+.rule-installation { color:var(--wb-readable-muted); background:var(--wb-canvas); border-radius:6px; font-size:12px; padding:4px 8px; }
