@@ -153,12 +153,12 @@ describe('Governance policy presentation migration', () => {
     expect(api.getGovernanceEvidence).toHaveBeenCalledOnceWith(undefined);
   });
 
-  it('shows saved performance observations only with endpoint execution permission and keeps them separate from compliance',async()=>{
+  it('shows saved performance observations with endpoint read permission, without granting execution, separate from compliance',async()=>{
     api.getGovernanceEvidence.and.returnValue(of({success:true,data:{asOf:'2026-12-25T12:00:00Z',windowStart:'2026-12-01T12:00:00Z',endpoints:0,uncoveredEndpoints:0,
       counts:{applicable:0,passed:0,failed:0,missing:0,stale:0,unverified:0,notApplicable:0,verified:0,coverage:null,compliance:null},resources:[],findings:[],totalFindings:0}}));
     const {harness,element}=await render('/workbench/governance/evidence');
     expect(Array.from(element.querySelectorAll('button')).some(b=>b.textContent?.includes('Observed performance'))).toBeFalse();
-    permissions.add('endpoints.view');permissions.add('endpoints.run');structural.set(true);harness.detectChanges();structural.set(false);harness.detectChanges();
+    permissions.add('endpoints.view');expect(permissions.has('endpoints.run')).toBeFalse();structural.set(true);harness.detectChanges();structural.set(false);harness.detectChanges();
     const tab=Array.from(element.querySelectorAll<HTMLButtonElement>('.evidence-tabs button')).find(b=>b.textContent?.includes('Observed performance'))!;
     tab.click();harness.detectChanges();
     const component=harness.routeDebugElement!.query(By.directive(GovernancePerformanceComponent)).componentInstance as GovernancePerformanceComponent;
