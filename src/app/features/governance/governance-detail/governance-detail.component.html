@@ -342,6 +342,13 @@
   </div>
 </div>
 
+<app-governance-delete-dialog *ngIf="canManage() && pendingRemoval() as target"
+  [title]="target.title" [target]="target.target" [body]="target.body"
+  [cancelLabel]="b('Cancel','إلغاء')" [confirmLabel]="target.kind==='assignment'?b('Remove','إزالة'):b('Delete','حذف')"
+  [busyLabel]="b('Working…','جارٍ التنفيذ…')" [busy]="removing()"
+  (cancelled)="cancelRemoval()" (confirmed)="confirmRemoval()">
+</app-governance-delete-dialog>
+
 <!-- Assignment Form Modal -->
 <div class="modal-overlay" [class.gov-drawer-overlay]="workbench" *ngIf="canManage() && showAssignmentForm" (click)="closeAssignmentForm()" (keydown.escape)="closeAssignmentForm()">
   <div class="modal" [class.gov-drawer]="workbench" role="dialog" aria-modal="true" aria-label="Policy scope" (click)="$event.stopPropagation()">

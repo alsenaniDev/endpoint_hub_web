@@ -1,3 +1,4 @@
+import { GovernanceDeleteDialogComponent } from '../governance-delete-dialog.component';
 import { ApiUtcPipe } from '../../../core/pipes/api-utc.pipe';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -23,7 +24,7 @@ import { StandardDocumentImportComponent } from '../standard-document-import/sta
 @Component({
   selector: 'app-governance-standards',
   standalone: true,
-  imports: [ApiUtcPipe, CommonModule, FormsModule, DropdownModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe, GovernanceDetailComponent, StandardDocumentImportComponent, StandardsLibraryComponent, GovernanceEvidenceComponent, GovernanceNavigationComponent],
+  imports: [GovernanceDeleteDialogComponent, ApiUtcPipe, CommonModule, FormsModule, DropdownModule, ReactiveFormsModule, RouterModule, LoadingComponent, PermissionDirective, TranslatePipe, GovernanceDetailComponent, StandardDocumentImportComponent, StandardsLibraryComponent, GovernanceEvidenceComponent, GovernanceNavigationComponent],
   templateUrl: './governance-standards.component.html',
   styleUrls: ['./governance-standards.component.scss', '../governance-workspace.scss']
 })
@@ -62,6 +63,8 @@ export class GovernanceStandardsComponent implements OnInit {
   statusOptions = [{label:'gov.allStatuses',value:''},{label:'gov.active',value:'true'},{label:'gov.inactive',value:'false'}];
   loading = signal(true);
   saving = signal(false);
+  pendingDelete = signal<ApiStandardDto | null>(null);
+  deleting = signal(false);
   showForm = false;
   showImport = false;
   showLibrary = false;
@@ -96,7 +99,7 @@ export class GovernanceStandardsComponent implements OnInit {
 
   ngOnInit(): void {
     if(this.section!=='standards')return;
-    this.organization.scopeChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(()=>{this.focusedStandard.set(null);this.selectedId.set(null);this.standards.set([]);this.totalCount=0;});
+    this.organization.scopeChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(()=>{this.focusedStandard.set(null);this.selectedId.set(null);this.standards.set([]);this.totalCount=0;this.pendingDelete.set(null);});
     const selected=this.route.snapshot.queryParamMap.get('standardId');
     if(selected)this.selectedId.set(selected);
     this.reload.pipe(
@@ -173,10 +176,26 @@ export class GovernanceStandardsComponent implements OnInit {
   }
 
   delete(id: string): void {
-    if (!this.organization.requireMutation('governance.manage')) return;
-    if (!confirm('Delete this standard? All associated rules and assignments will be removed.')) return;
+    if (this.deleting() || !this.organization.requireMutation('governance.manage')) return;
+    const target = this.visibleStandards().find(s=>s.id===id);
+    if (target) this.pendingDelete.set(target);
+  }
+
+  cancelDelete(): void {
+    if(!this.deleting()) this.pendingDelete.set(null);
+  }
+
+  confirmDelete(): void {
+    const target=this.pendingDelete();
+    if(!target || this.deleting() || !this.organization.requireMutation('governance.manage')) return;
+    if(!this.visibleStandards().some(s=>s.id===target.id)){this.pendingDelete.set(null);return;}
+    const id=target.id;
+    this.deleting.set(true);
     this.api.deleteStandard(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: res => { if (res.success) { if(this.focusedStandard()?.id===id)this.focusedStandard.set(null); this.load(); } else this.fail(); }, error: error => this.fail(error)
+      next: res => {
+        this.deleting.set(false);this.pendingDelete.set(null);
+        if (res.success) { if(this.focusedStandard()?.id===id)this.focusedStandard.set(null); this.load(); } else this.fail();
+      }, error: error => { this.deleting.set(false);this.pendingDelete.set(null);this.fail(error); }
     });
   }
 
