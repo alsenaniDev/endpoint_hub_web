@@ -47,6 +47,6 @@ export class GovernancePerformanceComponent implements OnInit {
   }
   searchNow(){this.searches.next(this.search.trim());}
   reset(){this.error.set(false);this.data.set(null);this.busy.set(false);this.queries.next(null);}
-  assess(){if(!this.valid||this.org.structuralOnly())return;this.data.set(null);this.error.set(false);this.busy.set(true);this.queries.next({endpoint:this.endpoint!,target:this.target,days:this.days});}
+  assess(){if(!this.valid||this.org.structuralOnly()||!this.org.hasPermission('governance.view')||!this.org.hasPermission('endpoints.view'))return;this.data.set(null);this.error.set(false);this.busy.set(true);this.queries.next({endpoint:this.endpoint!,target:this.target,days:this.days});}
   ms(v:number|null){return v==null?'—':v.toLocaleString(this.lang.lang())+' ms';}
 }

@@ -35,7 +35,7 @@ export class GovernanceEvidenceComponent implements OnInit {
   readonly systemPage=signal(1);
   systemId:string|null=null;
   tab:'overview'|'history'|'performance'='overview';
-  readonly canPerformance=computed(()=>!this.org.structuralOnly()&&this.org.hasPermission('governance.view')&&this.org.hasPermission('endpoints.view')&&this.org.hasPermission('endpoints.run'));
+  readonly canPerformance=computed(()=>!this.org.structuralOnly()&&this.org.hasPermission('governance.view')&&this.org.hasPermission('endpoints.view'));
   readonly exportError=signal(false);
   private loadedTenant:string|null=null;
   readonly canExport=computed(()=>!this.org.structuralOnly()&&this.org.hasPermission('governance.view')&&this.org.hasPermission('export.view'));
