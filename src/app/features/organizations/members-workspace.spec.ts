@@ -258,24 +258,32 @@ describe('Workbench settings members and access', () => {
       await initialize(org, false, ['organizations.members.manage']);
       const { harness, element, component } = await render();
       flushDirectory([ownMember, bob], [actualRole, memberRole]); harness.detectChanges();
+      expect(element.querySelectorAll('.member-table tbody tr')[0].querySelector('.member-row-actions')).toBeNull();
+      component.openMemberAction(ownMember,'role'); harness.detectChanges();
+      expect(component.memberDrawerOpen()).toBeFalse();
       component.selectMember(ownMember.id); harness.detectChanges();
-      http.expectOne(`${apiBase}/organizations/current/assignable-roles`).flush({ success: true, data: [actualRole, memberRole] });
-      await settleAsync(); harness.detectChanges();
+      http.expectNone(`${apiBase}/organizations/current/assignable-roles`);
       const drawer = element.querySelector('.member-detail-panel')!;
       expect(drawer.textContent).toContain(roleName);
       expect(drawer.textContent).toContain('org.cannotChangeOwnRole');
       expect(drawer.querySelector('select, button')).toBeNull();
-      const panel = harness.routeDebugElement!.query(By.directive(OrganizationLifecyclePanelComponent)).componentInstance as OrganizationLifecyclePanelComponent;
-      panel.setRoleSelection(ownMember.id, memberRole.id);
-      await panel.changeRole(ownMember);
-      await panel.remove(ownMember);
       http.expectNone(req => req.method !== 'GET');
       component.memberDrawerOpen.set(false); harness.detectChanges();
-      component.selectMember(bob.id); harness.detectChanges();
+      const actions=element.querySelectorAll<HTMLButtonElement>('.member-row-actions button');
+      expect(actions.length).toBe(2);
+      actions[0].click(); harness.detectChanges();
       http.expectOne(`${apiBase}/organizations/current/assignable-roles`).flush({ success: true, data: [actualRole, memberRole] });
       await settleAsync(); harness.detectChanges();
       expect(element.querySelector('.member-detail-panel select')).not.toBeNull();
-      expect(element.querySelector('.member-detail-panel button')).not.toBeNull();
+      expect(element.querySelector('.member-detail-panel .member-save-action')).not.toBeNull();
+      expect(element.querySelector('.member-detail-panel .member-remove-action')).toBeNull();
+      component.memberDrawerOpen.set(false); harness.detectChanges();
+      actions[1].click(); harness.detectChanges();
+      http.expectNone(`${apiBase}/organizations/current/assignable-roles`);
+      expect(element.querySelector('.member-detail-panel select')).toBeNull();
+      expect(element.querySelector('.member-removal-notice')?.textContent).toContain('members.confirmRemoval');
+      expect(element.querySelector('.member-remove-action')?.textContent).toContain('members.confirmRemoveAction');
+      http.expectNone(req => req.method !== 'GET');
     });
   }
 
@@ -362,9 +370,8 @@ describe('Workbench settings members and access', () => {
       flushDirectory(); harness.detectChanges();
       const invite = element.querySelector<HTMLButtonElement>('.members-actions .primary');
       expect(invite).toBeNull();
-      const menu = element.querySelector('details')!;
-      menu.open = true; harness.detectChanges();
-      expect(menu.querySelectorAll('button').length).toBe(1);
+      expect(element.querySelector('.member-row-actions')).toBeNull();
+      expect(element.querySelector('.member-menu')).toBeNull()
       expect(element.textContent).toContain('org.memberActionsUnsupported');
       (element.querySelector('[data-settings-tab="invitations"]') as HTMLButtonElement).click();
       harness.detectChanges();

@@ -16,7 +16,7 @@ type LifecyclePanelMode = 'organization' | 'members' | 'invitations';
   standalone: true,
   imports: [CommonModule, FormsModule, TranslatePipe],
   template: `
-    <section class="lifecycle-panel" [class.invitation-workspace]="mode === 'invitations'" [class.organization-lifecycle]="mode === 'organization'">
+    <section class="lifecycle-panel" [class.invitation-workspace]="mode === 'invitations'" [class.organization-lifecycle]="mode === 'organization'" [class.member-action-workspace]="mode === 'members' && memberAction !== 'both'">
       <div *ngIf="error()" class="lifecycle-message error" role="alert">{{ error()! | t }}</div>
       <div *ngIf="message()" class="lifecycle-message" role="status">{{ message()! | t }}</div>
 
@@ -58,23 +58,24 @@ type LifecyclePanelMode = 'organization' | 'members' | 'invitations';
       <ng-container *ngIf="mode === 'members'">
         <p *ngIf="!canManageMembers()">{{ 'org.memberActionsUnsupported' | t }}</p>
         <ng-container *ngIf="canManageMembers()">
-          <p *ngIf="!assignableRoles().length" role="note">{{ 'org.assignableRolesUnavailable' | t }}</p>
+          <p *ngIf="memberAction !== 'remove' && !assignableRoles().length" role="note">{{ 'org.assignableRolesUnavailable' | t }}</p>
           <div class="lifecycle-member" *ngFor="let member of members; trackBy: trackMember">
             <span><strong>{{ member.fullName || member.username }}</strong><small>{{ member.role.name }}</small></span>
             <ng-container *ngIf="canChangeMemberRole(member); else readOnlyMember">
-            <label>
-              <span class="sr-only">{{ 'org.changeRole' | t }}</span>
+            <label *ngIf="memberAction !== 'remove'">
+              <span>{{ 'org.role' | t }}</span>
               <select [ngModel]="roleSelections()[member.id] || member.role.id"
                 (ngModelChange)="setRoleSelection(member.id, $event)" [disabled]="busy() || !assignableRoles().length">
                 <option *ngFor="let role of assignableRoles()" [value]="role.id">{{ role.name }}</option>
               </select>
             </label>
-            <button type="button" (click)="changeRole(member)" [disabled]="busy() || !assignableRoles().length || (roleSelections()[member.id] || member.role.id) === member.role.id">
+            <button *ngIf="memberAction !== 'remove'" type="button" class="member-save-action" (click)="changeRole(member)" [disabled]="busy() || !assignableRoles().length || (roleSelections()[member.id] || member.role.id) === member.role.id">
               {{ 'org.changeRole' | t }}
             </button>
-            <button type="button" class="danger" (click)="remove(member)"
-              [disabled]="busy() || (member.role.name === 'Owner' && !isOwnerActor())">
-              {{ 'org.removeMember' | t }}
+            <p *ngIf="memberAction === 'remove'" class="member-removal-notice">{{ 'members.confirmRemoval' | t }}</p>
+            <button *ngIf="memberAction !== 'role'" type="button" class="danger member-remove-action" (click)="remove(member)"
+              [disabled]="busy() || !canChangeMemberRole(member)">
+              {{ (memberAction === 'remove' ? 'members.confirmRemoveAction' : 'org.removeMember') | t }}
             </button>
             </ng-container>
             <ng-template #readOnlyMember>
@@ -192,12 +193,25 @@ type LifecyclePanelMode = 'organization' | 'members' | 'invitations';
     .lifecycle-invitation { align-items: center; justify-content: flex-start; border-radius: var(--eh-card-radius); }
     .invitation-identity { min-inline-size: 0; flex: 1 1 120px; overflow-wrap: anywhere; }
     @media (max-width: 620px) { .invitation-workspace .invitation-form { grid-template-columns: minmax(0, 1fr); } .invitation-form button { width: 100%; } }
+    .member-action-workspace { margin:0; gap:12px; }
+    .member-action-workspace .lifecycle-member { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; padding:0; border:0; gap:16px; }
+    .member-action-workspace .lifecycle-member > span { display:grid; gap:4px; padding-block-end:12px; border-bottom:1px solid var(--wb-border); overflow-wrap:anywhere; }
+    .member-action-workspace label { font-weight:600; gap:8px; }
+    .member-action-workspace select,.member-action-workspace button { font:inherit; min-block-size:44px; padding:10px 14px; border:1px solid var(--wb-border); border-radius:8px; background:var(--wb-surface); color:var(--wb-ink); }
+    .member-action-workspace select { inline-size:100%; }
+    .member-action-workspace button { cursor:pointer; font-weight:650; }
+    .member-action-workspace button:disabled { opacity:.5; cursor:not-allowed; }
+    .member-action-workspace .member-save-action { background:var(--wb-accent); color:var(--accent-fg); border-color:var(--wb-accent); }
+    .member-action-workspace .member-remove-action { background:var(--wb-danger,#b42318); color:#fff; border-color:var(--wb-danger,#b42318); }
+    .member-removal-notice { margin:0; color:var(--wb-readable-muted); line-height:1.6; }
+    .member-action-workspace :is(select,button):focus-visible { outline:2px solid var(--wb-accent); outline-offset:2px; }
     .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
   `]
 })
 export class OrganizationLifecyclePanelComponent implements OnInit, OnChanges, OnDestroy {
   @Input() mode: LifecyclePanelMode = 'members';
   @Input() members: readonly OrganizationMember[] = [];
+  @Input() memberAction: 'both' | 'role' | 'remove' = 'both';
   @Output() changed = new EventEmitter<void>();
 
   readonly context = inject(OrganizationContextService);
@@ -226,7 +240,7 @@ export class OrganizationLifecyclePanelComponent implements OnInit, OnChanges, O
   readonly currentUserId = computed(() => this.context.membership()?.userId ?? this.auth.currentUser()?.userId ?? null);
   canChangeMemberRole(member: OrganizationMember): boolean {
     const actorId = this.currentUserId();
-    return this.canManageMembers() && !!actorId && member.userId !== actorId;
+    return this.canManageMembers() && !!actorId && member.userId !== actorId && (member.role.name !== 'Owner' || this.isOwnerActor());
   }
   readonly invitableRoles = computed(() => this.assignableRoles().filter(role => role.name !== 'Owner'));
   readonly deletingOrganization = signal(false);
@@ -242,10 +256,10 @@ export class OrganizationLifecyclePanelComponent implements OnInit, OnChanges, O
     this.nameDraft.set(this.context.activeOrganization()?.name ?? '');
     this.syncRoleSelections();
     this.rolesChangedSubscription = this.context.rolesChanged$.subscribe(() => {
-      if ((this.mode === 'members' && this.canManageMembers()) ||
+      if ((this.mode === 'members' && this.memberAction !== 'remove' && this.canManageMembers()) ||
           (this.mode === 'invitations' && this.canManageInvitations())) void this.loadAssignableRoles();
     });
-    if (this.mode === 'members' && this.canManageMembers()) void this.loadAssignableRoles();
+    if (this.mode === 'members' && this.memberAction !== 'remove' && this.canManageMembers()) void this.loadAssignableRoles();
     if (this.mode === 'invitations' && this.canManageInvitations()) {
       void this.loadAssignableRoles();
       void this.loadInvitations();
@@ -346,7 +360,7 @@ export class OrganizationLifecyclePanelComponent implements OnInit, OnChanges, O
 
   async changeRole(member: OrganizationMember): Promise<void> {
     const roleId = this.roleSelections()[member.id];
-    if (!this.canChangeMemberRole(member) || !roleId || roleId === member.role.id) return;
+    if (this.busy() || !this.canChangeMemberRole(member) || !roleId || roleId === member.role.id) return;
     this.busy.set(true); this.error.set(null); this.message.set(null);
     try {
       const response = await firstValueFrom(this.context.changeMemberRole(member.id, roleId));
@@ -358,7 +372,7 @@ export class OrganizationLifecyclePanelComponent implements OnInit, OnChanges, O
   }
 
   async remove(member: OrganizationMember): Promise<void> {
-    if (!this.canChangeMemberRole(member)) return;
+    if (this.busy() || !this.canChangeMemberRole(member)) return;
     this.busy.set(true); this.error.set(null); this.message.set(null);
     try {
       const response = await firstValueFrom(this.context.removeMember(member.id));

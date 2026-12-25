@@ -1,0 +1,37 @@
+<section class="governance-workspace evidence-dashboard">
+  <header class="evidence-heading"><div><h2>{{b('Observed API performance','الأداء المرصود للواجهات')}}</h2><p>{{b('Compare your saved successful manual requests against a response-time target. No new requests are sent.','قارن طلباتك اليدوية المحفوظة الناجحة بالحد المستهدف لزمن الاستجابة. لا يتم إرسال طلبات جديدة.')}}</p></div></header>
+  <div class="gov-panel">
+    <p class="evidence-note">{{b('This is sample evidence, not an SLA certification or load test. Only exact current HTTPS destinations, fixed GET/HEAD paths and non-production environments are eligible. Masked URLs, query parameters and older configuration samples are excluded.','هذه أدلة عينات وليست شهادة SLA أو اختبار حمل. تشمل فقط وجهة HTTPS الحالية المطابقة ومسارات GET/HEAD الثابتة وبيئات غير الإنتاج. تستبعد العناوين المحجوبة ومعاملات الاستعلام والعينات الأقدم من الإعدادات الحالية.')}}</p>
+    <div class="gov-actions">
+      <label>{{b('Search endpoint','ابحث عن نقطة النهاية')}} <input type="search" [(ngModel)]="search" (keyup.enter)="searchNow()" [placeholder]="b('Method or path','المسار أو الطريقة')"></label>
+      <button type="button" class="btn-secondary" (click)="searchNow()" [disabled]="searchBusy()">{{b('Search','بحث')}}</button>
+    </div>
+    <p *ngIf="searchError()" role="alert">{{b('Could not load endpoints. Retry.','تعذر تحميل نقاط النهاية. حاول مجدداً.')}}</p>
+    <div class="gov-actions">
+      <p-dropdown [options]="options()" optionLabel="label" optionValue="id" [(ngModel)]="endpoint" (onChange)="reset()" [placeholder]="b('Select endpoint','اختر نقطة النهاية')" [filter]="true" appendTo="body" styleClass="wb-toolbar-dropdown"></p-dropdown>
+      <label>{{b('Target (ms)','الحد المستهدف (مللي ثانية)')}} <input type="number" min="100" max="60000" step="1" [(ngModel)]="target" (ngModelChange)="reset()"></label>
+      <label>{{b('Days','الأيام')}} <p-dropdown [options]="windows" [(ngModel)]="days" optionLabel="label" optionValue="value" (onChange)="reset()" appendTo="body" styleClass="wb-toolbar-dropdown"></p-dropdown></label>
+      <button class="btn-primary" type="button" (click)="assess()" [disabled]="!valid||busy()">{{b('Assess saved observations','قيّم العينات المحفوظة')}}</button>
+    </div>
+    <p class="evidence-note" *ngIf="endpoint"><a [routerLink]="['/workbench/endpoints',endpoint,'run']">{{b('Open request runner to test an authorized endpoint','افتح أداة الطلب لاختبار نقطة نهاية مصرّح بها')}}</a></p>
+    <p *ngIf="busy()" role="status">{{b('Reading saved observations…','جاري قراءة العينات المحفوظة…')}}</p>
+    <p *ngIf="error()" role="alert" class="evidence-notice error">{{b('Unable to assess. Choose an active Development, Test or Staging endpoint with a fixed HTTPS GET/HEAD path and a valid target.','تعذر التقييم. اختر نقطة GET/HEAD ثابتة ومفعلة في بيئة تطوير أو اختبار أو مرحلية عبر HTTPS، وتحقق من الحد المستهدف.')}}</p>
+  </div>
+  <ng-container *ngIf="data() as d">
+    <div class="evidence-metrics">
+      <article><small>{{b('Latest successful response','آخر استجابة ناجحة')}}</small><strong>{{ms(d.latestSuccessfulMs)}}</strong><span>{{b('Target','المستهدف')}}: {{ms(d.targetMs)}}</span></article>
+      <article><small>{{b('Median (P50)','الوسيط P50')}}</small><strong>{{ms(d.medianMs)}}</strong></article>
+      <article><small>{{b('P95 (20+ measured samples)','P95 (20 عينة مقاسة فأكثر)')}}</small><strong>{{ms(d.p95Ms)}}</strong></article>
+      <article><small>{{b('Maximum measured','أعلى زمن مقاس')}}</small><strong>{{ms(d.maxMs)}}</strong></article>
+    </div>
+    <div class="gov-panel">
+      <h3>{{b('Sample assessment','تقييم العينات')}}</h3>
+      <p *ngIf="d.outcome==='NotEvaluated'">{{b('Not evaluated: no eligible successful measured samples. Run an authorized request with a verifiable fixed destination, then assess again.','غير مقيّم: لا توجد عينات ناجحة مقاسة ومؤهلة. نفّذ طلباً مصرحاً بوجهة ثابتة قابلة للتحقق ثم أعد التقييم.')}}</p>
+      <p *ngIf="d.outcome==='Exceeded'" class="evidence-notice error">{{b('Problem: measured successful responses exceeded the selected target. Review server processing, dependency time and network timing; apply improvements and repeat the same authorized test.','المشكلة: تجاوزت استجابات ناجحة مقاسة الحد المستهدف. راجع زمن معالجة الخادم والتبعيات والشبكة ثم أعد الاختبار المصرح به بعد التحسين.')}}</p>
+      <p *ngIf="d.outcome==='WithinSampleTarget'">{{b('Measured successful samples are within the selected target. This does not prove an SLA.','العينات الناجحة المقاسة ضمن الحد المستهدف. لا يثبت ذلك الالتزام باتفاقية مستوى الخدمة.')}}</p>
+      <div class="evidence-breakdown"><span>{{d.withinTarget}} {{b('within target','ضمن الحد')}}</span><span>{{d.overTarget}} {{b('over target','تجاوز الحد')}}</span><span>{{d.httpErrors}} {{b('other HTTP statuses','حالات HTTP أخرى')}}</span><span>{{d.noHttpResponse}} {{b('no HTTP response','بلا استجابة HTTP')}}</span><span>{{d.unmeasured}} {{b('successes without timing','نجاح بلا زمن مقاس')}}</span></div>
+      <p class="evidence-note">{{d.samples}} {{b('saved observations','عينة محفوظة')}} · {{d.since|date:'medium'}} – {{d.asOf|date:'medium'}} <span *ngIf="d.limited">· {{b('latest 100 only','آخر 100 فقط')}}</span></p>
+      <p class="evidence-note">{{b('Source: request runner elapsed time for the observed request, including network time; not server-only latency. This target is your chosen policy, not an official standard.','المصدر: الزمن المسجل للطلب من أداة الطلبات ويشمل الشبكة، وليس زمن الخادم وحده. الحد سياسة تختارها وليس معياراً رسمياً.')}}</p>
+    </div>
+  </ng-container>
+</section>

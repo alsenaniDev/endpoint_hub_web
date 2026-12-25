@@ -506,3 +506,11 @@
   border: 1px solid var(--wb-border); border-radius: .55rem; color: var(--wb-accent); background: var(--wb-surface);
   padding: .5rem .75rem; cursor: pointer; font: inherit; font-weight: 700; }
 .workbench-help-note, .workbench-help-guide > .workbench-help-notice { padding: .65rem; background: var(--wb-canvas); border-radius: .5rem; }
+
+/* Readable shell labels on wide displays; keep mobile and compact layout unchanged. */
+@media(min-width:1440px) {
+  :host { font-size:14px; }
+  .nav-link { font-size:14px; min-height:38px; line-height:1.35; }
+  .brand-name { font-size:15px; }
+  .shell-preference-button { font-size:12px; }
+}

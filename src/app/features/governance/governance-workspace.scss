@@ -239,3 +239,11 @@
   @media(max-width:900px){.gov-evaluation-layout{grid-template-columns:minmax(0,1fr);}.gov-table-tools,.gov-findings-filter{grid-template-columns:repeat(2,minmax(0,1fr));}.gov-findings-filter .gov-search{grid-column:1/-1;}}
   @media(max-width:560px){.gov-metrics,.gov-rule-types,.gov-rule-examples,.gov-scope-grid,.gov-table-tools,.gov-findings-filter{grid-template-columns:minmax(0,1fr);}.gov-rule-steps{gap:6px;}.gov-run-footer{flex-wrap:wrap;}.gov-header{align-items:stretch;}.gov-header > a,.gov-header > .gov-actions{margin-inline-start:0;align-self:stretch;}.gov-drawer.guided-rule-drawer{padding:16px;}.gov-context-title > a,.gov-context-edit{margin-inline-start:0;}.gov-panel{padding:12px;}}
 }
+
+@media(min-width:1440px) {
+  .governance-workspace { font-size:15px; }
+  .governance-workspace .gov-policy-table { font-size:14px; }
+  .governance-workspace .gov-policy-table th { font-size:12px; }
+  .governance-workspace .gov-resource strong { font-size:14px; }
+  .governance-workspace .gov-resource small { font-size:12px; }
+}

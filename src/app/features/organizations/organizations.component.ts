@@ -12,14 +12,13 @@ import { apiErrorKey } from '../../core/models/organization';
 import { OrganizationLifecyclePanelComponent } from './organization-lifecycle-panel.component';
 import { OrganizationCustomRolesComponent, organizationAssignablePermissionOptions } from './organization-custom-roles.component';
 import { SideDrawerComponent } from '../../shared/components/side-drawer/side-drawer.component';
-import { DismissibleDetailsDirective } from '../../shared/directives/dismissible-details.directive';
 
 
 
 @Component({
   selector: 'app-organizations',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, OrganizationLifecyclePanelComponent, OrganizationCustomRolesComponent, DismissibleDetailsDirective, SideDrawerComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, OrganizationLifecyclePanelComponent, OrganizationCustomRolesComponent, SideDrawerComponent],
   template: `
     <section class="organization-settings" *ngIf="!workbench; else membersWorkspace">
       <h1>{{ 'org.settings' | t }}</h1>
@@ -153,7 +152,10 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
                   <td>{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : member.username }}</td>
                   <td><span class="member-role-badge">{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : member.role.name }}</span></td>
                   <td><span class="membership-status">{{ member.state }}</span></td>
-                  <td><details appDismissibleDetails class="member-menu"><summary [attr.aria-label]="'members.actions' | t"><span class="pi pi-ellipsis-h" aria-hidden="true"></span></summary><div><button (click)="selectMember(member.id)">{{ 'members.inspect' | t }}</button></div></details></td>
+                  <td><div class="member-row-actions" *ngIf="canActOnMember(member); else noMemberActions">
+                    <button type="button" class="member-action-button" (click)="openMemberAction(member, 'role')" aria-haspopup="dialog"><i class="pi pi-user-edit" aria-hidden="true"></i>{{ 'org.changeRole' | t }}</button>
+                    <button type="button" class="member-action-button danger" (click)="openMemberAction(member, 'remove')" aria-haspopup="dialog"><i class="pi pi-user-minus" aria-hidden="true"></i>{{ 'org.removeMember' | t }}</button>
+                  </div><ng-template #noMemberActions><span class="member-action-unavailable">—</span></ng-template></td>
                 </tr></tbody>
               </table>
             </div>
@@ -206,16 +208,17 @@ import { DismissibleDetailsDirective } from '../../shared/directives/dismissible
             <app-organization-custom-roles *ngIf="canManageCustomRoles()" (changed)="reloadRoles()" />
           </section>
           <ng-container *ngIf="activeTab === 'members'">
-          <app-side-drawer *ngIf="drawerMember() as member" [title]="'members.selected' | t"
+          <app-side-drawer *ngIf="drawerMember() as member" [title]="(memberAction() === 'role' ? 'org.changeRole' : memberAction() === 'remove' ? 'org.removeMember' : 'members.selected') | t"
             [closeLabel]="'common.close' | t" (dismissed)="memberDrawerOpen.set(false)">
             <section class="member-detail-panel">
-              <ng-container *ngIf="!context.hasPermission('organizations.members.manage'); else memberManagement">
+              <ng-container *ngIf="memberAction() === 'inspect'; else memberManagement">
                 <div class="selected-member-heading"><strong>{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : (member.fullName || member.username) }}</strong></div>
                 <dl><div><dt>{{ 'org.role' | t }}</dt><dd>{{ context.structuralOnly() ? ('common.restrictedLabel' | t) : member.role.name }}</dd></div>
                 <div><dt>{{ 'common.status' | t }}</dt><dd>{{ member.state }}</dd></div></dl>
+                <p class="unsupported-note" *ngIf="member.userId === context.membership()?.userId && context.hasPermission('organizations.members.manage')">{{ 'org.cannotChangeOwnRole' | t }}</p>
               </ng-container>
               <ng-template #memberManagement>
-                <app-organization-lifecycle-panel mode="members" [members]="[member]"
+                <app-organization-lifecycle-panel mode="members" [members]="[member]" [memberAction]="memberAction() === 'remove' ? 'remove' : 'role'"
                   (changed)="memberDrawerOpen.set(false); reload()"></app-organization-lifecycle-panel>
               </ng-template>
             </section>
@@ -309,6 +312,7 @@ export class OrganizationsComponent implements OnInit, OnDestroy {
   readonly search = signal('');
   readonly roleFilter = signal('');
   readonly memberDrawerOpen = signal(false);
+  readonly memberAction = signal<'inspect' | 'role' | 'remove'>('inspect');
   readonly selectedId = signal<string | null>(null);
   readonly page = signal(1);
   readonly pageSize = 10;
@@ -389,7 +393,16 @@ export class OrganizationsComponent implements OnInit, OnDestroy {
       this.selectedId.set(this.filteredMembers()[0]?.id ?? null);
     }
   }
-  selectMember(id: string): void { this.selectedId.set(id); this.memberDrawerOpen.set(true); }
+  canActOnMember(member: OrganizationMember): boolean {
+    const actor = this.context.membership()?.userId ?? this.auth.currentUser()?.userId;
+    return !!actor && this.context.canMutate() && this.context.hasPermission('organizations.members.manage')
+      && member.userId !== actor && (member.role.name !== 'Owner' || this.context.membership()?.role.name === 'Owner');
+  }
+  selectMember(id: string): void { this.memberAction.set('inspect'); this.selectedId.set(id); this.memberDrawerOpen.set(true); }
+  openMemberAction(member: OrganizationMember, action: 'role' | 'remove'): void {
+    if (!this.canActOnMember(member)) return;
+    this.selectedId.set(member.id); this.memberAction.set(action); this.memberDrawerOpen.set(true);
+  }
   changePage(delta: number): void {
     const page = this.page() + delta;
     if (page < 1 || page > this.totalPages()) return;

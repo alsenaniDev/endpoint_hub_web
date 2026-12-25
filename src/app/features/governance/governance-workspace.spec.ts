@@ -11,6 +11,8 @@ import { OrganizationContextService } from '../../core/services/organization-con
 import { LangService } from '../../core/services/lang.service';
 import { TranslateService } from '../../core/services/translate.service';
 import { GovernanceStandardsComponent } from './governance-standards/governance-standards.component';
+import { By } from '@angular/platform-browser';
+import { GovernancePerformanceComponent } from './governance-performance/governance-performance.component';
 import { GovernanceDetailComponent } from './governance-detail/governance-detail.component';
 import { ValidationRunnerComponent } from './validation-runner/validation-runner.component';
 import { ComplianceReportComponent } from './compliance-report/compliance-report.component';
@@ -57,7 +59,7 @@ describe('Governance policy presentation migration', () => {
     structural = signal(false);
     requireMutation = jasmine.createSpy().and.callFake((key: string) => !structural() && permissions.has(key));
     api = jasmine.createSpyObj<ApiService>('ApiService', [
-      'getGovernanceCatalog','installGovernancePack','getGovernanceOverview','getGovernanceEvidence','getGovernanceHistory','previewBatchValidation','runBatchValidation','previewValidation','getEndpoints','getSwaggerSources','getStandards', 'getStandard', 'getRules', 'getAssignments', 'getValidationRuns', 'getComplianceReport',
+      'getGovernanceCatalog','installGovernancePack','getGovernanceOverview','getGovernanceEvidence','getGovernancePerformance','getGovernanceHistory','previewBatchValidation','runBatchValidation','previewValidation','getEndpoints','getSwaggerSources','getStandards', 'getStandard', 'getRules', 'getAssignments', 'getValidationRuns', 'getComplianceReport',
       'getTeams', 'getSystems', 'getEnvironments', 'createStandard', 'updateStandard', 'deleteStandard',
       'createRule', 'updateRule', 'deleteRule', 'createAssignment', 'removeAssignment', 'deleteValidationRun', 'runValidation'
     ]);
@@ -141,6 +143,26 @@ describe('Governance policy presentation migration', () => {
     expect(dashboard.textContent).toContain('Orders team');
     expect(dashboard.querySelector('.evidence-finding a')?.getAttribute('href')).toContain('/workbench/governance/runs/run-a/report');
     expect(api.getGovernanceEvidence).toHaveBeenCalledOnceWith(undefined);
+  });
+
+  it('shows saved performance observations only with endpoint execution permission and keeps them separate from compliance',async()=>{
+    api.getGovernanceEvidence.and.returnValue(of({success:true,data:{asOf:'2026-12-25T12:00:00Z',windowStart:'2026-12-01T12:00:00Z',endpoints:0,uncoveredEndpoints:0,
+      counts:{applicable:0,passed:0,failed:0,missing:0,stale:0,unverified:0,notApplicable:0,verified:0,coverage:null,compliance:null},resources:[],findings:[],totalFindings:0}}));
+    const {harness,element}=await render('/workbench/governance/evidence');
+    expect(Array.from(element.querySelectorAll('button')).some(b=>b.textContent?.includes('Observed performance'))).toBeFalse();
+    permissions.add('endpoints.view');permissions.add('endpoints.run');structural.set(true);harness.detectChanges();structural.set(false);harness.detectChanges();
+    const tab=Array.from(element.querySelectorAll<HTMLButtonElement>('.evidence-tabs button')).find(b=>b.textContent?.includes('Observed performance'))!;
+    tab.click();harness.detectChanges();
+    const component=harness.routeDebugElement!.query(By.directive(GovernancePerformanceComponent)).componentInstance as GovernancePerformanceComponent;
+    component.endpoint='endpoint-a';
+    api.getGovernancePerformance.and.returnValue(of({success:true,data:{asOf:'2026-12-25T12:00:00Z',since:'2026-12-24T12:00:00Z',targetMs:1000,samples:3,limited:false,successfulResponses:2,httpErrors:1,noHttpResponse:0,unmeasured:0,withinTarget:1,overTarget:1,latestSuccessfulMs:1500,medianMs:250,p95Ms:null,maxMs:1500,outcome:'Exceeded'}}));
+    component.assess();harness.detectChanges();
+    expect(api.getGovernancePerformance).toHaveBeenCalledOnceWith('endpoint-a',1000,7);
+    expect(element.textContent).toContain('Problem: measured successful responses exceeded');
+    expect(element.textContent).toContain('not an SLA certification');
+    expect(element.textContent).not.toContain('Contract compliance');
+    component.target=60001;component.reset();harness.detectChanges();
+    expect(component.valid).toBeFalse();expect(component.data()).toBeNull();
   });
 
   it('does not load detailed evidence for structural-only members',async()=>{
@@ -298,6 +320,9 @@ describe('Governance policy presentation migration', () => {
     expect(library.querySelector('.pack-card')!.getBoundingClientRect().width).toBeLessThanOrEqual(library.getBoundingClientRect().width);
     element.querySelector<HTMLButtonElement>('.pack-card button')!.click();harness.detectChanges();
     expect(element.querySelector('.rule-source a')?.getAttribute('href')).toContain('spec.openapis.org');
+    expect(element.querySelector('.standard-name-label > .required')?.textContent).toBe('*');
+    expect(element.querySelector('.standard-name input')?.hasAttribute('required')).toBeTrue();
+    expect(getComputedStyle(element.querySelector<HTMLElement>('app-governance-navigation')!).marginBlockEnd).toBe('16px');
     element.querySelectorAll<HTMLInputElement>('.rule-card input')[1].click();harness.detectChanges();
     element.querySelector<HTMLButtonElement>('.review-footer button')!.click();harness.detectChanges();
     expect(api.installGovernancePack).toHaveBeenCalledWith({packId:'openapi-core-v1',name:'OpenAPI checks',ruleIds:['oas-path-slash-v1'],language:'en'});

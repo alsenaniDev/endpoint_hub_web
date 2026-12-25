@@ -92,6 +92,8 @@
   "members.roleId": "Organization role ID",
   "members.notProvided": "Not provided",
   "members.noRoles": "No organization roles returned.",
+  "members.confirmRemoval": "Removing this member revokes their access to this organization. Confirm only if you intend to remove them.",
+  "members.confirmRemoveAction": "Confirm removal",
   "members.selected": "Selected member",
   "members.readOnly": "Read-only",
   "members.membershipId": "Membership ID",

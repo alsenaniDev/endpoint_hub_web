@@ -1,3 +1,4 @@
+import { GovernancePerformanceComponent } from '../governance-performance/governance-performance.component';
 import { GovernanceHistoryComponent } from '../governance-history/governance-history.component';
 import { governanceEvidenceDocument, downloadEvidenceCsv, downloadEvidenceHtml } from '../governance-report-export';
 import { CommonModule } from '@angular/common';
@@ -15,7 +16,7 @@ import { GovernanceEvidenceDashboard, SystemDto } from '../../../core/models/mod
 @Component({
   selector:'app-governance-evidence',
   standalone:true,
-  imports:[CommonModule,FormsModule,RouterModule,DropdownModule,GovernanceHistoryComponent],
+  imports:[CommonModule,FormsModule,RouterModule,DropdownModule,GovernanceHistoryComponent,GovernancePerformanceComponent],
   templateUrl:'./governance-evidence.component.html',
   styleUrls:['./governance-evidence.component.scss','../governance-workspace.scss']
 })
@@ -32,7 +33,8 @@ export class GovernanceEvidenceComponent implements OnInit {
   readonly moreSystems=signal(false);
   readonly systemPage=signal(1);
   systemId:string|null=null;
-  tab:'overview'|'history'='overview';
+  tab:'overview'|'history'|'performance'='overview';
+  readonly canPerformance=computed(()=>!this.org.structuralOnly()&&this.org.hasPermission('governance.view')&&this.org.hasPermission('endpoints.view')&&this.org.hasPermission('endpoints.run'));
   readonly exportError=signal(false);
   private loadedTenant:string|null=null;
   readonly canExport=computed(()=>!this.org.structuralOnly()&&this.org.hasPermission('governance.view')&&this.org.hasPermission('export.view'));
